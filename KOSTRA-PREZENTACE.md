@@ -1,0 +1,90 @@
+# Hack jak Brno 2026 – výzva 01 „Kolik toho pacient snědl“ (FNUSA)
+
+Finále v neděli 29. 11.: **3 minuty prezentace + 4 minuty otázek**.
+Zadavatel: MUDr. Robert Prosecký, II. interní klinika FNUSA (Slack: mentor - FNUSA).
+Všechno s **X** doplníme po sobotním měření proti kuchyňské váze (28. 11. ve 12:00).
+Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
+
+## Linka příběhu
+1. **Problém:** sestra odhaduje od oka, nepřesně, nerada a navíc k práci. Co se odnese nesnězené, nikdo nezměří.
+2. **Proč na tom záleží:** zápis příjem nadhodnocuje, nízký příjem se zachytí pozdě a s tím roste riziko úmrtí. Včasná nutriční podpora ho snižuje.
+3. **Řešení:** dvě fotky místo psaní. AI rozpozná, co zmizelo z každé složky, a dopočítá energii a bílkoviny.
+4. **Důkaz:** sobotní měření proti váze, náš odhad vs. odhad od oka.
+5. **Detaily:** soukromí, kuchyně, provoz, cena.
+
+## Pravidla pro prezentaci
+- Mluvený text má 310 slov, to je asi 2 min 23 s. Zbytek je rezerva na ukázku a pauzy, víc textu nepřidávat.
+- Nadpisy slajdů jsou krátké věty, které obstojí i bez řečníka.
+- Na každém slajdu jedna myšlenka a jedno velké číslo nebo fotka.
+- Ukázka nejvýš 45 s, vždy mít záložní video.
+- Jen čísla ze zadání (se zdrojem) a z vlastního měření. Žádné vlastní přepočty na peníze, kila ani zachráněné životy.
+
+## Slajdy a co říkáme
+
+### 1 · 0:00–0:20 · „Snědl půlku. Od oka.“
+**Na plátně:** fotka podnosu po obědě, maso zůstalo. Přes ni ručně psané „½“.
+**Řeč:** „Tenhle podnos sestra právě odnáší. Do karty napíše: snědl půlku. Od oka, ve spěchu, mezi dvěma pacienty. Jenže pacient nechal maso. A s ním skoro tři čtvrtiny bílkovin, které nemocný potřebuje nejvíc.“
+*(Zadání: oběd dieta 3, 23. 11., maso nese 28 z 39 g bílkovin, tedy 72 %.)*
+
+### 2 · 0:20–0:35 · „Nepřesné. Navíc. Nezměřené.“
+**Na plátně:** tři karty: **61 %** zápisů sedí s váhou · **Ručně** každý podnos do karty · **0** vah na nesnězené jídlo.
+**Řeč:** „Ten odhad je nepřesný: s váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Pro sestru je to práce navíc, kterou nikdo nedělá rád. A co se odnese nesnězené, nikde nezměříme.“
+*(Na kartu „Ručně“ případně citát sestry z FNUSA, pokud ho v sobotu seženeme.)*
+
+### 3 · 0:35–1:00 · „Nepřesný zápis = pozdní pomoc.“
+**Na plátně:** řetěz: karta ukazuje víc, než snědl → podpora přijde pozdě → **2×** vyšší riziko úmrtí do 30 dnů při ¼ porce. Pod tím zelený pruh: **10 % → 7 %** úmrtnost do 30 dnů, když se nutriční podpora nasadí včas.
+**Řeč:** „Proč na tom záleží? Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě a podvýživa se prohlubuje. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.“
+*(Pozor: 2× je souvislost z průřezové studie, ne důkaz příčiny. 10 → 7 % je z randomizované studie EFFORT a týká se nutriční podpory, ne naší aplikace. Neříkat, že aplikace zachraňuje životy.)*
+
+### 4 · 1:00–1:20 · „Dvě fotky. Žádné psaní.“
+**Na plátně:** kód podnosu → fotka při výdeji → fotka při odnášení → energie a bílkoviny po složkách.
+**Řeč:** „Jsme tým Dojezeno. Před měsícem jsme na Hack Prague vyhráli s měřením zbytků ve školní jídelně. Tady jsme to postavili pro nemocnici. Kuchyně vyfotí podnos při výdeji, sestra nebo sanitář při odnášení. Nic nepíšou. AI pozná, kolik zmizelo z masa, z přílohy i z polévky, a z receptury kuchyně dopočítá energii a bílkoviny.“
+
+### 5 · 1:20–2:00 · Ukázka
+**Na plátně:** živě v telefonu, záložně video. Sken kódu → fotka po jídle → výsledek po složkách → denní pruh proti cíli → upozornění.
+**Řeč:** „Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže dostane upozornění sestra i nutriční terapeut.“
+
+### 6 · 2:00–2:20 · „Proti váze“
+**Na plátně:** stejné podnosy, dva sloupce: **náš odhad vs. váha** a **odhad od oka vs. váha**. Vítěz velkým číslem.
+**Řeč:** „V sobotu v poledne nás kuchyně změřila proti váze. Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X.“
+*(Odhad od oka si uděláme sami: stejné podnosy odhadne člověk po čtvrtinách, jako to dělají sestry, a porovnáme ho s váhou.)*
+
+### 7 · 2:20–2:45 · „Ven jde jen fotka jídla.“
+**Na plátně:** výřez talíře bez štítku → AI → server nemocnice spojí s pacientem. Vedle: přehled pro kuchyni.
+**Řeč:** „Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu. A kuchyně poprvé uvidí, která jídla a které složky se vracejí, bez jmen.“
+
+### 8 · 2:45–3:00 · „Přesnější než od oka. A sestra nepíše nic.“
+**Na plátně:** ten nadpis, jména týmu, kontakt.
+**Řeč:** „Přesnější než od oka a sestra nepíše nic. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky: čtyři týdny a každý den proti váze. Děkujeme.“
+
+## Otázky (4 minuty) – připravené odpovědi
+Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku a kdo provoz.
+
+1. **Jak je to přesné?** Sobotní čísla, po složkách. Pro srovnání: v Padově měla AI chybu asi 40 g na podnos (zadání).
+2. **Proč ne prostě váha?** Váha řekne gramy celého podnosu, ne kolik masa a kolik brambor. Maso přitom nese 72 % bílkovin oběda. A vážit každý podnos zdržuje.
+3. **Posíláte fotky do cloudu?** Jen výřez talíře se jídlem, bez štítku, kódu a lidí. Spojení s pacientem zůstává v nemocnici. Kdyby nemocnice chtěla všechno u sebe, dá se model vyměnit za lokální.
+4. **Kolik to stojí?** Cena za jednu fotku podle skutečné spotřeby z testu (změřit v sobotu a říct číslo). Telefony už nemocnice má.
+5. **Kdo fotí a kolik času to zabere?** Kuchyně při výdeji, ten, kdo podnos odnáší, při sběru. Čas na podnos změřit v sobotu.
+6. **Polévka, omáčka, mletá strava?** Polévka podle hladiny v misce. Když si AI není jistá, zeptá se jedním klepnutím po čtvrtinách. *(Říct jen to, co opravdu postavíme.)*
+7. **Co když jídlo sní návštěva, nebo pacient jí vlastní?** Měříme, co se vrátí. Stejné omezení má i zápis sestry. Tlačítko „jídlo z domova“.
+8. **Je to zdravotnický prostředek?** Upozornění je jen podpora, rozhodnutí dělá nutriční terapeut nebo lékař. Před rutinním provozem to musí posoudit nemocnice podle MDR. Netvrdit, do jaké třídy to spadá.
+9. **Napojení na nemocniční systém?** Výstup přes FHIR (NutritionIntake, ověřit s technickým partnerem). Kód podnosu spojí s pacientem objednávka stravy.
+10. **Čím se lišíte od Nuvilabu nebo studie z Bernu?** Stačí běžný telefon místo skeneru, česká nemocniční jídla a napojení na nutriční péči. Rutinní provoz v nemocnici podle zadání zatím nikdo nepopsal.
+11. **Sipping a sonda?** Rozšíření: sken kódu lahvičky a zbytek po čtvrtinách, sonda podle pumpy. *(Jen pokud stihneme.)*
+12. **Opravdu kvůli tomu pacienti umírají?** Studie nutritionDay ukazuje souvislost, ne příčinu. Ale randomizovaná studie EFFORT ukázala, že včasná nutriční podpora úmrtnost snižuje. My dodáváme první krok: včas vědět, kdo nejí.
+13. **Je to kód z Dojezena?** Nápad a zkušenost ano, aplikace pro nemocnici vznikla tady. *(Říct jen, pokud to tak opravdu bude.)*
+
+## Co musí být hotové
+- **Dnes do půlnoci:** zapsat výzvu 01 a podepsat licenční smlouvu na data (bez ní data nedostanete).
+- **Sobota do 12:00:** odhad po složkách na jejich fotkách, oříznutí štítku, vlastní odhad od oka na stejných podnosech, změřený čas na podnos a cena za fotku.
+- **Sobota:** zeptat se sestry z FNUSA na jednu větu, jak se jim teď příjem zapisuje (na slajd 2).
+- **Sobota odpoledne:** ukázka, záložní video, čísla do slajdů 5 a 6.
+- **Neděle ráno:** třikrát celou prezentaci na stopky a jedno kolo otázek nanečisto.
+
+## Zdroje čísel (všechna ze zadání FNUSA)
+- Víc než 50 % nedojí porci; při čtvrtině porce 2× (při ničem 3×) vyšší riziko úmrtí do 30 dnů: Hiesmayr et al., Clin Nutr 2009 (nutritionDay, 16 290 pacientů). Průřezová data, příčina se z nich vyčíst nedá.
+- 61 % zápisů sester souhlasí s váhou, zápis příjem spíš nadhodnocuje: Favaretto et al., Nutrients 2026 (Padova, 362 jídel).
+- Oběd dieta 3, 23. 11.: 695 kcal, 39 g bílkovin, maso 28 g (72 %): jídelníček kuchyně FNUSA.
+- Včasná nutriční podpora: úmrtnost do 30 dnů z 10 na 7 %: Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie; zadavatel ji uvádí na závěrečném slajdu výzvy).
+- Kuchyně dnes neví, která jídla a složky se vracejí: zadavatel ve výzvě (slajd 9).
+- Padova chyba asi 40 g na podnos; Bern chyba odhadu živin kolem 15 %: Favaretto 2026; Lu 2019, Papathanail 2021.

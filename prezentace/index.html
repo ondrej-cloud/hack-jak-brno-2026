@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dojezeno – Kolik toho pacient snědl</title>
+<style>
+  /* Barvy navazují na prezentaci Dojezena (Hack Prague). */
+  :root {
+    --stranka: #f5f5f7;
+    --karta: #ffffff;
+    --text: #1d1d1f;
+    --text3: #6e6e73;
+    --linka: #e5e5ea;
+    --zelena: #248a3d;
+    --zelena-svetla: #d3f0dc;
+    --oranz: #c9601b;
+    --oranz-svetla: #f8e0cf;
+    --pismo: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { font-family: var(--pismo); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+  /* Pevné plátno 1920 × 1080, zmenšené do okna */
+  #platno { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+  .slajd {
+    position: absolute; inset: 0; background: var(--stranka);
+    padding: 112px 128px 96px; display: none; flex-direction: column;
+  }
+  .slajd.aktivni { display: flex; }
+
+  .stitek { font-size: 26px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 28px; }
+  h1 { font-size: 104px; line-height: 1.02; font-weight: 700; letter-spacing: -.035em; }
+  h1 .tlumene { color: var(--text3); }
+  .zdroj { margin-top: auto; font-size: 22px; color: var(--text3); }
+  .cislo { font-weight: 700; letter-spacing: -.05em; line-height: .9; font-variant-numeric: tabular-nums; }
+  .oranz { color: var(--oranz); }
+  .zelena { color: var(--zelena); }
+  .popis { font-size: 36px; line-height: 1.25; color: var(--text); font-weight: 500; }
+  .popis.slabe { color: var(--text3); font-weight: 400; }
+  /* Místo pro čísla, která doplníme po sobotním měření */
+  .x { display: inline-block; min-width: 1.1em; padding: 0 .12em; border: 3px dashed currentColor; border-radius: .14em; opacity: .55; text-align: center; }
+
+  .paticka { position: absolute; left: 128px; right: 128px; bottom: 40px; display: flex; justify-content: space-between; font-size: 20px; color: var(--text3); }
+
+  /* 1 · Talíř */
+  .s1 { grid-template-columns: 760px 1fr; gap: 104px; align-items: center; }
+  .s1.aktivni { display: grid; }
+  .fotka { width: 100%; border-radius: 28px; display: block; box-shadow: 0 24px 60px rgba(0,0,0,.12); }
+  .dvojice { display: flex; gap: 88px; margin-top: 64px; }
+  .dvojice .cislo { font-size: 200px; white-space: nowrap; }
+  .dvojice .popis { margin-top: 18px; max-width: 360px; }
+
+  /* 2 · Problém */
+  .tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 72px; }
+  .karta { background: var(--karta); border-radius: 32px; padding: 56px 52px; }
+  .karta .cislo { font-size: 168px; }
+  .karta .slovo { font-size: 92px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  .karta .popis { margin-top: 28px; }
+  .pruh { margin-top: 40px; display: flex; gap: 24px; }
+  .pruh div { flex: 1; background: var(--oranz-svetla); border-radius: 24px; padding: 28px 36px; font-size: 32px; font-weight: 500; }
+  .pruh b { color: var(--oranz); font-weight: 700; }
+
+  /* 3 · Proč na tom záleží */
+  .retez { display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: stretch; margin-top: 64px; }
+  .retez .karta { padding: 44px 44px; }
+  .retez h2 { font-size: 46px; line-height: 1.1; letter-spacing: -.02em; margin-top: 18px; }
+  .retez .popis { font-size: 30px; margin-top: 16px; }
+  .krok-cislo { font-size: 28px; font-weight: 700; color: var(--text3); }
+  .sipka { display: flex; align-items: center; justify-content: center; font-size: 56px; color: var(--text3); }
+  .retez .riziko .cislo { font-size: 150px; }
+  .retez .riziko .popis { margin-top: 12px; }
+  .nadeje { margin-top: 32px; background: var(--zelena); color: #fff; border-radius: 32px; padding: 34px 48px; display: flex; align-items: center; gap: 48px; }
+  .nadeje .cislo { font-size: 110px; white-space: nowrap; }
+  .nadeje .popis { color: #fff; font-size: 36px; }
+  .slajd .zdroj { margin-top: auto; }
+
+  /* 4 · Řešení */
+  .kroky { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 80px; }
+  .krok { background: var(--karta); border-radius: 32px; padding: 52px 44px; min-height: 420px; display: flex; flex-direction: column; }
+  .krok .cislo { font-size: 120px; color: var(--zelena); }
+  .krok h2 { font-size: 46px; line-height: 1.1; letter-spacing: -.02em; margin-top: 44px; }
+  .krok .popis { font-size: 30px; margin-top: 16px; }
+  .krok.cil { background: var(--zelena); color: #fff; }
+  .krok.cil .cislo, .krok.cil .popis { color: #fff; }
+  .pilulka { align-self: flex-start; margin-top: 56px; background: var(--zelena-svetla); color: var(--zelena); font-size: 30px; font-weight: 600; padding: 18px 34px; border-radius: 999px; }
+
+  /* 4 · Ukázka */
+  .s4 { grid-template-columns: 1fr 820px; gap: 96px; align-items: center; }
+  .s4.aktivni { display: grid; }
+  .vysledek { background: var(--karta); border-radius: 36px; padding: 56px; box-shadow: 0 24px 60px rgba(0,0,0,.08); }
+  .vysledek .hlava { font-size: 28px; color: var(--text3); font-weight: 600; margin-bottom: 36px; }
+  .radek { display: grid; grid-template-columns: 220px 1fr 130px; align-items: center; gap: 24px; font-size: 36px; font-weight: 500; margin-bottom: 26px; }
+  .radek .bar { height: 22px; border-radius: 11px; background: var(--linka); }
+  .radek .hodnota { text-align: right; font-weight: 700; }
+  .den { border-top: 2px solid var(--linka); margin-top: 36px; padding-top: 32px; font-size: 34px; font-weight: 600; }
+  .alarm { margin-top: 28px; background: var(--oranz-svetla); color: var(--oranz); border-radius: 22px; padding: 26px 32px; font-size: 30px; font-weight: 600; }
+
+  /* 5 · Měření */
+  .srovnani { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 80px; }
+  .srovnani .karta { padding: 64px 64px 72px; }
+  .srovnani .cislo { font-size: 260px; }
+  .srovnani .jmeno { font-size: 34px; font-weight: 700; margin-bottom: 32px; }
+
+  /* 6 · Soukromí */
+  .s6 { grid-template-columns: 640px 1fr; gap: 104px; align-items: center; }
+  .s6.aktivni { display: grid; }
+  .orez { position: relative; }
+  .orez .rozmazani { position: absolute; left: 22.5%; top: 72%; width: 25.5%; height: 18.5%; border-radius: 14px; background: rgba(29,29,31,.86); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; }
+  .body { list-style: none; margin-top: 64px; }
+  .body li { display: flex; gap: 28px; align-items: baseline; font-size: 44px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 40px; }
+  .body li::before { content: "✓"; color: var(--zelena); font-weight: 800; }
+  .body li span { display: block; font-size: 30px; font-weight: 400; color: var(--text3); margin-top: 8px; }
+
+  /* 7 · Závěr */
+  .s7 { justify-content: center; }
+  .s7 h1 { font-size: 150px; }
+  .s7 .pilulka { margin-top: 72px; font-size: 36px; }
+
+  /* Poznámky řečníka: klávesa N */
+  .poznamky { display: none; position: absolute; left: 0; right: 0; bottom: 0; background: rgba(29,29,31,.92); color: #fff; font-size: 30px; line-height: 1.4; padding: 32px 128px 80px; }
+  body.ukaz-poznamky .slajd.aktivni .poznamky { display: block; }
+
+  /* PDF: každý slajd jedna strana */
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { background: #fff; overflow: visible; height: auto; }
+    #platno { position: static; transform: none !important; width: 1920px; height: auto; }
+    .slajd { position: relative; display: flex !important; width: 1920px; height: 1080px; page-break-after: always; break-after: page; }
+    .s1, .s4, .s6 { display: grid !important; }
+    .poznamky, .paticka { display: none !important; }
+    .slajd:last-of-type { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<div id="platno">
+
+  <!-- 1 -->
+  <section class="slajd s1">
+    <img class="fotka" src="img/podnos-23-11-dieta3.jpg" alt="Podnos z kuchyně FNUSA: vepřová pečeně, brambory, kapusta a polévka">
+    <!-- TODO: až budou data, vyměnit za fotku po jídle, kde zůstalo maso -->
+    <div>
+      <div class="stitek">Výzva 01 · Kolik toho pacient snědl</div>
+      <h1>Snědl půlku.<br><span class="tlumene">Od oka.</span></h1>
+      <div class="dvojice">
+        <div><div class="cislo oranz">½</div><div class="popis">talíře zapíše sestra</div></div>
+        <div><div class="cislo oranz">28 %</div><div class="popis">bílkovin snědl, když nechal maso</div></div>
+      </div>
+      <div class="popis slabe" style="font-size:24px;margin-top:56px">Oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin.</div>
+    </div>
+    <aside class="poznamky">Tenhle podnos sestra právě odnáší. Do karty napíše: snědl půlku. Od oka, ve spěchu, mezi dvěma pacienty. Jenže pacient nechal maso. A s ním skoro tři čtvrtiny bílkovin, které nemocný potřebuje nejvíc.</aside>
+  </section>
+
+  <!-- 2 -->
+  <section class="slajd">
+    <div class="stitek">Dnes</div>
+    <h1>Nepřesné. Navíc. Nezměřené.</h1>
+    <div class="tri">
+      <div class="karta"><div class="cislo oranz">61 %</div><div class="popis">zápisů sestry sedí s váhou</div></div>
+      <div class="karta"><div class="slovo">Ručně</div><div class="popis">každý podnos odhadnout a zapsat do karty</div></div>
+      <div class="karta"><div class="cislo oranz">0</div><div class="popis">vah na jídlo, které se vrátí nesnězené</div></div>
+    </div>
+    <div class="zdroj">Favaretto et al., Nutrients 2026 (Padova, 362 jídel): zápis příjem spíš nadhodnocuje.</div>
+    <aside class="poznamky">Ten odhad je nepřesný: s váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Pro sestru je to práce navíc, kterou nikdo nedělá rád. A co se odnese nesnězené, nikde nezměříme.</aside>
+  </section>
+
+  <!-- 3 · Proč na tom záleží -->
+  <section class="slajd">
+    <div class="stitek">Proč na tom záleží</div>
+    <h1>Nepřesný zápis = pozdní pomoc.</h1>
+    <div class="retez">
+      <div class="karta"><div class="krok-cislo">1</div><h2>Karta ukazuje víc,<br>než snědl</h2><div class="popis slabe">nízký příjem nikdo nevidí</div></div>
+      <div class="sipka">→</div>
+      <div class="karta"><div class="krok-cislo">2</div><h2>Podpora přijde pozdě</h2><div class="popis slabe">podvýživa se během pobytu prohlubuje</div></div>
+      <div class="sipka">→</div>
+      <div class="karta riziko"><div class="cislo oranz">2×</div><div class="popis">vyšší riziko úmrtí do 30 dnů, když sní jen ¼ porce</div></div>
+    </div>
+    <div class="nadeje"><div class="cislo">10 % → 7 %</div><div class="popis">úmrtnost do 30 dnů, když se nutriční podpora nasadí včas</div></div>
+    <div class="zdroj">Hiesmayr et al., Clin Nutr 2009 (nutritionDay, 16 290 pacientů, průřezová data) · Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie)</div>
+    <aside class="poznamky">Proč na tom záleží? Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě a podvýživa se prohlubuje. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.</aside>
+  </section>
+
+  <!-- 3 -->
+  <section class="slajd">
+    <div class="stitek">Dojezeno pro nemocnici</div>
+    <h1>Dvě fotky. Žádné psaní.</h1>
+    <div class="kroky">
+      <div class="krok"><div class="cislo">1</div><h2>Kód podnosu</h2><div class="popis slabe">naskenuje kuchyně</div></div>
+      <div class="krok"><div class="cislo">2</div><h2>Fotka při výdeji</h2><div class="popis slabe">kuchyně, jedno cvaknutí</div></div>
+      <div class="krok"><div class="cislo">3</div><h2>Fotka po jídle</h2><div class="popis slabe">kdo podnos odnáší</div></div>
+      <div class="krok cil"><div class="cislo">4</div><h2>Energie a bílkoviny</h2><div class="popis">po složkách, z receptury kuchyně</div></div>
+    </div>
+    <div class="pilulka">Tým Dojezeno · 1. místo Hack Prague 2026</div>
+    <aside class="poznamky">Jsme tým Dojezeno. Před měsícem jsme na Hack Prague vyhráli s měřením zbytků ve školní jídelně. Tady jsme to postavili pro nemocnici. Kuchyně vyfotí podnos při výdeji, sestra nebo sanitář při odnášení. Nic nepíšou. AI pozná, kolik zmizelo z masa, z přílohy i z polévky, a z receptury kuchyně dopočítá energii a bílkoviny.</aside>
+  </section>
+
+  <!-- 4 -->
+  <section class="slajd s4">
+    <div>
+      <div class="stitek">Ukázka</div>
+      <h1>Za <span class="x">X</span> s<br>po složkách.</h1>
+      <div class="popis slabe" style="margin-top:48px">Živě v telefonu. Záloha: video.</div>
+    </div>
+    <div class="vysledek">
+      <!-- TODO: hodnoty doplnit ze skutečné ukázky -->
+      <div class="hlava">Oběd · dieta 3 · snědeno</div>
+      <div class="radek"><span>Maso</span><div class="bar"></div><span class="hodnota"><span class="x">X</span> %</span></div>
+      <div class="radek"><span>Brambory</span><div class="bar"></div><span class="hodnota"><span class="x">X</span> %</span></div>
+      <div class="radek"><span>Kapusta</span><div class="bar"></div><span class="hodnota"><span class="x">X</span> %</span></div>
+      <div class="radek"><span>Polévka</span><div class="bar"></div><span class="hodnota"><span class="x">X</span> %</span></div>
+      <div class="den">Dnes <span class="x">X</span> kcal · <span class="x">X</span> g bílkovin</div>
+      <div class="alarm">Podruhé pod polovinou → sestra a nutriční terapeut</div>
+    </div>
+    <aside class="poznamky">Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže dostane upozornění sestra i nutriční terapeut.</aside>
+  </section>
+
+  <!-- 5 -->
+  <section class="slajd">
+    <div class="stitek">Měření s kuchyní FNUSA</div>
+    <h1>Proti váze.</h1>
+    <div class="srovnani">
+      <div class="karta"><div class="jmeno zelena">Dojezeno</div><div class="cislo zelena"><span class="x">X</span> g</div><div class="popis">průměrná chyba na podnos</div></div>
+      <div class="karta"><div class="jmeno oranz">Od oka</div><div class="cislo oranz"><span class="x">X</span> g</div><div class="popis">na stejných podnosech</div></div>
+    </div>
+    <div class="zdroj">Sobota 28. 11. ve 12:00 · <span class="x">X</span> podnosů · kuchyňská váha FNUSA</div>
+    <aside class="poznamky">V sobotu v poledne nás kuchyně změřila proti váze. Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X.</aside>
+  </section>
+
+  <!-- 6 -->
+  <section class="slajd s6">
+    <div class="orez">
+      <img class="fotka" src="img/podnos-23-11-dieta3.jpg" alt="Stejný podnos se zakrytým štítkem">
+      <div class="rozmazani">štítek oříznut</div>
+    </div>
+    <div>
+      <div class="stitek">Soukromí</div>
+      <h1>Ven jde jen<br>fotka jídla.</h1>
+      <ul class="body">
+        <li><div>Bez jména, diagnózy i štítku</div></li>
+        <li><div>S pacientem ji spojí nemocnice<span>podle kódu podnosu, u sebe</span></div></li>
+        <li><div>Kuchyně uvidí, co se vrací<span>součty za jídla a diety, bez jmen</span></div></li>
+      </ul>
+    </div>
+    <aside class="poznamky">Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu. A kuchyně poprvé uvidí, která jídla a které složky se vracejí, bez jmen.</aside>
+  </section>
+
+  <!-- 7 -->
+  <section class="slajd s7">
+    <h1>Přesnější než od oka.<br><span class="zelena">A sestra nepíše nic.</span></h1>
+    <div class="pilulka">Pilot: 1 oddělení · 4 týdny · každý den proti váze</div>
+    <div class="popis slabe" style="margin-top:48px">Tým Dojezeno · <span class="x">jména</span></div>
+    <aside class="poznamky">Přesnější než od oka a sestra nepíše nic. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky: čtyři týdny a každý den proti váze. Děkujeme.</aside>
+  </section>
+
+  <div class="paticka"><span>Dojezeno · Hack jak Brno 2026 · výzva 01</span><span id="cislo-slajdu"></span></div>
+</div>
+
+<script>
+  // Ovládání: šipky, mezerník, kliknutí (levá/pravá půlka), F = celá obrazovka, N = poznámky řečníka.
+  const slajdy = [...document.querySelectorAll('.slajd')];
+  const platno = document.getElementById('platno');
+  const pocitadlo = document.getElementById('cislo-slajdu');
+  let i = 0;
+
+  function prizpusob() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    platno.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  function ukaz(n) {
+    i = Math.max(0, Math.min(slajdy.length - 1, n));
+    slajdy.forEach((s, k) => s.classList.toggle('aktivni', k === i));
+    pocitadlo.textContent = `${i + 1} / ${slajdy.length}`;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); ukaz(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); ukaz(i - 1); }
+    else if (e.key === 'Home') ukaz(0);
+    else if (e.key === 'End') ukaz(slajdy.length - 1);
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('ukaz-poznamky');
+  });
+  addEventListener('click', e => ukaz(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+  addEventListener('resize', prizpusob);
+  prizpusob();
+  ukaz((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
