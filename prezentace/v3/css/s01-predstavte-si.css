@@ -26,3 +26,7 @@
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
 #s-uvod.hned *, #s-uvod.uv-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-uvod * { transition: none !important; } }
+
+/* dva klipy: 1.0 sestra přináší oběd (Dan), od 1.1 pohled z lůžka; třídu .uv-pov dává js */
+#s-uvod:not(.uv-pov) .svet-video.uv-v2 { opacity: 0; }
+#s-uvod.uv-pov .svet-video.uv-v1 { opacity: 0; }

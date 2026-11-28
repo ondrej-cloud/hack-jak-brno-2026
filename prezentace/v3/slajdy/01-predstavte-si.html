@@ -1,9 +1,10 @@
 <!-- 01 · Představte si (staví Ondra, mluví Dan). Nad 3D videem media/svet-uvod.mp4: pohled pacienta z lůžka na JIP, otevření očí
      z porcelánové bílé, nájezd na napůl snědený oběd, maso zůstalo celé (talíř je vpravo, střed asi x 1280; poslední snímek = svet-uvod.jpg).
-     Vše na stisk (data-kroky="2"): 1.0 video · 1.1 obří ½ „snědl půlku“ (tužka = dnešní odhad od oka) · 1.2 28 % bílkovin (rajčatová = problém).
+     Vše na stisk (data-kroky="2"): 1.0 Danův klip, sestra přináší oběd (media/pribeh-1-prinasi.mp4) · od 1.1 pohled z lůžka (svet-uvod.mp4) a 1.1 obří ½ „snědl půlku“ (tužka = dnešní odhad od oka) · 1.2 28 % bílkovin (rajčatová = problém).
      Video řídí js/s01-predstavte-si.js; když chybí, zůstane porcelán. -->
 <section class="slajd" id="s-uvod" data-nazev="Představte si" data-kroky="2">
-  <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-uvod.mp4" aria-hidden="true"></video>
+  <video class="svet-video uv-v1 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-1-prinasi.mp4" aria-hidden="true"></video>
+  <video class="svet-video uv-v2 bez-vstupu" muted playsinline preload="auto" src="media/svet-uvod.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
   <div class="uv-pulka" data-krok="1">
@@ -17,5 +18,5 @@
   </div>
 
   <p class="sz-zdroj" data-krok="1">Oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin (72 %).</p>
-  <script type="application/json" class="poznamky-data">["0:00–0:20 · Dan", "Představte si, že ležíte na interně. Přinesou vám oběd, sníte brambory, maso necháte.", "[mezerník] Sestra podnos odnese a do karty zakreslí půlku.", "[mezerník] Jenže bílkovin jste snědli jen 28 procent."]</script>
+  <script type="application/json" class="poznamky-data">["0:00–0:20 · Dan", "Představte si, že ležíte na interně. Přinesou vám oběd,", "[mezerník] sníte brambory, maso necháte. Sestra podnos odnese a do karty zakreslí půlku.", "[mezerník] Jenže bílkovin jste snědli jen 28 procent."]</script>
 </section>
