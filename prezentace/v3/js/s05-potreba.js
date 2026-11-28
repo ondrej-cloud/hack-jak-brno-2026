@@ -1,32 +1,18 @@
-/* Slajd 5 · Víme, co potřebujete (Honza). Jeden stav (data-kroky="0"), nic se nekliká.
-   Při vstupu dopředu: rozsvítí se obrazovka aplikace, kruhy se nakreslí do svého podílu cíle, sloupce pěti dní vyrostou pod rysku 75 %.
-   Prvky s třídou .pozde přijdou s řečí podle data-cas (ms od vstupu): upozornění terapeutovi na „Když pět dní po sobě…“.
-   Zpět, adresa #5 a tisk: rovnou konečný stav. Časy se ladí v data-cas v slajdy/05-potreba.html. */
+/* 05 · Víme, co potřebujete (Honza). Všechno na stisk (data-kroky="3"), nic podle času. Kroky odkrývá deck (.je na data-krok),
+   pohyb (oblouky na talířích, sloupce, tisk lístečku) je v css/s05-potreba.css a běží jen jako reakce na stisk.
+   Skok, adresa, tisk: deck nastaví .hned, prvky .po-kroku jsou hned v konečném stavu. Cesta zpět o krok: taky bez přechodů. */
 (function () {
   'use strict';
   const s = document.getElementById('s-potreba');
   if (!s) return;
-  let casovace = [];
-  const zrus = () => { casovace.forEach(clearTimeout); casovace = []; };
-  const pozde = () => Array.from(s.querySelectorAll('.pozde'));
-
-  function hned() {
-    zrus();
-    s.classList.add('p5-ihned', 'p5-hotovo');
-    pozde().forEach(e => e.classList.add('je'));
-    s.getBoundingClientRect();
-    requestAnimationFrame(() => s.classList.remove('p5-ihned'));
-  }
-
-  s.addEventListener('vstup', e => {
-    zrus();
-    if (!e.detail || !e.detail.dopredu) { hned(); return; }
-    s.classList.remove('p5-hotovo');
-    pozde().forEach(el => el.classList.remove('je'));
-    s.getBoundingClientRect();
-    casovace.push(setTimeout(() => s.classList.add('p5-hotovo'), 60));
-    pozde().forEach(el => casovace.push(setTimeout(() => el.classList.add('je'), +(el.dataset.cas || 0))));
+  let krok = 0;
+  s.addEventListener('krok', e => {
+    const k = e.detail.k;
+    if (!e.detail.hned && k < krok) {
+      s.classList.add('p5-ihned');
+      s.getBoundingClientRect();
+      requestAnimationFrame(() => s.classList.remove('p5-ihned'));
+    }
+    krok = k;
   });
-  s.addEventListener('odchod', zrus);
-  s.addEventListener('tisk', hned);
 })();

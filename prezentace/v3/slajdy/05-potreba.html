@@ -1,74 +1,81 @@
-<section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="0">
-  <h1 class="sz-nadpis">Víme, co potřebujete</h1>
+<!-- 05 · Víme, co potřebujete (Honza). Vše na stisk (data-kroky="3"), nic podle času:
+     5.0 nadpis a dva porcelánové talíře shora: okraj talíře je kruh cíle (1 900 kcal, 70 g bílkovin), ryska na 75 % ·
+     5.1 okraje se zaplní tím, co pacient dnes snědl (bylinka); co chybí do 75 %, šrafuje rajče ·
+     5.2 pět dní pod ryskou: sloupce se postaví jeden po druhém · 5.3 lísteček pro terapeuta se vytiskne a napíchne na bodec. -->
+<section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="3">
+  <h1 class="sz-nadpis p5-nadpis">Víme, co potřebujete</h1>
 
-  <!-- co pacient potřebuje: cíl (velké číslo slajdu, příklad podle ESPEN) -->
-  <div class="p5-cil rozbal">
-    <p class="sz-cislo">1&nbsp;900<small>&nbsp;kcal</small></p>
-    <p class="sz-cislo p5-druhe">70<small>&nbsp;g bílkovin</small></p>
-    <p class="sz-popis">cíl pro pacienta 70&nbsp;kg, příklad podle ESPEN:<br>27&nbsp;kcal a&nbsp;1&nbsp;g bílkovin na&nbsp;kilo</p>
+  <!-- dva talíře: dráha = cíl (modrošedě), plnění = dnes snědeno, šrafa = co chybí do 75 % -->
+  <figure class="p5-talir p5-t1" style="--p: 58" aria-label="Energie: cíl 1 900 kcal">
+    <svg viewBox="0 0 420 420" aria-hidden="true">
+      <defs>
+        <pattern id="p5-sraf" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="9" class="p5-sraf-cara"/>
+        </pattern>
+      </defs>
+      <circle class="p5-porcelan" cx="210" cy="210" r="204"/>
+      <circle class="p5-dno" cx="210" cy="210" r="146"/>
+      <circle class="p5-draha" cx="210" cy="210" r="176"/>
+      <g class="p5-snezeno" data-krok="1">
+        <circle class="p5-chybi po-kroku" cx="210" cy="210" r="176" pathLength="100" transform="rotate(-90 210 210)"/>
+        <circle class="p5-plneni po-kroku" cx="210" cy="210" r="176" pathLength="100" transform="rotate(-90 210 210)"/>
+      </g>
+      <line class="p5-ryska" x1="52" y1="210" x2="12" y2="210"/>
+      <text class="p5-ryska-popis" x="-10" y="219">75&nbsp;%</text>
+    </svg>
+    <figcaption class="p5-stred"><span class="p5-cil">cíl</span><b>1&nbsp;900</b><span class="p5-jednotka">kcal</span></figcaption>
+  </figure>
+
+  <figure class="p5-talir p5-t2" style="--p: 46" aria-label="Bílkoviny: cíl 70 g">
+    <svg viewBox="0 0 420 420" aria-hidden="true">
+      <circle class="p5-porcelan" cx="210" cy="210" r="204"/>
+      <circle class="p5-dno" cx="210" cy="210" r="146"/>
+      <circle class="p5-draha" cx="210" cy="210" r="176"/>
+      <g class="p5-snezeno" data-krok="1">
+        <circle class="p5-chybi po-kroku" cx="210" cy="210" r="176" pathLength="100" transform="rotate(-90 210 210)"/>
+        <circle class="p5-plneni po-kroku" cx="210" cy="210" r="176" pathLength="100" transform="rotate(-90 210 210)"/>
+      </g>
+      <line class="p5-ryska" x1="52" y1="210" x2="12" y2="210"/>
+      <text class="p5-ryska-popis" x="-10" y="219">75&nbsp;%</text>
+    </svg>
+    <figcaption class="p5-stred"><span class="p5-cil">cíl</span><b>70</b><span class="p5-jednotka">g bílkovin</span></figcaption>
+  </figure>
+
+  <p class="p5-popis">pacient 70&nbsp;kg, příklad podle ESPEN: 27&nbsp;kcal a&nbsp;1&nbsp;g bílkovin na&nbsp;kilo</p>
+
+  <!-- 5.2 pět dní pod ryskou 75 %: sloupec = snězeno (bylinka), šrafa k rysce = co chybí (rajče) -->
+  <div class="p5-dny bez-posunu" data-krok="2" aria-label="Pět dní po sobě pod 75 % cíle">
+    <svg viewBox="0 0 440 300" aria-hidden="true">
+      <rect class="p5-mezera po-kroku" x="0"   y="40" width="46" height="36"  style="--d: 0ms"/>
+      <rect class="p5-mezera po-kroku" x="72"  y="40" width="46" height="50"  style="--d: 90ms"/>
+      <rect class="p5-mezera po-kroku" x="144" y="40" width="46" height="25"  style="--d: 180ms"/>
+      <rect class="p5-mezera po-kroku" x="216" y="40" width="46" height="73"  style="--d: 270ms"/>
+      <rect class="p5-mezera po-kroku" x="288" y="40" width="46" height="56"  style="--d: 360ms"/>
+      <rect class="p5-sloupec po-kroku" x="0"   y="76"  width="46" height="174" rx="7" style="--d: 0ms"/>
+      <rect class="p5-sloupec po-kroku" x="72"  y="90"  width="46" height="160" rx="7" style="--d: 90ms"/>
+      <rect class="p5-sloupec po-kroku" x="144" y="65"  width="46" height="185" rx="7" style="--d: 180ms"/>
+      <rect class="p5-sloupec po-kroku" x="216" y="113" width="46" height="137" rx="7" style="--d: 270ms"/>
+      <rect class="p5-sloupec po-kroku" x="288" y="96"  width="46" height="154" rx="7" style="--d: 360ms"/>
+      <line class="p5-hranice" x1="-6" y1="40" x2="346" y2="40"/>
+      <text class="p5-hranice-popis" x="358" y="50">75&nbsp;%</text>
+      <line class="p5-osa" x1="-6" y1="250" x2="346" y2="250"/>
+      <text class="p5-den" x="23" y="290">po</text><text class="p5-den" x="95" y="290">út</text><text class="p5-den" x="167" y="290">st</text>
+      <text class="p5-den" x="239" y="290">čt</text><text class="p5-den" x="311" y="290">pá</text>
+    </svg>
   </div>
 
-  <!-- upozornění terapeutovi: lísteček se vytiskne a napíchne na bodec (na druhou větu řeči) -->
-  <div class="p5-bodec bez-vstupu" aria-hidden="true"><i class="p5-tyc"></i><i class="p5-podstava"></i></div>
-  <div class="p5-listek pozde bez-vstupu" data-cas="6000">
-    <p class="p5-listek-text"><span class="p5-problem">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</span> → nutriční terapeut</p>
-    <p class="p5-listek-zdroj">protokol EFFORT</p>
-  </div>
-
-  <!-- tablet s aplikací: cíl a ryska modrošedě (nemocnice, plán), snězeno bylinkově, co chybí rajčatově -->
-  <div class="p5-tablet bez-vstupu" aria-label="Obrazovka aplikace, ukázková data">
-    <div class="p5-displej">
-      <div class="p5-hlava">
-        <span class="p5-pacient">Dnes</span>
-        <span class="p5-ukazka">Ukázková data</span>
-      </div>
-
-      <div class="p5-kruhy">
-        <figure class="p5-kruh" style="--p: 58">
-          <svg viewBox="0 0 240 240" aria-hidden="true">
-            <circle class="p5-draha" cx="120" cy="120" r="92"/>
-            <circle class="p5-plneni" cx="120" cy="120" r="92" pathLength="100" transform="rotate(-90 120 120)"/>
-            <line class="p5-ryska" x1="120" y1="4" x2="120" y2="44" transform="rotate(270 120 120)"/>
-          </svg>
-          <figcaption><b>Energie</b><span>cíl 1&nbsp;900&nbsp;kcal</span></figcaption>
-        </figure>
-        <figure class="p5-kruh" style="--p: 46">
-          <svg viewBox="0 0 240 240" aria-hidden="true">
-            <circle class="p5-draha" cx="120" cy="120" r="92"/>
-            <circle class="p5-plneni" cx="120" cy="120" r="92" pathLength="100" transform="rotate(-90 120 120)"/>
-            <line class="p5-ryska" x1="120" y1="4" x2="120" y2="44" transform="rotate(270 120 120)"/>
-          </svg>
-          <figcaption><b>Bílkoviny</b><span>cíl 70&nbsp;g</span></figcaption>
-        </figure>
-      </div>
-
-      <div class="p5-dny">
-        <p class="p5-dny-popis">5&nbsp;dní pod 75&nbsp;%</p>
-        <svg viewBox="0 0 660 150" aria-hidden="true">
-          <defs>
-            <pattern id="p5-chybi" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="10" class="p5-sraf"/>
-            </pattern>
-          </defs>
-          <rect class="p5-mezera" x="24"  y="34" width="44" height="22"/>
-          <rect class="p5-mezera" x="142" y="34" width="44" height="31"/>
-          <rect class="p5-mezera" x="260" y="34" width="44" height="25"/>
-          <rect class="p5-mezera" x="378" y="34" width="44" height="40"/>
-          <rect class="p5-mezera" x="496" y="34" width="44" height="34"/>
-          <rect class="p5-sloupec" x="24"  y="56" width="44" height="84" rx="6" style="--d: 0ms"/>
-          <rect class="p5-sloupec" x="142" y="65" width="44" height="75" rx="6" style="--d: 90ms"/>
-          <rect class="p5-sloupec" x="260" y="59" width="44" height="81" rx="6" style="--d: 180ms"/>
-          <rect class="p5-sloupec" x="378" y="74" width="44" height="66" rx="6" style="--d: 270ms"/>
-          <rect class="p5-sloupec" x="496" y="68" width="44" height="72" rx="6" style="--d: 360ms"/>
-          <line class="p5-hranice" x1="0" y1="34" x2="566" y2="34"/>
-          <text class="p5-hranice-popis" x="580" y="43">75&nbsp;%</text>
-          <line class="p5-osa" x1="0" y1="140" x2="566" y2="140"/>
-        </svg>
-      </div>
+  <!-- 5.3 upozornění terapeutovi: kuchyňský lísteček se vytiskne a napíchne na bodec -->
+  <div class="p5-alarm bez-posunu" data-krok="3">
+    <i class="p5-tyc" aria-hidden="true"></i><i class="p5-podstava" aria-hidden="true"></i>
+    <div class="p5-listek po-kroku">
+      <p class="p5-l1">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</p>
+      <p class="p5-l2">→ nutriční terapeut</p>
+      <p class="p5-l3">protokol EFFORT</p>
     </div>
   </div>
 
-  <p class="sz-zdroj">Cíl podle ESPEN (Gomes et al., Clin Nutr 2018) · 75&nbsp;% za 5&nbsp;dní: protokol EFFORT (Schuetz et al., Lancet 2019) · obrazovka: ukázková data</p>
+  <p class="sz-zdroj p5-zdroj">Cíl podle ESPEN (Gomes et al., Clin Nutr 2018) · 75&nbsp;% za 5&nbsp;dní: protokol EFFORT (Schuetz et al., Lancet 2019)</p>
+  <p class="sz-zdroj p5-stitek">UKÁZKOVÁ DATA</p>
 
-  <script type="application/json" class="poznamky-data">["1:15–1:30 · Honza", "Zaprvé víme, kolik energie a bílkovin pacient potřebuje a kolik opravdu dostal. Když pět dní po sobě nedosáhne tří čtvrtin, nutriční terapeut to ví hned.", "[lísteček pro terapeuta se vytiskne sám asi po 6 s, na „Když pět dní po sobě…“]", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019)."]</script>
+  <script type="application/json" class="poznamky-data">["1:15–1:30 · Honza", "Zaprvé víme, kolik energie a bílkovin pacient potřebuje", "[mezerník] a kolik opravdu dostal.", "[mezerník] Když pět dní po sobě nedosáhne tří čtvrtin,", "[mezerník] nutriční terapeut to ví hned.", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019). Talíře a sloupce jsou ukázková data."]</script>
 </section>

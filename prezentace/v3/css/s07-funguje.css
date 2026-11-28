@@ -1,53 +1,57 @@
-/* Slajd 7 · Funguje to (Honza). Styl Dosyty: barvy jen z 00-tema.css (nové názvy), písmo a dílky z 00-sazba.css.
-   Od oka = tužka (dnešní stav), jen fotka = modrošedá podnosu (data), s váhou = bylinka (Dosyta, změřeno).
-   Čísla na displejích kuchyňské váhy (.lcd z 00-tema.css), délka pruhu = chyba. */
-
-/* skutečné měření vlevo: fotka v přírodních barvách, jemný stín */
-#s-funguje .p7-mereni, #s-funguje .p7-telefon {
-  position: absolute; margin: 0; overflow: hidden; background: var(--bila); box-shadow: var(--stin-j);
-  opacity: 0; transform: translateX(30px); transition: opacity 800ms var(--ven), transform 800ms var(--ven);
+/* 07 · Funguje to (Honza). Barvy z css/00-tema.css: od oka = tužka (dnešní stav), jen fotka = modrošedá podnosu, s váhou = bylinka.
+   Displej jako modře podsvícená váha ESW z kuchyně FNUSA, stejně jako displej ~600 na slajdu 9 (stejné hodnoty panelu a displeje). */
+#s-funguje {
+  padding: 0;
+  --panel-vahy: #1d2228; --displej-vahy: #a6d8f2; --displej-cislice: #11293f;
+  --p7-pruh-max: 470px;
 }
-#s-funguje .p7-mereni { left: var(--sz-x); top: 230px; width: 540px; height: 720px; border-radius: 26px; border: 1px solid var(--linka-j); }
-#s-funguje .p7-foto, #s-funguje .p7-video, #s-funguje .p7-zaznam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-#s-funguje .p7-cip {
-  position: absolute; left: 18px; bottom: 18px; z-index: 2; padding: 7px 14px 8px; border-radius: 10px;
-  font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--inkoust); white-space: nowrap;
-  background: color-mix(in srgb, var(--bila) 90%, transparent);
-}
-/* záznam aplikace: telefon přes pravý dolní roh fotky (jen když je záznam) */
-#s-funguje .p7-telefon { left: 560px; top: 464px; width: 230px; height: 486px; border-radius: 36px; border: 8px solid var(--inkoust); transition-delay: 250ms; }
-#s-funguje.p7-hotovo .p7-mereni, #s-funguje.p7-hotovo .p7-telefon { opacity: 1; transform: none; }
+#s-funguje .p7-nadpis { font-size: 124px; line-height: 1.02; letter-spacing: -0.04em; }
 
-/* srovnání vpravo */
-#s-funguje .p7-srovnani { position: absolute; left: 800px; top: 244px; width: 980px; }
-#s-funguje .p7-nad { font-size: 32px; font-weight: 600; color: var(--inkoust-2); margin-bottom: 18px; }
-#s-funguje .p7-radek { display: grid; grid-template-columns: 190px 300px auto; column-gap: 28px; align-items: center; height: 196px; }
-#s-funguje .p7-co { font-family: var(--pismo-nadpis); font-size: 40px; font-weight: 700; line-height: 1.1; }
-#s-funguje .p7-pruh { display: block; height: 24px; border-radius: 12px; background: var(--linka-j); overflow: hidden; }
-#s-funguje .p7-pruh i {
-  display: block; height: 100%; border-radius: 12px; width: calc(max(var(--w, 0), 0.03) * 100%);
-  transform-origin: 0 50%; transform: scaleX(0); transition: transform 1000ms var(--kresli) 200ms;
-}
-#s-funguje .p7-radek.je .p7-pruh i { transform: none; }
-#s-funguje .p7-lcd { justify-self: start; padding: 14px 24px 16px; }
-#s-funguje .p7-lcd .lcd-cislo { font-size: 96px; min-width: 2ch; text-align: right; }
-#s-funguje .p7-lcd .lcd-jednotka { font-size: 36px; }
+/* skutečné měření vlevo */
+#s-funguje .p7-mereni { position: absolute; left: var(--sz-x); top: 262px; width: 540px; height: 720px; margin: 0;
+  border-radius: 26px; overflow: hidden; background: var(--bila); box-shadow: var(--stin-j); }
+#s-funguje .p7-foto, #s-funguje .p7-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+#s-funguje .p7-cip { position: absolute; left: 18px; bottom: 18px; padding: 9px 16px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--bila) 94%, transparent); font-size: 22px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--inkoust); white-space: nowrap; }
 
+/* tři řádky vpravo: popisek, pod ním pruh, vpravo displej */
+#s-funguje .p7-nad { position: absolute; left: 800px; top: 270px; margin: 0; font: 600 34px/1.2 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--inkoust-2); }
+#s-funguje .p7-radek { position: absolute; left: 800px; width: 970px; height: 196px;
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-content: center; column-gap: 40px; row-gap: 18px; }
+#s-funguje .p7-oko { top: 336px; }
+#s-funguje .p7-fotka { top: 556px; }
+#s-funguje .p7-vaha { top: 776px; }
+#s-funguje .p7-co { grid-column: 1; grid-row: 1; margin: 0; font: 700 60px/1 var(--pismo-nadpis); letter-spacing: -0.03em; white-space: nowrap; }
 #s-funguje .p7-oko .p7-co { color: var(--tuzka); }
-#s-funguje .p7-oko .p7-pruh i { background: var(--tuzka); }
 #s-funguje .p7-fotka .p7-co { color: var(--podnos); }
-#s-funguje .p7-fotka .p7-pruh i { background: var(--podnos); }
 #s-funguje .p7-vaha .p7-co { color: var(--bylinka); }
-#s-funguje .p7-vaha .p7-pruh i { background: var(--bylinka); }
 
-/* chybějící číslo (null): čárkovaná dráha a ztlumené X na displeji */
-#s-funguje .p7-chybi .p7-pruh { background: none; border: 3px dashed var(--linka-j2); }
-#s-funguje .p7-chybi .p7-pruh i { display: none; }
-#s-funguje .p7-chybi .lcd-cislo { color: var(--lcd-tlumene); }
+/* pruh: délka = chyba poměrem k největší, naroste po stisku spolu s displejem */
+#s-funguje .p7-pruh { grid-column: 1; grid-row: 2; display: block; height: 30px; border-radius: 15px;
+  width: max(30px, calc(var(--w, 0) * var(--p7-pruh-max))); transform-origin: 0 50%; transform: scaleX(0); transition: transform 1100ms var(--ven); }
+#s-funguje .p7-radek.je .p7-pruh { transform: none; }
+#s-funguje .p7-oko .p7-pruh { background: var(--tuzka); }
+#s-funguje .p7-fotka .p7-pruh { background: var(--podnos); }
+#s-funguje .p7-vaha .p7-pruh { background: var(--bylinka); }
+#s-funguje .p7-chybi .p7-pruh { width: var(--p7-pruh-max); background: none; border: 3px dashed var(--linka-j2); box-sizing: border-box; }
 
-/* prvky, které přijdou s řečí (čas v data-cas, js/s07-funguje.js) */
-#s-funguje .p7-radek.pozde { opacity: 0; transform: translateY(14px); transition: opacity 800ms var(--ven), transform 800ms var(--ven); }
-#s-funguje .p7-radek.pozde.je { opacity: 1; transform: none; }
+/* displej váhy ESW: černý panel, modrý displej, tmavé číslice, nesvítící segmenty, ▼ STABILNÍ */
+#s-funguje .p7-lcd { grid-column: 2; grid-row: 1 / span 2; align-self: center; position: relative; min-width: 300px; justify-content: flex-end;
+  margin: 12px; padding: 12px 28px 34px 24px; border-radius: 10px; gap: 10px;
+  background: var(--displej-vahy); color: var(--displej-cislice);
+  box-shadow: inset 0 0 0 2px #84bcdc, 0 0 0 12px var(--panel-vahy), var(--stin-j); }
+#s-funguje .p7-lcd .lcd-cislo { position: relative; font-size: 112px; font-weight: 600; letter-spacing: -0.03em; }
+#s-funguje .p7-lcd .lcd-cislo::before { content: attr(data-duch); position: absolute; right: 0; opacity: 0.07; }
+#s-funguje .p7-lcd .lcd-jednotka { font-size: 40px; }
+#s-funguje .p7-lcd .lcd-stav { position: absolute; left: 24px; bottom: 10px; font-size: 17px; letter-spacing: 0.1em; color: var(--displej-cislice); opacity: 0.18; }
+#s-funguje .p7-lcd .lcd-stav::before { content: "▼ "; }
+#s-funguje .p7-lcd.stabilni .lcd-stav { opacity: 1; }
+#s-funguje .p7-chybi .lcd-cislo { opacity: 0.35; }
 
+#s-funguje .p7-zdroj { right: var(--sz-x); }
+
+/* cesta zpět o krok, tisk: bez přechodů */
 #s-funguje.p7-ihned * { transition: none !important; }
+@media print { #s-funguje * { transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { #s-funguje * { transition: none !important; } }

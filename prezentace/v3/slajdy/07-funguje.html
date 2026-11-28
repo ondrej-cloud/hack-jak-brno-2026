@@ -1,38 +1,35 @@
-<section class="slajd" id="s-funguje" data-nazev="Funguje to" data-kroky="0">
-  <h1 class="sz-nadpis">Funguje to</h1>
+<!-- 07 · Funguje to (Honza). Vše na stisk (data-kroky="3"), nic podle času:
+     7.0 nadpis a skutečná fotka z vážení ve FNUSA · 7.1 od oka · 7.2 jen fotka · 7.3 s váhou.
+     U každého řádku naroste pruh (délka = chyba) a displej jako modře podsvícená váha ESW číslo „dováží“ a naskočí STABILNÍ.
+     Čísla se doplňují jen v js/s07-funguje.js (SADY), v poznámkách se X nahradí samo. -->
+<section class="slajd" id="s-funguje" data-nazev="Funguje to" data-kroky="3">
+  <h1 class="sz-nadpis p7-nadpis">Funguje to</h1>
 
-  <!-- skutečné měření (video, zatím fotka) vlevo; záznam aplikace jako telefon přes roh fotky; zdroje v js/s07-funguje.js (MEDIA) -->
-  <figure class="p7-mereni bez-vstupu">
+  <!-- skutečné měření: fotka (nebo video, viz MEDIA v js) -->
+  <figure class="p7-mereni">
     <img class="p7-foto" src="media/s07-vazeni.jpg" alt="Porce frikasé se špeclemi na kuchyňské váze v kuchyni FNUSA">
     <video class="p7-video" muted playsinline preload="auto" hidden></video>
     <figcaption class="p7-cip"><span class="p7-cip-text">Foto · vážení porce · FNUSA</span></figcaption>
   </figure>
-  <figure class="p7-telefon bez-vstupu" hidden>
-    <video class="p7-zaznam" muted playsinline preload="auto"></video>
-    <figcaption class="p7-cip">Záznam obrazovky</figcaption>
-  </figure>
 
-  <!-- tři chyby proti váze: délka pruhu = chyba, číslo na displeji váhy se „dováží“ a naskočí STABILNÍ; přijdou s řečí (data-cas) -->
-  <div class="p7-srovnani bez-vstupu">
-    <p class="p7-nad">Chyba proti váze</p>
-    <div class="p7-radek p7-oko pozde" data-cas="3800" data-klic="od_oka_g">
-      <p class="p7-co">od oka</p>
-      <span class="p7-pruh"><i></i></span>
-      <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
-    </div>
-    <div class="p7-radek p7-fotka pozde" data-cas="5800" data-klic="jen_fotka_g">
-      <p class="p7-co">jen fotka</p>
-      <span class="p7-pruh"><i></i></span>
-      <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
-    </div>
-    <div class="p7-radek p7-vaha pozde" data-cas="7400" data-klic="s_vahou_g">
-      <p class="p7-co">s&nbsp;váhou</p>
-      <span class="p7-pruh"><i></i></span>
-      <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
-    </div>
+  <p class="p7-nad">Chyba proti váze</p>
+  <div class="p7-radek p7-oko bez-posunu" data-krok="1" data-klic="od_oka_g">
+    <p class="p7-co">od oka</p>
+    <span class="p7-pruh po-kroku"></span>
+    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+  </div>
+  <div class="p7-radek p7-fotka bez-posunu" data-krok="2" data-klic="jen_fotka_g">
+    <p class="p7-co">jen fotka</p>
+    <span class="p7-pruh po-kroku"></span>
+    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+  </div>
+  <div class="p7-radek p7-vaha bez-posunu" data-krok="3" data-klic="s_vahou_g">
+    <p class="p7-co">s&nbsp;váhou</p>
+    <span class="p7-pruh po-kroku"></span>
+    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
   </div>
 
   <p class="sz-zdroj p7-zdroj">Měření proti kuchyňské váze, 28.&nbsp;11.&nbsp;2026</p>
 
-  <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Včera jsme to s kuchyní FNUSA změřili proti váze. Odhad od oka se spletl o X gramů, samotná fotka o X, my s váhou o X.", "[řádky přijdou samy: od oka asi po 3,8 s, jen fotka po 5,8 s, s váhou po 7,4 s; displeje se dováží]", "Zdroje: dnešní měření (čísla doplňuje Honza v js/s07-funguje.js, SADY.mereni). Záloha: test přes Claude API, 12 nádob, jen fotka 61 g na nádobu (podklady/test-api/)."]</script>
+  <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Včera jsme to s kuchyní FNUSA změřili proti váze.", "[mezerník] Odhad od oka se spletl o X gramů,", "[mezerník] samotná fotka o X,", "[mezerník] my s váhou o X.", "Zdroje: dnešní měření (čísla doplňuje Honza v js/s07-funguje.js, SADY.mereni). Záloha: test přes Claude API, 12 nádob, jen fotka 61 g na nádobu (podklady/test-api/)."]</script>
 </section>
