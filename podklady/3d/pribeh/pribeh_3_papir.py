@@ -2,12 +2,16 @@
 """
 Dosyta · příběh, klip 3 (slajd 2): pribeh-3-papir.mp4 = „Dnešní stav“.
 
-Chodba oddělení (Ondrův svět ze svet.py, jen se importuje). Sestra v bílém stojí u nerezového stolku, vedle sebe má
-podnos po obědě (pečeně celá, brambory napůl, jako v klipu 2). Tužkou nakreslí do papírové karty na deskách kruh talíře
-a vyšrafuje půlku (kruh a šrafy z karta-kresba.svg, bez „½“ a bez textu). Kresba roste tahem, špička tužky ji opravdu
-vede (IK pravé ruky jde po čáře). Kartu pak vytáhne z desek a položí na hromádku dalších karet na stolku.
+Chodba oddělení u vozíku (Ondrův svět ze svet.py, jen se importuje; víka na podnosech ve vozíku jsou schovaná).
+Sestra v bílém stojí u bílé skříňky (svet.skrinka) u stěny chodby, vedle sebe na ní má podnos po obědě
+(pečeně celá, brambory napůl, jako v klipu 2). Tužkou nakreslí do papírové karty na deskách kruh talíře
+a vyšrafuje půlku (kruh a šrafy z karta-kresba.svg, bez „½“ a bez textu). Kresba roste tahem, hrot tužky ji opravdu
+vede (IK pravé ruky jde po čáře). Tužka je v pěsti (násada vchází do palčáku, ven kouká přední kus s hrotem).
+Kartu pak vysune zpod klipu, zvedne od desek a roh karty drží v palčáku (ruka se s kartou natáčí, úchop je pevný),
+položí ji na štos dnešních karet na skříňce, ruku zvedne a odvede k pravému boku. Desky levá ruka spustí k tělu,
+až je karta od nich daleko. Kamera zleva od sestry (hlava a rameno mimo záběr) sjede za kartou na štos a na konci stojí.
 Světlo je o kus studenější a „unavené“ (méně slunce, chladnější bílá), pořád ale světlé a porcelánové.
-Levá třetina obrazu (x < 640) zůstává klidná: podlaha a stolek v neostrosti.
+Levá třetina obrazu (x < 640) zůstává klidná.
 
 Spuštění (VŽDY přes frontu GPU, z kořene hack-jak-brno-2026):
   node nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
@@ -16,11 +20,12 @@ Spuštění (VŽDY přes frontu GPU, z kořene hack-jak-brno-2026):
   … -- --animatik        celý klip 960 x 540 s málo vzorky -> vyroba/3d/pribeh/klip3/animatik.mp4
   … -- --final           1920 x 1080 -> prezentace/v3/media/pribeh-3-papir.mp4 + .jpg a podklady/3d/pribeh/nahled-3.jpg
   … -- --jen-snimky 1,90,150,210 [--procenta 50] [--vzorky 16]   vybrané snímky do vyroba/3d/pribeh/klip3/snimky
-Další volby: --vzorky N, --procenta P, --vystup ADRESAR, --engine CYCLES.
+Další volby: --vzorky N, --procenta P, --vystup ADRESAR, --engine CYCLES, --blend.
 
-Děj (30 fps, 210 snímků = 7,0 s) je funkce času, časy jsou v konstantách F_* níž.
+Děj (30 fps) je funkce času; délka se spočítá z délky šraf (konstanty F_* a RYCHLOST_SRAF níž), vychází ~7,5 s.
 """
 import bpy
+import bmesh
 import math
 import os
 import sys
@@ -29,6 +34,7 @@ import random
 import shutil
 import subprocess
 from mathutils import Vector, Matrix, Quaternion
+from mathutils.bvhtree import BVHTree
 
 TU = os.path.dirname(os.path.abspath(__file__))
 if TU not in sys.path:
@@ -40,31 +46,41 @@ svet = ps.svet
 NAZEV = 'pribeh-3-papir'
 PRACE = os.path.join(ps.PRACE, 'klip3')
 MEDIA = ps.MEDIA
-DELKA = 210                      # 7,0 s při 30 fps
+DELKA = 228                      # přepočítá se v animuj() z délky šraf (konec kamery + 0,8 s stání)
 
 # ---------------------------------------------------------------- rozestavění (pracovní rámec = kořen sestry)
 # Pracovní rámec: sestra stojí v počátku a dívá se do -y, její pravá ruka je v -x (konvence figuriny.blend).
 # Do chodby (svet.MISTA['Chodba_vozik'] = (40, 0, 0)) ho posadí matice W(): sestra stojí čelem k pravé stěně chodby
-# kousek za vozíkem, před sebou má bílou skříňku (svet.skrinka), na ní podnos po obědě a hromádku karet.
+# kousek za vozíkem, před sebou má bílou skříňku (svet.skrinka), na ní podnos po obědě a štos karet.
 CHODBA = Vector(svet.MISTA['Chodba_vozik'][1])
 SESTRA_CHODBA = (0.45, 2.30, 90.0)        # x, y v chodbě, natočení (90 = dívá se do +x, ke stěně se skříňkou)
 SKRINKA = dict(loc=(-0.05, -0.495), rotz=180.0, sirka=1.4, vyska=0.92)   # dvířka k sestře, záda u stěny
 PODNOS = dict(loc=(-0.43, -0.50, 0.92), rotz=-90.0)        # podnos po obědě vpravo, talíř dál od sestry
-HROMADKA = dict(loc=(-0.10, -0.50, 0.92), rotz=183.0, pocet=11)   # za deskami (při psaní schovaná), čelem k sestře
+HROMADKA = dict(loc=(-0.10, -0.50, 0.92), rotz=183.0, pocet=26)   # štos dnešních karet, čelem k sestře
 KARTA_W, KARTA_H, KARTA_T = 0.205, 0.27, 0.0006            # papírová karta (stejně velká jako papír v deskách)
 KARTA_V_DESKACH = Vector((0.0, -0.004, 0.0035 + KARTA_T / 2))  # střed karty v místních souřadnicích objektu DESKY
-SPICKA_PERA = Vector((0.0, -0.065, 0.0))                   # špička pera v místních souřadnicích objektu PERO
-DOTYK = 0.0024                                             # střed čela tužky nad papírem (okraj se právě dotkne)
+SPICKA_PERA = Vector((0.0, -0.0668, 0.0))                  # hrot tužky (TUZKA_MODEL) v místních souřadnicích objektu PERO
+DOTYK = 0.0004                                             # hrot tužky nad papírem (sedí na čáře, ta je 0,5–0,7 mm vysoká)
+
+# tužka v pěsti: posun a naklopení objektu PERO vůči palčáku (počítá se v uchop_pera(), drží přes kost PERO celý klip)
+PERO_KOLMO = 0.021        # m: osa tužky ke středu palčáku (násada vchází do palčáku mezi „palec“ a dlaň)
+PERO_DOPREDU = 0.024      # m: tužka víc dopředu po své ose (z pěsti kouká přední kus s hrotem)
+PERO_NAKLON = 10.0        # °: strměji k papíru
 
 # ---------------------------------------------------------------- časy (snímky)
 F_PRILOZ = 1        # tužka se snáší na začátek kruhu
 F_KRUH0 = 12        # kreslí kruh
 F_KRUH1 = 50
 F_SRAFY0 = 58       # šrafy přes půlku (konec se spočítá z délek tahů)
-RYCHLOST_SRAF = 0.0185   # m za snímek (~0,55 m/s, rychlé šrafování)
-SKOK_SRAF = 2       # snímky na přeskok mezi šrafami
-F_KARTA_TRVANI = 40  # zvednutí karty z desek a cesta na hromádku
-F_KONEC_KAMERY = 186
+RYCHLOST_SRAF = 0.0155   # m za snímek (~0,47 m/s)
+SKOK_SRAF = 3       # snímky na přeskok mezi šrafami
+F_PRESUN = 12       # snímky: tužka z konce šraf k rohu karty (úchop)
+F_KARTA_TRVANI = 46  # vysunutí zpod klipu, zvednutí a cesta na štos
+VYSUN = 0.058       # m: karta se nejdřív vysune zpod klipu skoro naplocho
+ZDVIH = 0.09        # m: pak se zvedne od desek
+BOK = 0.20          # m: řídicí bod dráhy bokem podél desek (karta vyjede z jejich obrysu, než klesne)
+F_STANI = 24        # na konci kamera stojí 0,8 s
+F_KONEC_KAMERY = 200  # přepočítá se: F_K1 + 16
 
 # ---------------------------------------------------------------- kresba podle karta-kresba.svg (viewBox 400 x 500)
 SVG_S = KARTA_W / 400.0          # m na jednotku SVG
@@ -190,6 +206,49 @@ def material_tuzka():
     return m
 
 
+def tuzka_model(pero, kol, M):
+    """Šestihranná tužka v barvě --tuzka (#8a8278) se seřezaným dřevem a grafitovým hrotem místo modrého pera
+    z knihovny. Dítě objektu PERO (stejné místní souřadnice: osa y, hrot v -y), PERO samo se schová."""
+    M['tuzka_telo'] = svet.material('tuzka_telo', '#8a8278', 0.6, lesk=0.3)
+    M['tuzka_drevo'] = svet.material('tuzka_drevo', '#e4d6bd', 0.75, lesk=0.25)
+    M['tuzka_tuha'] = svet.material('tuzka_tuha', '#5e5850', 0.5, lesk=0.4)
+    r = 0.0037
+    kruhy = [(0.066, r, 0), (-0.046, r, 0), (-0.0615, 0.00115, 1), (-0.0666, 0.00022, 2)]
+    bm = bmesh.new()
+    prst = []
+    for y, rr, _ in kruhy:
+        prst.append([bm.verts.new((rr * math.cos(math.pi / 3 * k + math.pi / 6), y, rr * math.sin(math.pi / 3 * k + math.pi / 6)))
+                     for k in range(6)])
+    spicka = bm.verts.new((0.0, SPICKA_PERA.y, 0.0))
+    for i in range(len(prst) - 1):
+        a, b = prst[i], prst[i + 1]
+        mat = kruhy[i + 1][2]
+        for k in range(6):
+            f = bm.faces.new((a[k], a[(k + 1) % 6], b[(k + 1) % 6], b[k]))
+            f.material_index = mat
+    for k in range(6):
+        f = bm.faces.new((prst[-1][k], prst[-1][(k + 1) % 6], spicka))
+        f.material_index = 2
+    f = bm.faces.new(list(reversed(prst[0])))
+    f.material_index = 0
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('tuzka_sestry')
+    bm.to_mesh(me)
+    bm.free()
+    for k in ('tuzka_telo', 'tuzka_drevo', 'tuzka_tuha'):
+        me.materials.append(M[k])
+    ob = bpy.data.objects.new('tuzka_sestry', me)
+    kol.objects.link(ob)
+    ob.parent = pero
+    ob.matrix_parent_inverse = Matrix.Identity(4)
+    pero.hide_render = True
+    try:
+        pero.hide_set(True)
+    except Exception:
+        pass
+    return ob
+
+
 def krivka_tahu(nazev, tah, karta, mat, kol, r, zplosteni=0.3):
     """Tah jako tenká zploštělá trubička nad povrchem karty (dítě karty). Růst: data.bevel_factor_end 0 -> 1."""
     cu = bpy.data.curves.new(nazev, 'CURVE')
@@ -274,25 +333,27 @@ def look_at(loc, cil, nahoru):
 
 
 def unavene_svetlo():
-    """Dnešní stav: chladnější bílá a méně slunce než v Dosytě (pořád den a světlý porcelánový styl)."""
+    """Dnešní stav: chladnější bílá a méně slunce než v Dosytě (pořád den a světlý porcelánový styl).
+    Unavenost dělá teplota světla, ne šeď: expozice skoro jako u Ondry, chladné okno a stropní světla."""
     for ob in bpy.data.objects:
         if ob.type != 'LIGHT':
             continue
         if ob.name.startswith('chodba_slunce'):
-            ob.data.energy = 0.55
-            ob.data.color = (0.90, 0.95, 1.0)
+            ob.data.energy = 0.45
+            ob.data.color = (0.82, 0.91, 1.0)
         elif ob.name.startswith('chodba_okno'):
             ob.data.energy = 320
-            ob.data.color = (0.88, 0.93, 1.0)
+            ob.data.color = (0.76, 0.87, 1.0)
         elif ob.name.startswith('chodba_svetlo'):
-            ob.data.color = (0.92, 0.96, 1.0)
+            ob.data.color = (0.80, 0.89, 1.0)
     w = bpy.context.scene.world
     for n in w.node_tree.nodes:
         if n.type == 'BACKGROUND':
             if abs(n.inputs['Strength'].default_value - 0.25) < 1e-3:
-                n.inputs['Color'].default_value = svet.lin('#e1e9f1')     # okolní světlo o kus studenější
+                n.inputs['Color'].default_value = svet.lin('#c9d8ea')     # okolní světlo studenější
             else:
-                n.inputs['Color'].default_value = svet.lin('#eef3f7')
+                n.inputs['Color'].default_value = svet.lin('#eaf1f8')
+    bpy.context.scene.view_settings.exposure = -0.05
 
 
 def uklid_vozik(koren):
@@ -330,28 +391,29 @@ def postav(a):
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, DELKA
 
-    # bílá skříňka (Ondrova svet.skrinka) u stěny chodby před sestrou, na ní podnos po obědě a hromádka karet
+    # bílá skříňka (Ondrova svet.skrinka) u stěny chodby před sestrou, na ní podnos po obědě a štos karet
     svet.skrinka(kol, None, wv(SKRINKA['loc']), wrot(SKRINKA['rotz']), M, sirka=SKRINKA['sirka'])
     po = ps.obed(kol, None, M, 'po_obede', loc=wv(PODNOS['loc']), rotz=wrot(PODNOS['rotz']), seed=3, nazev='podnos_po_obede')
     M['karta'] = svet.material('karta3', '#fcfbf7', 0.82, lesk=0.25)
     tuzka = material_tuzka()
-    # hromádka karet z dnešního dne: kruhy a šrafy od oka, různě plné talíře, bez textu
+    # štos karet z dnešního dne: rozházené karty, na vrchních kruhy a šrafy od oka (různě plné talíře), bez textu
     rnd = random.Random(11)
     hl = HROMADKA
     zakl = wv((hl['loc'][0], hl['loc'][1], 0.0))
     karty = []
     vrch = hl['loc'][2]
-    podily = [0.5, 1.0, 0.25, 0.75, 0.5, 0.0, 1.0, 0.5, 0.25, 0.75, 0.5]
+    podily = [0.75, 0.25, 1.0, 0.5, 0.0, 0.75, 1.0, 0.25]      # posledních 8 karet (kresba vykukuje zpod vrchní)
     for i in range(hl['pocet']):
         z = hl['loc'][2] + KARTA_T / 2 + i * (KARTA_T + 0.00012)
-        dx, dy = rnd.uniform(-0.007, 0.007), rnd.uniform(-0.008, 0.008)
-        rz = wrot(hl['rotz'] + rnd.uniform(-5, 5))
+        dx, dy = rnd.uniform(-0.022, 0.022), rnd.uniform(-0.024, 0.024)
+        rz = wrot(hl['rotz'] + rnd.uniform(-11, 11))
         ob = svet.kvadr('hromadka_karta_%02d' % i, (KARTA_W, KARTA_H, KARTA_T), zakl + Vector((dx, dy, z)), M['karta'], kol,
                         rot=(rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04), rz))
         karty.append(ob)
         vrch = z + KARTA_T / 2
-        if i >= hl['pocet'] - 3:                 # vidět jsou jen vrchní karty
-            kresba('hromadka_kresba_%02d' % i, ob, kol, tuzka, podily[i], seed=30 + i)
+        j = i - (hl['pocet'] - len(podily))
+        if j >= 0:
+            kresba('hromadka_kresba_%02d' % i, ob, kol, tuzka, podily[j], seed=30 + i)
     # sestra s deskami a tužkou (telefon se nenačítá); papír z knihovny nahradí naše karta s kresbou
     s = ps.sestra(kol, M, loc=(0, 0), rotz=0, desky=True, pero=True)
     rig = s['rig']
@@ -362,6 +424,7 @@ def postav(a):
     if papir is not None:
         papir.hide_render = True
         papir.hide_viewport = True
+    tuzka_model(s['pero'], kol, M)
     karta = svet.kvadr('karta_sestry', (KARTA_W, KARTA_H, KARTA_T), (0, 0, 0), M['karta'], kol)
     karta.rotation_mode = 'QUATERNION'
     tahy = kresba('karta_kresba', karta, kol, tuzka, 0.5, seed=0, rostouci=True)
@@ -395,6 +458,38 @@ def akce_pise(s, f0, f1, a0=22, a1=98):
     st.blend_in = st.blend_out = 0
     st.extrapolation = 'HOLD'
     return st
+
+
+def stred_palcaku(rig):
+    rb = rig.pose.bones['RUKA.R']
+    return rig.matrix_world @ ((rb.head + rb.tail) / 2)
+
+
+def uchop_pera(sv, f=60):
+    """Tužka v pěsti: PERO (dítě kosti PERO, ta je dítětem RUKA.R) se posune osou ke středu palčáku, kus dopředu
+    a o PERO_NAKLON strměji k papíru. Posun je v rámci kosti, takže drží po celý klip; IK pak hrot vede po čáře."""
+    sc = bpy.context.scene
+    rig = sv['rig']
+    pero = sv['s']['pero']
+    desky = bpy.data.objects['DESKY']
+    sc.frame_set(f)
+    bpy.context.view_layer.update()
+    Mp = pero.matrix_world.copy()
+    T = Mp @ SPICKA_PERA
+    osa = (Mp.to_3x3() @ Vector((0, -1, 0))).normalized()        # k hrotu
+    n = (desky.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
+    C = stred_palcaku(rig)
+    tc = (C - T).dot(-osa)
+    bod = T - osa * tc
+    dn = (C - bod).normalized()
+    k = osa.cross(-n).normalized()
+    R = Matrix.Translation(bod) @ Matrix.Rotation(math.radians(PERO_NAKLON), 4, k) @ Matrix.Translation(-bod)
+    pero.matrix_world = Matrix.Translation(dn * PERO_KOLMO + osa * PERO_DOPREDU) @ R @ Mp
+    bpy.context.view_layer.update()
+    osa2 = (pero.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
+    print('[klip3] tužka v pěsti: osa %.3f m od středu palčáku -> %.3f, úhel k papíru %.0f° -> %.0f°' % (
+        (C - bod).length, ((C - pero.matrix_world @ SPICKA_PERA).cross(osa2)).length,
+        90 - math.degrees(osa.angle(-n)), 90 - math.degrees(osa2.angle(-n))))
 
 
 def plan_tuzky(tahy):
@@ -433,16 +528,68 @@ def spicka_lokalne(plan, f):
     return None
 
 
+SEVRENI = 0.011     # m: o kolik se palčák při sevření zanoří pod nejnižší bod do roviny karty (roh je pak uvnitř)
+
+
+def roh_uchopu(sv, Mk, hrot):
+    """Úchop rohu karty palčákem. V pozici psaní (hrot na kartě v bodě hrot = (u, v)) změří spodek palčáku nad
+    rovinou karty (výška h_min) a jeho průřez ve výšce h_c = h_min + SEVRENI (mřížka bodů, test uvnitř/vně sítě).
+    Vrátí (u, v, h_c): kam dát hrot (při sevření o h_c níž), aby těžiště průřezu, tedy střed sevření, padlo na
+    pravý dolní roh karty. Roh je pak 1,5–2 cm uvnitř palčáku a pod ním vyčuhuje spodek palčáku (sevření)."""
+    telo = bpy.data.objects['SESTRA_TELO']
+    dg = bpy.context.evaluated_depsgraph_get()
+    bvh = BVHTree.FromObject(telo, dg)
+    Mi = telo.matrix_world.inverted()
+    Mki = Mk.inverted()
+    ev = telo.evaluated_get(dg)
+    me = ev.to_mesh()
+    gi = telo.vertex_groups['RUKA.R'].index
+    h = []
+    if len(me.vertices) == len(telo.data.vertices):
+        for v in telo.data.vertices:
+            if any(g.group == gi and g.weight > 0.5 for g in v.groups):
+                h.append((Mki @ (telo.matrix_world @ me.vertices[v.index].co)).z)
+    ev.to_mesh_clear()
+    h_min = min(h) if h else 0.012
+    h_c = h_min + SEVRENI
+    body = []
+    for z in (h_c, h_c - 0.003):
+        for iu in range(-45, 46):
+            for iv in range(-45, 46):
+                u, v = hrot[0] + iu * 0.0025, hrot[1] + iv * 0.0025
+                q = Mi @ (Mk @ Vector((u, v, z)))
+                loc, nor, idx, dist = bvh.find_nearest(q)
+                if loc is not None and (q - loc).dot(nor) < 0 and dist > 0.003:
+                    body.append((u, v))
+    roh = Vector((KARTA_W / 2 - 0.004, -KARTA_H / 2 + 0.004))
+    if len(body) < 12:
+        print('[klip3] POZOR: průřez palčáku nenalezen (%d bodů, h_min %.3f), úchop odhadem' % (len(body), h_min))
+        return (0.074, -0.108, h_c)
+    cu = sum(b[0] for b in body) / len(body)
+    cv = sum(b[1] for b in body) / len(body)
+    du, dv = cu - hrot[0], cv - hrot[1]
+    print('[klip3] palčák nad kartou h_min %.3f, průřez v %.3f: %d bodů, u %.3f..%.3f, v %.3f..%.3f, těžiště od hrotu (%.3f, %.3f)' % (
+        h_min, h_c, len(body), min(b[0] for b in body), max(b[0] for b in body), min(b[1] for b in body), max(b[1] for b in body),
+        du, dv))
+    return (roh.x - du, roh.y - dv, h_c)
+
+
 def animuj(sv):
+    global DELKA, F_KONEC_KAMERY
     sc = bpy.context.scene
     s, rig, karta = sv['s'], sv['rig'], sv['karta']
     plan, f_srafy1 = plan_tuzky(sv['tahy'])
     F_ZVEDNI = f_srafy1 + 1               # tužka se zvedne z papíru
-    F_K0 = f_srafy1 + 9                   # karta se zvedne z desek (tužka s rukou už je na jejím rohu)
-    F_K1 = F_K0 + F_KARTA_TRVANI          # karta dosedne na hromádku
+    F_K0 = f_srafy1 + 1 + F_PRESUN        # karta se začne vysouvat (roh už je v palčáku)
+    F_K1 = F_K0 + F_KARTA_TRVANI          # karta dosedne na štos
     F_PUST = F_K1 + 2
-    print('[klip3] šrafy do %d, karta %d-%d, konec kamery %d, délka %d' % (f_srafy1, F_K0, F_K1, F_KONEC_KAMERY, DELKA))
+    F_KONEC_KAMERY = F_K1 + 16
+    DELKA = F_KONEC_KAMERY + F_STANI
+    sc.frame_end = DELKA
+    print('[klip3] šrafy do %d, karta %d-%d, konec kamery %d, délka %d (%.2f s)' % (
+        f_srafy1, F_K0, F_K1, F_KONEC_KAMERY, DELKA, DELKA / 30.0))
     akce_pise(s, 1, DELKA)
+    uchop_pera(sv)
     # růst tahů: skryté do začátku, pak bevel_factor_end podle stejného profilu, jakým jede tužka
     for ob, t, f0, f1 in plan:
         cu = ob.data
@@ -454,104 +601,158 @@ def animuj(sv):
         for f in range(f0, f1 + 1):
             cu.bevel_factor_end = max(0.002, profil((f - f0) / float(f1 - f0)))
             cu.keyframe_insert('bevel_factor_end', frame=f)
-    # IK pravé ruky: vliv 1 po celý klip (tužka po čáře, pak roh karty, nakonec ruka dolů k boku)
+    # IK pravé ruky: vliv 1 po celý klip (tužka po čáře, pak úchop rohu karty, nakonec ruka nahoru a k boku)
     ik_r, cil_r = s['ik'][1], s['cile'][1]
     ik_r.influence = 1.0
     ik_r.keyframe_insert('influence', frame=1)
-    # IK levé ruky: do zvednutí karty drží desky podle akce, pak je spustí k levému boku (ať nezacloní hromádku)
+    # natočení ruky při nesení karty: IK_RUKA.R (podle ní se točí RUKA.R) kopíruje rotaci prázdného objektu,
+    # který se točí stejně jako karta -> karta drží v palčáku pevně, hrot tužky na ní neklouže ani ji nepropíchne
+    rot_e = bpy.data.objects.new('sestra_rot_ruka.R', None)
+    sv['kol'].objects.link(rot_e)
+    rot_e.rotation_mode = 'QUATERNION'
+    pb_ik = rig.pose.bones['IK_RUKA.R']
+    c_rot = pb_ik.constraints.new('COPY_ROTATION')
+    c_rot.name = 'nese_kartu'
+    c_rot.target = rot_e
+    c_rot.influence = 0.0
+    c_rot.keyframe_insert('influence', frame=1)
+    # IK levé ruky: drží desky v poloze z akce s nepatrným pohupováním (živá ruka, ne stojan),
+    # až je karta od desek daleko, spustí je dolů k tělu (za kartou, mimo ni i mimo levou třetinu)
     ik_l, cil_l = s['ik'][0], s['cile'][0]
-    F_DESKY0, F_DESKY1 = F_K0 + 4, F_K0 + 34
-    for f in (1, F_DESKY0, F_DESKY0 + 6):
-        ik_l.influence = svet.faze(f, F_DESKY0, F_DESKY0 + 6)
-        ik_l.keyframe_insert('influence', frame=f)
+    F_DESKY0, F_DESKY1 = F_K0 + 30, F_K0 + 60
     sc.frame_set(F_DESKY0)
-    L0 = rig.matrix_world @ rig.pose.bones['RUKA.L'].head
-    L1 = wv((0.235, -0.03, 0.86))
+    L0 = rig.matrix_world @ rig.pose.bones['RUKA.L'].head     # akce drží levé zápěstí v 22.-98. snímku na místě
+    desky = bpy.data.objects['DESKY']
+    n_desky = (desky.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
+    ik_l.influence = 1.0
+    ik_l.keyframe_insert('influence', frame=1)
+    osy = W().to_3x3()
+    L_mezi = L0 - n_desky * 0.05 + osy @ Vector((0.0, 0.07, -0.05))   # nejdřív za kartu (od ní pryč) a k tělu
+    L1 = wv((0.17, -0.05, 0.84))              # desky dolů k levému boku, pod dolním okrajem záběru
     for f in range(1, DELKA + 1):
+        t = f / 30.0
+        hup = osy @ Vector((0.0022 * math.sin(t * 2.1 + 0.4), 0.0015 * math.sin(t * 1.3 + 1.1), 0.0025 * math.sin(t * 1.7)))
         w = svet.faze(f, F_DESKY0, F_DESKY1)
-        cil_l.location = L0.lerp(L1, w) + Vector((0, 0, 0.03 * math.sin(math.pi * w)))
+        uu = 1 - w
+        cesta = uu * uu * L0 + 2 * uu * w * L_mezi + w * w * L1      # kvadratická Bézierova křivka
+        cil_l.location = cesta + hup * uu
         cil_l.keyframe_insert('location', frame=f)
     R1 = wv((-0.235, -0.03, 0.88))           # pravé zápěstí po puštění karty u pravého boku
     E_pust = None
-    pero = bpy.data.objects['PERO']
-    desky = bpy.data.objects['DESKY']
-    # cílová poloha karty na hromádce: o kousek pootočená, ať je vidět i karta pod ní
+    pero = s['pero']
+    # cílová poloha karty na štosu: o kousek pootočená, ať je vidět i karta pod ní
     hl = HROMADKA
     k_cil = (sv['zakl'] + Vector((0.004, -0.006, sv['vrch'] + KARTA_T / 2 + 0.00012)))
     q_cil = Matrix.Rotation(math.radians(wrot(hl['rotz'] + 6.0)), 4, 'Z').to_quaternion()
     M_cil = Matrix.Translation(k_cil) @ q_cil.to_matrix().to_4x4()
     M_k0 = None
+    q_ruka0 = None
+    roh = None
+    rohy = {}
+    ruce = {}
     c = Vector((0, 0, 0))
     t0 = time.time()
     for f in range(1, DELKA + 1):
         sc.frame_set(f)
-        # 1) karta: v deskách, pak cesta na hromádku
+        # 1) karta: v deskách, pak vysunutí zpod klipu, zvednutí a cesta na štos
         if f <= F_K0:
             Mk = desky.matrix_world @ Matrix.Translation(KARTA_V_DESKACH)
             if f == F_K0:
                 M_k0 = Mk.copy()
         elif f < F_K1:
-            u = profil((f - F_K0) / float(F_K1 - F_K0), 0.3)
+            u = (f - F_K0) / float(F_K1 - F_K0)
             l0, q0, _ = M_k0.decompose()
             n0 = q0 @ Vector((0, 0, 1))
             y0 = q0 @ Vector((0, 1, 0))
-            p1 = l0 + n0 * 0.05 - y0 * 0.02            # nejdřív ji zvedne z desek
-            p2 = k_cil + Vector((0, 0, 0.08))          # pak shora dosedne na hromádku
-            uu = 1 - u
-            pos = uu ** 3 * l0 + 3 * uu * uu * u * p1 + 3 * uu * u * u * p2 + u ** 3 * k_cil
-            q = q0.slerp(q_cil, svet.faze(u, 0.12, 0.85))
+            S = svet.faze(u, 0.0, 0.34)            # tlakem ruky ji vysune zpod klipu skoro naplocho (klip ji nepřekryje)
+            H = svet.faze(u, 0.36, 0.64)           # sevře přečnívající roh a zvedne ji od desek
+            Tt = svet.faze(u, 0.44, 1.0)           # a nese na štos, kam dosedne shora
+            Q = l0 - y0 * (VYSUN * S) + n0 * (0.003 * S * S + ZDVIH * H)
+            # nejdřív bokem před deskami (z jejich obrysu ven), teprve pak dolů na štos: karta deskami neprojede
+            Qk = l0 - y0 * VYSUN + n0 * (0.003 + ZDVIH)
+            bok = (k_cil - Qk) - n0 * (k_cil - Qk).dot(n0)
+            bok = bok.normalized() if bok.length > 1e-6 else Vector((0, 0, 0))
+            c1 = Q + bok * BOK + n0 * 0.03
+            c2 = k_cil + Vector((0, 0, 0.10))
+            uu = 1 - Tt
+            pos = uu ** 3 * Q + 3 * uu * uu * Tt * c1 + 3 * uu * Tt * Tt * c2 + Tt ** 3 * k_cil
+            q = q0.slerp(q_cil, svet.faze(u, 0.58, 0.95))   # natáčí se, až je od desek daleko
             Mk = Matrix.Translation(pos) @ q.to_matrix().to_4x4()
         else:
             Mk = M_cil
+        uk = (f - F_K0) / float(F_K1 - F_K0)
+        sevreni = svet.faze(uk, 0.24, 0.38) - svet.faze(uk, 0.86, 1.0)   # palčák sevře roh, při dosednutí ho pustí
         karta.matrix_world = Mk
+        rohy[f] = Mk @ Vector((KARTA_W / 2, -KARTA_H / 2, 0.0))
         karta.keyframe_insert('location', frame=f)
         karta.keyframe_insert('rotation_quaternion', frame=f)
-        # 2) kam míří špička tužky
+        # 2) natočení ruky: od F_K0 se točí s kartou, po puštění se vrátí k akci
+        if f == F_K0:
+            bpy.context.view_layer.update()
+            q_ruka0 = (rig.matrix_world @ pb_ik.matrix).to_quaternion()
+        if f >= F_K0 and q_ruka0 is not None:
+            q_k0 = M_k0.to_quaternion()
+            rot_e.rotation_quaternion = Mk.to_quaternion() @ q_k0.inverted() @ q_ruka0
+            rot_e.keyframe_insert('rotation_quaternion', frame=f)
+            c_rot.influence = 1.0 - svet.faze(f, F_PUST + 2, F_PUST + 18)
+            c_rot.keyframe_insert('influence', frame=f)
+        elif f == F_K0 - 1:
+            c_rot.influence = 0.0
+            c_rot.keyframe_insert('influence', frame=f)
+        # 3) kam míří hrot tužky
         if f < F_ZVEDNI:
             lok = spicka_lokalne(plan, f)
             D = Mk @ Vector((lok[0], lok[1], KARTA_T / 2 + lok[2]))
         else:
-            # po šrafách: tužka se zvedne a přesune na pravý dolní roh karty, s ním kartu odnese
-            roh = Vector((0.07, -0.105, KARTA_T / 2 + DOTYK + 0.0015))
+            # po šrafách: tužka se zvedne a přejde k rohu karty tak, aby roh vešel do palčáku; s ním kartu odnese
             konec = plan[-1][1].bod(1.0)
+            if roh is None:
+                bpy.context.view_layer.update()
+                roh = roh_uchopu(sv, Mk, konec)
+                print('[klip3] hrot při úchopu na kartě (%.3f, %.3f), sevření o %.3f m' % roh)
+            roh3 = Vector((roh[0], roh[1], KARTA_T / 2 + DOTYK + 0.0008))
             if f <= F_K0:
                 w = svet.faze(f, F_ZVEDNI, F_K0 - 1)
-                lok = Vector((konec[0], konec[1], KARTA_T / 2 + DOTYK)).lerp(roh, w)
-                lok.z += 0.02 * math.sin(math.pi * w)
+                lok = Vector((konec[0], konec[1], KARTA_T / 2 + DOTYK)).lerp(roh3, w)
+                lok.z += 0.025 * math.sin(math.pi * w)
                 D = Mk @ lok
             else:
-                D = Mk @ roh
-        # 3) IK: cíl zápěstí tak, aby špička pera byla v D (pero drží rotaci ruky z akce, takže stačí posun)
+                D = Mk @ (roh3 - Vector((0, 0, roh[2] * sevreni)))
+        # 4) IK: cíl zápěstí tak, aby hrot tužky byl v D
         if f > F_PUST:
-            # karta leží, ruka s tužkou se zvedne a klesne k pravému boku
-            w = svet.faze(f, F_PUST, F_PUST + 16)
-            E = E_pust.lerp(R1, w) + Vector((0, 0, 0.06 * math.sin(math.pi * min(1.0, w * 1.3))))
+            # karta leží: ruka se nejdřív zvedne o 9 cm (ne těsně nad miskou), pak klesne k pravému boku
+            w1 = svet.faze(f, F_PUST, F_PUST + 9)
+            w2 = svet.faze(f, F_PUST + 5, F_PUST + 24)
+            E = (E_pust + Vector((0, 0, 0.09 * w1))).lerp(R1, w2)
             cil_r.location = E
             cil_r.keyframe_insert('location', frame=f)
             continue
         E = D - c
-        if True:
-            for _ in range(4):
-                cil_r.location = E
-                bpy.context.view_layer.update()
-                T = pero.matrix_world @ SPICKA_PERA
-                c = T - E                      # posun zápěstí -> špička (stálý, dokud ruka dosáhne)
-                chyba = D - T
-                if chyba.length < 0.0004:
-                    break
-                E = E + chyba
+        for _ in range(5):
+            cil_r.location = E
+            bpy.context.view_layer.update()
+            T = pero.matrix_world @ SPICKA_PERA
+            c = T - E                      # posun zápěstí -> hrot (stálý, dokud ruka dosáhne)
+            chyba = D - T
+            if chyba.length < 0.0004:
+                break
+            E = E + chyba
         cil_r.location = E
         cil_r.keyframe_insert('location', frame=f)
+        ruce[f] = stred_palcaku(rig)
         E_pust = E.copy()
     print('[klip3] zapečeno %d snímků za %.1f s' % (DELKA, time.time() - t0))
-    kamera(sv, F_K0, F_K1)
+    kamera(sv, F_K0, F_K1, {k: (rohy[k] + ruce[k]) / 2 for k in rohy if k in ruce})
     sc.frame_set(DELKA)
-    return dict(plan=plan, F_K0=F_K0, F_K1=F_K1)
+    return dict(plan=plan, F_K0=F_K0, F_K1=F_K1, F_PUST=F_PUST)
 
 
-def kamera(sv, F_K0, F_K1):
-    """Kamera blízko u karty a ruky s tužkou (pohled shora, desky vpravo od středu, levá třetina podlaha v neostrosti),
-    pak pomalu sjede za kartou na hromádku a od F_KONEC_KAMERY stojí."""
+SLEDUJ = 0.7        # jak moc kamera při nesení sleduje roh karty v palčáku (0 = vůbec, 1 = cíl přímo na rohu)
+
+
+def kamera(sv, F_K0, F_K1, rohy):
+    """Kamera blízko u karty a ruky s tužkou (desky vpravo od středu, levá třetina klidná stěna a skříňka v neostrosti),
+    pak pomalu sjede za kartou (cíl při nesení sleduje vyhlazenou dráhu rohu v palčáku) na štos a od F_KONEC_KAMERY stojí."""
     cam = sv['kamera']
     cd = cam.data
     cam.animation_data_clear()
@@ -559,20 +760,32 @@ def kamera(sv, F_K0, F_K1):
     cd.sensor_width = 36
     cd.dof.use_dof = True
     nahoru = W().to_3x3() @ Vector((0, -1, 0))          # nahoru v obraze = od sestry pryč
+    Wi = W().inverted()
     # zleva od sestry, mimo její obrys: hlava a rameno mimo záběr, desky vpravo od středu, ruka s tužkou zprava
-    A_loc, A_cil, A_lens = Vector((0.62, 0.05, 1.80)), Vector((0.076, -0.31, 1.10)), 58.0
-    A2_loc = Vector((0.59, 0.02, 1.77))                 # pomalý nájezd během kreslení
-    # konec: shora zleva na hromádku na skříňce, podnos vpravo, vlevo klidná bílá skříňka a stěna
-    B_loc, B_cil, B_lens = Vector((0.34, -0.06, 1.66)), Vector((-0.06, -0.49, 0.92)), 40.0
+    A_loc, A_cil, A_lens = Vector((0.59, 0.0, 1.98)), Vector((0.046, -0.31, 1.10)), 58.0
+    A2_loc = Vector((0.565, -0.025, 1.945))             # pomalý nájezd během kreslení
+    # konec: shora zleva na štos na skříňce, podnos vpravo, vlevo klidná bílá skříňka a stěna
+    B_loc, B_cil, B_lens = Vector((0.34, -0.06, 1.60)), Vector((-0.06, -0.49, 0.92)), 40.0
     karta_stred = Vector((0.03, -0.31, 1.14))
     hromadka = Vector((HROMADKA['loc'][0], HROMADKA['loc'][1], 0.925))
     f_jizda0 = F_K0 - 6
+
+    def roh_hladky(f):
+        sez = [Wi @ rohy[k] for k in range(f - 9, f + 10) if k in rohy]
+        return sum(sez, Vector()) / len(sez) if sez else None
+
     for f in range(1, DELKA + 1):
         w_najezd = svet.faze(f, 1, f_jizda0)
         w = svet.faze(f, f_jizda0, F_KONEC_KAMERY)
         loc = A_loc.lerp(A2_loc, w_najezd).lerp(B_loc, w)
         cil = A_cil.lerp(B_cil, w)
-        lens = A_lens + (B_lens - A_lens) * w
+        # během nesení přimíchá do cíle roh karty v palčáku (hladký hrb 0 -> 1 -> 0), ať je úchop v záběru
+        hrb = math.sin(math.pi * svet.faze(f, F_K0 - 6, F_K1 + 8))
+        rh = roh_hladky(f)
+        if rh is not None and hrb > 0:
+            cil = cil.lerp(rh, SLEDUJ * hrb)
+        wl = svet.faze(f, f_jizda0 - 4, F_K1 + 4)
+        lens = A_lens + (B_lens - A_lens) * wl
         ostrost = karta_stred.lerp(hromadka, svet.faze(f, f_jizda0 + 4, F_K1 + 4))
         Lw, Cw = wv(loc), wv(cil)
         cam.location = Lw
@@ -583,7 +796,7 @@ def kamera(sv, F_K0, F_K1):
         cd.lens = lens
         cd.keyframe_insert('lens', frame=f)
         cd.dof.focus_distance = (wv(ostrost) - Lw).length
-        cd.dof.aperture_fstop = 3.2
+        cd.dof.aperture_fstop = 2.8 + 1.2 * w             # při psaní měkčí pozadí, na konci ostřejší štos i podnos
         cd.dof.keyframe_insert('focus_distance', frame=f)
         cd.dof.keyframe_insert('aperture_fstop', frame=f)
 
@@ -608,6 +821,7 @@ def render_anim(adr):
     sc = bpy.context.scene
     shutil.rmtree(adr, ignore_errors=True)
     os.makedirs(adr, exist_ok=True)
+    sc.frame_start, sc.frame_end = 1, DELKA
     sc.render.filepath = os.path.join(adr, 'f_####')
     sc.render.image_settings.quality = 94
     t = time.time()
@@ -627,7 +841,8 @@ def main():
     if '--blend' in sys.argv:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PRACE, 'klip3.blend'))
     if a.jen_snimky:
-        render_snimky([int(x) for x in a.jen_snimky.split(',')], a.vystup or os.path.join(PRACE, 'snimky'))
+        snimky = [DELKA if x.strip() in ('-1', 'konec') else int(x) for x in a.jen_snimky.split(',')]
+        render_snimky(snimky, a.vystup or os.path.join(PRACE, 'snimky'))
     if a.nahled:
         sc = bpy.context.scene
         cesta = render_snimky([DELKA], a.vystup or os.path.join(PRACE, 'nahled'))[0]

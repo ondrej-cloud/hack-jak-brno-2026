@@ -3,20 +3,23 @@
 Dosyta · příběh, klip 6 „myčka“ (slajd 8, volitelný), 3 s.
 
 Kuchyně z Ondrova světa (svet.postav_kuchyni), u její pravé obložené stěny pásová myčka v nerezu
-(tunel se závěsem z pásků, předmytí se sprchovou rampou, dva pryžové pásy na podnosy, vstupní stůl).
-Podnos po stanici (talíř se šmouhami, prázdná miska, příbor, BEZ VÍKA) dojede po pásu pod rampu
-před závěs tunelu. Voda dopadne na samorozpouštěcí lísteček: papír zvlhne a zešedne (prosvítá podnos),
-zvlní se, ztenčí, rozpadne se na drobné kousky a pěnu a zmizí. Matně, žádná záře, žádný text.
-Levá třetina obrazu (x < 640) je klidná: bílý obklad stěny za myčkou a šedé pásy v mírné neostrosti.
+(tunel s ústím v nerezovém rámečku a průsvitným závěsem z PVC pásků, předmytí se sprchovou rampou,
+dva pryžové pásy na podnosy, vstupní stůl). Kamera je zepředu zleva pod úhlem ~58° k pásu, takže čelo tunelu
+s otvorem a závěsem je vidět, ne jen hranou. Podnos po stanici (talíř se šmouhami, prázdná miska, příbor, BEZ VÍKA)
+jede po pásu pod rampou a na konci podjede pravým lemem pod závěs do tunelu. Voda (řídké průsvitné pruhy, mezi nimi
+nic, žádný závoj) dopadne na samorozpouštěcí lísteček: papír zvlhne a zešedne (prosvítá podnos), zvlní se, ztenčí,
+rozpadne se na drobné kousky a pěnu a zmizí. Zůstane trocha pěny a o něco lesklejší mokré místo.
+Matně, žádná záře, žádný text. Levá třetina obrazu (x < 640) je klidná: bílý obklad stěny a světlé pásy.
 
 Děj po sekundách:
-  0,00–0,10  klid: podnos stojí na pásu před ústím myčky, nad ním sprchová rampa, lísteček s kódem vpravo vpředu
-  0,10–2,05  pás veze podnos 22 cm k závěsu tunelu (ease in/out), kamera ho doprovází a objektiv jemně najíždí 46 → 50 mm
+  0,00–0,10  klid: podnos stojí na pásu, vpravo za ním ústí myčky se závěsem, nad ním sprchová rampa, lísteček vpravo vpředu
+  0,10–2,05  pás veze podnos 22 cm k závěsu (ease in/out), kamera ho doprovází (ústí se zprava blíží), objektiv 40 → 44 mm
   0,15       rampa se otevře, vějíře vody dopadnou na podnos kolem 0,29 s, odstřikují drobné kapky, podnos vlhne
   0,47–0,96  linie vody přejede přes lísteček zepředu dozadu: papír zvlhne, zešedne (prosvítá podnos) a zvlní se
   0,65–1,60  lísteček se ztenčuje, děravý se rozpadá na drobné kousky a pěnu, kousky se rozplývají
-  1,80       rampa se zavře, poslední voda dopadne do 1,95 s
-  1,95–2,30  bublinky praskají, zůstane hrstka drobných bublinek na místě lístečku a kapky na mokrém podnosu
+  1,80–1,95  rampa se zavře, voda plynule zeslábne a poslední dopadne do 1,95 s
+  1,95–2,30  bublinky praskají, zůstane trocha pěny na místě lístečku a kapky na mokrém podnosu
+  2,05       pravý lem podnosu je 1,5 cm pod závěsem (v tunelu), talíř 4 cm před ním
   2,30–3,00  vše stojí (poslední snímek = .jpg)
 
 Spuštění (vždy přes frontu GPU):
@@ -63,11 +66,11 @@ TUNEL_Y = 0.43                      # polovina hloubky tělesa
 OTVOR_Y, OTVOR_Z0, OTVOR_Z1 = 0.33, 0.80, 1.32
 PAS_Z = 0.86                        # horní plocha pryžových pásů = spodek podnosu
 PAS_X0 = -1.45                      # začátek pásu (za ním vstupní stůl), mimo záběr
-X_RAMPA = -0.28                     # sprchová rampa (linie dopadu vody)
+X_RAMPA = -0.16                     # sprchová rampa (linie dopadu vody); děj posunutý o 12 cm k ústí tunelu
 Z_TRYSKA = 1.205
 Z_RAMPA = 1.23
 TRYSKY_Y = [-0.27 + i * 0.0675 for i in range(9)]
-PODNOS_X0, PODNOS_DX = -0.51, 0.22
+PODNOS_X0, PODNOS_DX = -0.39, 0.22  # na konci podjede pravý lem podnosu (z 0,882) 1,5 cm pod závěs (spodek pásků z 0,885)
 T_JIZDA = (0.10, 2.05)
 T_VODA = (0.15, 1.80)               # rampa otevřena / zavřena
 V0_VODY = 1.6                       # m/s z trysky
@@ -81,8 +84,10 @@ LISTEK_A, LISTEK_B = 0.035, 0.0225  # poloviny rozměrů lístečku (jako svet.l
 
 # kamera (souřadnice myčky, platí pro konečnou polohu podnosu): doprovází podnos po pásu (SLED = podíl jeho jízdy),
 # takže podnos zůstává v pravých dvou třetinách a zleva je klidná stěna s obkladem; k tomu jemný nájezd objektivu
-KAM_A = dict(loc=(-0.70, -1.046, 1.545), cil=(-0.42, 0.0, 0.98), lens=46.0)
-KAM_B = dict(loc=(-0.70, -1.046, 1.545), cil=(-0.42, 0.0, 0.98), lens=50.0)
+# Kamera je zepředu zleva pod úhlem ~58° k pásu (dřív ~75°): čelo tunelu s otvorem, závěsem a nerezovým rámečkem
+# není vidět jen hranou, ústí myčky se čte a podnos do něj na konci podjede.
+KAM_A = dict(loc=(-0.976, -1.062, 1.57), cil=(-0.25, 0.1, 0.96), lens=40.0)
+KAM_B = dict(loc=(-0.976, -1.062, 1.57), cil=(-0.25, 0.1, 0.96), lens=44.0)
 T_KAMERA = (0.0, 2.3)
 SLED = 1.0
 FSTOP = 5.0
@@ -206,17 +211,18 @@ def _alfa(m, a):
 
 
 def obrazek_listku():
-    """Textura lístečku: bílý papír a čárový kód přesně jako svet.listek (seed 7), žádné čitelné údaje."""
+    """Textura lístečku: bílý papír a čárový kód jako svet.listek (seed 7), žádné čitelné údaje.
+    Nejužší pruh je 1,2 mm (svet 0,8 mm) a inkoust tmavší, ať je kód čitelný i z dálky (lísteček má v obraze ~140 px)."""
     W, H = 420, 270
     img = bpy.data.images.new('listek_rozpustny_tex', W, H, alpha=False)
     px = [1.0] * (W * H * 4)
     rnd = random.Random(7)
     pruhy, x = [], -0.024
     while x < 0.024:
-        w = rnd.choice((0.0008, 0.0008, 0.0014, 0.0022))
+        w = rnd.choice((0.0012, 0.0012, 0.0016, 0.0024))
         pruhy.append((x, x + w))
-        x += w + rnd.choice((0.0008, 0.0012, 0.0018))
-    inkoust = 0x2a / 255.0
+        x += w + rnd.choice((0.0009, 0.0012, 0.0018))
+    inkoust = 0x1c / 255.0
     y0, y1 = -0.006 - 0.009, -0.006 + 0.009
     for j in range(H):
         yy = -LISTEK_B + (j + 0.5) / H * 2 * LISTEK_B
@@ -293,7 +299,7 @@ def material_listku(M):
 
 def material_pasu():
     """Pryžový pás s jemným příčným žebrováním, které jede s pásem (posun mapování za snímek)."""
-    m = svet.material('mycka_pas', '#7f878d', 0.75, lesk=0.25)
+    m = svet.material('mycka_pas', '#abb1b6', 0.75, lesk=0.25)
     nt, bsdf = svet._strom(m)
     tc = nt.nodes.new('ShaderNodeTexCoord')
     mp = nt.nodes.new('ShaderNodeMapping')
@@ -304,8 +310,9 @@ def material_pasu():
     vl.inputs['Scale'].default_value = 40.0
     nt.links.new(mp.outputs['Vector'], vl.inputs['Vector'])
     cr = nt.nodes.new('ShaderNodeValToRGB')
-    cr.color_ramp.elements[0].color = svet.lin('#737b81')
-    cr.color_ramp.elements[1].color = svet.lin('#8b9399')
+    # světlejší pás a menší kontrast žebrování: levá třetina dole klidnější a ne šedivá
+    cr.color_ramp.elements[0].color = svet.lin('#a3aaaf')
+    cr.color_ramp.elements[1].color = svet.lin('#b3b9bd')
     nt.links.new(vl.outputs['Fac'], cr.inputs['Fac'])
     nt.links.new(cr.outputs['Color'], bsdf.inputs['Base Color'])
     S['pas_mapping'] = mp
@@ -313,8 +320,10 @@ def material_pasu():
 
 
 def material_vody():
-    """Vějíř vody z trysky: průsvitná plocha, pruhy padající vody běží dolů (čas v uzlu Value)."""
-    m = svet.material('mycka_voda_clona', '#c9d9e3', 0.06, lesk=0.5)
+    """Vějíř vody z trysky: řídké průsvitné pruhy padající vody běží dolů (čas v uzlu Value), mezi pruhy nic,
+    takže voda není závoj a talíř i podnos jsou pod ní vidět ve svých barvách. Specular nízko: pod ostrým úhlem
+    pohledu Fresnel jinak odráží bílé okolí a voda by se četla jako mlha nebo matné sklo."""
+    m = svet.material('mycka_voda_clona', '#c9d9e3', 0.06, lesk=0.25)
     nt, bsdf = svet._strom(m)
     uv = nt.nodes.new('ShaderNodeUVMap')
     sep = nt.nodes.new('ShaderNodeSeparateXYZ')
@@ -343,10 +352,10 @@ def material_vody():
     nz.inputs['Detail'].default_value = 3.0
     nt.links.new(cmb.outputs['Vector'], nz.inputs['Vector'])
     cr = nt.nodes.new('ShaderNodeValToRGB')
-    cr.color_ramp.elements[0].position = 0.40
-    cr.color_ramp.elements[0].color = (0.16, 0.16, 0.16, 1)
-    cr.color_ramp.elements[1].position = 0.62
-    cr.color_ramp.elements[1].color = (0.55, 0.55, 0.55, 1)
+    cr.color_ramp.elements[0].position = 0.52
+    cr.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1)
+    cr.color_ramp.elements[1].position = 0.66
+    cr.color_ramp.elements[1].color = (0.4, 0.4, 0.4, 1)
     nt.links.new(nz.outputs['Fac'], cr.inputs['Fac'])
     # okraje vějíře řidší: 1 - |2u - 1|^2
     a1 = nt.nodes.new('ShaderNodeMath')
@@ -370,7 +379,16 @@ def material_vody():
     a4.use_clamp = True
     nt.links.new(cr.outputs['Color'], a4.inputs[0])
     nt.links.new(a3.outputs[0], a4.inputs[1])
-    nt.links.new(a4.outputs[0], bsdf.inputs['Alpha'])
+    # po zavření rampy voda plynule zeslábne (1 → 0 mezi T_VODA[1] a T_DOPAD1), konec vody není skok
+    sila = nt.nodes.new('ShaderNodeValue')
+    sila.outputs[0].default_value = 1.0
+    S['voda_sila'] = sila
+    a5 = nt.nodes.new('ShaderNodeMath')
+    a5.operation = 'MULTIPLY'
+    a5.use_clamp = True
+    nt.links.new(a4.outputs[0], a5.inputs[0])
+    nt.links.new(sila.outputs[0], a5.inputs[1])
+    nt.links.new(a5.outputs[0], bsdf.inputs['Alpha'])
     _render_metoda(m, 'BLENDED')
     try:
         m.use_transparency_overlap = True
@@ -382,8 +400,17 @@ def material_vody():
 def materialy_mycky(M):
     # světlejší broušený nerez na velké plochy myčky (méně zrcadlí tmavší okolí)
     M['mycka_nerez'] = svet.material('mycka_nerez', '#d9dde0', 0.4, kov=0.72)
-    M['mycka_nerez_mat'] = svet.material('mycka_nerez_mat', '#cdd1d4', 0.5, kov=0.6)
-    M['zaves'] = svet.material('mycka_zaves', '#e2e6e8', 0.42, lesk=0.4)
+    M['mycka_nerez_mat'] = svet.material('mycka_nerez_mat', '#dde0e2', 0.5, kov=0.6)
+    # bočnice pásu a rampa: broušený nerez s měkkým odleskem jako Ondrovy vozíky
+    M['mycka_nerez_lesk'] = svet.material('mycka_nerez_lesk', '#d9dde0', 0.25, kov=0.72)
+    # rámeček ústí: viditelně nerezový, ať se otvor tunelu čte
+    M['mycka_ram'] = svet.material('mycka_ram', '#b5bcc2', 0.3, kov=0.85)
+    # závěs z pásků: průsvitné PVC (podnos pod ním vjíždí do tunelu a je přes něj vidět)
+    M['zaves'] = svet.material('mycka_zaves', '#c3d0d9', 0.25, lesk=0.4)
+    _alfa(M['zaves'], 0.42)
+    _render_metoda(M['zaves'], 'DITHERED')
+    # vnitřek tunelu tmavší než čelo, ať má otvor hloubku a závěs se proti němu čte jako pásky
+    M['mycka_vnitrek'] = svet.material('mycka_vnitrek', '#8e979d', 0.45, kov=0.6)
     M['pas'] = material_pasu()
     M['voda_clona'] = material_vody()
     M['voda'] = svet.material('mycka_voda', '#e3eef4', 0.05, lesk=0.5)
@@ -397,7 +424,7 @@ def materialy_mycky(M):
     cr = nt.nodes.new('ShaderNodeValToRGB')
     cr.color_ramp.elements[0].position = 0.0
     cr.color_ramp.elements[0].color = (0.07, 0.07, 0.07, 1)
-    cr.color_ramp.elements[1].position = 0.8
+    cr.color_ramp.elements[1].position = 0.6          # viditelnější okraj bublinky
     cr.color_ramp.elements[1].color = (0.9, 0.9, 0.9, 1)
     nt.links.new(lw.outputs['Facing'], cr.inputs['Fac'])
     nt.links.new(cr.outputs['Color'], bsdf.inputs['Alpha'])
@@ -409,6 +436,8 @@ def materialy_mycky(M):
     M['papir_mokry'] = svet.material('mycka_papir_mokry', '#e3e5e4', 0.55)
     _render_metoda(M['papir_mokry'], 'DITHERED')
     M['podnos_mokry'] = svet.material('mycka_podnos_mokry', '#5f7a97', 0.5, lesk=0.4)
+    # mokré místo po lístečku: o 0,1 lesklejší než mokrý podnos (drsnost se nastavuje v stav())
+    M['podnos_misto'] = svet.material('mycka_podnos_misto', '#5c7794', 0.4, lesk=0.45)
     M['listek_rozpustny'] = material_listku(M)
 
 
@@ -430,13 +459,15 @@ def postav_mycku(kol, r, M):
     for s in (-1, 1):
         kv('mycka_celo_bok', (0.02, yv - OTVOR_Y, OTVOR_Z1 - 0.77), (0.01, s * (OTVOR_Y + yv) / 2, (OTVOR_Z1 + 0.77) / 2),
            nerez, kol, r, zkoseni=0.004)
-        kv('mycka_vnitrek_bok', (L, 0.01, OTVOR_Z1 - 0.77), (L / 2, s * (OTVOR_Y + 0.005), (OTVOR_Z1 + 0.77) / 2), mat, kol, r)
-    kv('mycka_vnitrek_strop', (L, 2 * OTVOR_Y, 0.01), (L / 2, 0, OTVOR_Z1 + 0.005), mat, kol, r)
-    kv('mycka_vana', (L, 2 * OTVOR_Y, 0.01), (L / 2, 0, 0.775), mat, kol, r)
+        kv('mycka_vnitrek_bok', (L, 0.01, OTVOR_Z1 - 0.77), (L / 2, s * (OTVOR_Y + 0.005), (OTVOR_Z1 + 0.77) / 2),
+           M['mycka_vnitrek'], kol, r)
+    kv('mycka_vnitrek_strop', (L, 2 * OTVOR_Y, 0.01), (L / 2, 0, OTVOR_Z1 + 0.005), M['mycka_vnitrek'], kol, r)
+    kv('mycka_vana', (L, 2 * OTVOR_Y, 0.01), (L / 2, 0, 0.775), M['mycka_vnitrek'], kol, r)
     # rámeček kolem ústí
-    kv('mycka_ram_h', (0.03, 2 * OTVOR_Y + 0.06, 0.03), (-0.005, 0, OTVOR_Z1 + 0.015), nerez, kol, r, zkoseni=0.008)
+    ram = M['mycka_ram']
+    kv('mycka_ram_h', (0.03, 2 * OTVOR_Y + 0.06, 0.03), (-0.005, 0, OTVOR_Z1 + 0.015), ram, kol, r, zkoseni=0.008)
     for s in (-1, 1):
-        kv('mycka_ram_b', (0.03, 0.03, OTVOR_Z1 - 0.79), (-0.005, s * (OTVOR_Y + 0.015), (OTVOR_Z1 + 0.79) / 2), nerez, kol, r, zkoseni=0.008)
+        kv('mycka_ram_b', (0.03, 0.03, OTVOR_Z1 - 0.79), (-0.005, s * (OTVOR_Y + 0.015), (OTVOR_Z1 + 0.79) / 2), ram, kol, r, zkoseni=0.008)
     # spáry panelů, ovládací panel bez textu a bez světel, odtah páry
     kv('mycka_spara_h', (L, 0.003, 0.004), (L / 2, -yv - 0.0015, 0.775), M['luzko_seda'], kol, r)
     kv('mycka_spara_v', (0.004, 0.003, 0.6), (0.82, -yv - 0.0015, 0.47), M['luzko_seda'], kol, r)
@@ -454,10 +485,11 @@ def postav_mycku(kol, r, M):
     kv('mycka_zaves_lista', (0.03, 2 * OTVOR_Y, 0.025), (0.05, 0, OTVOR_Z1 - 0.012), mat, kol, r, zkoseni=0.004)
     # --- předmytí: štíhlá sprchová rampa napříč pásem na rameni z čela tunelu (u stěny), bez stříšky
     zr = Z_RAMPA
-    svet.trubka('mycka_rampa', (X_RAMPA, -0.30, zr), (X_RAMPA, 0.40, zr), 0.013, nerez, kol, r)
-    svet.trubka('mycka_rampa_rameno', (X_RAMPA, 0.40, zr), (0.0, 0.40, zr), 0.013, nerez, kol, r)
-    svet.trubka('mycka_rampa_privod', (-0.02, 0.40, zr), (-0.02, 0.40, 1.62), 0.013, nerez, kol, r)
-    svet.trubka('mycka_rampa_privod_h', (-0.02, 0.40, 1.62), (0.02, 0.40, 1.62), 0.013, nerez, kol, r)
+    lesk = M['mycka_nerez_lesk']
+    svet.trubka('mycka_rampa', (X_RAMPA, -0.30, zr), (X_RAMPA, 0.40, zr), 0.013, lesk, kol, r)
+    svet.trubka('mycka_rampa_rameno', (X_RAMPA, 0.40, zr), (0.0, 0.40, zr), 0.013, lesk, kol, r)
+    svet.trubka('mycka_rampa_privod', (-0.02, 0.40, zr), (-0.02, 0.40, 1.62), 0.013, lesk, kol, r)
+    svet.trubka('mycka_rampa_privod_h', (-0.02, 0.40, 1.62), (0.02, 0.40, 1.62), 0.013, lesk, kol, r)
     svet.kousky('mycka_rampa_koleno', [((X_RAMPA, 0.40, zr), (0.017, 0.017, 0.017), 0, 0), ((-0.02, 0.40, zr), (0.017, 0.017, 0.017), 0, 0),
                                        ((-0.02, 0.40, 1.62), (0.017, 0.017, 0.017), 0, 0)], mat, kol, r)
     svet.valec('mycka_rampa_zatka', 0.015, 0.01, (X_RAMPA, -0.298, zr), mat, kol, r, rot=(90, 0, 0), seg=20)
@@ -469,7 +501,7 @@ def postav_mycku(kol, r, M):
     for s in (-1, 1):
         kv('mycka_pas', (dl, 0.05, 0.012), (xc, s * 0.14, PAS_Z - 0.006), M['pas'], kol, r, zkoseni=0.004)
         kv('mycka_pas_nosnik', (dl, 0.03, 0.05), (xc, s * 0.14, PAS_Z - 0.037), mat, kol, r, zkoseni=0.004)
-        kv('mycka_pas_bocnice', (dl, 0.02, 0.09), (xc, s * 0.34, PAS_Z - 0.03), nerez, kol, r, zkoseni=0.006)
+        kv('mycka_pas_bocnice', (dl, 0.02, 0.09), (xc, s * 0.34, PAS_Z - 0.03), M['mycka_nerez_lesk'], kol, r, zkoseni=0.006)
         svet.trubka('mycka_pas_noha', (PAS_X0 + 0.06, s * 0.31, 0.0), (PAS_X0 + 0.06, s * 0.31, 0.76), 0.02, mat, kol, r)
         svet.valec('mycka_pas_buben', 0.03, 0.06, (PAS_X0 + 0.01, s * 0.14 - 0.03, PAS_Z - 0.03), mat, kol, r,
                    rot=(-90, 0, 0), seg=24)
@@ -508,6 +540,18 @@ def postav_podnos(kol, r, M):
     S['listek'] = ob
     S['listek_zaklad'] = [(v.co.x, v.co.y) for v in me.vertices]
     S['listek_sum'] = [noise.noise(Vector((v.co.x * 160, v.co.y * 160, 0.37))) for v in me.vertices]
+    # mokré místo po lístečku: o něco lesklejší zaoblený obdélník těsně nad dnem, celý schovaný pod lístečkem
+    # (i po smrštění papíru na 93 %), vidět je až děrami a po rozpuštění. Konec říká: tady byl lísteček a je čisto.
+    bm = bmesh.new()
+    a, b, rr = 0.0315, 0.0195, 0.006
+    body = []
+    for cx, cy, u0 in ((a - rr, b - rr, 0), (-a + rr, b - rr, 90), (-a + rr, -b + rr, 180), (a - rr, -b + rr, 270)):
+        for k in range(7):
+            u = math.radians(u0 + k * 15)
+            body.append(bm.verts.new((cx + rr * math.cos(u), cy + rr * math.sin(u), 0.0)))
+    bm.faces.new(body)
+    S['misto'] = svet.novy_objekt('mycka_misto_listku', bm, M['podnos_misto'], kol,
+                                  (LISTEK_XY[0], LISTEK_XY[1], ZT + 0.00025), (0, 0, LISTEK_ROT), g)
 
 
 def _koule(nazev, deleni=2):
@@ -531,7 +575,7 @@ def _objekt(nazev, me, mat, kol, rodic):
 
 
 NC_VEJIR = 10            # sloupců sítě vějíře
-SIRKA_VEJIRE = 0.10      # šířka vějíře u dopadu (sousední se překrývají v souvislou clonu)
+SIRKA_VEJIRE = 0.065     # šířka vějíře u dopadu (rozteč trysek 6,75 cm: vějíře se nepřekrývají ve dvou vrstvách)
 DOPAD_VEJIRE = 0.33      # na jaké výšce pádu je vějíř plně rozevřený
 
 
@@ -566,13 +610,13 @@ def postav_vodu(kol, r, M):
     # kapky na mokrém podnosu (jedou s podnosem, objeví se, když přes ně přejede voda)
     g = S['podnos']
     kapky = []
-    while len(kapky) < 150:
+    while len(kapky) < 70:
         xl, yl = rnd.uniform(-0.23, 0.23), rnd.uniform(-0.17, 0.17)
         h = vyska_povrchu(xl, yl)
         if h is None:
             continue
-        # na lísteček kapky nedávat (rozpouští se), ať je po něm čisté místo
-        if abs(xl - LISTEK_XY[0]) < 0.045 and abs(yl - LISTEK_XY[1]) < 0.032:
+        # na lísteček a kolem něj kapky nedávat (rozpouští se), ať je po něm čisté místo s pěnou
+        if abs(xl - LISTEK_XY[0]) < 0.062 and abs(yl - LISTEK_XY[1]) < 0.045:
             continue
         rr = 0.0007 + rnd.random() ** 2 * 0.0019
         ob = _objekt('mycka_kapka_podnos', koule, M['voda'], kol, g)
@@ -610,12 +654,13 @@ def postav_rozpad(kol, M):
     koule = _koule('mycka_bublina', 2)
     bubliny = []
     for i in range(150):
-        zbytek = i < 16                       # hrstka bublinek zůstane až do konce v těsném shluku, kde lísteček byl
-        k = 0.45 if zbytek else 1.15
+        zbytek = i < 16                       # hrstka bublinek zůstane až do konce v shluku, kde lísteček byl
+        k = 0.6 if zbytek else 1.15
         u, v = rnd.gauss(0.0, k * 0.6), rnd.gauss(0.0, k * 0.6)
         u, v = max(-k, min(k, u)), max(-k, min(k, v))
         xl, yl = listek_do_podnosu(u * LISTEK_A, v * LISTEK_B)
-        rr = (0.0011 + rnd.random() * 0.0014) if zbytek else (0.0008 + rnd.random() ** 1.4 * 0.0032)
+        # zbylá pěna o poloměru 2,5–4 mm, ať je na posledním snímku čitelná (ne špetka soli)
+        rr = (0.0025 + rnd.random() * 0.0015) if zbytek else (0.0008 + rnd.random() ** 1.4 * 0.0032)
         tb = t_mokro(xl) + 0.12 + rnd.uniform(0.0, 0.85 if not zbytek else 0.6)
         ob = _objekt('mycka_bublina', koule, M['pena'], kol, g)
         bubliny.append(dict(ob=ob, x=xl, y=yl, r=rr, tb=tb, zivot=1e9 if zbytek else rnd.uniform(0.25, 1.0),
@@ -675,6 +720,10 @@ def stav(t):
     mok = faze(t, T_DOPAD0, T_DOPAD0 + 0.9)
     nt, bsdf = svet._strom(M['podnos_mokry'])
     bsdf.inputs['Roughness'].default_value = 0.5 - 0.24 * mok
+    nt, bsdf = svet._strom(M['podnos_misto'])
+    bsdf.inputs['Roughness'].default_value = 0.5 - 0.24 * mok - 0.1
+    if S.get('voda_sila') is not None:
+        S['voda_sila'].outputs[0].default_value = 1.0 - faze(t, T_VODA[1], T_DOPAD1)
     _stav_vody(t, xt)
     _stav_listku(t)
     _stav_rozpadu(t)
@@ -854,8 +903,12 @@ class Fronta:
     """Klip 6 má nejnižší prioritu: po každém snímku se podívám, jestli na GPU někdo čeká, a když ano,
     zámek fronty pustím a vezmu si ho zpátky, až bude volno (nejdéle po 120 s se zařadím normálně)."""
 
+    KONEC_USTUPOVANI = '20:05'      # od té doby (HH:MM) už neustupuji, hotový klip musí být v MEDIA s rezervou
+    MAX_USTUPOVANI_S = 8 * 60       # nejvýš tolik sekund ustupování za celý běh
+
     def __init__(self):
         self.fl = None
+        self.ustoupeno = 0.0
         try:
             p = r'C:\hackathon-research\hack-jak-brno-2026\vyroba\predani\hq-v3\dispecer\py'
             if p not in sys.path:
@@ -895,14 +948,24 @@ class Fronta:
         fl = self.fl
         if fl is None or not self.mam():
             return
+        if time.strftime('%H:%M') >= self.KONEC_USTUPOVANI or self.ustoupeno >= self.MAX_USTUPOVANI_S:
+            return
         cekaji = self._ceka_nekdo()
         if not cekaji:
             return
         shutil.rmtree(fl.ZAMEK, ignore_errors=True)
         t0 = time.time()
+        try:
+            self._cekej(fl, t0, cekaji)
+        finally:
+            self.ustoupeno += time.time() - t0
+            print('[mycka] ustupováno celkem %.0f s' % self.ustoupeno, flush=True)
+
+    def _cekej(self, fl, t0, cekaji):
         print('[mycka] %s GPU pouštím, čeká %s' % (time.strftime('%H:%M:%S'), ','.join(cekaji)), flush=True)
         volno_od = None
-        while time.time() - t0 < 120:
+        limit = max(5.0, min(120.0, self.MAX_USTUPOVANI_S - self.ustoupeno))
+        while time.time() - t0 < limit and time.strftime('%H:%M') < self.KONEC_USTUPOVANI:
             if os.path.exists(fl.ZAMEK):
                 volno_od = None
                 fl._stary_zamek()
