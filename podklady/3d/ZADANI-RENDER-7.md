@@ -89,3 +89,4 @@ Platí jen tam, kde kamera není daná dřívějším renderem.
   - slajd 5 v EEVEE: R7a, R7b, R7c; JSON beze změny, R7b začíná a R7c končí na R7a,
   - slajd 6: R10 (Cycles, vrstvy bez stínu okna, ať jdou posouvat), kuchyně R5 (EEVEE, se zrnem), talíře 00–11 a servírování 00–07 (Cycles),
   - slajd 7: R11 (Cycles).
+- **Skupina 2, klipy 1 a 2 hotové** (commit `4cf7bcc`): `pribeh-1-prinasi` (úvod prezentace) a `pribeh-2-odnasi`, .mp4 + plakát .jpg v `podklady/3d/teply/media/`. EEVEE se zrnem, figurína matná keramika v teplém tónu a tlumeně modrozelená uniforma, bez obličeje. Skutečný čas Danových klipů je 5,2–5,3 s na snímek (klip 1: 933 s, klip 2: 954 s). Klipy 3, 4 a 5 se renderují, odhad asi 65 min, pak skupina 3 asi 65 min.

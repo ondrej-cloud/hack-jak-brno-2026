@@ -48,6 +48,23 @@ Proseckému patří **výzva 01** a **zítra mezi 11:00 a 12:30 sám vybere vít
   - Papírové kartičky na podnosech se podle literatury ztrácejí nebo zaměňují. V jednom americkém auditu se asi 5 % podnosů vrátilo bez kartičky.
   - Robustní vzor je Rieber CHECK TRACE: trvalý laserový QR kód na nádobě, sken při nakládce i při vrácení.
 
+- **NIS dnes:**
+  - FNUSA má vlastní NIS („systém vlastní tvorby“, Odbor vývoje a správy NIS).
+  - Podle specifikace se většina dokumentace zatím tiskne na papír.
+- **Nový NIS:**
+  - Produkt FONS Enterprise od STAPRO, smlouvy z 9. 1. 2026 za asi 94,8 mil. Kč bez DPH.
+  - Zavádí se postupně: prováděcí projekt, pilot, interní obory s urgentním příjmem, pak zbytek. Celé zhruba do začátku roku 2028.
+  - Na finále tedy většina oddělení jede ve starém NIS.
+  - **V pitchi produkt nejmenovat a nenapodobovat jeho vzhled.**
+- **InterSystems ve FNUSA:**
+  - Integrační platforma eHealth (sběrnice, index pacientů, FHIR server) běží na **InterSystems HealthShare a IRIS for Health**.
+  - Dodává ji CleverTech, smlouva Tsm/2025/650/Lt ze srpna 2025, termín 31. 5. 2026.
+  - Nový NIS se napojuje přes ni. Pro nás je to přesná cesta: Dosyta → integrační platforma (InterSystems) → NIS.
+- **Pozor na verzi FHIR:**
+  - Sběrnice podle smlouvy nativně podporuje FHIR STU3 a R4. NutritionIntake existuje až v R5.
+  - IRIS for Health umí R5 od verze 2023.3.
+  - Odpověď na otázku: „Záznam posíláme jako R5 NutritionIntake. Kdyby sběrnice chtěla R4, stejná data pošleme jako R4 Observation.“
+
 **Co z toho plyne pro identifikaci podnosů:**
 1. **Pilot hned:** štítek s čárovým kódem tiskne nový NIS (umí tiskárny štítků). Sestra ho nalepí jako dnešní lísteček a stanice v centrální jídelně ho přečte.
    - Když chybí, stanice pípne, pracovník ho naskenuje ručně, a pokud to nejde, záznam jde do „nepřiřazeno“.
