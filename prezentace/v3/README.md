@@ -9,6 +9,7 @@
 > - slajd 1 (Dan): `media/svet-uvod.mp4`, pohled pacienta z lůžka na JIP na napůl snědený oběd, přes něj obří „½“ a „28 % bílkovin“,
 > - slajd 10 (Ondra): `media/svet-konec.mp4`, stejný pohled, talíř snědený, kamera vyjede ven z nemocnice.
 > - Vložení: `<video class="svet-video" muted playsinline preload="auto" src="media/svet-uvod.mp4">` absolutně 1920 × 1080 pod textem, při vstupu přehrát od začátku, při skoku nebo zpět skočit na konec. Poslední snímek je i jako `.jpg`.
+> **Každý další prvek až na stisk, nic podle času.** Žádné časované odhalování (`setTimeout`, zpožděné animace). Každá hodnota, štítek nebo věta přijde na vlastní stisk mezerníku jako krok 3.1, 3.2, 3.3… (`data-kroky` = počet stisků, prvky `data-krok="n"`). Animace smí běžet jen jako reakce na stisk a pak obraz stojí. V poznámkách řečníka je řeč rozdělená podle kroků („[mezerník] …“). Tempo si řídí řečník.
 > Barvy jen z `prezentace/v3/css/00-tema.css` (nové názvy `--porcelan`, `--rajce`, `--bylinka`, `--tuzka`, `--podnos`, `--maslo`), pravidla v `prezentace/v3/README.md` oddíl Vzhled. Kdo už má slajd ve tmavém stylu, předělá ho.
 
 
