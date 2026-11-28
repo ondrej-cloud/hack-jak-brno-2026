@@ -30,6 +30,10 @@ Proseckému patří **výzva 01** a **zítra mezi 11:00 a 12:30 sám vybere vít
   - **Co kód nese?** Ideálně neprůhledné ID objednávky nebo podnosu, ne rodné číslo ani jméno. Převod na pacienta pak zná jen nemocnice (GDPR).
   - **Kdo ho tiskne a v jakém formátu?** Stravovací systém, nový NIS? Čárový kód (Code 128), nebo QR či Data Matrix? Jak velký?
   - **Kde je štítek a z čeho je víko?** Lesklé víko odráží světlo, kód se pak hůř čte.
+  - **Vrací se lísteček s podnosem do jídelny?** Tohle je nejdůležitější otázka, Ondra ověřil jen cestu k pacientovi.
+    - Je lísteček nalepený na podnosu, nebo na víku?
+    - Nesundává ho sestra při podávání?
+    - Pokud se nevrací: lepit ho přímo na podnos, ne na víko. Nebo dvoudílný lísteček: jeden díl pro sestru, díl s kódem zůstane na podnosu.
   - **Od kdy?** Platí to pro pilot, nebo až s novým NIS?
 - **Polévka:** vylévá se do stejného kbelíku, nebo do výlevky?
 - **Kdo nastavuje cíl** energie a bílkovin (nutriční terapeut)? Jaký screening používají (NRS 2002)? Kóduje se podvýživa jako diagnóza (E43, E44)? Na tom stojí argument pro vedení.
