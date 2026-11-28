@@ -1,7 +1,7 @@
 # AI záběry (Higgsfield), styl Teplé odpoledne
 
 ## H1: úvod slajdu 1, sestra přináší oběd
-Výsledek je v `prezentace/v3/media/s01-ai-prinasi.mp4`: 1914 × 1080, 24 fps, 6 s. Štítek „AI vizualizace“ dělá slajd.
+**Nepoužívá se** (28. 11. večer: realistické AI lidi nechceme, úvod je z Blenderu s figurínou). Archiv: `h1-sestra-1080.mp4`, 1914 × 1080, 24 fps, 6 s.
 
 **Zvětšení:** Kling dal 1276 × 720. Na 1080p ho zvětšil Bytedance Video Upscale (standard, preset aigc) za 1 kredit.
 
@@ -17,10 +17,8 @@ Výsledek je v `prezentace/v3/media/s01-ai-prinasi.mp4`: 1914 × 1080, 24 fps, 6
 - Hailuo 2.3 poslední snímek nepodporuje.
 - Do Higgsfieldu jdou jen naše Blender rendery, nikdy fotky FNUSA.
 
-## H2: stanice na slajdu 4, kuchař seškrábne zbytky do koše na váze (hotovo, do slajdu zatím nezapojeno)
-Výsledek je v `prezentace/v3/media/s04-ai-stanice.mp4`: 1914 × 1080, 24 fps, 6 s.
-
-**Stav:** do slajdu 4 (Ondrův) se dá místo Danova klipu stanice, až to Ondra odsouhlasí. Patří k tomu i štítek „AI vizualizace“.
+## H2: stanice na slajdu 4, kuchař seškrábne zbytky do koše na váze (archiv)
+**Nepoužívá se** (stejné rozhodnutí). Archiv: `h2-stanice-1080.mp4`, 1914 × 1080, 24 fps, 6 s. Slajd 4 zůstává s Danovým klipem stanice v teplém vzhledu.
 
 **Průběh klipu:**
 1. Kuchař zasune podnos pod kameru.
