@@ -158,6 +158,43 @@
   klip.addEventListener('error', () => { klip.removeAttribute('src'); }, { once: true });
   klip.src = 'media/s06-kuchyne.mp4';
 
+  /* 3D varianta (render R10: s06-stul.jpg, podnosy jako vrstvy s průhledností, s06-podnosy.json): dva podnosy shora,
+     popisky a čárkované elipsy přímo u jídla; podnos s vepřovým na 6.1 odjede a přijede návrh (CSS podle data-k) */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function postav3d(g) {
+    const d3 = s.querySelector('.p6-3d');
+    d3.querySelector('.p6-3d-stul').src = 'media/s06-stul.jpg';
+    d3.querySelector('.p6-3d-vepr').src = 'media/s06-podnos-vepr.png';
+    d3.querySelector('.p6-3d-vejce').src = 'media/s06-podnos-vejce.png';
+    d3.querySelector('.p6-3d-palac').src = 'media/s06-podnos-palacinky.png';
+    const ar = d3.querySelector('.p6-3d-ar');
+    const elipsa = (e, trida, pad) => {
+      const [cx, cy, rx, ry] = e;
+      const el = document.createElementNS(SVGNS, 'ellipse');
+      el.setAttribute('cx', cx); el.setAttribute('cy', cy); el.setAttribute('rx', rx + pad); el.setAttribute('ry', ry + pad);
+      el.setAttribute('class', 'p6-ar ' + trida);
+      ar.appendChild(el);
+    };
+    elipsa(g.vepr.maso, 'p6-ar-maso', 16);
+    elipsa(g.vejce.talir, 'p6-ar-talir', 14);
+    elipsa(g.palacinky.jidlo, 'p6-ar-jidlo', 18);
+    const pod = (p, el, dy) => { const [x, y, w, h] = p; el.style.left = (x + w / 2) + 'px'; el.style.top = (y + h + (dy || 18)) + 'px'; };
+    pod(g.vepr.podnos, s.querySelector('.p6-st-nechava'));
+    pod(g.vejce.podnos, s.querySelector('.p6-st-sni'));
+    pod(g.palacinky.podnos, s.querySelector('.p6-st-navrh'), 14);
+    const ter = s.querySelector('.p6-3d-terapeut'), [px, py, pw, ph] = g.palacinky.podnos;
+    ter.style.left = (px + pw / 2) + 'px'; ter.style.top = Math.max(232, py - 74) + 'px';
+    s.classList.add('p6-hero');
+  }
+  fetch('media/s06-podnosy.json').then(o => o.ok ? o.json() : Promise.reject(o.status)).then(g => {
+    if (!g || !g.vepr || !g.vejce || !g.palacinky) return;
+    let zbyva = 4;
+    const hotovo = () => { if (--zbyva === 0) postav3d(g); };
+    ['media/s06-stul.jpg', 'media/s06-podnos-vepr.png', 'media/s06-podnos-vejce.png', 'media/s06-podnos-palacinky.png'].forEach(src => {
+      const im = new Image(); im.onload = hotovo; im.src = src;
+    });
+  }).catch(() => { /* render ještě není: zůstane karta a talíř */ });
+
   let krok = 0;
   s.addEventListener('krok', e => {
     const k = e.detail.k, rychle = e.detail.hned || REDUKCE || k < krok;
@@ -168,7 +205,7 @@
     krok = k;
   });
   s.addEventListener('vstup', e => {                      // příjezd dopředu: na prázdný talíř přistane jídlo
-    if (!(e.detail && e.detail.dopredu) || REDUKCE || !servis || !snimky || krok !== 0) return;
+    if (!(e.detail && e.detail.dopredu) || REDUKCE || !servis || !snimky || krok !== 0 || s.classList.contains('p6-hero')) return;
     zrus();
     ukazObr(servis[0]);
     for (let n = 1; n < SERVIS; n++) pozdeji(() => ukazObr(servis[n]), SERVIS_START + (n - 1) * SERVIS_MS);
