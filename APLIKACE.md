@@ -4,7 +4,7 @@ Stav 28. 11. dopoledne. Popisuje, co aplikace dělá a pro koho, ne v čem je na
 
 ## Jak vzniká číslo (kamera a váha)
 1. **Výdej:** kuchyně vyfotí plný podnos na tabletovém pásu. Z jídelníčku víme, co na podnosu je, kolik gramů každé složky se naložilo a kolik má energie a bílkovin.
-2. **Vracení:** sestra podnos po jídle přikryje, nalepí lísteček s kódem pacienta (jako dnes lísteček s dietou) a zasune ho do vozíku. Vozík se vrací do jídelny. Tam se podnos odkryje pod kamerou stanice: kamera přečte kód a vyfotí zbytky.
+2. **Vracení:** sestra podnos po jídle přikryje, nalepí lísteček s identifikátorem pacienta (ten na něm je už dnes) a zasune ho do vozíku. Vozík se vrací do jídelny. Tam se podnos odkryje pod kamerou stanice: kamera přečte kód a vyfotí zbytky.
 3. **Koš na váze:** zbytky se vysypou do kbelíku na váze. Přírůstek na váze patří poslednímu naskenovanému podnosu. Stanice jede v pořadí: fotka, vysypání, ustálená váha, zelená kontrolka, další podnos. Přírůstek bez skenu jde do fronty „nepřiřazeno“, výměnu kbelíku váha pozná podle velkého poklesu. Polévka se vylije do stejného kbelíku.
 4. **Spojení váhy a fotky:** z fotky odhadneme, jaký díl z každé složky zbyl, a z naložených gramů spočítáme čekané gramy zbytků. Váha řekne skutečný součet a čekané gramy se tím poměrem přepočítají.
    - Příklad: čekali jsme 60 g masa a 30 g brambor, celkem 90 g. Váha ukáže 108 g, takže maso má 72 g a brambory 36 g.
@@ -13,6 +13,19 @@ Stav 28. 11. dopoledne. Popisuje, co aplikace dělá a pro koho, ne v čem je na
 6. **Kontrola:** když se odhad z fotky a váha hodně rozcházejí, aplikace podnos označí k ruční kontrole. Obvykle to znamená ubrousek nebo obal v koši, nebo jídlo schované pod něčím.
 
 Ubrousky, obaly a příbory do koše nepatří, stanice má na ně vlastní místo. Váha potřebuje krok pár gramů, velká skladová váha s krokem 20 g nestačí. Kde stanice není, stačí telefon: fotka před a po, bez váhy, s menší přesností.
+
+## Když něco nesedí
+Nic se tiše nehádá, neznámé je lepší než špatné.
+- **Váha přibude bez skenu:** stanice hned pípne „naskenuj podnos“. Pracovník naskenuje víko podnosu, který právě vysypal, a je to.
+- **Fotka a váha se hodně rozcházejí:** stanice ukáže „zkontroluj koš“ (většinou ubrousek nebo víčko). Po vyndání se váha opraví sama.
+- **Co se na místě nevyřeší:** záznam dostane štítek nejisté. U pacienta se jídlo ukáže jako neznámé, ne jako nula, a samo nespustí upozornění. Do statistik kuchyně se započítá dál.
+- **Sken bez váhy a váha bez skenu ze stejné chvíle:** stanice nabídne spárovat jedním klepnutím.
+
+## Navíc z dat
+- **Model se učí sám:** každý zvážený podnos je kontrola i trénovací příklad. Odhad složení na jídlech FNUSA se zpřesňuje bez ručního značkování.
+- **Porce na míru:** kdo tři dny nechává půlku přílohy, tomu aplikace navrhne kuchyni poloviční přílohu a bílkovinu navíc. Méně zbytků, víc bílkovin (první krok protokolu EFFORT: úprava jídla a obohacení).
+- **Náhlý propad:** pokles příjmu proti vlastnímu průměru pacienta je důvod, aby se sestra podívala, co se děje.
+- **Sipping (rozšíření):** lahvičku na podnosu kamera pozná, zbytek se zváží zvlášť.
 
 ## Kdo co vidí
 **Stanice nebo telefon (kuchyně, sanitář):** naskenovat kód, vyfotit, vysypat, objeví se zelená fajfka. Nic se nepíše. Když si AI není jistá (kaše, polévka), nabídne jedno klepnutí po čtvrtinách. Tlačítko „jídlo z domova“.
