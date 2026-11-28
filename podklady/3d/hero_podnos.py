@@ -25,6 +25,8 @@ argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
 ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden', 'prichod', 'slajd6', 'slajd7'])
 ap.add_argument('--vrstvy', default='stul,vepr,vejce,palacinky')
+ap.add_argument('--vzhled', default='', choices=['', 'teply'], help='teply = teplý odpolední vzhled (teply_vzhled.py)')
+ap.add_argument('--expozice-teply', type=float, default=0.0)
 ap.add_argument('--vzorky', type=int, default=0)
 ap.add_argument('--procenta', type=int, default=100)
 ap.add_argument('--jen-snimky', default='')
@@ -346,6 +348,19 @@ def prichod(sc, cam, pa):
     print('[hero] s05-prichod.mp4  %d kB, snímky v %s' % (os.path.getsize(os.path.join(A.vystup, 's05-prichod.mp4')) // 1000, adr))
 
 
+def teply_hero(cil, sirka, vzdal=1.5):
+    """Teplý odpolední vzhled (kolo 6): slunce zleva zezadu 30° nad obzorem, přes neviditelné okno vrhne na
+    dubový stůl měkký pruh světla se stínem příčky; slabá modravá obloha do stínů."""
+    if A.vzhled != 'teply':
+        return False
+    import teply_vzhled as TV
+    smer = TV.aplikuj('stul', slunce=(-40.0, 30.0), sila=10.0, uhel=2.0, obloha=0.5, okna=0, ostatni=0, zaluzie=0,
+                      steny='krem', podlaha='terrazzo', vzorky=A.vzorky or 256, expozice=A.expozice_teply,
+                      procenta=A.procenta)
+    TV.okno_gobo(cil, smer, vzdal=vzdal, sirka=sirka, z0=0.4, z1=1.6)
+    return True
+
+
 # ======================================================================= R10 slajd 6: podnosy jako vrstvy
 PX_M6 = 1300.0   # px/m v rovině stolu: dva podnosy (0,47 m) se středy na x 700 a 1450 se při 2100 px/m (R7a) nevejdou
 
@@ -445,6 +460,14 @@ def slajd6():
         json.dump(data, f)
     chci = A.vrstvy.split(',')
     s = sc.render.image_settings
+    if 'cele' in chci:   # test vzhledu: oba podnosy (vepřové a vejce) na stole v jednom obrázku
+        teply_hero(Vector((0.0, 0.0, 0.0)), 0.95, vzdal=1.7)
+        kol['palacinky'].hide_render = True
+        png = os.path.join(tempfile.gettempdir(), 'hero-s06-cele.png')
+        sc.render.filepath = png
+        bpy.ops.render.render(write_still=True)
+        uloz_jpg(png, os.path.join(A.vystup, 's06-cele.jpg'), 450)
+        return
     if 'stul' in chci:   # prázdný stolek pod vrstvy
         for k in kol.values():
             k.hide_render = True
@@ -681,7 +704,8 @@ def main():
         prichod(sc, cam, pa)
         return
     if A.uloha == 'dnes':
-        png = os.path.join(tempfile.gettempdir(), 'hero-s05-dnes.png')
+        teply_hero(pa + TALIR_V_PODNOSU * 0, 0.6)
+        png = os.path.join(tempfile.gettempdir(), 'hero-s05-dnes%s.png' % ('-teply' if A.vzhled else ''))
         sc.render.filepath = png
         t = time.time()
         bpy.ops.render.render(write_still=True)
