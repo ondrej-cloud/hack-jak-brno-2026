@@ -6,10 +6,11 @@ Všechno s **X** doplníme po sobotním měření proti kuchyňské váze (28. 1
 Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 
 ## Linka příběhu (příběh od 28. 11. odpoledne)
+Produkt se jmenuje **Dosyta**. Dojezeno je náš předchozí projekt (školní jídelny, Hack Prague) a do licence hackathonu nepatří, proto jiný název.
 1. **Představte si:** jste pacient na interně, maso necháte, sestra zakreslí půlku, bílkovin jste ale snědli 28 %.
 2. **Nikdo si toho nevšimne:** obrázek se ručně přepisuje, s váhou sedí v 61 %.
 3. **Proč na tom záleží:** 2× vyšší riziko úmrtí při čtvrtině porce, včasná podpora 10 % → 7 %.
-4. **Řešení:** Dojezeno to změří samo, bez psaní a přepisování, rovnou do systému lékaře.
+4. **Řešení:** Dosyta to změří samo, bez psaní a přepisování, rovnou do systému lékaře.
 5. **Přínos 1:** víme, kolik pacient potřebuje a kolik dostal.
 6. **Přínos 2:** víme, co mu chutná, a navrhneme jídlo, které bude jíst. Kuchyně ví, co se vrací.
 7. **Důkaz:** měření proti váze a ukázka.
@@ -42,10 +43,10 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 **Na plátně:** **2×** vyšší riziko úmrtí do 30 dnů při čtvrtině porce · **10 % → 7 %** úmrtnost, když nutriční podpora přijde včas. Zdroje: Hiesmayr 2009 (průřezová data), Schuetz 2019 (EFFORT).
 **Řeč:** „A kdo sní jen čtvrtinu porce, má dvakrát vyšší riziko, že do měsíce zemře. Včasná nutriční podpora přitom snížila úmrtnost z deseti na sedm procent. Jenže včas to jde, jen když víme, kolik pacient opravdu snědl.“
 
-### 4 · 0:55–1:15 · Dojezeno to změří samo (Dan)
+### 4 · 0:55–1:15 · Dosyta to změří samo (Dan)
 **Obraz:** cesta podnosu ve zkratce: přikrytý podnos s lístečkem → vozík → jídelna → 3D kamera → kbelík na váze → data letí na obrazovku lékaře. Dan může použít svou panoramu ze stávajícího slajdu 4.
 **Na plátně:** **0 psaní**.
-**Řeč:** „Dojezeno to změří samo. Sestra podnos jen přikryje jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování.“
+**Řeč:** „Dosyta to změří samo. Sestra podnos jen přikryje jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování.“
 
 ### 5 · 1:15–1:30 · Víme, co potřebujete (Honza)
 **Obraz:** obrazovka aplikace: kruhy energie a bílkovin proti cíli s ryskou na 75 %, pět dní pod ryskou, upozornění terapeutovi.
@@ -69,11 +70,11 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 
 ### 9 · 2:34–2:46 · Škálovatelnost (Ondra)
 **Obraz:** z jedné jídelny FNUSA se kamera vzdálí na mapu: další nemocnice, domovy pro seniory, školní jídelny. V každé se rozsvítí stejná stanice.
-**Na plátně:** **1 stanice = 1 jídelna** · **~600 porcí pro pacienty denně jen ve FNUSA** (fnusa.cz, 2025) · tři ikony: nemocnice (výstup ve FHIR, nasazení v další nemocnici bez psaní propojení na míru), domovy pro seniory, školní jídelny (Dojezeno, pilot od prosince).
+**Na plátně:** **1 stanice = 1 jídelna** · **~600 porcí pro pacienty denně jen ve FNUSA** (fnusa.cz, 2025) · tři ikony: nemocnice (výstup ve FHIR, nasazení v další nemocnici bez psaní propojení na míru), domovy pro seniory, školní jídelny (náš projekt Dojezeno, pilot od prosince).
 **Řeč:** „A škáluje se to snadno. Jedna stanice obslouží celou jídelnu, výstup ve standardu FHIR přečte každá nemocnice a stejný princip už nasazujeme ve školních jídelnách.“
 
 ### 10 · 2:46–3:00 · Snědl půlku? Teď to víme. (Ondra)
-**Obraz:** prázdný talíř, kruh kolem něj se zavře a vznikne nápis Dojezeno, vedle prázdná karta.
+**Obraz:** prázdný talíř, kruh kolem něj se zavře a vznikne nápis Dosyta, vedle prázdná karta.
 **Na plátně:** **až 1,5× delší pobyt** podvyživených (Favaretto 2026, přehled literatury) · nadpis **Snědl půlku? Teď to víme.** · pilot: 1 oddělení · 4 týdny · každý den proti váze · jména.
 **Řeč:** „Podvyživení pacienti leží v nemocnici až o polovinu déle. Snědl půlku? Teď to víme. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze. Děkujeme.“
 
@@ -102,7 +103,7 @@ Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku 
 10. **Čím se lišíte od Nuvilabu nebo studie z Bernu?** Stačí běžný telefon místo skeneru, česká nemocniční jídla a napojení na nutriční péči. Rutinní provoz v nemocnici podle zadání zatím nikdo nepopsal.
 11. **Sipping a sonda?** Rozšíření: sken kódu lahvičky a zbytek po čtvrtinách, sonda podle pumpy. *(Jen pokud stihneme.)*
 12. **Opravdu kvůli tomu pacienti umírají?** Studie nutritionDay ukazuje souvislost, ne příčinu. Ale randomizovaná studie EFFORT ukázala, že včasná nutriční podpora úmrtnost snižuje. My dodáváme první krok: včas vědět, kdo nejí.
-13. **Je to kód z Dojezena?** Nápad a zkušenost ano, aplikace pro nemocnici vznikla tady. *(Říct jen, pokud to tak opravdu bude.)*
+13. **Je to Dojezeno?** Dosyta stojí na zkušenosti z našeho projektu Dojezeno (měření zbytků ve školních jídelnách, 1. místo Hack Prague 2026). Nemocniční řešení (stanice v jídelně, napojení na pacienta, nutriční výstupy) vzniklo tady na hackathonu.
 14. **Odkud znáte cíl pacienta?** Nastaví ho nutriční terapeut. Dokud ho nemá, bereme výchozí odhad podle ESPEN: 27 kcal na kilo u pacientů nad 65 let a aspoň 1 g bílkovin na kilo. Váhu si vezme server nemocnice, ven nejde.
 15. **Jak „přesná“ jsou ta čísla?** Kuchyně zná hodnoty porce z receptury, my měříme, kolik z každé složky zmizelo. Chyba má tři zdroje: odhad podílu (ten jsme změřili proti váze), receptura je výpočet, ne rozbor, a porce se liší od normy (proto fotka při výdeji). Pořád jde o odhad, ale po složkách a se známou chybou, ne po čtvrtinách z paměti.
 16. **Co přesně dostane lékař?** Průměrný příjem za týden v procentech cíle. To je přesně otázka screeningu NRS 2002 (příjem za poslední týden v pásmech 50–75, 25–50 a 0–25 % potřeby) a jedno z kritérií diagnózy podvýživy podle GLIM (nejvýš 50 % potřeby déle než týden). Rozhoduje dál lékař, my dodáváme změřené číslo místo odhadu.

@@ -27,7 +27,7 @@ Do gitu patří i složený `index.html`, ať to běží na Vercelu. Náhledy `n
 ## Vzhled (povinné, ať to vypadá jako jedna prezentace)
 - **Barvy jen z `css/00-tema.css`:**
   - pozadí `--stranka`, text `--text`, druhotný `--text3`,
-  - **teplé světlo** `--svetlo`, `--svetlo-jadro`, `--akcent` = skutečnost, změřeno, Dojezeno,
+  - **teplé světlo** `--svetlo`, `--svetlo-jadro`, `--akcent` = skutečnost, změřeno, Dosyta,
   - **studená bílá** `--plan` = dnešní stav (karta sestry, odhad od oka).
   - Třetí barva žádná.
 - **Dílky z `css/00-sazba.css`:**

@@ -1,5 +1,5 @@
-/* Dojezeno · tmavé téma podle Světla na míru: noc a teplé světlo. Přepisuje barvy ze spolecne/base.css.
-   Teplé světlo = skutečnost, změřeno, Dojezeno. Studená bílá (--plan) = dnešní stav: karta sestry, odhad od oka. Barvy brát jen odsud. */
+/* Dosyta · tmavé téma podle Světla na míru: noc a teplé světlo. Přepisuje barvy ze spolecne/base.css.
+   Teplé světlo = skutečnost, změřeno, Dosyta. Studená bílá (--plan) = dnešní stav: karta sestry, odhad od oka. Barvy brát jen odsud. */
 @property --jas { syntax: '<number>'; inherits: true; initial-value: 0; }   /* jas scény snímku: 0 tma, 1 plný výkon */
 @property --sal { syntax: '<number>'; inherits: true; initial-value: 1; }   /* světlo v sále podle data-sal aktivního snímku: 0 až 1 */
 :root {
