@@ -69,7 +69,7 @@
 
   /* servírování (přechod ze slajdu 5): když jsou v media/ snímky s06-servirovani-00…07.png, při příjezdu slajdu dopředu
      přistane jídlo na prázdný talíř (00 prázdný → 07 = plná porce, stejná jako s06-talir-00), pak obraz stojí */
-  const SERVIS = 8, SERVIS_START = 380, SERVIS_MS = 95;
+  const SERVIS = 8, SERVIS_START = 720, SERVIS_MS = 110;     // talíř nejdřív dojede prázdný (asi 0,8 s), pak přistane jídlo
   const servisSnimek = n => 'media/s06-servirovani-' + String(n).padStart(2, '0') + '.png';
   const zkServis = new Image();
   zkServis.onload = () => {
