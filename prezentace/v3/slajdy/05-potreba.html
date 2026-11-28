@@ -1,0 +1,66 @@
+<section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="0">
+  <p class="sz-nad">Přínos 1</p>
+  <h1 class="sz-nadpis">Víme, co potřebujete</h1>
+
+  <!-- cíl pacienta (příklad podle ESPEN) -->
+  <div class="p5-cil rozbal">
+    <p class="sz-stitek p5-cil-stitek">cíl</p>
+    <p class="sz-cislo">1&nbsp;900<small>&nbsp;kcal</small></p>
+    <p class="sz-cislo p5-druhe">70<small>&nbsp;g bílkovin</small></p>
+    <p class="sz-popis">pacient 70&nbsp;kg, příklad podle ESPEN:<br>27&nbsp;kcal a&nbsp;1&nbsp;g bílkovin na&nbsp;kilo</p>
+  </div>
+
+  <!-- obrazovka aplikace v šeru; její světlo dopadá na okolí -->
+  <div class="p5-svit bez-vstupu" aria-hidden="true"></div>
+  <div class="p5-obrazovka bez-vstupu" aria-label="Obrazovka aplikace, ukázková data">
+    <div class="p5-hlava">
+      <span class="p5-pacient">Pacient · 70&nbsp;kg</span>
+      <span class="p5-ukazka">Ukázková data</span>
+    </div>
+
+    <div class="p5-kruhy">
+      <figure class="p5-kruh" style="--p: 58">
+        <svg viewBox="0 0 240 240" width="184" height="184" aria-hidden="true">
+          <circle class="p5-draha" cx="120" cy="120" r="96"/>
+          <circle class="p5-plneni" cx="120" cy="120" r="96" pathLength="100" transform="rotate(-90 120 120)"/>
+          <line class="p5-ryska" x1="120" y1="8" x2="120" y2="40" transform="rotate(270 120 120)"/>
+        </svg>
+        <figcaption><b>Energie</b><span>cíl 1&nbsp;900&nbsp;kcal</span></figcaption>
+      </figure>
+      <figure class="p5-kruh" style="--p: 46">
+        <svg viewBox="0 0 240 240" width="184" height="184" aria-hidden="true">
+          <circle class="p5-draha" cx="120" cy="120" r="96"/>
+          <circle class="p5-plneni" cx="120" cy="120" r="96" pathLength="100" transform="rotate(-90 120 120)"/>
+          <line class="p5-ryska" x1="120" y1="8" x2="120" y2="40" transform="rotate(270 120 120)"/>
+        </svg>
+        <figcaption><b>Bílkoviny</b><span>cíl 70&nbsp;g</span></figcaption>
+      </figure>
+      <p class="p5-ryska-popis">ryska = 75&nbsp;%</p>
+    </div>
+
+    <div class="p5-dny">
+      <svg viewBox="0 0 640 160" width="640" height="160" aria-hidden="true">
+        <line class="p5-hranice" x1="0" y1="47" x2="560" y2="47"/>
+        <text class="p5-hranice-popis" x="574" y="55">75&nbsp;%</text>
+        <rect class="p5-sloupec" x="20"  y="58" width="72" height="72" style="--d: 0ms"/>
+        <rect class="p5-sloupec" x="128" y="65" width="72" height="65" style="--d: 90ms"/>
+        <rect class="p5-sloupec" x="236" y="60" width="72" height="70" style="--d: 180ms"/>
+        <rect class="p5-sloupec" x="344" y="74" width="72" height="56" style="--d: 270ms"/>
+        <rect class="p5-sloupec" x="452" y="69" width="72" height="61" style="--d: 360ms"/>
+        <line class="p5-osa" x1="0" y1="130" x2="560" y2="130"/>
+        <text class="p5-den" x="56" y="156">1</text><text class="p5-den" x="164" y="156">2</text><text class="p5-den" x="272" y="156">3</text><text class="p5-den" x="380" y="156">4</text><text class="p5-den" x="488" y="156">5</text>
+      </svg>
+      <p class="p5-dny-popis">5&nbsp;dní pod 75&nbsp;%</p>
+    </div>
+
+    <!-- upozornění přijde na druhou větu řeči („Když pět dní po sobě…“) -->
+    <div class="p5-upozorneni pozde" data-cas="6000">
+      <span class="p5-u-text">&lt;&nbsp;75&nbsp;% 5&nbsp;dní → nutriční terapeut</span>
+      <span class="p5-u-zdroj">protokol EFFORT</span>
+    </div>
+  </div>
+
+  <p class="sz-zdroj">Cíl podle ESPEN (Gomes et al., Clin Nutr 2018) · 75&nbsp;% za 5&nbsp;dní: protokol EFFORT (Schuetz et al., Lancet 2019) · obrazovka: ukázková data</p>
+
+  <script type="application/json" class="poznamky-data">["1:15–1:30 · Honza", "Zaprvé víme, kolik energie a bílkovin pacient potřebuje a kolik opravdu dostal. Když pět dní po sobě nedosáhne tří čtvrtin, nutriční terapeut to ví hned.", "[upozornění na obrazovce přijde samo asi po 6 s, na „Když pět dní po sobě…“]", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019)."]</script>
+</section>
