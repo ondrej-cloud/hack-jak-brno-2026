@@ -12,6 +12,8 @@ Výstup: prezentace/v3/media/s06-kuchyne.mp4 (H.264 yuv420p, +faststart, bez zvu
 import bpy, sys, os, math, random, time, shutil, subprocess, tempfile, types, argparse
 from mathutils import Vector, Matrix
 
+sys.dont_write_bytecode = True   # bez __pycache__ v Ondrově složce svet/
+
 TADY = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(TADY, '..', '..'))
 MEDIA = os.path.join(REPO, 'prezentace', 'v3', 'media')
@@ -26,6 +28,8 @@ ap.add_argument('--vzorky', type=int, default=32)
 ap.add_argument('--engine', default='EEVEE', choices=['EEVEE', 'CYCLES'])
 ap.add_argument('--jen-snimky', default='')
 ap.add_argument('--vystup', default=MEDIA)
+ap.add_argument('--vzhled', default='', choices=['', 'teply'], help='teply = teplý odpolední vzhled (teply_vzhled.py)')
+ap.add_argument('--expozice-teply', type=float, default=0.4)
 A = ap.parse_args(argv)
 
 SNIMKU, POHYB = 90, 75            # 3,0 s; pohyb 2,5 s, pak 0,5 s klid
@@ -170,6 +174,16 @@ def main():
     rozmist_talire(kol, tretina, drobky)
     S.nastav_pozadi()
     S.nastav_render(types.SimpleNamespace(engine=A.engine, rozliseni='1920x1080', procenta=A.procenta), A.vzorky)
+    if A.vzhled == 'teply':
+        # okna jsou v zadní stěně (y = 5, parapet 1,8 m), vozík 2,9 m od ní: slunce 30° prostředním oknem na vozík
+        sys.path.insert(0, TADY)
+        import teply_vzhled as TV
+        bpy.context.view_layer.update()
+        TV.zaluzie_vytahnout(2.3)
+        # kuchyňská stropní světla svítí i ve dne (výplň čela vozíku, které je proti slunci)
+        TV.aplikuj('kuchyne', slunce=(-10.0, 30.0), sila=10.0, uhel=2.5, obloha=0.6, okna=0.06, ostatni=0.18,
+                   steny='krem', podlaha='terrazzo', zaluzie=0.65, vzorky=A.vzorky if A.vzorky != 32 else 256,
+                   expozice=A.expozice_teply, procenta=A.procenta)
     sc = bpy.context.scene
     animuj_kameru()
     print('[klip] scéna %.1f s, engine %s' % (time.time() - t0, sc.render.engine))
