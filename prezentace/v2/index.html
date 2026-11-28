@@ -2,7 +2,7 @@
 <html lang="cs" data-tema="svetle">
 <head>
 <meta charset="utf-8">
-<meta name="verze" content="2026-11-28 09:42:00 sloz.mjs">
+<meta name="verze" content="2026-11-28 11:54:37 sloz.mjs">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dojezeno – Kolik toho pacient snědl</title>
 <link rel="icon" href="data:,">
@@ -56,6 +56,11 @@
 
       <!-- úvodní jízda kamery (REZIE G8): klip 3D-B 1 : 1 přes celé plátno, načte se jen při s1uvod:'opona' (engine: data-kdyz) -->
       <video class="klip" data-klip="s1-uvod" data-kdyz="s1uvod=opona" muted playsinline preload="auto"></video>
+      <!-- úvodní film „Cesta podnosu ve FNUSA“ (SESTRA-s1, 3D svět 28. 11.): 15 s / 360 snímků přes celé plátno místo s1-uvod
+           (kuchyně → vozík → řez chodbou → oknem do pokoje → čas plyne → návrat sestry → pohled sestry = still). Posledních
+           6 snímků je prolnutých do img/s1-model-neutral.webp, takže střih na still v klidové části (data-klid) je pixel na pixel.
+           Výchozí s1film:'ano' (i bez klíče v nastaveni.js); záloha s1film:'ne' = dosavadní jízda s1-uvod. -->
+      <video class="klip" data-klip="s1-3d" data-kdyz="s1film=ano|true|undefined" data-klid="0.45" data-delka="15" muted playsinline preload="auto"></video>
 
       <!-- kresba fixou přes obraz (px plátna): kroužek kolem masa (krok 2) a ½ přímo na talíři (krok 1). Cesty doplní js/s1.js. -->
       <svg class="s1-kresba" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">
@@ -116,6 +121,13 @@
 <!-- /@snimek s1 -->
 <!-- @snimek s2 -->
 <section class="slajd s2" data-snimek="2" data-kroky="1" aria-label="2 · Nepřesné. Navíc. Nezměřené.">
+  <!-- 3D svět „zápis od oka“ (SESTRA-s2, 28. 11.): klip s2-3d přes celé plátno POD textem (MODEL, ilustrace). Sesterna FNUSA,
+       sestra od oka píše do prázdné karty, vedle vozík s vrácenými podnosy; svět je jen pod pásem nadpisu, f40–66 se rozplyne
+       do stránky a zůstane vlys tří vrácených podnosů se zbylým masem vpravo dole (x ≈ 1060–1905, y ≈ 880–1075). Sloupce
+       a zdroj přijdou až po klipu (s2.js, od 2,6 s). Záloha bez 3D: NASTAVENI.s2svet = 'typo'. -->
+  <div class="s2-svet" aria-hidden="true">
+    <video class="klip" data-klip="s2-3d" data-kdyz="s2svet=3d|undefined" muted playsinline preload="auto"></video>
+  </div>
   <div class="stitek" data-vt="stitek">Dnes</div>
   <h1 class="s2-nadpis" data-vt="nadpis"><span class="s2-slovo s2-slovo1">Nepřesné.</span> <span class="s2-slovo s2-slovo2">Navíc.</span> <span class="s2-slovo s2-slovo3">Nezměřené.</span></h1>
   <div class="s2-linky" aria-hidden="true"><i class="s2-linka s2-linka1"></i><i class="s2-linka s2-linka2"></i><i class="s2-linka s2-linka3"></i></div>
@@ -140,11 +152,18 @@
   </div>
 
   <div class="zdroj"><span data-texty="tym">Favaretto et al., Nutrients 2026 (Padova, 362 jídel): zápis příjem spíš nadhodnocuje.</span><span data-texty="navrh">Favaretto et al., Nutrients 2026 (Padova, 362 jídel): zápis příjem spíš nadhodnocuje. · Ručně a&nbsp;nezměřené: zadání výzvy FNUSA, snímky 3 a&nbsp;9</span></div>
+  <p class="stitek-svet cip s2-svet-stitek">MODEL · ilustrace principu</p>
   <aside class="poznamky">Ten odhad je nepřesný: s váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Pro sestru je to práce navíc, kterou nikdo nedělá rád. A co se odnese nesnězené, nikde nezměříme.</aside>
 </section>
 <!-- /@snimek s2 -->
 <!-- @snimek s3 -->
 <section class="slajd s3" data-snimek="3" data-kroky="1" data-s3kroky="1" aria-label="3 · Nepřesný zápis = pozdní pomoc.">
+  <!-- Svět FNUSA (SESTRA-s3): klip „dny plynou“ (MODEL, 3,0 s) pod veškerým textem, jen pod pásem nadpisu;
+       f54–72 se rozplyne do čisté stránky = konečný stav. Klíč s3svet '3d' | 'ne' (bez světa, dosavadní snímek). -->
+  <div class="vrstva s3-svet" aria-hidden="true">
+    <video class="klip" data-klip="s3-3d" data-kdyz="s3svet=3d|undefined" muted playsinline preload="auto"></video>
+    <p class="stitek-svet cip s3-model">MODEL · ilustrace principu</p>
+  </div>
   <div class="stitek" data-vt="stitek">Proč na tom záleží</div>
   <h1 class="s3-nadpis" data-vt="nadpis">Nepřesný zápis = pozdní pomoc.</h1>
 
@@ -199,6 +218,8 @@
     <img class="s4-model" data-model="p1" alt="" draggable="false" decoding="async">
     <img class="s4-model" data-model="duchove" alt="" draggable="false" decoding="async">
     <img class="s4-model" data-model="p2" alt="" draggable="false" decoding="async">
+    <video class="klip" data-klip="s4-3d" data-kdyz="s4svet=3d|true|undefined" muted playsinline preload="auto"></video>
+    <video class="klip" data-klip="s4-3d-lozko" data-kdyz="s4svet=3d|true|undefined" muted playsinline preload="auto"></video>
     <video class="klip" data-klip="s4-b-zmizelo" muted playsinline preload="auto"></video>
     <video class="klip" data-klip="s4-c-rozklad" muted playsinline preload="auto"></video>
   </div>
@@ -254,6 +275,17 @@
      Pohyb a synchronizace karty se záznamem: js/s5.js. -->
 <section class="slajd s5" data-snimek="5" data-kroky="1" aria-label="5 · Ukázka · Za X s po složkách.">
 
+  <!-- MODEL (3D „Cesta podnosu ve FNUSA“, SESTRA-s5, 28. 11., SHOTLIST s5 „s5-klid“): klidné pozadí ukázky. Vlevo výdejna
+       a sesterna FNUSA, sestra telefonem vyfotí podnos po jídle (cvak ≈ 1,0 s, hodnoty karty naskočí v 1,35 s), vpravo chodba
+       oddělení s tabletovým vozíkem. Střed x 552–1367 (karta) je stránka. Klip s5-3d se spustí s krokem 1 a doběhne jednou;
+       konečný stav = poslední snímek klipu (video/s5-3d-konec.webp). Jen když karta stojí uprostřed (bez záznamu, bez
+       telefonu a bez zrcadlení): s telefonem vlevo by se dioráma potkala s rámečkem. Displej telefonu v renderu je prázdný.
+       Záloha = dosavadní snímek bez renderu: NASTAVENI.s5svet = 'ne' (nebo ?s5svet=ne). -->
+  <div class="s5-3d" aria-hidden="true">
+    <video class="klip" data-klip="s5-3d" muted playsinline preload="auto"></video>
+  </div>
+  <p class="stitek-svet s5-model" aria-hidden="true">MODEL · ilustrace principu</p>
+
   <!-- pravá polovina: nadpis se stopkami a karta výsledku -->
   <div class="stitek s5-stitek">Ukázka</div>
   <h1 class="s5-nadpis">Za <span class="s5-stopky"><span class="s5-stopky-bezi" aria-hidden="true" data-bezi="0,0"></span><span class="s5-stopky-stoji" data-hodnota="UKAZKA.cas_zpracovani_s" data-format="des1">X</span></span>&#8239;s<br><span class="s5-nadpis-r2">po složkách.</span></h1>
@@ -296,6 +328,16 @@
      nadpis na x = 552, čísla a graf. Bez fotky (do soboty, nebo s6 = 'bez-fotky'): nadpis vlevo, krok 1 = čára „váha“,
      krok 2 = čísla a graf. Graf, polohy a barvy podle dat staví js/s6.js. -->
 <section class="slajd s6" data-snimek="6" data-kroky="2" aria-label="6 · Proti váze.">
+
+  <!-- MODEL (3D „Cesta podnosu ve FNUSA“, SESTRA-s6, 28. 11.): ruce kuchaře položí podnos na kuchyňskou váhu, kuchyně
+       se rozplyne do stránky a vpravo zůstane dioráma váha + podnos (x 1545–1865, y 300–640, vedle čísel, nad grafem).
+       Klip s6-3d se spustí s krokem 1 a doběhne jednou; konečný stav = poslední snímek klipu (video/s6-3d-konec.webp).
+       Jen bez fotky (data-s6="bez-fotky"): s fotkou z měření patří plocha skutečnosti. Displej váhy je prázdný.
+       Záloha = dosavadní snímek bez renderu: NASTAVENI.s6svet = 'ne' (nebo ?s6svet=ne). -->
+  <div class="s6-3d" aria-hidden="true">
+    <video class="klip" data-klip="s6-3d" data-kdyz="s6svet=model|undefined" muted playsinline preload="auto"></video>
+  </div>
+  <p class="stitek-svet s6-model">MODEL · ilustrace principu</p>
 
   <!-- SKUTEČNOST: fotka podnosu na váze. Obal je okno na spad (sahá do pruhů na 16 : 10), v kroku 2 se celé zmenší do dlaždice.
        <img> vloží s6.js jen tehdy, když MERENI.foto není null; bez fotky se snímek složí bez ní (žádná prázdná plocha). -->
@@ -347,6 +389,12 @@
      popis od účaří 636; pod předělem v barvě řešení „čím pomoct“; zdroj na řádku zdroje. Konečný stav v css/s7.css,
      příchody v js/s7.js (WAAPI, jeden krok, nic ve smyčce). Bez data-vt: s6 má nadpis jinde, střih je tichý jako na s2. -->
 <section class="slajd s7" data-snimek="7" data-kroky="1" aria-label="7 · Každé číslo má adresáta.">
+  <!-- 3D svět „tři adresáti“ (SESTRA-s7, 28. 11.): klip s7-3d přes celé plátno POD textem. Diorámy FNUSA (nutriční terapeutka,
+       lékař, kuchyně) se zvednou pod pásem nadpisu, kamera odjede a svět se rozplyne do stránky; konec = vlys tří diorám
+       vpravo dole (x ≈ 1140–1750, y ≈ 800–955). Sloupce přijdou až po klipu (s7.js). Záloha bez 3D: NASTAVENI.s7svet = 'typo'. -->
+  <div class="s7-svet" aria-hidden="true">
+    <video class="klip" data-klip="s7-3d" data-kdyz="s7svet=3d|undefined" muted playsinline preload="auto"></video>
+  </div>
   <div class="stitek">Co s tím číslem</div>
   <h1 class="s7-nadpis">Každé číslo má adresáta.</h1>
 
@@ -375,6 +423,7 @@
   <p class="s7-pruh s7-pruh-uvod">Podle složek víme i&nbsp;čím pomoct:</p>
   <p class="s7-pruh s7-pruh-reseni"><b>nechává maso</b> → chybí hlavně bílkoviny</p>
 
+  <p class="stitek-svet s7-svet-stitek">MODEL</p>
   <div class="zdroj">Pravidlo 75&nbsp;% za 5&nbsp;dní: protokol studie EFFORT (Schuetz et al., Lancet 2019) · screening NRS 2002 (Kondrup et al., Clin Nutr 2003)</div>
   <aside class="poznamky">A co s tím číslem? Každý den ho porovnáme s cílem pacienta. Když pět dní nedosáhne tří čtvrtin, nutriční terapeut ví, že má výživu posílit. Tohle pravidlo používala studie EFFORT. Podle složek ví i čím: nechává maso, chybí bílkoviny. Do screeningu a zprávy se příjem propíše sám. A kuchyně vidí, co se vrací.</aside>
 </section>
@@ -391,6 +440,15 @@
      Vrstvy zdola: fotka → ztlumená fotka → stopa řezu → clona pod řádky nemocnice ('zed') → blok štítku → hranice a texty →
      let výřezu → čip NEMOCNICE ('zed'; výřez pod ním při odletu jen vyklouzne). -->
 <section class="slajd s8" data-snimek="8" data-kroky="1" aria-label="8 · Ven jde jen fotka jídla.">
+
+  <!-- MODEL (NASTAVENI.s8obraz 'model' = výchozí v s8.js; 'foto' = dosavadní fotka podnosu níž, záloha). SESTRA-s8 28. 11.:
+       3D model areálu FNUSA v zóně NEMOCNICE (x 0–990, svět se od x 900 měkce ztrácí do stránky), z okna pokoje v pavilonu H
+       se zvedne talíř a přeletí nádvoří a zeď; na hranici x 1000 ho převezme výřez skutečné fotky (HTML, let do VEN).
+       Klip s8-3d (4 s, 24 fps) se spustí s krokem a doběhne jednou, konečný stav = konec klipu (video/s8-3d-konec.webp). -->
+  <div class="s8-model" aria-hidden="true">
+    <video class="klip" data-klip="s8-3d" data-kdyz="s8obraz=model|undefined" muted playsinline preload="auto"></video>
+  </div>
+  <p class="stitek-svet s8-model-stitek">MODEL · ilustrace principu</p>
 
   <!-- SKUTEČNOST: fotka na spad. Obal .spad sahá do pruhů na 16 : 10, scénu ve px fotky (991 × 1101) do něj umístí s8.js. -->
   <div class="spad s8-ram">
@@ -448,6 +506,10 @@
 <!-- /@snimek s8 -->
 <!-- @snimek s9 -->
 <section class="slajd s9" data-snimek="9" data-kroky="1" data-titulky="nahore" aria-label="9 · Přesnější než od oka. A sestra nepíše nic.">
+  <!-- SESTRA-s9 (28. 11.): 3D odjezd od okna pokoje (sestra fotí podnos) nad areál FNUSA, klip s9-3d 8 s / 24 fps pod textem.
+       Konec klipu = areál jako ostrov vpravo dole, text stojí na čisté stránce. Výchozí s9film:'ano' (i bez klíče v nastaveni.js);
+       záloha s9film:'ne' = dosavadní čistá typografie bez klipu. -->
+  <video class="klip" data-klip="s9-3d" data-kdyz="s9film=ano|true|undefined" muted playsinline preload="auto"></video>
   <h1 class="s9-nadpis">
     <span class="s9-r s9-r1"><span class="s9-r-text">Přesnější než od oka.</span></span>
     <span class="s9-r s9-r2"><span class="s9-r-text">A sestra nepíše nic.</span></span>

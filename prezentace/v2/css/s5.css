@@ -233,3 +233,25 @@
   .s5 .s5-stopky-bezi { opacity: 0 !important; }
   .s5 .s5-pruh, .s5 .s5-ulinka { transform: none !important; }
 }
+
+
+/* ---------- MODEL (3D, SESTRA-s5, 28. 11.; SHOTLIST s5 „s5-klid“) ----------
+   Klip s5-3d přes celé plátno POD textem (z-index 0, první v DOM): vlevo výdejna/sesterna (x 40–540), vpravo chodba
+   s tabletovým vozíkem (x 1390–1900); střed karty x 552–1367 je stránka (alfa 0). Jen když karta stojí uprostřed
+   (s5-bez-telefonu + s5-bez-zaznamu, bez zrcadlení) a při s5svet ≠ 'ne' (s5.js nastaví data-s5-model).
+   Štítek MODEL na účaří 984 u pravého okraje (x 1792, jako s4 a s6), řádek týmu pod kartou (x 552) zůstává volný. */
+.s5 .s5-3d {
+  display: none;
+  position: absolute; left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  z-index: 0;
+  pointer-events: none;
+}
+.s5 .s5-model {
+  display: none;
+  position: absolute; left: auto; right: 128px; top: 962px;
+  margin: 0;
+  z-index: 1;
+}
+.s5[data-s5-model="ano"].s5-bez-telefonu.s5-bez-zaznamu:not(.s5-zive-bezi) .s5-3d,
+.s5[data-s5-model="ano"].s5-bez-telefonu.s5-bez-zaznamu:not(.s5-zive-bezi) .s5-model { display: block; }

@@ -1,6 +1,6 @@
 # Návrhy textů pro prezentaci Dojezeno
 
-Vygenerováno 2026-11-28 09:42:02 (navrhy.mjs) z fragmentů snímků a z návrhů týmů a poroty.
+Vygenerováno 2026-11-28 11:54:38 (navrhy.mjs) z fragmentů snímků a z návrhů týmů a poroty.
 
 **Jak to funguje:**
 - Prezentace má výchozí **texty týmu** (`data/nastaveni.js`: `"texty": "tym"`). Slovo od slova sedí s dnešní `prezentace/index.html`.

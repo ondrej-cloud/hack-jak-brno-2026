@@ -10,9 +10,22 @@
      s2vynor   'vse' (výchozí od REZIE2 R2-A3: 61 %, „Ručně“ / „Nikde“ i 0 se vynoří ze stejného účaří, tři odpovědi
                jednou vlnou 300 / 440 / 580 ms) | 'cisla' (stav V2, Režie G6: vynoří se jen 61 % a 0, „Ručně“ přichází jako text)
      s2pruh    'popis' (výchozí od REZIE2 R2-s2.2: pruh 500 px končí s popisem 1, 66 px před „Ručně“) |
-               'sloupec' (stav V2: pruh přes celý sloupec 533 px, 33 px před „Ručně“) */
+               'sloupec' (stav V2: pruh přes celý sloupec 533 px, 33 px před „Ručně“)
+     s2svet    '3d' (výchozí, platí i bez klíče v nastaveni.js) | 'typo' (záloha: stav před 3D, bez klipu, původní časy)
+   3D (SESTRA-s2, 28. 11.): klip s2-3d (3,0 s, 72 snímků, jednou, POD textem) se spustí s krokem: sesterna FNUSA, sestra
+   od oka zapisuje do karty, vedle vozík s vrácenými podnosy. Svět je jen pod pásem nadpisu, f40–66 se rozplyne do stránky
+   a zůstane vlys tří vrácených podnosů (zbylé maso) vpravo dole pod sloupcem „0 vah“. Celá vlna sloupců se posune
+   o POSUN_3D = 2 300 ms (SHOTLIST s2: vlna od 2,6 s) a řádek zdroje přijde s ní (do té doby leží pod ním svět).
+   Konečný stav = poslední snímek klipu (engine .klip-konec). */
 (function () {
   'use strict';
+  var KLIP = 's2-3d';
+  var POSUN_3D = 2300;                                     /* vlna 300 → 2 600 ms, klip trvá 3 000 ms */
+  function rezim(ctx) {
+    var n = (ctx && ctx.nastaveni) || window.NASTAVENI || {};
+    if (!document.querySelector('.s2 video.klip[data-klip="' + KLIP + '"]')) return 'typo';   /* fragment bez klipu = záloha */
+    return n.s2svet === 'typo' ? 'typo' : '3d';
+  }
 
   /* Křivky a „odkud“ stavy bere snímek z ctx.K (engine, bible kap. 7); tady jsou jen zálohy se stejnými hodnotami. */
   var ZALOHA_K = {
@@ -45,6 +58,8 @@
     { krok: 1, t_ms: 990,  akce: 'sedi61',   sel: '.s2 .s2-sedi',    kf: KRESBA, ms: 600, krivka: 'kresba' },
     { krok: 1, t_ms: 1740, akce: 'chybi39',  sel: '.s2 .s2-chybi',   kf: KRESBA, ms: 600, krivka: 'kresba' }
   ];
+  /* v režimu 3D navíc řádek zdroje (v 'typo' stojí od vstupu): přijde s pruhem, jako text */
+  var ZDROJ_3D = { krok: 1, t_ms: 840, akce: 'zdroj', sel: '.s2 .zdroj', kf: TEXT, ms: 520, krivka: 'prichod' };
 
   var VYCHOZI = { s2nula: 'inkoust', s2linky: 'ano', s2cislice: 'proporcni', s2barva: 'cislo', s2vynor: 'vse', s2pruh: 'popis' };
 
@@ -85,7 +100,7 @@
 
   (window.SNIMKY = window.SNIMKY || {}).s2 = {
     kroky: 1,
-    media: [],
+    media: [KLIP],
     osa: OSA,
 
     pripravit: function (ctx) {
@@ -96,6 +111,7 @@
         var v = n[k] == null ? VYCHOZI[k] : String(n[k]);
         s.setAttribute('data-' + k, v);
       });
+      s.classList.toggle('s2-3d', rezim(ctx) === '3d');
       citat(s, ctx);
     },
 
@@ -105,11 +121,15 @@
       if (s) prizpusobCitat(s, ctx);
       var K = ctx.K || ZALOHA_K;
       var vse = s && s.getAttribute('data-s2vynor') === 'vse';
-      OSA.forEach(function (a) {
+      var svet = rezim(ctx) === '3d';
+      if (s) s.classList.toggle('s2-3d', svet);
+      if (svet && ctx.video) ctx.video(KLIP).hraj(0);
+      var posun = svet ? POSUN_3D : 0;
+      (svet ? OSA.concat([ZDROJ_3D]) : OSA).forEach(function (a) {
         var sel = a.sel, kfa = a.kf, ms = a.ms;
         if (vse && a.vse) { sel = a.sel + ' .s2-vynor'; kfa = VYNOR; ms = 700; }   /* varianta s2vynor = 'vse' */
         var kf = typeof kfa === 'string' ? (K[kfa] || ZALOHA_K[kfa]) : kfa;
-        ctx.animuj(sel, kf, { delay: a.t_ms, duration: ms, easing: K[a.krivka] || ZALOHA_K[a.krivka] });
+        ctx.animuj(sel, kf, { delay: a.t_ms + posun, duration: ms, easing: K[a.krivka] || ZALOHA_K[a.krivka] });
       });
     },
 

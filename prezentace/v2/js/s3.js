@@ -16,9 +16,21 @@
                  'cas'   (REZIE2 R2-s3.2: jako s3kroky 2, ale bez stisku: v s3studie_ms se řetěz ztlumí
                           na 40 % a přijde studie; 11 stisků, stisk dřív = konečný stav podle pravidla enginu)
      s3studie_ms 16500 (výchozí; „A když se nutriční podpora…“ začíná při 2,17 slova/s v 17,1 s)
-   Časová osa: pole OSA níže (bible kap. 7.7). Časy uzlů se počítají z polohy pera, ladí se jen PERO a odstupy. */
+   Časová osa: pole OSA níže (bible kap. 7.7). Časy uzlů se počítají z polohy pera, ladí se jen PERO a odstupy.
+
+   Svět FNUSA (SESTRA-s3, 28. 11., SHOTLIST v5 s3 `s3-dny`): při vstupu hraje přes celé plátno pod textem klip
+   video/s3-3d.* (3,0 s, 72 snímků při 24 fps, MODEL): pokoj FNUSA, deska přes lůžko, za 2,25 s proběhnou 2 dny
+   a 4 podnosy, pak se svět rozplyne do čisté stránky (konec klipu = konečný stav snímku = dnešní obraz).
+   Svět drží jen pod pásem nadpisu (maska zony.py s3), řetěz a studie přijdou až po klipu (posun SVET.ms),
+   takže se text a svět nikdy nepřekryjí. Klíč s3svet: '3d' (výchozí, tady) | 'ne' (dosavadní snímek bez světa,
+   řetěz hned při vstupu). Varianta s3studie 'cas' má čas od vstupu, ten se neposouvá. */
 (function () {
   'use strict';
+
+  // výchozí hodnota klíče s3svet, dokud ho TSK-A nepřidá do data/nastaveni.js (engine čte NASTAVENI až ve start())
+  if (window.NASTAVENI && typeof window.NASTAVENI === 'object' && !('s3svet' in window.NASTAVENI)) window.NASTAVENI.s3svet = '3d';
+  var SVET = { klip: 's3-3d', ms: 3100 };   // klip 3,0 s + rezerva na rozběh videa: řetěz kreslí až na čisté stránce
+  function svetHraje(n) { return !!n && n.s3svet === '3d' && n.video !== 'staticke'; }
 
   var KRIVKA = {
     prichod: 'cubic-bezier(.16, 1, .3, 1)',
@@ -144,7 +156,9 @@
 
   (window.SNIMKY = window.SNIMKY || {}).s3 = {
     kroky: pocetKroku,
-    media: [],
+    media: ['s3-3d'],
+    svet: SVET,
+    svetHraje: svetHraje,
     osa: osa,
     pero: PERO,
     rezimStudie: rezimStudie,
@@ -161,18 +175,35 @@
     },
 
     vstup: function (krok, ctx) {
-      if (ctx.okamzite) return;                   // skok: konečný stav platí v CSS
+      var n = ctx.nastaveni;
+      var svet = krok === 1 && svetHraje(n) && !!ctx.video && !!(ctx.el || document).querySelector('video.klip[data-klip="' + SVET.klip + '"]');
+      var klip = svet ? ctx.video(SVET.klip) : null;
+      if (ctx.okamzite) { if (klip) klip.hraj(0); return; }   // skok: konečný stav platí v CSS, klip ukáže svůj konec (čistá stránka)
       var K = ctx.K || {};
-      osa(pocetKroku(ctx.nastaveni), ctx.nastaveni).forEach(function (a) {
+      var rezim = pocetKroku(n) === 2 ? 'krok' : rezimStudie(n);
+      var nRetez = osaRetezu().length;
+      var prvni = null;
+      osa(pocetKroku(n), n).forEach(function (a, i) {
         if (a.krok !== krok) return;
+        // se světem: řetěz (a studie při vstupu) až po klipu; 'cas' a krok 2 mají vlastní čas
+        var posun = svet && (i < nRetez || rezim === 'vstup') ? SVET.ms : 0;
         var kf = a.kf === NAHORU && K.textPrichod ? K.textPrichod : a.kf;
-        ctx.animuj(a.sel, kf, {
-          delay: a.t_ms,
+        var l = ctx.animuj(a.sel, kf, {
+          delay: a.t_ms + posun,
           duration: a.ms,
           easing: (K[a.krivka]) || KRIVKA[a.krivka],
           stagger: a.rozestup || 0
         });
+        if (!prvni && l && l[0]) prvni = l[0];
       });
+      if (klip) {
+        // štítek MODEL, dokud je svět vidět (svět plně f1–54 = 0–2,25 s, rozplynutí f54–72 = 2,25–3,0 s)
+        ctx.animuj('.s3-model', [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.72 },
+          { opacity: 0, offset: 0.9 }, { opacity: 0, offset: 1 }], { delay: 0, duration: 3000, easing: 'linear' });
+        // klip startuje na stejné časové ose jako animace (první vykreslený snímek kroku), jako s4
+        if (prvni && prvni.ready) prvni.ready.then(function () { klip.hraj(0); }, function () { /* krok zrušen */ });
+        else klip.hraj(0);
+      }
     },
 
     /* Konečný stav platí v CSS. Animace dokončí engine (finish), tady není co přepisovat. */

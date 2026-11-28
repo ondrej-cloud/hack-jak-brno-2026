@@ -409,7 +409,13 @@
     if (ctx && typeof ctx.vynor === 'function') return ctx.vynor(sel, { delay: delay, duration: CAS.cisloMs, easing: K.prichod });
     text(ctx, sel, delay);
   }
-  function konecUvodu() { var sec = sekce(); if (sec) sec.classList.remove('s1-uvod-bezi'); }
+  function konecUvodu() { var sec = sekce(); if (sec) { sec.classList.remove('s1-uvod-bezi'); sec.classList.remove('s1-film-bezi'); } }
+  // SESTRA-s1 (28. 11.): úvodní film „Cesta podnosu ve FNUSA“ (klip s1-3d, 15 s, 3D svět) místo dosavadní jízdy s1-uvod.
+  // NASTAVENI.s1film: 'ano' (výchozí, platí i když klíč v nastaveni.js chybí) | 'ne' (záloha: dosavadní jízda s1-uvod).
+  function filmUvodu(N) { var f = N ? N.s1film : undefined; return f === undefined || f === null || f === true || f === 'ano'; }
+  function klipUvodu(N, sec) {
+    return filmUvodu(N) && sec && sec.querySelector('video.klip[data-klip="s1-3d"]') ? 's1-3d' : 's1-uvod';
+  }
   // REZIE2 R2-s1.3 · úvod bez klipu: engine přešel na zálohu (klip se nenačetl, nemá data po 300 ms, play() selhal)
   // nebo stisk jízdu dokončil → štítek a nadpis hned, ne až v čase jízdy (dřív zůstaly skryté ≈ 3,6 s nad statickým k0).
   // Příchod, který ještě nezačal, se zruší (prvek je hned ve stavu z CSS) a nahradí krátkým příchodem 400 ms od teď.
@@ -433,7 +439,8 @@
   function casyUvodu(ovl) {
     var st = ovl && typeof ovl.stav === 'function' ? ovl.stav() : null;
     var znama = !!(st && isFinite(st.delka) && st.delka > 1);
-    var d = znama ? st.delka : CAS.uvodDelka;
+    var dz = ovl && ovl.el ? parseFloat(ovl.el.getAttribute('data-delka')) : NaN;   // záloha délky z HTML (film s1-3d: 15 s)
+    var d = znama ? st.delka : (isFinite(dz) && dz > 1 ? dz : CAS.uvodDelka);
     var a = ovl && ovl.el ? parseFloat(ovl.el.getAttribute('data-klid')) : NaN;
     var klid = isFinite(a) && a >= 0.25 && a < d - 1 ? a : CAS.uvodKlid;
     var pohyb = Math.max(1, d - klid);
@@ -448,7 +455,7 @@
     media: [],
     podklady: { krok1_ms: 3900, krok2_ms: 9400, dalsi_ms: 18500 },
     casovaOsa: [
-      { krok: 0, t_ms: 0, akce: 'jen s1uvod:"opona" po zrušení zatemnění nebo R: úvodní jízda kamery (klip s1-uvod); časy z délky klipu: štítek a nadpis od konce pohybu − 0,2 s, střih na still konec pohybu + 0,2 s (90 snímků: 2,3 s a 2,7 s)' },
+      { krok: 0, t_ms: 0, akce: 'jen s1uvod:"opona" po zrušení zatemnění nebo R: úvodní film „Cesta podnosu“ (klip s1-3d, 15 s, s1film:"ano"; štítek a nadpis 14,35 s, střih 14,75 s) nebo jízda kamery (klip s1-uvod, s1film:"ne"); časy z délky klipu: štítek a nadpis od konce pohybu − 0,2 s, střih na still konec pohybu + 0,2 s (90 snímků: 2,3 s a 2,7 s)' },
       { krok: 1, t_ms: 0, akce: '½ fixou přímo na talíř (3 tahy podle nahrávky, ~1,1 s); u fotky přiblížení 1,000 → 1,025 za 14 s' },
       { krok: 1, t_ms: 1170, akce: 'popis „talíře zapíše sestra“ na talíři' },
       { krok: 2, t_ms: CAS.akcent, akce: 'maso do akcentu (model) / ztlumení okolí (foto, model s1maso:vzdy)' },
@@ -468,16 +475,23 @@
     uvod: function (ctx) {
       var N = nastaveni(ctx), sec = sekce();
       if (!sec || N.s1uvod !== 'opona' || N.s1 === 'foto' || (ctx && ctx.okamzite)) return false;
-      if (!sec.querySelector('video.klip[data-klip="s1-uvod"]') || !ctx || !ctx.video) { if (ctx && ctx.log) ctx.log('úvod: klip s1-uvod není'); return false; }
+      var nazev = klipUvodu(N, sec);
+      if (!sec.querySelector('video.klip[data-klip="' + nazev + '"]') || !ctx || !ctx.video) { if (ctx && ctx.log) ctx.log('úvod: klip ' + nazev + ' není'); return false; }
       postav(ctx);
-      var ovl = ctx.video('s1-uvod'), st0 = typeof ovl.stav === 'function' ? ovl.stav() : null;
+      var ovl = ctx.video(nazev), st0 = typeof ovl.stav === 'function' ? ovl.stav() : null;
+      // film s1-3d se nenačetl (chybí soubor, pomalé video) → dosavadní jízda s1-uvod, když je v prezentaci
+      if ((!st0 || st0.chyba) && nazev === 's1-3d' && sec.querySelector('video.klip[data-klip="s1-uvod"]')) {
+        if (ctx.log) ctx.log('úvod: film s1-3d se nenačetl' + (st0 && st0.chyba ? ' (' + st0.chyba + ')' : '') + ', záloha s1-uvod');
+        nazev = 's1-uvod'; ovl = ctx.video(nazev); st0 = typeof ovl.stav === 'function' ? ovl.stav() : null;
+      }
       // R2-s1.3: klip se nenačetl (webm ani mp4) → bez jízdy: statický k0, štítek a nadpis jsou vidět hned, opona se zvedne
-      if (!st0 || st0.chyba) { if (ctx.log) ctx.log('úvod: klip s1-uvod se nenačetl' + (st0 && st0.chyba ? ' (' + st0.chyba + ')' : '') + ', statický k0'); return false; }
+      if (!st0 || st0.chyba) { if (ctx.log) ctx.log('úvod: klip ' + nazev + ' se nenačetl' + (st0 && st0.chyba ? ' (' + st0.chyba + ')' : '') + ', statický k0'); return false; }
       var T = casyUvodu(ovl);
       stav.uvod = T;
-      if (ctx.log) ctx.log('úvod: klip ' + T.delka.toFixed(2) + ' s' + (T.znama ? '' : ' (délka zatím neznámá, záloha)') + ', pohyb do ' + T.pohyb.toFixed(2) + ' s, text od ' + (T.text / 1000).toFixed(2) + ' s, střih ' + T.strih.toFixed(2) + ' s');
+      if (ctx.log) ctx.log('úvod: klip ' + nazev + ' ' + T.delka.toFixed(2) + ' s' + (T.znama ? '' : ' (délka zatím neznámá, záloha)') + ', pohyb do ' + T.pohyb.toFixed(2) + ' s, text od ' + (T.text / 1000).toFixed(2) + ' s, střih ' + T.strih.toFixed(2) + ' s');
       // still schovat, klip ukázat hned (stojí na 1. snímku); štítek MODEL je vidět celou dobu
       sec.classList.add('s1-uvod-bezi');
+      if (nazev === 's1-3d') sec.classList.add('s1-film-bezi');
       ovl.hraj(0);
       // střih na still; okamzite = záloha enginu (chyba, pomalé video) nebo stisk → i štítek a nadpis hned (R2-s1.3)
       var konecJizdy = function (okamzite) { konecUvodu(); if (okamzite) textUvoduHned(ctx); };

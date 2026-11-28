@@ -39,6 +39,15 @@
 .s4 .s4-scena:has(.klip[data-klip="s4-c-rozklad"].vide:not(.skryte)) .s4-model[data-model="duchove"] { visibility: hidden; }
 .s4.s4-video .s4-scena:has(.klip[data-klip="s4-b-zmizelo"].vide:not(.skryte)) .s4-model[data-model="p1"],
 .s4.s4-video .s4-scena:has(.klip[data-klip="s4-c-rozklad"].vide:not(.skryte)) .s4-model[data-model="p2"] { background-color: var(--pozadi); }
+/* 3D svět FNUSA (s4svet:'3d', s4.js třídy .s4-3d / .s4-3d-lozko): klip s4-3d (k1, kuchyně → still P0) a s4-3d-lozko
+   (k2, pokoj → P1, místo klipu b) leží nad P0 jako klip b; P0 je pod odkrytým klipem schovaný, klip končí přesně na stillu. */
+.s4 .s4-scena .klip[data-klip="s4-3d"], .s4 .s4-scena .klip[data-klip="s4-3d"] + .klip-konec,
+.s4 .s4-scena .klip[data-klip="s4-3d-lozko"], .s4 .s4-scena .klip[data-klip="s4-3d-lozko"] + .klip-konec { z-index: 2; }
+.s4 .s4-scena:has(.klip[data-klip="s4-3d"].vide:not(.skryte)) .s4-model[data-model="p0"],
+.s4 .s4-scena:has(.klip[data-klip="s4-3d-lozko"].vide:not(.skryte)) .s4-model[data-model="p0"] { visibility: hidden; }
+.s4.s4-video .s4-scena:has(.klip[data-klip="s4-3d-lozko"].vide:not(.skryte)) .s4-model[data-model="p1"] { background-color: var(--pozadi); }
+/* k1 s 3D: P0 schovaný už před prvním snímkem klipu s4-3d, dokud klip neskončí (engine .skryte: konec, záloha, stisk) */
+.s4.s4-3d-ceka .s4-scena:not(:has(.klip[data-klip="s4-3d"].skryte)) .s4-model[data-model="p0"] { visibility: hidden; }
 /* stilly kroku 2 drží v kroku 1 (po dosednutí vstupu) krytí 0,001: jsou vykreslené dřív, než přijde stisk ▸ */
 .s4.s4-pripraveno:not(.k2) .s4-model:not([data-model="p0"]) { opacity: .001; }
 /* V2 (jen obrázky, záloha): prolínání stavů se součtem průhledností 1 (plus-lighter), kvůli „zoomu“ dvou pohledů kamery */

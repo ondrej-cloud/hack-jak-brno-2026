@@ -97,7 +97,7 @@ Noční změny po revizi režie jdou vrátit bez renderu:
 | rozvržení „zeď“ (s7) | `"s7rozvrzeni": "pas"` |
 | větší obraz s1 a nový konec s4 (rendery) | soubory z nočního vydání V1 (`img/`, `video/`, `data/kotvy-s4.js`), dostane je vlastník od týmu |
 
-## Příloha: všechny klíče v `data/nastaveni.js` (stav 09:42)
+## Příloha: všechny klíče v `data/nastaveni.js` (stav 11:54)
 
 Výchozí hodnota je doporučená. Význam vlastních klíčů snímků popisuje i hlavička `js/sN.js`.
 

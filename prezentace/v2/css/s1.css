@@ -75,6 +75,13 @@
 /* záloha H.264 (složená na pozadí) bez měkkých okrajů enginu: podnos sahá k x 107 a stín k dolní hraně, poslední snímek
    musí být pixel na pixel still (střih ve 2,7 s); okraj stínu má klip zapečený (alfa 96 px u hran), na 16 : 10 jde jen o 1–2 úrovně */
 .s1 .klip.klip-h264[data-klip="s1-uvod"] { -webkit-mask-image: none; mask-image: none; }
+/* úvodní film „Cesta podnosu“ (SESTRA-s1, klip s1-3d, s1film:'ano'): stejný mechanismus jako s1-uvod, během filmu má sekce
+   navíc .s1-film-bezi; dosavadní klip s1-uvod (stojí na plakátu) je pak schovaný, aby neprosvítal průhlednými místy filmu */
+.s1 .klip[data-klip="s1-3d"] { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.s1:not(.s1-film-bezi) .klip[data-klip="s1-3d"] { visibility: hidden !important; }
+.s1.s1-uvod-bezi.s1-film-bezi .klip[data-klip="s1-3d"] { opacity: 1 !important; visibility: visible !important; }
+.s1.s1-uvod-bezi.s1-film-bezi .klip[data-klip="s1-uvod"] { visibility: hidden !important; }
+.s1 .klip.klip-h264[data-klip="s1-3d"] { -webkit-mask-image: none; mask-image: none; }
 
 /* ---------- kresba fixou (kroužek, ½ na talíři), px plátna ---------- */
 .s1 .s1-kresba { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
