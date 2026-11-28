@@ -861,7 +861,7 @@
     }).join('');
 
     const metoda = s.vaha_g == null ? `Bez váhy: gramy jsou jen odhad z fotky (${kc(s.odhad_foto_g)} g).`
-      : s.faktor ? `Z fotky ${kc(s.odhad_foto_g)} g zbytků, váha ${kc(s.vaha_g)} g. Odhad se přepočítal ×${cislo(s.faktor, 2)} podle hmotnosti.`
+      : s.faktor ? `Z fotky ${kc(s.odhad_foto_g)} g zbytků, váha ${kc(s.vaha_g)} g. Váha se rozdělila na složky podle podílů z fotky.`
         : `Z fotky ${kc(s.odhad_foto_g)} g, váha ${kc(s.vaha_g)} g.`;
     const kontrola = (v.kontrola || []).map(k => `<p class="kontrola" role="alert"><b>Zkontroluj koš.</b> ${h(k)}</p>`).join('');
     const kod = vychoziKod();
@@ -1295,15 +1295,20 @@
     sp.vysledek = vstup;
     const sZbytky = v.slozky.filter(s => s.cekano_g > 0.5);
     const kratce = s => (j.slozky.find(x => x.id === s.id) || {}).kratce || s.nazev.toLowerCase();
-    const zlomek = s => `${proc(s.podil_zbylo_foto)} %`;
+    const cekanoVse = soucet(sZbytky, 'cekano_g') || 1;
+    /* podíl ze zbytků podle fotky (maso ⅔, brambory ⅓); váha pak řekne, kolik zbytků je celkem */
+    const zlomek = s => { const d = s.cekano_g / cekanoVse;
+      for (const [x, t] of [[1/2, '½'], [1/3, '⅓'], [2/3, '⅔'], [1/4, '¼'], [3/4, '¾'], [1, 'vše']]) if (Math.abs(d - x) < 0.03) return t;
+      return `${proc(d)} %`; };
+    const vahaG = v.souhrn.vaha_g;
     const obl = vstup.oblasti || {};
     const obrysy = sZbytky.map(s => obl[s.id] ? `<ellipse cx="${obl[s.id].x}" cy="${obl[s.id].y}" rx="${obl[s.id].rx}" ry="${obl[s.id].ry}" pathLength="100"/>` : '').join('');
-    const stitkyBez = sZbytky.filter(s => !obl[s.id]).map(s => `<span class="sp-stitek-r">${h(kratce(s))} · zbylo <b data-zdroj="${h(s.id)}">${zlomek(s)}</b></span>`).join('');
-    const stitky = (stitkyBez ? `<div class="sp-stitky-seznam">${stitkyBez}</div>` : '') + sZbytky.map(s => obl[s.id] ? `<span class="sp-stitek${obl[s.id].dole ? ' dole' : ''}" data-id="${h(s.id)}" style="left:${obl[s.id].x}%;top:${obl[s.id].dole ? obl[s.id].y + obl[s.id].ry + 2 : obl[s.id].y - obl[s.id].ry - 2}%">${h(kratce(s))} · zbylo <b data-zdroj="${h(s.id)}">${zlomek(s)}</b></span>` : '').join('');
+    const stitkyBez = sZbytky.filter(s => !obl[s.id]).map(s => `<span class="sp-stitek-r">${h(kratce(s))} · <b data-zdroj="${h(s.id)}">${zlomek(s)}</b> zbytků</span>`).join('');
+    const stitky = (stitkyBez ? `<div class="sp-stitky-seznam">${stitkyBez}</div>` : '') + sZbytky.map(s => obl[s.id] ? `<span class="sp-stitek${obl[s.id].dole ? ' dole' : ''}" data-id="${h(s.id)}" style="left:${obl[s.id].x}%;top:${obl[s.id].dole ? obl[s.id].y + obl[s.id].ry + 2 : obl[s.id].y - obl[s.id].ry - 2}%">${h(kratce(s))} · <b data-zdroj="${h(s.id)}">${zlomek(s)}</b> zbytků</span>` : '').join('');
     const cekano = soucet(sZbytky, 'cekano_g');
     const radky = sZbytky.map(s => `<li><span class="sp-nazev">${h(kratce(s))}</span>
-        <span class="sp-cip sp-z-fotky" data-cil="${h(s.id)}">${kc(s.cekano_g)} g</span>
-        <span class="sp-krat">× ${cislo(v.souhrn.faktor, 1)}</span>
+        <span class="sp-cip sp-z-fotky" data-cil="${h(s.id)}">${vahaG == null ? `${kc(s.cekano_g)} g` : zlomek(s)}</span>
+        <span class="sp-krat">${vahaG == null ? '' : `× ${kc(vahaG)} g =`}</span>
         <span class="sp-cip sp-vysl">${kc(s.zbylo_g)} g</span></li>`).join('');
     const vysl = v.slozky.map(s => `<li><span class="sp-nazev">${h(kratce(s))}</span>${pruh(s.podil_snedeno, s.nazev + ': ')}
         <span class="sp-snedl">snědl ${kc(s.snedeno_g)} g z ${kc(s.nalozeno_g)} g</span><b>${proc(s.podil_snedeno)} %</b></li>`).join('');
@@ -1323,9 +1328,9 @@
       </div>
       <div class="sp-spoj">
         <ul class="sp-radky">${radky}
-          <li class="sp-soucet"><span class="sp-nazev">celkem</span><span class="sp-cip">${kc(cekano)} g</span><span class="sp-krat">→</span><span class="sp-cip sp-vaha-cip">${kc(v.souhrn.vaha_g)} g</span></li>
+          <li class="sp-soucet"><span class="sp-nazev">celkem</span><span class="sp-cip">vše</span><span class="sp-krat">${vahaG == null ? '' : `× ${kc(vahaG)} g =`}</span><span class="sp-cip sp-vaha-cip">${kc(vahaG == null ? cekano : vahaG)} g</span></li>
         </ul>
-        <p class="sp-pod">Z fotky čekáme ${sZbytky.map(s => `${kc(s.cekano_g)} g`).join(' + ')} = ${kc(cekano)} g. Váha ukázala ${kc(v.souhrn.vaha_g)} g, každá složka tedy × ${cislo(v.souhrn.faktor, 1)}.</p>
+        <p class="sp-pod">${vahaG == null ? 'Bez váhy: gramy jen odhadem z fotky.' : `Fotka řekne, jaký díl zbytků je co. Váha řekne, kolik je jich celkem (${kc(vahaG)} g). Díl × váha = gramy každé složky.`}</p>
       </div>
       <div class="sp-vysledek">
         <p class="sp-velke"><span class="sp-cislo"><span class="obri zelene">${kc(v.souhrn.kcal_snedeno)}</span><span class="jednotka">kcal</span></span>
