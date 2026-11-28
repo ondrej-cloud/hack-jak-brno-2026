@@ -116,3 +116,5 @@
 #s-funguje.p7-hero .p7-lcd .lcd-cislo { font-size: 84px; }
 #s-funguje.p7-hero .p7-lcd .lcd-jednotka { font-size: 32px; }
 #s-funguje.p7-hero .p7-lcd .lcd-stav { left: 18px; bottom: 6px; font-size: 14px; }
+/* od oka ve 3D variantě: pod vytištěnou fotkou z vážení vlevo */
+#s-funguje.p7-hero .p7-oko { left: 380px !important; top: 872px !important; }
