@@ -26,7 +26,39 @@ Proseckému patří **výzva 01** a **zítra mezi 11:00 a 12:30 sám vybere vít
    - Na kolik gramů hotového jídla platí hodnoty receptury? Mění se gramáže podle diety?
 5. **Číslo „30 %“:** na jeho slajdu je to podíl jídla, který se vrací (Padova, Libanon). Ověřit, jestli tím myslel i něco o přesnosti fotky, ať ho nepoužijeme špatně.
 
+## Co jsme o FNUSA zjistili z veřejných zdrojů (rešerše 28. 11. v noci, ověřeno proti zdrojům)
+- **Kuchyně:**
+  - Podnosy se kompletují centrálně v budově V (Pekařská 53) na 8m tabletovém pásu.
+  - Ve specifikaci pásu je „otočný stolek na kartičky“, takže kartičky se na podnosy dávají na jednom místě.
+  - Zdroj: smlouva Tsm/2022/702/Lt, zakázka „Tabletovací výdejní pás“.
+- **Podnosy Temp-Royal:**
+  - Spodek Euronorm 530 × 370 mm a samostatný izolační kryt.
+  - Podle katalogu výrobce patří jídelní kartička na křídlo spodku, které zůstává odkryté, nebo do omyvatelného držáku na spodku. Nepatří na kryt.
+  - Jak to dělá FNUSA, veřejně není.
+- **Mytí:** centrálně v budově V, pásová myčka „pro mytí stávajícího pacientského tablet systému“ (smlouva Tsm/2020/576/Lt).
+- **Stravovací systém je Anete KREDIT.**
+  - S dnešním NIS (AKORD) má jen modul „počty diet“.
+  - Kuchyně tedy dnes nejspíš nezná pacienta, jen oddělení a dietu, a pacient se k podnosu přiřazuje až na oddělení.
+- **Nový NIS od STAPRO (smlouva Tsm/2026/060, podepsáno 19. 12. 2025 a 9. 1. 2026):**
+  - **P.1145:** napojení na KREDIT „s objednáváním diet až na úroveň pacienta“ (etapa D-II, pilot).
+  - **P.1146:** v záznamu ošetřovatelské péče se zadává, kolik pacient snědl: ¼, ½, ¾ nebo celá porce. NIS z toho přes KREDIT spočítá energii a složky. **Přesně tohle pole Dosyta vyplní změřeným číslem místo odhadu sestry.**
+  - **P.162–165:** tisk a čtení čárových a QR kódů (náramky, tiskárny štítků pro „další označované komodity“).
+- **Jinde:**
+  - FN Brno tiskne jeden štítek na podnos (60 × 39 mm, Zebra) a od roku 2022 chce na každém kód GS1 2D s identifikátorem pacienta.
+  - Papírové kartičky na podnosech se podle literatury ztrácejí nebo zaměňují. V jednom americkém auditu se asi 5 % podnosů vrátilo bez kartičky.
+  - Robustní vzor je Rieber CHECK TRACE: trvalý laserový QR kód na nádobě, sken při nakládce i při vrácení.
+
+**Co z toho plyne pro identifikaci podnosů:**
+1. **Pilot hned:** štítek s čárovým kódem tiskne nový NIS (umí tiskárny štítků). Sestra ho nalepí jako dnešní lísteček a stanice v centrální jídelně ho přečte.
+   - Když chybí, stanice pípne, pracovník ho naskenuje ručně, a pokud to nejde, záznam jde do „nepřiřazeno“.
+2. **Robustně:** trvalý kód na každém spodku Temp-Royal, buď NFC štítek odolný myčce (asi 1–1,6 € za kus), nebo laserový QR.
+   - Spáruje se s objednávkou na stolku na kartičky, až NIS pošle objednávky po pacientech.
+   - Na papíře pak nezáleží.
+3. **Výstup:** změřená porce jde do pole ¼–celá z P.1146, plus přesná procenta a gramy přes FHIR.
+
 ## Dobré se zeptat, když bude čas
+- **Nový NIS:** kdy poběží objednávky po pacientech (etapa D-II)? Které pracoviště je v pilotu? Smlouva jmenuje chirurgické obory, ARK a KZM, takže náš pilot by mohl jít s nimi.
+- **Kartička na podnosu:** tiskne ji KREDIT (oddělení a dieta), nebo je na ní pacient? Je na křídle spodku, nebo v držáku?
 - **Čárový kód na štítku přikrytého podnosu** (bude tam). Doptat se:
   - **Co kód nese?** Ideálně neprůhledné ID objednávky nebo podnosu, ne rodné číslo ani jméno. Převod na pacienta pak zná jen nemocnice (GDPR).
   - **Kdo ho tiskne a v jakém formátu?** Stravovací systém, nový NIS? Čárový kód (Code 128), nebo QR či Data Matrix? Jak velký?
