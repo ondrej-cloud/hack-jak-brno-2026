@@ -160,11 +160,11 @@
 </section>
 
 <!-- 05 · Víme, co potřebujete (Honza). Vše na stisk (data-kroky="3"), nic podle času:
-     5.0 nadpis a dva porcelánové talíře shora: okraj talíře je kruh cíle (1 900 kcal, 70 g bílkovin), ryska na 75 % ·
+     5.0 nadpis, dva porcelánové talíře shora přijedou po pásu: okraj talíře je kruh cíle (1 900 kcal, 70 g bílkovin), ryska na 75 % ·
      5.1 okraje se zaplní tím, co pacient dnes snědl (bylinka); co chybí do 75 %, šrafuje rajče ·
-     5.2 pět dní pod ryskou: sloupce se postaví jeden po druhém · 5.3 lísteček pro terapeuta se vytiskne a napíchne na bodec. -->
+     5.2 pět dní pod ryskou: sloupce se postaví jeden po druhém · 5.3 lísteček pro terapeuta se vytiskne a spadne na bodec. -->
 <section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="3">
-  <h1 class="sz-nadpis p5-nadpis">Víme, co potřebujete</h1>
+  <h1 class="sz-nadpis p5-nadpis">Víme, co potřebujete.</h1>
 
   <!-- dva talíře: dráha = cíl (modrošedě), plnění = dnes snědeno, šrafa = co chybí do 75 % -->
   <figure class="p5-talir p5-t1" style="--p: 58" aria-label="Energie: cíl 1 900 kcal">
@@ -225,13 +225,16 @@
     </svg>
   </div>
 
-  <!-- 5.3 upozornění terapeutovi: kuchyňský lísteček se vytiskne a napíchne na bodec -->
+  <!-- 5.3 upozornění terapeutovi: kuchyňský lísteček vyjede z tiskárny (štěrbina), utrhne se a spadne na bodec -->
   <div class="p5-alarm bez-posunu" data-krok="3">
     <i class="p5-tyc" aria-hidden="true"></i><i class="p5-podstava" aria-hidden="true"></i>
-    <div class="p5-listek po-kroku">
-      <p class="p5-l1">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</p>
-      <p class="p5-l2">→ nutriční terapeut</p>
-      <p class="p5-l3">protokol EFFORT</p>
+    <i class="p5-sterbina" aria-hidden="true"></i>
+    <div class="p5-tisk">
+      <div class="p5-listek">
+        <p class="p5-l1">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</p>
+        <p class="p5-l2">→ nutriční terapeut</p>
+        <p class="p5-l3">protokol EFFORT</p>
+      </div>
     </div>
   </div>
 
@@ -246,7 +249,13 @@
      6.1 návrh z jídelníčku FNUSA · 6.2 → rozhoduje terapeut · 6.3 kuchyně: talíř se po soustech dojí, až zbude třetina
      (3D render media/s06-talir-00…11.png, dokud není, kreslí talíř js/s06-chut.js) · 6.4 talíř ustoupí, přes něj obří ⅓ jídla se vrací. -->
 <section class="slajd" id="s-chut" data-nazev="Víme, co vám chutná" data-kroky="4">
-  <h1 class="sz-nadpis p6-nadpis">Víme, co vám chutná</h1>
+  <!-- 6.3 kuchyně: za talířem se prolne kuchyně FNUSA ze společného 3D světa (media/svet-kuchyne.jpg), vlevo porcelánový závoj -->
+  <div class="p6-svet bez-posunu" data-krok="3" aria-hidden="true">
+    <img class="p6-kuchyne po-kroku" src="media/svet-kuchyne.jpg" alt="" decoding="async">
+    <i class="p6-zavoj"></i>
+  </div>
+
+  <h1 class="sz-nadpis p6-nadpis">Víme, co vám chutná.</h1>
 
   <!-- karta z aplikace: profil pacienta z talířů za týden, návrh jídla, terapeut -->
   <div class="p6-karta" aria-label="Profil pacienta z aplikace, ukázková data">
@@ -261,7 +270,7 @@
 
     <div class="p6-navrh" data-krok="1">
       <p class="p6-navrh-nad">Návrh z&nbsp;jídelníčku FNUSA</p>
-      <p class="p6-navrh-jidlo"><span>palačinky s&nbsp;ovocným tvarohem</span></p>
+      <p class="p6-navrh-jidlo"><span class="po-kroku">palačinky s&nbsp;ovocným tvarohem</span></p>
       <p class="p6-navrh-pod">≈ stejně bílkovin jako vepřová pečeně</p>
     </div>
     <p class="p6-terapeut" data-krok="2">→ rozhoduje terapeut</p>
@@ -281,7 +290,7 @@
     <p class="p6-tretina-popis">jídla se vrací</p>
   </div>
 
-  <p class="sz-zdroj">⅓: zadání výzvy (studie z&nbsp;Itálie a&nbsp;Libanonu), Favaretto et al., Nutrients 2026 (31&nbsp;%) · návrh: jídelníček FNUSA 23.–29.&nbsp;11. · talíř: 3D model</p>
+  <p class="sz-zdroj">⅓: zadání výzvy (studie z&nbsp;Itálie a&nbsp;Libanonu), Favaretto et al., Nutrients 2026 (31&nbsp;%) · návrh: jídelníček FNUSA 23.–29.&nbsp;11. · talíř a kuchyně: 3D model</p>
 
   <script type="application/json" class="poznamky-data">["1:30–1:52 · Honza", "Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní,", "[mezerník] a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá.", "[mezerník] Rozhoduje terapeut.", "[mezerník] A kuchyně vidí, co se vrací.", "[mezerník] V nemocnicích je to zhruba třetina jídla.", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
 </section>
@@ -291,7 +300,7 @@
      U každého řádku naroste pruh (délka = chyba) a displej jako modře podsvícená váha ESW číslo „dováží“ a naskočí STABILNÍ.
      Čísla se doplňují jen v js/s07-funguje.js (SADY), v poznámkách se X nahradí samo. -->
 <section class="slajd" id="s-funguje" data-nazev="Funguje to" data-kroky="3">
-  <h1 class="sz-nadpis p7-nadpis">Funguje to</h1>
+  <h1 class="sz-nadpis p7-nadpis">Funguje to.</h1>
 
   <!-- skutečné měření: fotka (nebo video, viz MEDIA v js) -->
   <figure class="p7-mereni">
