@@ -468,9 +468,12 @@
 
 <!-- 08n · Kde to uvidí (Ondra). Hned po slajdu 8 (datová cesta). Vše na stisk (data-kroky="1"), nic podle času:
      8n.0 obří „Rovnou v NISu.“ a obrazovka nemocničního informačního systému v rámečku monitoru: lišta s menu, vlevo pacienti oddělení,
-          karta pacienta, záložka „Výživa · Dosyta“ (jídla za dnešek a včerejšek po složkách, energie a bílkoviny proti cíli, červený řádek) ·
+          karta pacienta, záložka „Výživa · Dosyta“ (červený řádek, zvýrazněné pole „Snědeno“ ze záznamu ošetřovatelské péče: přepínače
+          ¼ · ½ · ¾ · celá jsou přeškrtnuté jako dnešní odhad od oka a vedle je změřená hodnota oběda z Dosyty; pak jídla za dnešek a včerejšek
+          po složkách, energie a bílkoviny proti cíli) ·
      8n.1 monitor ustoupí doleva, zprava najede telefon s aplikací pro pacienta, nadpis se doplní „… a pacient to vidí taky.“
      NIS je generický: žádné logo ani název skutečného výrobce, nic nenapodobuje konkrétní produkt. Pacient je smyšlený.
+     Pole „Snědeno“ (¼, ½, ¾, celá porce; NIS z něj přes stravovací systém spočítá energii a složky): nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.
      Čísla jsou z ukázkových dat aplikace (aplikace/data.js, Jaroslav N., lísteček 4127, cíl 2 000 kcal a 74 g bílkovin) ve stavu po ukázce
      na slajdu 7 (dnešní oběd = 3D talíř, váha 108 g): dnes 1 477 kcal (74 %) a 66 g bílkovin (90 %), 5. den pod 75 %, maso 52 %, brambory 79 %. -->
 <section class="slajd" id="s-nis" data-nazev="Kde to uvidí" data-kroky="1">
@@ -482,7 +485,7 @@
   <!-- monitor s NISem; vnější obal dostává vstup slajdu, vnitřní ustupuje v kroku 1 -->
   <div class="nis-obal">
     <div class="nis-monitor">
-      <div class="nis-obrazovka" role="img" aria-label="Nemocniční informační systém, karta pacienta Jaroslav N., záložka Výživa · Dosyta: jídla za dnešek a včerejšek po složkách, energie 74 % a bílkoviny 90 % cíle, 5. den pod 75 % cíle, ukázková data">
+      <div class="nis-obrazovka" role="img" aria-label="Nemocniční informační systém, karta pacienta Jaroslav N., záložka Výživa · Dosyta: pole Snědeno, které dnes sestra odhaduje po čtvrtinách, vyplní Dosyta změřeným číslem 69 %, 482 kcal a 25 g bílkovin; jídla za dnešek a včerejšek po složkách, energie 74 % a bílkoviny 90 % cíle, 5. den pod 75 % cíle, ukázková data">
         <div class="nis-titulek">
           <span class="nis-app"><i aria-hidden="true"></i>NIS · Nemocniční informační systém</span>
           <span>II. interní klinika</span>
@@ -525,6 +528,21 @@
 
             <div class="nis-obsah">
               <p class="nis-alarm"><i aria-hidden="true">!</i><b>5. den pod 75&nbsp;% cíle → nutriční terapeut</b><span class="nis-alarm-pozn">protokol EFFORT</span><span class="nis-tlacitko">Objednat konzultaci</span></p>
+
+              <!-- pole ze záznamu ošetřovatelské péče: dnes sestra kliká čtvrtiny od oka, Dosyta ho vyplní změřeným číslem (oběd: 69 % energie, 482 kcal, 25 g bílkovin) -->
+              <div class="nis-pole">
+                <p class="nis-pole-nazev"><b>Snědeno</b><span>ošetřovatelský záznam · oběd</span></p>
+                <div class="nis-pole-dnes">
+                  <p class="nis-pole-nad">dnes od oka</p>
+                  <p class="nis-prepinace"><span>¼</span><span class="nis-zvoleno">½</span><span>¾</span><span>celá</span></p>
+                </div>
+                <p class="nis-pole-sipka" aria-hidden="true">→</p>
+                <div class="nis-pole-dosyta">
+                  <p class="nis-pole-nad"><span class="nis-zmereno">změřeno · Dosyta</span></p>
+                  <p class="nis-pole-hodnota">69&nbsp;% · 482&nbsp;kcal · 25&nbsp;g bílkovin</p>
+                </div>
+                <p class="nis-pole-pozn">toto pole dnes sestra odhaduje,<br>Dosyta ho vyplní</p>
+              </div>
 
               <div class="nis-mriz">
                 <!-- jídla po složkách: zelená = snědeno, rajčatová = zbylo; % snědeno = podíl energie jídla -->
@@ -619,17 +637,20 @@
     </div>
   </div>
 
-  <p class="sz-zdroj">NIS a aplikace pro pacienta: ukázka integrace se smyšleným pacientem, ukázková data aplikace Dosyta (Jaroslav N., lísteček 4127), žádný skutečný výrobce NIS.</p>
-  <script type="application/json" class="poznamky-data">["2:34–2:43 · Ondra", "Výsledek se napojí rovnou do NISu, lékař ho otevře u karty pacienta,", "[mezerník] a pacient v aplikaci vidí, co nesnědl a co mu chybí."]</script>
+  <p class="sz-zdroj">NIS a aplikace pro pacienta: ukázka integrace se smyšleným pacientem, ukázková data aplikace Dosyta (Jaroslav N., lísteček 4127), žádný skutečný výrobce NIS · pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.</p>
+  <script type="application/json" class="poznamky-data">["2:34–2:45 · Ondra", "Výsledek jde rovnou do NISu. V novém NISu FNUSA je pole, kam sestra dnes kliká čtvrtinu nebo půlku, a my ho vyplníme změřeným číslem,", "[mezerník] a pacient v aplikaci vidí, co nesnědl a co mu chybí."]</script>
 </section>
 
 <!-- 09 · Škálovatelnost (Ondra). Jeden plynulý oddálený záběr („powers of ten“): každý stisk oddálí o úroveň a předchozí obraz se zmenší
      do bodu v novém (data-kroky="3"; kameru, vrstvy, vozíky a body skládá js/s09-skala.js, animace jen jako reakce na stisk):
      9.0 obří „1 stanice = celá nemocnice“ přes velký obraz stanice (media/s09-stanice.jpg, 3D svět v teplém vzhledu) ·
      9.1 oddálení: stanice se zmenší do centrální jídelny v řezu budovou (media/hero-rez.jpg, nejnižší bod z media/hero-rez.json),
-         ze všech ostatních pater k ní dojedou vozíky s podnosy (tenké linky), vlevo displej váhy ~600 porcí denně, jedna stanice pro celou FNUSA ·
+         ze všech ostatních pater k ní dojedou vozíky s podnosy (tenké linky), vlevo obří ~600 porcí denně, jedna stanice pro celou FNUSA,
+         pod ním mřížka 600 talířků (40 × 15), která se vlnou zaplní zeleně, zatímco číslo napočítá do 600 ·
      9.2 další oddálení: budova se zmenší do bodu FNUSA Brno na mapě Česka a od Brna se vlnou rozsvítí nemocnice, domovy a školy ·
-     9.3 pod mapou pruh: výstup ve standardu FHIR → jakýkoli nemocniční systém, bez programování na míru.
+     9.3 „Jeden standard, každá nemocnice.“: mapa se zmenší doleva, z bodu FNUSA vede linka do karty záznamu FHIR · NutritionIntake
+         (jedna zástrčka, čísla z ukázkových dat: lísteček 4127, oběd 69 %, 482 kcal, 25 g bílkovin) a z ní do tří obecných nemocničních
+         systémů (NIS A, B, C, každý jiného vzhledu, žádný výrobce); nemocnice na mapě jednou bliknou.
      Fakt (ověřeno ve FNUSA): podnosy ze všech oddělení se vracejí do jedné centrální jídelny, proto stačí jedna stanice (při velkém provozu dvě vedle sebe).
      Obrys Česka: Natural Earth 50m (volné dílo). Rozmístění bodů na mapě je ilustrační. -->
 <section class="slajd" id="s-skala" data-nazev="Škálovatelnost" data-kroky="3">
@@ -643,6 +664,11 @@
         <g class="sk-pingy"></g>
       </svg>
       <p class="sk-fnusa">FNUSA Brno</p>
+      <ul class="sk-typy" data-krok="2" aria-label="Kde všude">
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="11" class="sk-b-velky"/></svg>Nemocnice</li>
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="8" class="sk-b-stredni"/></svg>Domovy</li>
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="5" class="sk-b-maly"/></svg>Školy</li>
+      </ul>
     </div>
     <div class="sk-vrstva sk-v-rez">
       <img class="sk-rez" src="media/hero-rez.jpg" alt="" width="1920" height="1080" decoding="async">
@@ -655,24 +681,47 @@
     </div>
   </div>
   <div class="sk-zavoj bez-vstupu" aria-hidden="true"></div>
+  <div class="sk-zavoj2 bez-vstupu" aria-hidden="true"></div>
 
   <p class="sz-nad">Škálovatelnost</p>
   <h1 class="sz-nadpis sk-nadpis">1 stanice<br>= celá nemocnice</h1>
 
+  <h2 class="sz-nadpis sk-nadpis3" data-krok="3">Jeden standard, každá nemocnice.</h2>
+  <p class="sz-pod sk-pod3" data-krok="3">Výstup ve FHIR, bez programování na&nbsp;míru.</p>
+
+  <!-- 9.1 obří počet a mřížka 600 talířků (kreslí js/s09-skala.js) -->
   <div class="sk-cislo" data-krok="1">
-    <div class="lcd sk-lcd" aria-label="Asi 600 porcí denně"><span class="lcd-cislo" data-duch="~888">~600</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="sk-pocet" aria-label="Asi 600"><small>~</small><span class="sk-pocet-n">600</span></p>
     <p class="sk-popis">porcí denně<span>jedna stanice pro&nbsp;celou FNUSA</span></p>
   </div>
+  <svg class="sk-mrizka" data-krok="1" viewBox="0 0 560 210" width="560" height="210" aria-hidden="true"></svg>
 
-  <ul class="sk-typy" data-krok="2" aria-label="Kde všude">
-    <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="11" class="sk-b-velky"/></svg>Nemocnice</li>
-    <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="8" class="sk-b-stredni"/></svg>Domovy</li>
-    <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="5" class="sk-b-maly"/></svg>Školy</li>
-  </ul>
+  <!-- 9.3 FHIR: jeden záznam (zástrčka) → tři různé nemocniční systémy; linky kreslí JS podle poloh krabiček -->
+  <div class="sk-fhir bez-vstupu" role="img" aria-label="Záznam FHIR NutritionIntake z Dosyty jde do tří různých nemocničních systémů">
+    <svg class="sk-fhir-cary" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true"></svg>
+    <div class="sk-zaznam">
+      <p class="sk-zaznam-hlava">FHIR · NutritionIntake</p>
+      <p><i>pacient</i>lísteček 4127</p>
+      <p><i>jídlo</i>oběd · pečeně</p>
+      <p><i>snědeno</i>69 %</p>
+      <p><i>energie</i>482 kcal · 25 g bílk.</p>
+      <b class="sk-port sk-port-l"></b><b class="sk-port sk-port-p"></b>
+    </div>
+    <div class="sk-okno sk-okno-a">
+      <p class="sk-okno-lista">NIS A</p>
+      <div class="sk-okno-telo"><i></i><i></i><p class="sk-prijato"><span>výživa</span>69 %</p><i></i></div>
+    </div>
+    <div class="sk-okno sk-okno-b">
+      <div class="sk-okno-bok"><i></i><i></i><i></i><i></i></div>
+      <div class="sk-okno-telo"><p class="sk-okno-nazev">NIS B</p><div class="sk-sloupky"><i></i><i></i><i></i><i></i><i class="sk-sloupek-novy"></i></div><p class="sk-prijato"><span>snědeno</span>69 %</p></div>
+    </div>
+    <div class="sk-okno sk-okno-c">
+      <p class="sk-okno-lista"><span class="sk-zal sk-zal-akt">NIS C</span><span class="sk-zal"></span><span class="sk-zal"></span></p>
+      <div class="sk-okno-telo sk-tabulka"><i></i><i></i><p class="sk-prijato"><span>příjem</span>69 %</p><i></i></div>
+    </div>
+  </div>
 
-  <p class="sk-pruh" data-krok="3"><b>Výstup ve standardu FHIR → napojí se na jakýkoli nemocniční systém,</b><span>bez programování na míru</span></p>
-
-  <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA · rozmístění bodů na mapě je ilustrační</p>
+  <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA · rozmístění bodů na mapě je ilustrační · záznam FHIR a systémy NIS A–C: ukázka</p>
   <script type="application/json" class="poznamky-data">["2:43–2:55 · Ondra", "A škáluje se to snadno.", "[mezerník] Jedna stanice obslouží celou nemocnici,", "[mezerník] stejný princip už nasazujeme ve školních jídelnách", "[mezerník] a výstup ve standardu FHIR přečte každá nemocnice."]</script>
 </section>
 
@@ -847,7 +896,7 @@
     <li><b>5</b> cíl 27 kcal a 1 g bílkovin na kilo: Gomes et al., ESPEN, Clin Nutr 2018 · 75 % za 5 dní: protokol EFFORT</li>
     <li><b>6</b> ⅓ jídla se vrací: zadání výzvy (studie z Itálie a Libanonu), Favaretto 2026 (31 %) · návrh jídel: jídelníček FNUSA 23.–29. 11.</li>
     <li><b>7</b> od oka 6 z 10 zápisů sedí: Favaretto 2026 · jen fotka 61 g a s váhou: test přes Claude API, 12 nádob na kuchyňské váze, FNUSA 28. 11. 2026</li>
-    <li><b>9</b> NIS a aplikace pro pacienta: ukázka integrace se smyšleným pacientem (ukázková data aplikace Dosyta), žádný skutečný výrobce NIS</li>
+    <li><b>9</b> NIS a aplikace: smyšlený pacient · pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146</li>
     <li><b>10</b> ~600 porcí pro pacienty denně: fnusa.cz (rozhovor), 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA</li>
     <li><b>11</b> až 1,5× delší pobyt podvyživených: přehled literatury v úvodu Favaretto 2026</li>
     <li><b>Obrazy</b> 3D scény jsou ilustrace principu podle fotek z FNUSA · 3D kamera (LiDAR) je navržená do stanice, ukázka běží s fotkou a váhou · 108 g na slajdu 8 je příklad · pacienti a obrazovky aplikace jsou ukázková data · rozmístění na mapě je ilustrační</li>

@@ -2,9 +2,12 @@
      do bodu v novém (data-kroky="3"; kameru, vrstvy, vozíky a body skládá js/s09-skala.js, animace jen jako reakce na stisk):
      9.0 obří „1 stanice = celá nemocnice“ přes velký obraz stanice (media/s09-stanice.jpg, 3D svět v teplém vzhledu) ·
      9.1 oddálení: stanice se zmenší do centrální jídelny v řezu budovou (media/hero-rez.jpg, nejnižší bod z media/hero-rez.json),
-         ze všech ostatních pater k ní dojedou vozíky s podnosy (tenké linky), vlevo displej váhy ~600 porcí denně, jedna stanice pro celou FNUSA ·
+         ze všech ostatních pater k ní dojedou vozíky s podnosy (tenké linky), vlevo obří ~600 porcí denně, jedna stanice pro celou FNUSA,
+         pod ním mřížka 600 talířků (40 × 15), která se vlnou zaplní zeleně, zatímco číslo napočítá do 600 ·
      9.2 další oddálení: budova se zmenší do bodu FNUSA Brno na mapě Česka a od Brna se vlnou rozsvítí nemocnice, domovy a školy ·
-     9.3 pod mapou pruh: výstup ve standardu FHIR → jakýkoli nemocniční systém, bez programování na míru.
+     9.3 „Jeden standard, každá nemocnice.“: mapa se zmenší doleva, z bodu FNUSA vede linka do karty záznamu FHIR · NutritionIntake
+         (jedna zástrčka, čísla z ukázkových dat: lísteček 4127, oběd 69 %, 482 kcal, 25 g bílkovin) a z ní do tří obecných nemocničních
+         systémů (NIS A, B, C, každý jiného vzhledu, žádný výrobce); nemocnice na mapě jednou bliknou.
      Fakt (ověřeno ve FNUSA): podnosy ze všech oddělení se vracejí do jedné centrální jídelny, proto stačí jedna stanice (při velkém provozu dvě vedle sebe).
      Obrys Česka: Natural Earth 50m (volné dílo). Rozmístění bodů na mapě je ilustrační. -->
 <section class="slajd" id="s-skala" data-nazev="Škálovatelnost" data-kroky="3">
@@ -18,6 +21,11 @@
         <g class="sk-pingy"></g>
       </svg>
       <p class="sk-fnusa">FNUSA Brno</p>
+      <ul class="sk-typy" data-krok="2" aria-label="Kde všude">
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="11" class="sk-b-velky"/></svg>Nemocnice</li>
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="8" class="sk-b-stredni"/></svg>Domovy</li>
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="5" class="sk-b-maly"/></svg>Školy</li>
+      </ul>
     </div>
     <div class="sk-vrstva sk-v-rez">
       <img class="sk-rez" src="media/hero-rez.jpg" alt="" width="1920" height="1080" decoding="async">
@@ -30,23 +38,46 @@
     </div>
   </div>
   <div class="sk-zavoj bez-vstupu" aria-hidden="true"></div>
+  <div class="sk-zavoj2 bez-vstupu" aria-hidden="true"></div>
 
   <p class="sz-nad">Škálovatelnost</p>
   <h1 class="sz-nadpis sk-nadpis">1 stanice<br>= celá nemocnice</h1>
 
+  <h2 class="sz-nadpis sk-nadpis3" data-krok="3">Jeden standard, každá nemocnice.</h2>
+  <p class="sz-pod sk-pod3" data-krok="3">Výstup ve FHIR, bez programování na&nbsp;míru.</p>
+
+  <!-- 9.1 obří počet a mřížka 600 talířků (kreslí js/s09-skala.js) -->
   <div class="sk-cislo" data-krok="1">
-    <div class="lcd sk-lcd" aria-label="Asi 600 porcí denně"><span class="lcd-cislo" data-duch="~888">~600</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="sk-pocet" aria-label="Asi 600"><small>~</small><span class="sk-pocet-n">600</span></p>
     <p class="sk-popis">porcí denně<span>jedna stanice pro&nbsp;celou FNUSA</span></p>
   </div>
+  <svg class="sk-mrizka" data-krok="1" viewBox="0 0 560 210" width="560" height="210" aria-hidden="true"></svg>
 
-  <ul class="sk-typy" data-krok="2" aria-label="Kde všude">
-    <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="11" class="sk-b-velky"/></svg>Nemocnice</li>
-    <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="8" class="sk-b-stredni"/></svg>Domovy</li>
-    <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="5" class="sk-b-maly"/></svg>Školy</li>
-  </ul>
+  <!-- 9.3 FHIR: jeden záznam (zástrčka) → tři různé nemocniční systémy; linky kreslí JS podle poloh krabiček -->
+  <div class="sk-fhir bez-vstupu" role="img" aria-label="Záznam FHIR NutritionIntake z Dosyty jde do tří různých nemocničních systémů">
+    <svg class="sk-fhir-cary" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true"></svg>
+    <div class="sk-zaznam">
+      <p class="sk-zaznam-hlava">FHIR · NutritionIntake</p>
+      <p><i>pacient</i>lísteček 4127</p>
+      <p><i>jídlo</i>oběd · pečeně</p>
+      <p><i>snědeno</i>69 %</p>
+      <p><i>energie</i>482 kcal · 25 g bílk.</p>
+      <b class="sk-port sk-port-l"></b><b class="sk-port sk-port-p"></b>
+    </div>
+    <div class="sk-okno sk-okno-a">
+      <p class="sk-okno-lista">NIS A</p>
+      <div class="sk-okno-telo"><i></i><i></i><p class="sk-prijato"><span>výživa</span>69 %</p><i></i></div>
+    </div>
+    <div class="sk-okno sk-okno-b">
+      <div class="sk-okno-bok"><i></i><i></i><i></i><i></i></div>
+      <div class="sk-okno-telo"><p class="sk-okno-nazev">NIS B</p><div class="sk-sloupky"><i></i><i></i><i></i><i></i><i class="sk-sloupek-novy"></i></div><p class="sk-prijato"><span>snědeno</span>69 %</p></div>
+    </div>
+    <div class="sk-okno sk-okno-c">
+      <p class="sk-okno-lista"><span class="sk-zal sk-zal-akt">NIS C</span><span class="sk-zal"></span><span class="sk-zal"></span></p>
+      <div class="sk-okno-telo sk-tabulka"><i></i><i></i><p class="sk-prijato"><span>příjem</span>69 %</p><i></i></div>
+    </div>
+  </div>
 
-  <p class="sk-pruh" data-krok="3"><b>Výstup ve standardu FHIR → napojí se na jakýkoli nemocniční systém,</b><span>bez programování na míru</span></p>
-
-  <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA · rozmístění bodů na mapě je ilustrační</p>
+  <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA · rozmístění bodů na mapě je ilustrační · záznam FHIR a systémy NIS A–C: ukázka</p>
   <script type="application/json" class="poznamky-data">["2:43–2:55 · Ondra", "A škáluje se to snadno.", "[mezerník] Jedna stanice obslouží celou nemocnici,", "[mezerník] stejný princip už nasazujeme ve školních jídelnách", "[mezerník] a výstup ve standardu FHIR přečte každá nemocnice."]</script>
 </section>

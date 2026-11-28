@@ -1,8 +1,11 @@
 <!-- 08n · Kde to uvidí (Ondra). Hned po slajdu 8 (datová cesta). Vše na stisk (data-kroky="1"), nic podle času:
      8n.0 obří „Rovnou v NISu.“ a obrazovka nemocničního informačního systému v rámečku monitoru: lišta s menu, vlevo pacienti oddělení,
-          karta pacienta, záložka „Výživa · Dosyta“ (jídla za dnešek a včerejšek po složkách, energie a bílkoviny proti cíli, červený řádek) ·
+          karta pacienta, záložka „Výživa · Dosyta“ (červený řádek, zvýrazněné pole „Snědeno“ ze záznamu ošetřovatelské péče: přepínače
+          ¼ · ½ · ¾ · celá jsou přeškrtnuté jako dnešní odhad od oka a vedle je změřená hodnota oběda z Dosyty; pak jídla za dnešek a včerejšek
+          po složkách, energie a bílkoviny proti cíli) ·
      8n.1 monitor ustoupí doleva, zprava najede telefon s aplikací pro pacienta, nadpis se doplní „… a pacient to vidí taky.“
      NIS je generický: žádné logo ani název skutečného výrobce, nic nenapodobuje konkrétní produkt. Pacient je smyšlený.
+     Pole „Snědeno“ (¼, ½, ¾, celá porce; NIS z něj přes stravovací systém spočítá energii a složky): nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.
      Čísla jsou z ukázkových dat aplikace (aplikace/data.js, Jaroslav N., lísteček 4127, cíl 2 000 kcal a 74 g bílkovin) ve stavu po ukázce
      na slajdu 7 (dnešní oběd = 3D talíř, váha 108 g): dnes 1 477 kcal (74 %) a 66 g bílkovin (90 %), 5. den pod 75 %, maso 52 %, brambory 79 %. -->
 <section class="slajd" id="s-nis" data-nazev="Kde to uvidí" data-kroky="1">
@@ -14,7 +17,7 @@
   <!-- monitor s NISem; vnější obal dostává vstup slajdu, vnitřní ustupuje v kroku 1 -->
   <div class="nis-obal">
     <div class="nis-monitor">
-      <div class="nis-obrazovka" role="img" aria-label="Nemocniční informační systém, karta pacienta Jaroslav N., záložka Výživa · Dosyta: jídla za dnešek a včerejšek po složkách, energie 74 % a bílkoviny 90 % cíle, 5. den pod 75 % cíle, ukázková data">
+      <div class="nis-obrazovka" role="img" aria-label="Nemocniční informační systém, karta pacienta Jaroslav N., záložka Výživa · Dosyta: pole Snědeno, které dnes sestra odhaduje po čtvrtinách, vyplní Dosyta změřeným číslem 69 %, 482 kcal a 25 g bílkovin; jídla za dnešek a včerejšek po složkách, energie 74 % a bílkoviny 90 % cíle, 5. den pod 75 % cíle, ukázková data">
         <div class="nis-titulek">
           <span class="nis-app"><i aria-hidden="true"></i>NIS · Nemocniční informační systém</span>
           <span>II. interní klinika</span>
@@ -57,6 +60,21 @@
 
             <div class="nis-obsah">
               <p class="nis-alarm"><i aria-hidden="true">!</i><b>5. den pod 75&nbsp;% cíle → nutriční terapeut</b><span class="nis-alarm-pozn">protokol EFFORT</span><span class="nis-tlacitko">Objednat konzultaci</span></p>
+
+              <!-- pole ze záznamu ošetřovatelské péče: dnes sestra kliká čtvrtiny od oka, Dosyta ho vyplní změřeným číslem (oběd: 69 % energie, 482 kcal, 25 g bílkovin) -->
+              <div class="nis-pole">
+                <p class="nis-pole-nazev"><b>Snědeno</b><span>ošetřovatelský záznam · oběd</span></p>
+                <div class="nis-pole-dnes">
+                  <p class="nis-pole-nad">dnes od oka</p>
+                  <p class="nis-prepinace"><span>¼</span><span class="nis-zvoleno">½</span><span>¾</span><span>celá</span></p>
+                </div>
+                <p class="nis-pole-sipka" aria-hidden="true">→</p>
+                <div class="nis-pole-dosyta">
+                  <p class="nis-pole-nad"><span class="nis-zmereno">změřeno · Dosyta</span></p>
+                  <p class="nis-pole-hodnota">69&nbsp;% · 482&nbsp;kcal · 25&nbsp;g bílkovin</p>
+                </div>
+                <p class="nis-pole-pozn">toto pole dnes sestra odhaduje,<br>Dosyta ho vyplní</p>
+              </div>
 
               <div class="nis-mriz">
                 <!-- jídla po složkách: zelená = snědeno, rajčatová = zbylo; % snědeno = podíl energie jídla -->
@@ -151,6 +169,6 @@
     </div>
   </div>
 
-  <p class="sz-zdroj">NIS a aplikace pro pacienta: ukázka integrace se smyšleným pacientem, ukázková data aplikace Dosyta (Jaroslav N., lísteček 4127), žádný skutečný výrobce NIS.</p>
-  <script type="application/json" class="poznamky-data">["2:34–2:43 · Ondra", "Výsledek se napojí rovnou do NISu, lékař ho otevře u karty pacienta,", "[mezerník] a pacient v aplikaci vidí, co nesnědl a co mu chybí."]</script>
+  <p class="sz-zdroj">NIS a aplikace pro pacienta: ukázka integrace se smyšleným pacientem, ukázková data aplikace Dosyta (Jaroslav N., lísteček 4127), žádný skutečný výrobce NIS · pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.</p>
+  <script type="application/json" class="poznamky-data">["2:34–2:45 · Ondra", "Výsledek jde rovnou do NISu. V novém NISu FNUSA je pole, kam sestra dnes kliká čtvrtinu nebo půlku, a my ho vyplníme změřeným číslem,", "[mezerník] a pacient v aplikaci vidí, co nesnědl a co mu chybí."]</script>
 </section>
