@@ -22,7 +22,17 @@ Na kroku „A kuchyně vidí, co se vrací“ se teď prolne statický snímek `
   - poslední snímek `prezentace/v3/media/s06-kuchyne.jpg`, nejvýš 300 kB.
 - **Render:** Cycles s odšuměním, nebo EEVEE, ať to stihneš do 20:10. Když import světa nebo render do 20:10 nepůjde, nech to být a napiš proč.
 
-## Pro obě
+## R6 · talíř se naservíruje (přechod ze slajdu 5 na 6) · hotovo do 19:55, jinak vynech
+Slajd 5 končí prázdným talířem (kruh cíle), slajd 6 začíná plným talířem. Chci, aby při příjezdu slajdu 6 na prázdný talíř přistálo jídlo. Talíř pak projde celým příběhem: cíl → naservírováno → dojedeno → třetina se vrací.
+- Stejná scéna, kamera a světlo jako `s06-talir` (ne jako R4, tady má být stín stejný jako u snímků 00–11).
+- 8 snímků `prezentace/v3/media/s06-servirovani-00.png` … `07.png`, 1200 × 1200, průhledné pozadí, každý nejvýš 400 kB:
+  - 00 = prázdný čistý talíř,
+  - 01–03: naběračkou přistanou špecle (hromádka roste, mírně dosedne),
+  - 04–06: vedle se nalije frikasé (omáčka se rozlije, pak maso a zelenina),
+  - 07 = plná porce, **pixelově stejná jako `s06-talir-00.png`**, ať navazuje na dojídání bez skoku.
+- Bez drobků a šmouh, porce jako na 00.
+
+## Pro všechny
 - Hotový obrázek si před pushem prohlédni (stín useknutý o hranu, artefakty, šum).
 - Commituj jen soubory výše a případně skript do `podklady/3d/`. Před pushem `git pull --rebase`, push do `honza`.
 - Po každém hotovém úkolu napiš jedním řádkem commit a velikosti souborů.

@@ -11,12 +11,12 @@
 #s-chut .p6-svet.je .p6-kuchyne { transform: scale(1.02); }
 /* klip kuchyně (když je): kamera najíždí sama, proto bez dosednutí; poslední snímek je i jako obrázek pod ním */
 #s-chut .p6-kuchyne-klip { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover;
-  filter: blur(2px) saturate(0.92); transform: scale(1.02); opacity: 0; }
+  filter: blur(1.5px) saturate(0.95); transform: scale(1.02); opacity: 0; }
 #s-chut .p6-svet.ma-klip .p6-kuchyne-klip { opacity: 1; }
 #s-chut .p6-svet.ma-klip .p6-kuchyne { transform: scale(1.02); transition: none; }
 #s-chut .p6-zavoj { position: absolute; inset: 0;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 95%, transparent) 0%, color-mix(in srgb, var(--porcelan) 88%, transparent) 42%, color-mix(in srgb, var(--porcelan) 46%, transparent) 62%, color-mix(in srgb, var(--porcelan) 30%, transparent) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 95%, transparent) 0%, color-mix(in srgb, var(--porcelan) 88%, transparent) 42%, color-mix(in srgb, var(--porcelan) 34%, transparent) 60%, color-mix(in srgb, var(--porcelan) 14%, transparent) 100%),
     linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 90%, transparent) 0%, transparent 150px); }
 
 /* příjezd slajdu: talíř přijede po pásu zprava a dotočí se (jen při vstupu dopředu, deck přidá .vstup) */
