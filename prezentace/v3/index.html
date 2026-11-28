@@ -11,6 +11,10 @@
 <link rel="stylesheet" href="css/00-pismo.css">
 <link rel="stylesheet" href="css/00-sazba.css">
 <link rel="stylesheet" href="css/00-tema.css">
+<link rel="stylesheet" href="css/s01-predstavte-si.css">
+<link rel="stylesheet" href="css/s02-nikdo-si-nevsimne.css">
+<link rel="stylesheet" href="css/s03-proc-na-tom-zalezi.css">
+<link rel="stylesheet" href="css/s04-dojezeno-zmeri-samo.css">
 <link rel="stylesheet" href="css/s05-potreba.css">
 <link rel="stylesheet" href="css/s06-chut.css">
 <link rel="stylesheet" href="css/s07-funguje.css">
@@ -24,6 +28,150 @@
 <div class="plocha">
 
 
+
+<section class="slajd" id="s-predstavte-si" data-nazev="Představte si" data-kroky="1">
+  <!-- obraz: dva klipy za sebou (areál v noci → okno JIP, pokoj: sestra odnáší podnos), konec = poslední snímek pokoje -->
+  <div class="s01-obraz bez-vstupu" aria-hidden="true">
+    <img class="s01-still s01-still-konec" src="media/s01-pokoj-konec.webp" alt="" decoding="async">
+    <video class="s01-video s01-budova" muted playsinline preload="auto" poster="media/s01-budova-plakat.webp">
+      <source src="media/s01-budova.webm" type="video/webm">
+      <source src="media/s01-budova.mp4" type="video/mp4">
+    </video>
+    <video class="s01-video s01-pokoj" muted playsinline preload="auto" poster="media/s01-pokoj-plakat.webp">
+      <source src="media/s01-pokoj.webm" type="video/webm">
+      <source src="media/s01-pokoj.mp4" type="video/mp4">
+    </video>
+    <!-- kresba sestry do karty: talíř a půlka, studená bílá (dnešní stav); rohy karty z renderu -->
+    <svg class="s01-kresba" viewBox="0 0 300 400" width="300" height="400">
+      <circle class="s01-talir" cx="150" cy="170" r="92" pathLength="1"/>
+      <path class="s01-pulka" d="M150 78 A92 92 0 0 0 150 262 Z" pathLength="1"/>
+      <line class="s01-rysa" x1="150" y1="70" x2="150" y2="270" pathLength="1"/>
+    </svg>
+  </div>
+  <div class="s01-sero bez-vstupu" aria-hidden="true"></div>
+  <div class="s01-pruh s01-pruh-nahore bez-vstupu" aria-hidden="true"></div>
+  <div class="s01-pruh s01-pruh-dole bez-vstupu" aria-hidden="true"></div>
+
+  <div class="s01-cisla bez-vstupu">
+    <div class="s01-karta-cislo">
+      <p class="sz-cislo chladne">½</p>
+    </div>
+    <div class="s01-snedeno" data-krok="1">
+      <p class="sz-cislo">28<small>&#8239;%</small></p>
+      <p class="sz-popis">bílkovin</p>
+    </div>
+  </div>
+
+  <p class="sz-zdroj s01-zdroj" data-krok="1">Zdroj: oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin (72 %).</p>
+  <p class="sz-zdroj s01-model bez-vstupu">MODEL · ilustrace principu</p>
+
+  <script type="application/json" class="poznamky-data">["0:00–0:20 · Dan", "Představte si, že ležíte na interně. Přinesou vám oběd, sníte brambory, maso necháte. Sestra podnos odnese a do karty zakreslí půlku.", "▸ Jenže bílkovin jste snědli jen 28 procent."]</script>
+</section>
+
+<section class="slajd" id="s-nikdo-si-nevsimne" data-nazev="Nikdo si toho nevšimne" data-kroky="0">
+  <!-- 3D (Dan, media/s02-*): přepis = sesterna v noci, sestra čte kartu ½ a přepisuje ji do počítače;
+       dny = stejný pokoj, dny se střídají, karta pořád ½, talíř den po dni plnější. Poslední snímek dnů = statická záloha. -->
+  <div class="s2-obraz bez-vstupu" aria-hidden="true">
+    <img class="s2-konec" src="media/s02-dny-konec.webp" alt="" decoding="async">
+    <video class="s2-video s2-dny" muted playsinline preload="auto" poster="media/s02-dny-start.webp">
+      <source src="media/s02-dny.webm" type="video/webm">
+      <source src="media/s02-dny.mp4" type="video/mp4">
+    </video>
+    <video class="s2-video s2-prepis" muted playsinline preload="auto" poster="media/s02-prepis-start.webp">
+      <source src="media/s02-prepis.webm" type="video/webm">
+      <source src="media/s02-prepis.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="s2-clona bez-vstupu" aria-hidden="true"></div>
+  <div class="s2-pruh s2-pruh-horni bez-vstupu" aria-hidden="true"></div>
+  <div class="s2-pruh s2-pruh-dolni bez-vstupu" aria-hidden="true"></div>
+
+  <h1 class="sz-nadpis sz-nad-mestem">Nikdo si toho nevšimne</h1>
+
+  <p class="sz-pod chladne sz-nad-mestem s2-retez bez-vstupu">
+    <span class="s2-clanek">obrázek</span><span class="s2-sipka"> → </span><span class="s2-clanek">přepis</span><span class="s2-sipka"> → </span><span class="s2-clanek">systém</span>
+  </p>
+
+  <div class="s2-cislo sz-nad-mestem bez-vstupu">
+    <p class="sz-cislo sz-obri chladne">61<small>&nbsp;%</small></p>
+    <p class="sz-popis">zápisů sedí s váhou</p>
+  </div>
+
+  <p class="sz-zdroj s2-zdroj bez-vstupu">Zdroj: Favaretto et al., Nutrients 2026</p>
+  <p class="sz-zdroj s2-model bez-vstupu">MODEL · ilustrace principu</p>
+
+  <script type="application/json" class="poznamky-data">["0:20–0:38 · Dan", "Ten obrázek pak někdo čte a přepisuje do systému. S váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Na kartě jíte půlku, ve skutečnosti den po dni míň."]</script>
+</section>
+
+<section class="slajd" id="s-proc-na-tom-zalezi" data-nazev="Proč na tom záleží" data-kroky="0">
+  <!-- obraz: klip pokoje na JIP (pokoj ztmavne, svítí jen talíř), klidný konec = poslední snímek klipu -->
+  <div class="s03-obraz bez-vstupu" aria-hidden="true">
+    <img class="s03-konec" src="media/s03-pokoj-tma-konec.webp" alt="" decoding="async">
+    <video class="s03-video" muted playsinline preload="auto" poster="media/s03-pokoj-tma-plakat.webp">
+      <source src="media/s03-pokoj-tma.webm" type="video/webm">
+      <source src="media/s03-pokoj-tma.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="s03-pruh s03-pruh-nahore bez-vstupu" aria-hidden="true"></div>
+  <div class="s03-pruh s03-pruh-dole bez-vstupu" aria-hidden="true"></div>
+
+  <h1 class="sz-nadpis sz-nad-mestem s03-nadpis">Proč na tom záleží</h1>
+
+  <div class="s03-cisla bez-vstupu">
+    <div class="s03-blok s03-blok-1">
+      <p class="sz-cislo sz-nad-mestem">2×</p>
+      <p class="sz-popis sz-nad-mestem">vyšší riziko úmrtí do 30 dnů při čtvrtině porce</p>
+    </div>
+    <div class="s03-blok s03-blok-2">
+      <p class="sz-cislo sz-nad-mestem" aria-label="10 % → 7 %"><span class="chladne s03-pred">10<small>&#8239;%</small></span><span class="s03-sipka" aria-hidden="true"><svg viewBox="0 0 130 60" width="130" height="60"><defs><linearGradient id="s03-sipka-barva" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="s03-stop-chladne"/><stop offset="1" class="s03-stop-teple"/></linearGradient></defs><path class="s03-sipka-cara" d="M8 30 H116 M94 10 L118 30 L94 50" pathLength="1"/></svg></span><span class="s03-po">7<small>&#8239;%</small></span></p>
+      <p class="sz-popis sz-nad-mestem">úmrtnost, když nutriční podpora přijde včas</p>
+    </div>
+  </div>
+
+  <p class="sz-zdroj s03-zdroj">Zdroje: Hiesmayr 2009 (průřezová data), Schuetz 2019 (EFFORT)</p>
+  <p class="sz-zdroj s03-model">MODEL · ilustrace principu</p>
+
+  <script type="application/json" class="poznamky-data">["0:38–0:55 · Dan", "A kdo sní jen čtvrtinu porce, má dvakrát vyšší riziko, že do měsíce zemře. Včasná nutriční podpora přitom snížila úmrtnost z deseti na sedm procent. Jenže včas to jde, jen když víme, kolik pacient opravdu snědl.", "Zdroje: Hiesmayr 2009 (průřezová data), Schuetz 2019 (EFFORT)."]</script>
+</section>
+
+<section class="slajd" id="s-dojezeno-zmeri-samo" data-nazev="Dojezeno to změří samo" data-kroky="0">
+  <!-- obraz: klip A (chodba, vozík odjíždí) → klip B (jídelna, 3D kamera, LiDAR, váha) → poslední snímek B jako klidný konec -->
+  <div class="s04-obraz bez-vstupu" aria-hidden="true">
+    <img class="s04-konec" src="media/s04-jidelna-konec.webp" alt="" decoding="async">
+    <video class="s04-klip s04-klip-b" muted playsinline preload="auto" poster="media/s04-jidelna-plakat.webp">
+      <source src="media/s04-jidelna.webm" type="video/webm">
+      <source src="media/s04-jidelna.mp4" type="video/mp4">
+    </video>
+    <video class="s04-klip s04-klip-a" muted playsinline preload="auto" poster="media/s04-chodba-plakat.webp">
+      <source src="media/s04-chodba.webm" type="video/webm">
+      <source src="media/s04-chodba.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="s04-stin bez-vstupu" aria-hidden="true"></div>
+  <!-- data letí z talíře na obrazovku lékaře (kreslí js/s04-dojezeno-zmeri-samo.js) -->
+  <canvas class="s04-let bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+  <div class="s04-obrazovka bez-vstupu" aria-hidden="true">
+    <svg viewBox="0 0 400 300" width="400" height="300">
+      <rect class="s04-ram" x="1" y="1" width="398" height="248" rx="18"/>
+      <rect class="s04-zare" x="12" y="12" width="376" height="226" rx="10"/>
+      <circle class="s04-talir" cx="110" cy="125" r="62"/>
+      <rect class="s04-draha" x="206" y="84" width="162" height="14" rx="7"/>
+      <rect class="s04-draha" x="206" y="118" width="162" height="14" rx="7"/>
+      <rect class="s04-draha" x="206" y="152" width="162" height="14" rx="7"/>
+      <rect class="s04-sloupec" x="206" y="84" width="118" height="14" rx="7"/>
+      <rect class="s04-sloupec s04-s2" x="206" y="118" width="58" height="14" rx="7"/>
+      <rect class="s04-sloupec s04-s3" x="206" y="152" width="90" height="14" rx="7"/>
+      <rect class="s04-noha" x="188" y="250" width="24" height="30" rx="3"/>
+      <rect class="s04-noha" x="140" y="280" width="120" height="8" rx="4"/>
+    </svg>
+  </div>
+  <div class="s04-pruh s04-pruh-nahore bez-vstupu" aria-hidden="true"></div>
+  <div class="s04-pruh s04-pruh-dole bez-vstupu" aria-hidden="true"></div>
+  <h1 class="sz-nadpis sz-nad-mestem">Dojezeno to změří samo</h1>
+  <p class="sz-cislo sz-obri sz-nad-mestem s04-nula bez-vstupu">0<small>psaní</small></p>
+  <p class="sz-zdroj s04-model">MODEL · ilustrace principu</p>
+  <script type="application/json" class="poznamky-data">["0:55–1:15 · Dan", "Dojezeno to změří samo. Sestra podnos jen přikryje jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování."]</script>
+</section>
 
 <section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="0">
   <h1 class="sz-nadpis">Víme, co potřebujete</h1>
@@ -419,6 +567,10 @@
 <div class="cerna" id="cerna" hidden></div>
 
 <script src="js/00-pismo.js"></script>
+<script src="js/s01-predstavte-si.js"></script>
+<script src="js/s02-nikdo-si-nevsimne.js"></script>
+<script src="js/s03-proc-na-tom-zalezi.js"></script>
+<script src="js/s04-dojezeno-zmeri-samo.js"></script>
 <script src="js/s05-potreba.js"></script>
 <script src="js/s06-chut.js"></script>
 <script src="js/s07-funguje.js"></script>
