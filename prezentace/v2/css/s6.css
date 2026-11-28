@@ -1,7 +1,8 @@
 /* Snímek 6 · „Proti váze.“ · tým TS6 (vlna 2, změny podle kontrola/rezie/REZIE.md s6.1–s6.6, G1, G6, G7)
    Konečné stavy kroků jsou tady v CSS: základ = konec kroku 1, .s6.k2 = konec kroku 2.
    js/s6.js k nim jen „přijíždí“ animacemi WAAPI (fill: backwards) a z dat staví graf a polohy.
-   Svět SKUTEČNOST (fotka) a DATA (čísla, graf). Žádný render, žádná váha z Blenderu (bible kap. 10, S6).
+   Svět SKUTEČNOST (fotka) a DATA (čísla, graf). Bez fotky navíc MODEL: 3D klip váhy vpravo (vedoucí povolil
+   render váhy proti bibli kap. 10, S6; SHOTLIST s6, oddíl MODEL dole).
    Barvy jen tokeny. Barvy řad řídí data: section[data-s6-vysledek] (opravy po kritice: musí fungovat,
    i když vyhraje odhad od oka). Mřížka bible kap. 2: okraj 128, sloupec + žlab 141,33, účaří h1 250, zdroj 984.
    Rozvržení: data-s6="s-fotkou" jen když fotka opravdu je; bez fotky (MERENI.foto = null, chybějící soubor,
@@ -331,6 +332,30 @@ html[data-rezim="zkouska"] .s6 .s6-tabulka td:first-child { width: 34px; text-al
    nadpis a dvě velká X jako záměrné místo pro čísla, krok 2 přidá řádek zdroje (js/s6.js, prazdny).
    V prezentaci řada čísel sjede do středu mezi nadpis a zdroj (--s6-prazdny-posun), v Z zůstává nad místem grafu.
    ------------------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------------------------
+   MODEL (3D, SESTRA-s6, 28. 11.; render váhy povolil vedoucí, SHOTLIST s6): klip s6-3d přes celé plátno POD textem
+   a grafem (z-index 0). Svět je v klipu jen vpravo (maska x 1440 → 1520), konec = dioráma váha + podnos
+   v x 1545–1865, y 300–640. Jen bez fotky a při s6svet = 'model' (s6.js nastaví data-s6-model). Nahoře a dole
+   se vrstva měkce ztrácí do stránky (pruhy na 16 : 10). Štítek MODEL na účaří zdroje, zarovnaný k pravému okraji.
+   ------------------------------------------------------------------------------------------- */
+.s6 .s6-3d {
+  display: none;
+  position: absolute; left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 6%, black 94%, transparent);
+}
+.s6 .s6-model {
+  display: none;
+  position: absolute; left: auto; right: 128px; top: 962px;
+  margin: 0;
+  z-index: 2;
+}
+.s6[data-s6-model="ano"] .s6-3d,
+.s6[data-s6-model="ano"] .s6-model { display: block; }
+
 .s6 { --s6-prazdny-posun: 0px; }
 html:not([data-rezim="zkouska"]) .s6[data-s6-n="0"] .s6-graf { display: none; }
 html:not([data-rezim="zkouska"]) .s6[data-s6="bez-fotky"][data-s6-n="0"] { --s6-prazdny-posun: 96px; }

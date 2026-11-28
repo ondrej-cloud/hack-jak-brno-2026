@@ -248,3 +248,16 @@ html[data-rezim="zkouska"] .s2 .s2-citat[data-prilis-dlouhy]::after {
   line-height: 1.2;
   color: var(--inkoust-2);
 }
+
+/* ---------- 3D svět „zápis od oka“ (SESTRA-s2, 28. 11.) ----------
+   Klip s2-3d (1920 × 1080, VP9 s alfou, 3,0 s) leží POD textem přes celé plátno. Svět je jen pod pásem nadpisu (maska
+   y 330 → 450) a f40–66 (1,7–2,75 s) se rozplyne do stránky; zůstane vlys tří vrácených podnosů vpravo dole
+   (x ≈ 1060–1905, y ≈ 880–1075, pod sloupci 2 a 3, vpravo od řádku zdroje; vedoucí 11:09: hrdinské měřítko).
+   Konečný stav = poslední snímek klipu (engine: .klip-konec). Štítek MODEL stojí nad vlysem vpravo (účaří 846, konec x 1792).
+   Záloha bez 3D (NASTAVENI.s2svet = 'typo'): vrstva i štítek se neukážou, časy příchodů jsou původní (s2.js). */
+.s2 .s2-svet { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.s2 .s2-svet-stitek { position: absolute; left: auto; right: 116px; top: 817px; margin: 0; }   /* čip: text končí na x 1792, účaří 846, nad vlysem */
+.s2:not(.s2-3d) .s2-svet,
+.s2:not(.s2-3d) .s2-svet-stitek { display: none; }
+/* návrh textů má delší řádek zdroje: ve 3D ho zalomit vlevo od vlysu (jinak by vjel do podnosů) */
+html[data-texty="navrh"] .s2.s2-3d .zdroj { right: auto; max-width: 900px; }   /* vlys začíná na x ≈ 1068 */

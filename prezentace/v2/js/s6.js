@@ -23,6 +23,9 @@
      s6barvy  'data' (výchozí: zelená jen když Dojezeno vyjde lépe, oranžová vždy u větší chyby) | 'role'
      s6cisla  'stejne' (výchozí: obě čísla stejně velká, opravy po kritice) | 'vitez' (menší chyba 240 px, větší 128 px)
      s6tabulka 'ne' (výchozí) | 'ano': v režimu zkouška (Z) tabulka podnosů pro kontrolu proti papíru ve dvou lidech
+     s6svet   'model' (výchozí, SESTRA-s6 28. 11.: bez fotky 3D klip s6-3d vpravo, ruce kuchaře položí podnos na váhu,
+              kuchyně se rozplyne a zůstane dioráma váha + podnos; spustí se s krokem 1, doběhne jednou)
+              | 'ne' (dosavadní snímek bez renderu). S fotkou z měření se model nikdy neukáže (plocha patří skutečnosti).
    Časová osa (bible kap. 7.7) je v poli OSA, ladí se jen čísla t_ms. */
 (function () {
   'use strict';
@@ -45,7 +48,7 @@
     { krok: 2, t_ms: OKO_MS, akce: 'oko' }             // spojky vystřelí, kroužky dosednou, „Od oka“ a číslo
   ];
 
-  var VYCHOZI = { s6graf: 'sloupce', s6fotka: 'dlazdice', s6spojka: 'ne', s6oko: 'cas', s6: 's-fotkou', s6barvy: 'data', s6cisla: 'stejne', s6tabulka: 'ne' };
+  var VYCHOZI = { s6graf: 'sloupce', s6fotka: 'dlazdice', s6spojka: 'ne', s6oko: 'cas', s6: 's-fotkou', s6barvy: 'data', s6cisla: 'stejne', s6tabulka: 'ne', s6svet: 'model' };
   var KLICE = ['snedeno_vaha_g', 'snedeno_dojezeno_g', 'snedeno_oko_g'];
   var MINUS = '−', NNBSP = ' ';      // úzká nezlomitelná mezera (U+202F), i po novém složení (kontrolor s6, nález 8)
   var FOTO_DOPLNIT = 'img/s6-foto-vaha.jpg · MERENI.foto';
@@ -492,6 +495,7 @@
     else if (V.n && V.oko - V.nase < Math.max(5, 0.2 * V.oko)) r.push('<b>rozdíl je malý</b> (' + V.nase + ' g proti ' + V.oko + ' g): zvážit znění řeči');
     if (V.nase >= 100 || V.oko >= 100) r.push('trojmístné číslo: zkontrolovat zalomení');
     if (stav && stav.graf && stav.graf.zn && stav.graf.zn.d < 18) r.push('značky zmenšené na ' + stav.graf.zn.d + ' px (n = ' + V.n + ')' + (nast.s6graf === 'radky' ? ': zvážit s6graf = sloupce' : ''));
+    if (nast.s6svet === 'ne') r.push('bez 3D modelu váhy (NASTAVENI.s6svet = ne, dosavadní snímek)');
     if (nast.s6 === 'bez-fotky') r.push('snímek bez fotky (NASTAVENI.s6 = bez-fotky)');
     else if (fotoChyba) r.push('<b>soubor fotky se nenačetl</b> (' + esc(M && M.foto) + '): snímek je bez fotky');
     else if (!M || !M.foto) r.push('fotka váhy chybí (MERENI.foto = null): snímek je zatím bez fotky, DOPLNIT img/s6-foto-vaha.jpg');
@@ -660,10 +664,13 @@
       // rozvržení: s fotkou jen tehdy, když fotka opravdu je (jinak žádná prázdná plocha místo fotky)
       var sFotkou = pripravFoto(s, M, nast);
       s.setAttribute('data-s6', sFotkou ? 's-fotkou' : 'bez-fotky');
+      // MODEL (3D klip s6-3d): jen bez fotky a když ho nastavení nevypne (záloha s6svet = 'ne' = dosavadní snímek)
+      var model = nast.s6svet !== 'ne' && !sFotkou && !!q('video.klip[data-klip="s6-3d"]', s);
+      s.setAttribute('data-s6-model', model ? 'ano' : 'ne');
       meritko(s);
       var svg = q('.s6-graf', s);
       var graf = postavGraf(svg, V, nast.s6graf === 'radky' ? 'radky' : 'sloupce', nast.texty === 'navrh', sFotkou);
-      stav = { V: V, graf: graf, nast: nast, M: M, fotoBod: false, tecka: false, sFotkou: sFotkou };
+      stav = { V: V, graf: graf, nast: nast, M: M, fotoBod: false, tecka: false, sFotkou: sFotkou, model: model };
       var spojka = nast.s6spojka === 'ano';
       if (sFotkou) {
         var chceTecku = nast.s6fotka === 'tecka';
@@ -695,6 +702,12 @@
       // pro čísla, krok 2 = řádek zdroje. Prázdný graf ukazuje jen režim zkouška (CSS), v prezentaci se nekreslí.
       var prazdny = bez && !stav.V.n;
       if (krok === 1) {
+        // MODEL: vrstva klipu a štítek MODEL se prolnou (400 ms), klip s6-3d se spustí hned a doběhne jednou;
+        // při skoku (okamžitý režim) ukáže engine rovnou konečný snímek klipu (video/s6-3d-konec.webp)
+        if (stav.model) {
+          anim(ctx, '.s6 .s6-3d, .s6 .s6-model', STOPA, { delay: 0, duration: 400, easing: krivka('prichod'), stagger: 0 });
+          if (ctx && typeof ctx.video === 'function') ctx.video('s6-3d').hraj(0);
+        }
         // štítek a nadpis nese přechod ze s5 (data-vt), na vstupu se neanimují; fotka přijde prolnutím.
         // Bez fotky se v 0,4 s nakreslí jen čára „váha“ se jménem; měřítko a směry přijdou v kroku 2 s daty.
         if (bez) osa(ctx, 400, 'cara');

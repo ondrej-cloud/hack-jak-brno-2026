@@ -18,6 +18,9 @@
   'use strict';
 
   var KLIP = 's5-ukazka';
+  // MODEL (SESTRA-s5, 28. 11.): klidné 3D pozadí ukázky, klip s5-3d (96 f, 24 fps) se spustí s krokem 1 a doběhne jednou.
+  // NASTAVENI.s5svet 'model' (výchozí, když klíč chybí) | 'ne' (záloha: dosavadní snímek bez renderu).
+  var KLIP3D = 's5-3d';
   var START_MS = 900;                 // záznam se pustí po doběhnutí přechodu s4 → s5 (nejvýš 900 ms, bible kap. 13)
   var RAM = 12, R_VNEJSI = 60;        // plochý rám (px plátna, režie s5.3); vnitřní poloměr = 48
   var VNITREK_H = 804, STRED_X = 536; // telefon 394 × 828 na y 112–940 (displej 804 px), střed x = střed sloupců 1–6
@@ -52,7 +55,8 @@
       reseni: n.s5barvy === 'reseni',
       displej: n.s5displej === 'svetly' || n.s5displej === 'prazdny' ? n.s5displej : 'tmavy',
       // bez záznamu: 'karta' (výchozí, pokyn vedoucího 05:10: bez telefonu, karta uprostřed) | 'telefon' (s5displej)
-      bezZaznamu: n.s5bezzaznamu === 'telefon' ? 'telefon' : 'karta'
+      bezZaznamu: n.s5bezzaznamu === 'telefon' ? 'telefon' : 'karta',
+      model: n.s5svet !== 'ne'
     };
   }
   function cislo(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -116,6 +120,12 @@
     if (telo) telo.setAttribute('d', squircle(0, 0, W, H, R_VNEJSI, 0.6) + squircle(RAM, RAM, W - 2 * RAM, H - 2 * RAM, R_VNEJSI - RAM, 0.6));
   }
 
+  // 3D pozadí je vidět jen při kartě uprostřed (CSS: data-s5-model + s5-bez-telefonu + s5-bez-zaznamu, bez zrcadlení)
+  function model3d(root) {
+    return !!root && root.getAttribute('data-s5-model') === 'ano' && root.classList.contains('s5-bez-telefonu') &&
+      root.classList.contains('s5-bez-zaznamu') && !root.classList.contains('s5-zive-bezi');
+  }
+
   /* ---------- stav (jen pro tento snímek) ---------- */
   var stav = { cil: null, video: null };
 
@@ -151,6 +161,7 @@
     root.classList.toggle('s5-displej-svetly', V.displej === 'svetly');
     root.classList.toggle('s5-displej-prazdny', V.displej === 'prazdny');
     root.classList.toggle('s5-bez-telefonu', V.bezZaznamu === 'karta');
+    root.setAttribute('data-s5-model', V.model ? 'ano' : 'ne');
     if (V.zive) zivePriprav(root, ctx);
     oznacNepovinne(root, V.zive);
     // Živě je karta skrytá, takže jména ze s4 nemají kam doletět: let do neviditelného řádku je smazal hned v prvním
@@ -254,6 +265,9 @@
     var s = function (x) { return '.s5 ' + x; };
     var TEXT = K.textPrichod;
     var DT = K.d.text;
+    // 3D pozadí: klip hned s krokem (přes přechod ze s4 stojí plakát = první snímek), doběhne jednou a zůstane na konci.
+    // V okamžitém režimu a při omezeném pohybu engine rovnou ukáže konečný snímek (video/s5-3d-konec.webp).
+    if (model3d(root)) ctx.video(KLIP3D).hraj(0);
 
     // Přechod ze s4: jména složek letí přes pás nadpisu, štítek a nadpis tedy přijdou až po průletu (jen průhlednost).
     // Při jiném vstupu (R, náhled, skok) stojí nadpis od začátku.
@@ -392,7 +406,7 @@
 
   (window.SNIMKY = window.SNIMKY || {}).s5 = {
     kroky: 1,
-    media: [KLIP],
+    media: [KLIP, KLIP3D],
     pripravit: pripravit,
     vstup: vstup,
     konec: konec,

@@ -53,6 +53,15 @@
     // 'zed': část clony (scaleY od horní hrany pásu) mezi řádkem 2 a 3; ≥ 0,64, aby řádek 2 ležel na plném pásu i na 16 : 10
     clonaCast: 0.66
   };
+  // obraz 'model' (NASTAVENI.s8obraz, výchozí; SESTRA-s8 28. 11.): klip s8-3d (120 f, 30 fps) se spustí s krokem.
+  // Talíř z okna pavilonu H protne hranici zóny x 990 v f97 (3,2 s) ve výšce y ≈ 520 a průměru ≈ 73 px; od x 900
+  // ho maska zony.py ztrácí do stránky. Výřez fotky se tam v `vyrez` ms objeví (střed x, y, průměr d px plátna)
+  // a za `let` ms dosedne do cíle 'zed' (dráha = kubický oblouk jako v rozvržení, podíly cesty).
+  var M3 = D.model || (D.model = {
+    klip: 's8-3d', vyrez: 3300, let: 900, objev: 160, x: 1040, y: 540, d: 73, draha: [0.45, 0.25, 0.8, 0.75],
+    model: 0, modelDelka: 400, stitek: 400,
+    vychozi: 'model'         // bez klíče s8obraz ('foto' = záloha: dosavadní fotka podnosu)
+  });
 
   var geo = null;
 
@@ -191,6 +200,25 @@
     return { x: x, y: y, s: s };
   }
 
+  // 'model': výřez se objeví na hranici (M3.x, M3.y) velký jako talíř v modelu (M3.d) a jedním pohybem (posun po
+  // oblouku i měřítko na tomtéž průběhu; náběh s rychlostí letu z modelu, doběh do klidu) dosedne do cíle. Konec = CSS.
+  var DOJEZD = krivka(0.3, 0.45, 0.3, 1);
+  function klicoveVen(g, n, v) {
+    var bw = (g.r.x1 - g.r.x0) * g.k;
+    var x0 = v.x - g.bx, y0 = v.y - g.by, s0 = v.d / Math.max(1, bw);
+    var DX = g.dx - x0, DY = g.dy - y0, a = v.draha || [0.3, 0.3, 0.7, 0.7];
+    var x = [], y = [], s = [];
+    for (var i = 0; i < n; i++) {
+      var t = i / n, p = DOJEZD(t), q = 1 - p;
+      var bx = 3 * q * q * p * a[0] * DX + 3 * q * p * p * a[2] * DX + p * p * p * DX;
+      var by = 3 * q * q * p * a[1] * DY + 3 * q * p * p * a[3] * DY + p * p * p * DY;
+      x.push({ transform: 'translateX(' + cislo(x0 + bx) + 'px)', offset: t });
+      y.push({ transform: 'translateY(' + cislo(y0 + by) + 'px)', offset: t });
+      s.push({ transform: 'scale(' + (Math.round((s0 + (g.kd - s0) * p) * 100000) / 100000) + ')', offset: t });
+    }
+    return { x: x, y: y, s: s };
+  }
+
   (window.SNIMKY = window.SNIMKY || {}).s8 = {
     kroky: 1,
     media: [],
@@ -209,6 +237,13 @@
       // ve 'zed' leží řádky nemocnice na místě talíře: díra v barvě pozadí by jim vzala kontrast, platí jen obrys
       sekce.setAttribute('data-s8stopa', n.s8stopa === 'dira' && !zed ? 'dira' : 'obrys');
       sekce.setAttribute('data-s8pohyb', n.s8pohyb === 'zvednuti' ? 'zvednuti' : 'posun');
+      // obraz zóny NEMOCNICE (SESTRA-s8, 28. 11.): 'model' = 3D areál FNUSA, klip s8-3d (výchozí, když klíč chybí),
+      // 'foto' = dosavadní fotka podnosu se štítkem (záloha). Model jen v 'zed' a s videem ve fragmentu, jinak fotka.
+      var obraz = (n.s8obraz || M3.vychozi) === 'model' ? 'model' : 'foto';
+      if (obraz === 'model' && (!zed || !sekce.querySelector('video.klip[data-klip="' + M3.klip + '"]'))) {
+        ctx.log('s8: s8obraz model jen v rozvržení zed s klipem ' + M3.klip + ', beru foto'); obraz = 'foto';
+      }
+      sekce.setAttribute('data-s8obraz', obraz);
 
       var talir = cestaElipsy(D.talir), miska = obrysMisky();
       var tvar = D.vyrez === 'talir' ? talir : talir + miska;
@@ -248,7 +283,15 @@
       if (krok !== 1) return;
       var K = ctx.K, T = D.casy, sekce = ctx.sekce;
       var zed = sekce.getAttribute('data-s8rozvrzeni') === 'zed';
+      var model = sekce.getAttribute('data-s8obraz') === 'model';
       zapis(sekce);              // snímek je teď vidět: změřit skutečné okno .spad (při pripravit mohl být skrytý)
+
+      if (model) {
+        // 3D areál: klip s krokem, jednou; obal se prolne ze stránky (první snímek videa), konec = konec klipu (engine)
+        ctx.animuj('.s8 .s8-model', K.prolnuti, { delay: M3.model, duration: M3.modelDelka, easing: K.presun });
+        ctx.video(M3.klip).hraj(M3.model);
+        ctx.animuj('.s8 .s8-model-stitek', K.textPrichod, { delay: M3.stitek });
+      }
 
       // 0 ms: štítek a nadpis, pak se nakreslí hranice; ve 'pas' přijdou popisky pásem v 500 ms
       ctx.animuj('.s8 .s8-stitek', K.textPrichod, { delay: T.stitek });
@@ -264,10 +307,13 @@
       }
 
       // ≥ 3 s: linka řezu obtáhne talíř, ve variantě i misku (fotka do té doby stála beze změny)
-      ctx.kresli('.s8 .s8-rez', { delay: T.rez, duration: 700, stagger: 150 });
+      if (!model) ctx.kresli('.s8 .s8-rez', { delay: T.rez, duration: 700, stagger: 150 });
       // ztlumení zbytku podnosu (statický filtr na druhé kopii fotky, animuje se jen opacity)
-      ctx.animuj('.s8 .s8-tlumena', K.prolnuti, { delay: T.tlumeni, duration: K.d.ztlumeni, easing: K.presun });
-      if (zed) {
+      if (!model) ctx.animuj('.s8 .s8-tlumena', K.prolnuti, { delay: T.tlumeni, duration: K.d.ztlumeni, easing: K.presun });
+      if (model) {
+        // čip NEMOCNICE nad modelem jako dvojice s VEN (beze změny času); řádek nemocnice stojí na stránce pod modelem
+        ctx.animuj('.s8 .s8-zona-nem', K.textPrichod, { delay: T.nemocnice });
+      } else if (zed) {
         // fotka je teď nemocnice. Čip NEMOCNICE přijde až po dosednutí výřezu (do té doby by ležel přes vybraný talíř),
         // clona pod řádky nemocnice až s prvním řádkem (sama by se četla jako chyba expozice; ztlumení zůstává 0,72 / 0,15)
         ctx.animuj('.s8 .s8-zona-nem', K.textPrichod, { delay: T.nemocnice });
@@ -278,7 +324,16 @@
 
       // odjezd výřezu přes hranici: jeden pohyb po oblouku (A); varianta B nejdřív zvedne výřez o 2 % se stínem
       var zvednuti = sekce.getAttribute('data-s8pohyb') === 'zvednuti';
-      if (geo) {
+      if (geo && model) {
+        // výřez fotky převezme talíř z modelu na hranici x 1000 (do té doby není vidět), FOTO štítek přijde s dosednutím
+        var kv = klicoveVen(geo, 36, M3);
+        var ov = { delay: M3.vyrez, duration: M3.let, easing: 'linear' };
+        ctx.animuj('.s8 .s8-let', kv.x, ov);
+        ctx.animuj('.s8 .s8-let-y', kv.y, ov);
+        ctx.animuj('.s8 .s8-let-s', kv.s, ov);
+        ctx.animuj('.s8 .s8-let-y', [{ opacity: 0 }, { opacity: 1 }], { delay: M3.vyrez, duration: M3.objev, easing: 'linear' });
+        ctx.animuj('.s8 .s8-svet', K.textPrichod, { delay: M3.vyrez + M3.let });
+      } else if (geo) {
         var delka = T.let + (zvednuti ? 250 : 0);
         var kf = klicoveLetu(geo, 36, zvednuti, 250 / delka);
         var o = { delay: T.odjezd, duration: delka, easing: 'linear' };
@@ -295,8 +350,10 @@
       }
       // stopa: linka řezu zeslábne na obrys (A), nebo zmizí a zůstane díra (B)
       var start = T.odjezd + (zvednuti ? 250 : 0);
-      ctx.animuj('.s8 .s8-rez', { opacity: 1 }, { delay: start + 300, duration: 600, easing: K.presun });
-      ctx.animuj('.s8 .s8-dira', K.prolnuti, { delay: start + 150, duration: 450, easing: K.presun });
+      if (!model) {
+        ctx.animuj('.s8 .s8-rez', { opacity: 1 }, { delay: start + 300, duration: 600, easing: K.presun });
+        ctx.animuj('.s8 .s8-dira', K.prolnuti, { delay: start + 150, duration: 450, easing: K.presun });
+      }
 
       // řádky týmu podle řeči
       ctx.animuj('.s8 .s8-bod1', K.textPrichod, { delay: T.bod1 });

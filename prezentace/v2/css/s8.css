@@ -220,6 +220,23 @@
 .s8.k1 .s8-let-y { transform: translateY(var(--s8-dy)); }
 .s8.k1 .s8-let-s { transform: scale(var(--s8-kd)); }
 
+/* ================= obraz 'model' (NASTAVENI.s8obraz, výchozí v s8.js; SESTRA-s8 28. 11.) =================
+   Jen s rozvržením 'zed'. NEMOCNICE = 3D model areálu FNUSA (klip s8-3d přes celé plátno, svět jen v x 0–990,
+   od x 900 se měkce ztrácí do stránky; y do ≈ 790). Fotka podnosu, blok štítku, stopa řezu a clona se nekreslí
+   (zůstávají jako záloha 'foto'). Řádek nemocnice stojí na stránce pod modelem (x 128, y 806–920, inkoust),
+   štítek MODEL na účaří 984 u levé hrany modelu (x 128). Výřez fotky se objeví na hranici x 1000, kde talíř
+   z modelu zmizel, a doletí do VEN (cíl a konečný stav stejné jako ve 'zed'); FOTO štítek přijde s ním. */
+.s8 .s8-model {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  z-index: 0; pointer-events: none;
+  display: none;
+}
+.s8 .s8-model-stitek { position: absolute; left: 128px; top: 962px; margin: 0; display: none; }
+.s8[data-s8obraz="model"] :is(.s8-model, .s8-model-stitek) { display: block; }
+.s8[data-s8obraz="model"] :is(.s8-ram, .s8-clona) { display: none; }
+.s8[data-s8rozvrzeni][data-s8obraz="model"] :is(.s8-bod2, .s8-bod3) { top: 806px; color: var(--inkoust); }
+.s8[data-s8rozvrzeni][data-s8obraz="model"] .s8-druhy { color: var(--inkoust-2); }
+
 /* varianta s8stopa: 'dira' = na místě výřezu zůstane díra v barvě pozadí (jen 'pas') */
 .s8[data-s8stopa="dira"].k1 .s8-dira { opacity: 1; }
 .s8[data-s8stopa="dira"].k1 .s8-rez { opacity: 0; }

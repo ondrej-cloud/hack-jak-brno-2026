@@ -101,3 +101,14 @@
   color: var(--reseni);
 }
 .s7 .s7-pruh-reseni b { font-weight: 700; }
+
+/* ---------- 3D svět „tři adresáti“ (SESTRA-s7, 28. 11.) ----------
+   Klip s7-3d (1920 × 1080, VP9 s alfou) leží POD textem přes celé plátno. Svět je jen pod pásem nadpisu (maska y 330 → 450)
+   a do 2,7 s se rozplyne do stránky; zůstane vlys tří diorám vpravo dole x ≈ 1140–1750, y ≈ 800–955 (pod předělem,
+   vpravo od zeleného řádku, nad řádkem zdroje). Konečný stav = poslední snímek klipu (engine: .klip-konec).
+   Štítek MODEL stojí na účaří zdroje (984) zarovnaný k pravému okraji (x 1792), zdroj končí na x ≈ 1552.
+   Záloha bez 3D (NASTAVENI.s7svet = 'typo'): vrstva i štítek se neukážou, časy příchodů jsou původní (s7.js). */
+.s7 .s7-svet { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.s7 .s7-svet-stitek { position: absolute; left: auto; right: 128px; top: 962px; margin: 0; }
+.s7:not(.s7-3d) .s7-svet,
+.s7:not(.s7-3d) .s7-svet-stitek { display: none; }

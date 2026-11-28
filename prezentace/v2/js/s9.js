@@ -25,6 +25,13 @@
     rec:  { nadpis: 420, rozsvit_r1: 1400, rozsvit_r2: 2200, pilot: 4400, tym: 11000 },
     klid: { nadpis: 420, pilot: 1080, tym: 1540 }
   };
+  // SESTRA-s9 (28. 11.): s 3D klipem s9-3d (odjezd od okna pokoje nad areál FNUSA, 8 s) přijde text až na čistou stránku.
+  // Svět se ze zóny nadpisu rozplyne ve f56–84 (maska_s9.mjs), nadpis tedy v 3,5 s (SHOTLIST s9: řečník počká ≈ 3 s);
+  // ostatní časy 'rec' posunuté o stejných 3,08 s. Zóny pilotu a týmu jsou čisté od 7,1 s (f170).
+  var OSY_FILM = {
+    rec:  { nadpis: 3500, rozsvit_r1: 4480, rozsvit_r2: 5280, pilot: 7480, tym: 14080 },
+    klid: { nadpis: 3500, pilot: 7500, tym: 7960 }
+  };
   var PRICHOD = { opacity: 0, translate: '0 18px' };  // „odkud“ jako ctx.K.textPrichod; konec = stav v CSS
   var KRIVKA = 'cubic-bezier(.16, 1, .3, 1)';         // --krivka-prichod
   var KRIVKA_PRESUN = 'cubic-bezier(.65, 0, .35, 1)'; // --krivka-presun (prolnutí barvy)
@@ -256,9 +263,19 @@
     });
   }
 
+  // Klip platí podle data-kdyz na <video> stejně jako v enginu (klipPlati): výchozí s9film:'ano', záloha 'ne' = bez klipu.
+  function film(ctx) {
+    var S = sekce(), v = S && S.querySelector('video.klip[data-klip="s9-3d"]');
+    if (!v) return false;
+    var m = /^\s*([\w-]+)\s*=\s*(.+?)\s*$/.exec(v.getAttribute('data-kdyz') || '');
+    if (!m) return true;
+    return m[2].split('|').map(function (x) { return x.trim(); }).indexOf(String(nastaveni(ctx)[m[1]])) >= 0;
+  }
+
   function vstup(krok, ctx) {
     obnov(ctx); sazba();
-    var S = sekce(), druh = pohyb(ctx), osa = OSY[druh];
+    var S = sekce(), druh = pohyb(ctx), sFilmem = film(ctx), osa = (sFilmem ? OSY_FILM : OSY)[druh];
+    if (sFilmem && ctx && typeof ctx.video === 'function') ctx.video('s9-3d').hraj(0);   // jednou, konec = -konec.webp
     var prichod = (ctx && ctx.K && ctx.K.textPrichod) || PRICHOD;
     animuj(ctx, '.s9 .s9-r', prichod, osa.nadpis, 70);
     if (druh === 'rec') {
@@ -283,6 +300,7 @@
     konec: konec,
     odchod: function () {},
     tvrzeni: tvrzeni,           // pro testy a panel Data
-    OSY: OSY                    // časy pro režim zkouška a podklady
+    OSY: OSY,                   // časy pro režim zkouška a podklady
+    OSY_FILM: OSY_FILM          // časy s 3D klipem s9-3d (s9film:'ano')
   };
 })();

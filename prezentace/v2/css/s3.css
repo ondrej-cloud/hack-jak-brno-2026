@@ -28,6 +28,13 @@
 /* ---------- nadpis: rámeček zůstává jako na ostatních snímcích (top 152, účaří 250), kvůli sdílenému přechodu ---------- */
 .s3 .s3-nadpis { text-indent: -5px; }      /* optický okraj „N“ při 112 px; 1 554 px < 1 664 px, zůstane na 1 řádku */
 
+/* ---------- svět FNUSA (SESTRA-s3): klip s3-3d přes celé plátno POD veškerým textem ----------
+   Klip je jen pod pásem nadpisu (maska zony.py s3, přechod y 330 → 450) a končí čistou stránkou, řetěz přijde až po něm
+   (s3.js, SVET.ms). z-index −1: i záloha H.264 (složená na barvu stránky) zůstane pod štítkem a nadpisem. */
+.s3 .s3-svet { z-index: -1; overflow: hidden; }
+/* štítek MODEL jen po dobu, kdy je svět vidět (animace v s3.js); konečný stav = čistá stránka bez štítku */
+.s3 .s3-model { position: absolute; right: 128px; left: auto; top: 955px; margin: 0; opacity: 0; }
+
 /* ---------- vrstvy ---------- */
 .s3 .s3-obsah,
 .s3 .s3-retez,

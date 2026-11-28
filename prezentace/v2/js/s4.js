@@ -40,6 +40,7 @@
     rozklad: 7200,     // P1 → P2, „z masa, z přílohy i z polévky“ (V2 prolnutí 800 ms; V3 klip c 2400 ms)
     rozkladDelka: 800,
     klipDelka: 2400,   // V3: klipy b a c mají 72 snímků při 30 fps
+    klipDelkaLozko: 3500, // 3D svět (s4svet:'3d'): klip s4-3d-lozko místo klipu b, 84 snímků při 24 fps (cvak telefonu f53 = foto2)
     klipDoznani: 250,  // V3: 4K still se začne prolínat přes video 250 ms před koncem (klidný konec klipu f65–72)
     predavka: 200,     // V3: still 0 → 1 za 200 ms NAD plně viditelným videem (REZIE G2.1)
     jmenaPo: 150,      // jména složek po dosednutí rozkladu
@@ -261,6 +262,14 @@
     var maKlipy = !!q('video.klip[data-klip="s4-b-zmizelo"]') && !!q('video.klip[data-klip="s4-c-rozklad"]');
     S.video = maKlipy && nast('s4rezim', 'video') !== 'obrazky' && nast('video', 'vp9') !== 'staticke';
     S.sekce.classList.toggle('s4-video', S.video);
+    // 3D svět FNUSA (s4svet: '3d' výchozí | 'ne' = dosavadní obraz, záloha): k1 klip s4-3d (výdej v kuchyni, končí na
+    // stillu P0), k2 klip s4-3d-lozko (pokoj, P0 → P1, sestra vyfotí podnos) místo klipu b. Jen ve V3 a jen když je
+    // klip ve fragmentu (<video data-kdyz="s4svet=3d|true|undefined">: při 'ne' engine nic nenačte).
+    var sv = nast('s4svet', '3d'), svetOk = S.video && (sv === '3d' || sv === true);
+    S.svet = svetOk && !!q('video.klip[data-klip="s4-3d"]');
+    S.svetLozko = svetOk && !!q('video.klip[data-klip="s4-3d-lozko"]');
+    S.sekce.classList.toggle('s4-3d', S.svet);
+    S.sekce.classList.toggle('s4-3d-lozko', S.svetLozko);
 
     // varianty
     var cisla = nast('texty', 'tym') === 'navrh' || nast('s4cisla', 'tym') === 'navrh';
@@ -291,7 +300,7 @@
     });
     st.setProperty('--s4-y-hlavicka', f1(G.hlavickaY) + 'px');   // návrh: hlavička nad prvním jménem, písmo od linky 112
     S.sekce.setAttribute('data-s4-kotvy', S.zastupne ? 'zastupne' : (k.verze || 'ok'));
-    log('pripraveno: ' + (S.video ? 'klipy (V3)' : 'obrázky (V2)') + ', kotvy ' + (S.zastupne ? 'zástupné' : (k.verze || 'ok')) + ', výřez ' + Math.round(z.w) + '×' + Math.round(z.h) + ', cisla ' + cisla + ', zvyrazneni ' + zvyraz);
+    log('pripraveno: ' + (S.video ? 'klipy (V3)' : 'obrázky (V2)') + (S.svet ? ', 3D svět' + (S.svetLozko ? ' + pokoj' : '') : '') + ', kotvy ' + (S.zastupne ? 'zástupné' : (k.verze || 'ok')) + ', výřez ' + Math.round(z.w) + '×' + Math.round(z.h) + ', cisla ' + cisla + ', zvyrazneni ' + zvyraz);
   }
 
   // ── krok 1: vstup na snímek (podnos P0 přijde s prolnutím snímku 400 ms, engine) ──
@@ -300,7 +309,14 @@
     // usazení podnosu při vstupu (REZIE s4.8): měřítko 1,04 → 1,00 za 1400 ms se středem v bodě dotyku (střed přední hrany),
     // současně s prolnutím snímku; jen still P0 (klipy v kroku 1 nehrají, ty se nezvětšují nikdy)
     var ob = S.kotvy && S.kotvy.podnos, m = 1.04;
-    if (ob && nast('s4usazeni', 'ano') !== 'ne') {
+    if (S.svet) {
+      // 3D svět: kuchyně FNUSA, podnos dojede po pásu pod telefon a svět se rozplyne do stillu P0 (klip končí na stillu,
+      // engine ho pak schová a pod ním zůstane still P0 = konečný stav kroku 1). Usazení stillu se nedělá.
+      // s4-3d-ceka: still P0 je schovaný i před prvním snímkem klipu (jinak by podnos na stránce problikl před kuchyní);
+      // ukáže se, jakmile klip skončí, dostane zálohu nebo krok skončí stiskem (engine: .skryte).
+      S.sekce.classList.add('s4-3d-ceka');
+      S.ctx.video('s4-3d').hraj(0);
+    } else if (ob && nast('s4usazeni', 'ano') !== 'ne') {
       var bx = (ob[0] + ob[2]) / 2, by = ob[3];
       A(q('.s4-model[data-model="p0"]'), [{ transform: 'translate(' + (bx * (1 - m)).toFixed(1) + 'px, ' + (by * (1 - m)).toFixed(1) + 'px) scale(' + m + ')', easing: S.K.prichod, offset: 0 }, { transform: 'translate(0px, 0px) scale(1)' }], { delay: 0, duration: 1400 });
     }
@@ -347,6 +363,7 @@
   // ── krok 2 ▸ ──
   function vstup2() {
     var o = OSA, K = S.K;
+    S.sekce.classList.remove('s4-3d-ceka');
     var cisla = S.sekce.classList.contains('s4-cisla');
 
     // řádek o týmu odejde, linka kolem kódu, „1 Kód podnosu“
@@ -369,8 +386,9 @@
     var j0 = o.jidlo, d0 = o.duchove, d1 = o.duchove + o.duchoveDelka, r0 = o.rozklad;
     var jP, jK, rP, rK;   // začátek a konec prolnutí do P1 a do P2
     S.ctx.dekoduj('.s4-scena .s4-model');   // stilly, které se budou prolínat, dekódovat hned na začátku kroku
+    var klipB = S.svetLozko ? 's4-3d-lozko' : 's4-b-zmizelo', delkaB = S.svetLozko ? o.klipDelkaLozko : o.klipDelka;
     if (S.video) {
-      jP = j0 + o.klipDelka - o.klipDoznani; jK = jP + o.predavka;
+      jP = j0 + delkaB - o.klipDoznani; jK = jP + o.predavka;
       rP = r0 + o.klipDelka - o.klipDoznani; rK = rP + o.predavka;
       var BG = barvaPozadi();
       // neprůhledné pozadí přicházejícího stillu, dokud pod ním leží viditelná vrstva (dokud je vidět video, drží ho CSS)
@@ -378,7 +396,7 @@
       var drz = A(p0, [{ opacity: 1, offset: 0 }, { opacity: 1 }], { delay: 0, duration: jK + 20 });   // pod klipem b schovaný, pod P1 pak 0
       // klipy startují na stejné časové ose jako animace: animace začnou až prvním vykresleným snímkem po stisku
       // (bez GPU i 80–90 ms po vstup2), časovač klipu by jinak běžel napřed a klip by doběhl dřív, než still dosedne
-      var vB = S.ctx.video('s4-b-zmizelo'), vC = S.ctx.video('s4-c-rozklad');
+      var vB = S.ctx.video(klipB), vC = S.ctx.video('s4-c-rozklad');
       var spust = function () { vB.hraj(j0); vC.hraj(r0); };
       if (drz[0] && drz[0].ready) drz[0].ready.then(spust, function () { /* krok zrušen (odchod ze snímku) */ });
       else spust();
@@ -392,7 +410,8 @@
     }
 
     // fotka 2 (po jídle) → „3 Fotka po jídle“; na „Nic nepíšou.“ se rozsvítí „Žádné psaní.“
-    var f2 = Math.max(o.foto2, jK + 50);
+    // 3D pokoj: P1 je v klipu vidět od 3,5 s a sestra cvakne v 4,17 s (f53) → druhá fotka v čase osy, ne až po klipu
+    var f2 = S.svetLozko ? o.foto2 : Math.max(o.foto2, jK + 50);
     fotka(2, f2);
     textPrichod(q('.s4-krok[data-krok="3"]'), f2 + (o.krok3 - o.foto2));
     if (S.sekce.classList.contains('s4-zvyrazneni')) A(q('.s4-zvyraz'), [{ opacity: 0.6, easing: K.presun, offset: 0 }], { delay: Math.max(o.zvyrazneni, f2 + 200), duration: 600 });
@@ -443,7 +462,7 @@
 
   (window.SNIMKY = window.SNIMKY || {}).s4 = {
     kroky: 2,
-    media: ['s4-b-zmizelo', 's4-c-rozklad'],   // V3 (engine je načte, jen když jsou ve fragmentu)
+    media: ['s4-3d', 's4-3d-lozko', 's4-b-zmizelo', 's4-c-rozklad'],   // V3 (engine je načte, jen když jsou ve fragmentu)
     osa: OSA, geometrie: G,           // pro ladění a testy
     pripravit: pripravit,
     vstup: function (krok, ctx) {
@@ -459,6 +478,7 @@
     reset: function () {
       if (!S.sekce) return;
       S.sekce.classList.remove('s4-pripraveno');   // jediná třída kroku 1 (předvykreslení stillů)
+      S.sekce.classList.remove('s4-3d-ceka');
       // oprava P1 (QA 08:28, kontrola/zaverecna/opravy-4.md): klip, který už hrál, znovu načíst. Po pouhém přetočení na 0
       // Chrome po play() snímek 0 zahodí a ≈ 1 rámec nekreslí nic, zatímco :has(.klip.vide) už schoval still pod ním,
       // takže při opakování kroku 2 (← a →, zkouška → Home) problikl celý podnos. Po load() klip startuje jako poprvé.

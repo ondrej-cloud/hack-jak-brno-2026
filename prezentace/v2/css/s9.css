@@ -131,3 +131,10 @@
 
 /* Návrh textu (texty:'navrh'): „II. interní“ s patkovým I (Inter cv08), aby se římská dvojka nečetla jako „ll“. */
 .s9 .s9-pilot[data-texty="navrh"] { font-feature-settings: "cv08"; }
+
+/* SESTRA-s9 (28. 11.): 3D klip s9-3d (odjezd od okna pokoje nad areál FNUSA) přes celé plátno pod textem.
+   Text je v DOM za videem, leží tedy nad ním. Konec klipu = ostrov areálu vpravo dole (x ≥ 975 pod y 760), text na čisté stránce.
+   Bez měkkých okrajů H.264: klip je přes celé plátno (jako s1-3d). */
+.s9 .klip[data-klip="s9-3d"],
+.s9 .klip[data-klip="s9-3d"] + .klip-konec { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.s9 .klip.klip-h264[data-klip="s9-3d"] { -webkit-mask-image: none; mask-image: none; }
