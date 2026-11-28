@@ -459,7 +459,7 @@ def postav_mycku(kol, r, M):
     for s in (-1, 1):
         kv('mycka_celo_bok', (0.02, yv - OTVOR_Y, OTVOR_Z1 - 0.77), (0.01, s * (OTVOR_Y + yv) / 2, (OTVOR_Z1 + 0.77) / 2),
            nerez, kol, r, zkoseni=0.004)
-        kv('mycka_vnitrek_bok', (L, 0.01, OTVOR_Z1 - 0.77), (L / 2, s * (OTVOR_Y + 0.005), (OTVOR_Z1 + 0.77) / 2),
+        kv('mycka_vnitrek_bok', (L, 0.01, OTVOR_Z1 - 0.77), (L / 2, s * (OTVOR_Y + 0.007), (OTVOR_Z1 + 0.77) / 2),
            M['mycka_vnitrek'], kol, r)
     kv('mycka_vnitrek_strop', (L, 2 * OTVOR_Y, 0.01), (L / 2, 0, OTVOR_Z1 + 0.005), M['mycka_vnitrek'], kol, r)
     kv('mycka_vana', (L, 2 * OTVOR_Y, 0.01), (L / 2, 0, 0.775), M['mycka_vnitrek'], kol, r)
@@ -467,7 +467,7 @@ def postav_mycku(kol, r, M):
     ram = M['mycka_ram']
     kv('mycka_ram_h', (0.03, 2 * OTVOR_Y + 0.06, 0.03), (-0.005, 0, OTVOR_Z1 + 0.015), ram, kol, r, zkoseni=0.008)
     for s in (-1, 1):
-        kv('mycka_ram_b', (0.03, 0.03, OTVOR_Z1 - 0.79), (-0.005, s * (OTVOR_Y + 0.015), (OTVOR_Z1 + 0.79) / 2), ram, kol, r, zkoseni=0.008)
+        kv('mycka_ram_b', (0.03, 0.03, OTVOR_Z1 - 0.79), (-0.005, s * (OTVOR_Y + 0.014), (OTVOR_Z1 + 0.79) / 2), ram, kol, r, zkoseni=0.008)
     # spáry panelů, ovládací panel bez textu a bez světel, odtah páry
     kv('mycka_spara_h', (L, 0.003, 0.004), (L / 2, -yv - 0.0015, 0.775), M['luzko_seda'], kol, r)
     kv('mycka_spara_v', (0.004, 0.003, 0.6), (0.82, -yv - 0.0015, 0.47), M['luzko_seda'], kol, r)
