@@ -17,10 +17,10 @@ Přesné texty na plátně a řeč jsou v `KOSTRA-PREZENTACE.md`, oddíl „Slaj
 | 1 | Představte si | Dan | 3D pokoj na JIP z pohledu pacienta, maso zůstane, sestra zakreslí půlku | **½** a **28 %** bílkovin |
 | 2 | Nikdo si toho nevšimne | Dan | dny se střídají, karta pořád ½, talíř plnější, někdo obrázek přepisuje | **61 %** |
 | 3 | Proč na tom záleží | Dan | ztmavený pokoj | **2×** a **10 % → 7 %** |
-| 4 | Dojezeno to změří samo | Honza | cesta podnosu ve zkratce (lze vzít Danovu panoramu), data letí lékaři | **0 psaní** |
+| 4 | Dojezeno to změří samo | Dan | cesta podnosu ve zkratce (Danova panorama ze stávajícího slajdu 4), data letí lékaři | **0 psaní** |
 | 5 | Víme, co potřebujete | Honza | obrazovka aplikace, kruhy proti cíli, 5 dní pod 75 %, upozornění | **1 900 kcal · 70 g** (příklad) |
 | 6 | Víme, co vám chutná | Honza | profil pacienta: vepřové ✗, vejce a tvaroh ✓, návrh jídla, graf kuchyně | **⅓** jídla se vrací |
-| 7 | Funguje to | Ondra | video z měření a záznam aplikace | chyba **od oka · jen fotka · s váhou** |
+| 7 | Funguje to | Honza | video z měření a záznam aplikace | chyba **od oka · jen fotka · s váhou** |
 | 8 | Jak to děláme | Ondra | 4 ikony (3D kamera, váha, IRIS, kód), talíř přeletí hranici VEN | **Ven jde jen talíř** |
 | 9 | Škálovatelnost | Ondra | kamera se z jídelny vzdálí na mapu, stanice se rozsvítí v dalších nemocnicích, domovech pro seniory a školních jídelnách | **1 stanice = 1 jídelna** · **~600 porcí denně** jen ve FNUSA |
 | 10 | Snědl půlku? Teď to víme. | Ondra | prázdný talíř, kruh se zavře v nápis Dojezeno | **1,5×** delší pobyt |
@@ -29,5 +29,5 @@ Za slajdem 10 jsou **záložní slajdy Z1–Z7** s technikou (stanice, váha + f
 
 ## Kdy
 - **Do 18:00:** každý svoje tři slajdy v hrubé podobě.
-- **Do 20:00:** doladit, Honza doplní čísla z měření na slajd 7 Ondrovi.
+- **Do 20:00:** doladit, Honza doplní čísla z měření na slajd 7 (Funguje to).
 - **Do 21:00:** zmrazit. Neděle ráno jen zkoušení.

@@ -42,8 +42,8 @@ Platí od 28. 11. odpoledne. Kdo staví slajd, přepíše podle tohohle i řeč 
 **Na plátně:** **2×** vyšší riziko úmrtí do 30 dnů při čtvrtině porce · **10 % → 7 %** úmrtnost, když nutriční podpora přijde včas. Zdroje: Hiesmayr 2009 (průřezová data), Schuetz 2019 (EFFORT).
 **Řeč:** „A kdo sní jen čtvrtinu porce, má dvakrát vyšší riziko, že do měsíce zemře. Včasná nutriční podpora přitom snížila úmrtnost z deseti na sedm procent. Jenže včas to jde, jen když víme, kolik pacient opravdu snědl.“
 
-### 4 · 0:55–1:15 · Dojezeno to změří samo (Honza)
-**Obraz:** cesta podnosu ve zkratce: přikrytý podnos s lístečkem → vozík → jídelna → 3D kamera → kbelík na váze → data letí na obrazovku lékaře. Honza může vzít Danovu panoramu ze stávajícího slajdu 4.
+### 4 · 0:55–1:15 · Dojezeno to změří samo (Dan)
+**Obraz:** cesta podnosu ve zkratce: přikrytý podnos s lístečkem → vozík → jídelna → 3D kamera → kbelík na váze → data letí na obrazovku lékaře. Dan může použít svou panoramu ze stávajícího slajdu 4.
 **Na plátně:** **0 psaní**.
 **Řeč:** „Dojezeno to změří samo. Sestra podnos jen přikryje jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování.“
 
@@ -57,7 +57,7 @@ Platí od 28. 11. odpoledne. Kdo staví slajd, přepíše podle tohohle i řeč 
 **Na plátně:** **Nechává: vepřové ✗ · Sní: vejce, tvaroh ✓** · **⅓ jídla se vrací**. Zdroj: zadání výzvy (studie z Itálie a Libanonu), Favaretto 2026 (31 %). Štítek UKÁZKOVÁ DATA.
 **Řeč:** „Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní, a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá. Rozhoduje terapeut. A kuchyně vidí, co se vrací. V nemocnicích je to zhruba třetina jídla.“
 
-### 7 · 1:52–2:12 · Funguje to (Ondra)
+### 7 · 1:52–2:12 · Funguje to (Honza)
 **Obraz:** vlevo skutečné video z dnešního měření, vpravo záznam aplikace v telefonu. Štítek ZÁZNAM OBRAZOVKY.
 **Na plátně:** chyba **od oka X g · jen fotka X g · s váhou X g** (dnešní měření, `data/mereni.js`). Záloha: test přes API, jen fotka 61 g na nádobu (`podklady/test-api/`).
 **Řeč:** „Včera jsme to s kuchyní FNUSA změřili proti váze. Odhad od oka se spletl o X gramů, samotná fotka o X, my s váhou o X.“
