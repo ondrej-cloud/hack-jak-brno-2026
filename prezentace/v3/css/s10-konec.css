@@ -5,7 +5,7 @@
 #s-konec .konec-pilot { position: absolute; left: var(--sz-x); top: 650px; margin: 0; padding: 16px 30px; border: 1px solid var(--linka2); border-radius: 999px;
   font-size: 30px; font-weight: 600; color: var(--svetlo); }
 #s-konec .konec-tym { position: absolute; left: var(--sz-x); top: 770px; margin: 0; font-size: 30px; font-weight: 600; color: var(--text); }
-#s-konec .konec-jmena { color: var(--text3); border-bottom: 2px dashed var(--plan-tlumena); }
+#s-konec .konec-jmena { color: var(--text3); }
 #s-konec .konec-cislo, #s-konec .konec-nadpis, #s-konec .konec-pilot, #s-konec .konec-tym {
   opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--ven), transform 700ms var(--ven); }
 #s-konec .je { opacity: 1; transform: none; }
