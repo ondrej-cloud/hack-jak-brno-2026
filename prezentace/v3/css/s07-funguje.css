@@ -1,73 +1,53 @@
-/* Slajd 7 · Funguje to (Honza). Barvy jen z 00-tema.css, písmo a dílky z 00-sazba.css.
-   Srovnání tří chyb proti váze: délka pruhu = chyba. Od oka studeně (dnešní stav), jen fotka šedě, s váhou teple (Dojezeno).
-   Hodnoty --sz-* jen záloha (viz s05). */
-#s-funguje { --sz-x: 150px; --sz-nadpis-y: 84px; --sz-nad-y: 44px; --sz-pod-y: 186px; --sz-pod-y2: 267px; --sz-zdroj-dole: 34px; }
+/* Slajd 7 · Funguje to (Honza). Styl Dosyty: barvy jen z 00-tema.css (nové názvy), písmo a dílky z 00-sazba.css.
+   Od oka = tužka (dnešní stav), jen fotka = modrošedá podnosu (data), s váhou = bylinka (Dosyta, změřeno).
+   Čísla na displejích kuchyňské váhy (.lcd z 00-tema.css), délka pruhu = chyba. */
 
-/* skutečné měření: fotka stažená do noci, světlo padá dolů */
-#s-funguje .p7-svit {
-  position: absolute; left: 40px; top: 760px; width: 760px; height: 320px; pointer-events: none;
-  background: radial-gradient(ellipse 48% 36% at 50% 25%, color-mix(in srgb, var(--svetlo) 14%, transparent), transparent 75%);
-  filter: blur(22px); opacity: 0; transition: opacity 1800ms var(--ven) 300ms;
-}
+/* skutečné měření vlevo: fotka v přírodních barvách, jemný stín */
 #s-funguje .p7-mereni, #s-funguje .p7-telefon {
-  position: absolute; margin: 0; overflow: hidden; background: var(--karta); border: 1px solid var(--linka2);
-  box-shadow: 0 40px 80px -20px color-mix(in srgb, var(--stranka) 90%, transparent);
-  opacity: 0; transform: translateY(18px); transition: opacity 1000ms var(--ven), transform 1000ms var(--ven);
+  position: absolute; margin: 0; overflow: hidden; background: var(--bila); box-shadow: var(--stin-j);
+  opacity: 0; transform: translateX(30px); transition: opacity 800ms var(--ven), transform 800ms var(--ven);
 }
-#s-funguje .p7-mereni { left: var(--okraj-x); top: 236px; width: 540px; height: 720px; border-radius: 26px; }
+#s-funguje .p7-mereni { left: var(--sz-x); top: 230px; width: 540px; height: 720px; border-radius: 26px; border: 1px solid var(--linka-j); }
 #s-funguje .p7-foto, #s-funguje .p7-video, #s-funguje .p7-zaznam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-#s-funguje .p7-foto, #s-funguje .p7-video { filter: brightness(0.74) saturate(0.78) contrast(1.06); }
-/* vinětace do tmy (okraje fotky splývají s nocí) */
-#s-funguje .p7-mereni::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, color-mix(in srgb, var(--stranka) 70%, transparent));
-}
-/* displej váhy se rozsvítí, když zazní „my s váhou“ (poloha displeje na fotce s07-mereni.jpg) */
-#s-funguje .p7-displej-svetlo {
-  position: absolute; left: 24px; top: 372px; width: 290px; height: 150px; z-index: 1; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--svetlo-jadro) 42%, transparent), transparent 72%);
-}
 #s-funguje .p7-cip {
   position: absolute; left: 18px; bottom: 18px; z-index: 2; padding: 7px 14px 8px; border-radius: 10px;
-  font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text);
-  background: color-mix(in srgb, var(--stranka) 72%, transparent);
+  font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--inkoust);
+  background: color-mix(in srgb, var(--bila) 90%, transparent);
 }
 /* záznam aplikace: telefon přes pravý dolní roh fotky (jen když je záznam) */
-#s-funguje .p7-telefon { left: 560px; top: 470px; width: 230px; height: 486px; border-radius: 36px; border-width: 8px; border-color: var(--noc2); transition-delay: 250ms; }
+#s-funguje .p7-telefon { left: 560px; top: 464px; width: 230px; height: 486px; border-radius: 36px; border: 8px solid var(--inkoust); transition-delay: 250ms; }
 #s-funguje.p7-hotovo .p7-mereni, #s-funguje.p7-hotovo .p7-telefon { opacity: 1; transform: none; }
-#s-funguje.p7-hotovo .p7-svit { opacity: 1; }
 
 /* srovnání vpravo */
-#s-funguje .p7-srovnani { position: absolute; left: 800px; top: 250px; width: 970px; }
-#s-funguje .p7-nad { font-size: 32px; font-weight: 600; color: var(--text3); margin-bottom: 26px; }
-#s-funguje .p7-radek { display: grid; grid-template-columns: 200px 400px auto; column-gap: 28px; align-items: center; height: 168px; }
-#s-funguje .p7-co { font-size: 38px; font-weight: 600; line-height: 1.1; }
-#s-funguje .p7-pruh { display: block; height: 26px; border-radius: 13px; background: var(--linka); overflow: hidden; }
+#s-funguje .p7-srovnani { position: absolute; left: 800px; top: 244px; width: 980px; }
+#s-funguje .p7-nad { font-size: 32px; font-weight: 600; color: var(--inkoust-2); margin-bottom: 18px; }
+#s-funguje .p7-radek { display: grid; grid-template-columns: 190px 300px auto; column-gap: 28px; align-items: center; height: 196px; }
+#s-funguje .p7-co { font-family: var(--pismo-nadpis); font-size: 40px; font-weight: 700; line-height: 1.1; }
+#s-funguje .p7-pruh { display: block; height: 24px; border-radius: 12px; background: var(--linka-j); overflow: hidden; }
 #s-funguje .p7-pruh i {
-  display: block; height: 100%; border-radius: 13px; width: calc(max(var(--w, 0), 0.03) * 100%);
-  transform-origin: 0 50%; transform: scaleX(0); transition: transform 1100ms var(--kresli) 250ms;
+  display: block; height: 100%; border-radius: 12px; width: calc(max(var(--w, 0), 0.03) * 100%);
+  transform-origin: 0 50%; transform: scaleX(0); transition: transform 1000ms var(--kresli) 200ms;
 }
 #s-funguje .p7-radek.je .p7-pruh i { transform: none; }
-#s-funguje .p7-cislo { margin: 0; font-size: 140px; line-height: 0.9; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#s-funguje .p7-cislo small { font-size: 0.4em; font-weight: 600; letter-spacing: -0.01em; }
+#s-funguje .p7-lcd { justify-self: start; padding: 14px 24px 16px; }
+#s-funguje .p7-lcd .lcd-cislo { font-size: 96px; min-width: 2ch; text-align: right; }
+#s-funguje .p7-lcd .lcd-jednotka { font-size: 36px; }
 
-#s-funguje .p7-oko .p7-co, #s-funguje .p7-oko .p7-cislo { color: var(--plan); }
-#s-funguje .p7-oko .p7-pruh i { background: var(--plan); }
-#s-funguje .p7-fotka .p7-co, #s-funguje .p7-fotka .p7-cislo { color: var(--text3); }
-#s-funguje .p7-fotka .p7-pruh i { background: var(--text3); }
-#s-funguje .p7-vaha .p7-co { color: var(--svetlo); }
-#s-funguje .p7-vaha .p7-cislo { color: var(--svetlo-jadro); }
-#s-funguje .p7-vaha .p7-pruh i { background: var(--svetlo); }
+#s-funguje .p7-oko .p7-co { color: var(--tuzka); }
+#s-funguje .p7-oko .p7-pruh i { background: var(--tuzka); }
+#s-funguje .p7-fotka .p7-co { color: var(--podnos); }
+#s-funguje .p7-fotka .p7-pruh i { background: var(--podnos); }
+#s-funguje .p7-vaha .p7-co { color: var(--bylinka); }
+#s-funguje .p7-vaha .p7-pruh i { background: var(--bylinka); }
 
-/* chybějící číslo (null): čárkovaná dráha a X */
-#s-funguje .p7-chybi .p7-pruh { background: none; border: 3px dashed var(--linka2); }
+/* chybějící číslo (null): čárkovaná dráha a ztlumené X na displeji */
+#s-funguje .p7-chybi .p7-pruh { background: none; border: 3px dashed var(--linka-j2); }
 #s-funguje .p7-chybi .p7-pruh i { display: none; }
-#s-funguje .p7-x { display: inline-block; min-width: 1.1em; padding: 0 0.1em; border: 3px dashed currentColor; border-radius: 0.12em; text-align: center; opacity: 0.55; line-height: 1; }
+#s-funguje .p7-chybi .lcd-cislo { color: var(--lcd-tlumene); }
 
 /* prvky, které přijdou s řečí (čas v data-cas, js/s07-funguje.js) */
-#s-funguje .pozde { opacity: 0; transition: opacity 900ms var(--ven), transform 900ms var(--ven); }
-#s-funguje .p7-radek.pozde { transform: translateY(14px); }
-#s-funguje .pozde.je { opacity: 1; transform: none; }
+#s-funguje .p7-radek.pozde { opacity: 0; transform: translateY(14px); transition: opacity 800ms var(--ven), transform 800ms var(--ven); }
+#s-funguje .p7-radek.pozde.je { opacity: 1; transform: none; }
 
 #s-funguje.p7-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-funguje * { transition: none !important; } }

@@ -1,8 +1,7 @@
 <section class="slajd" id="s-chut" data-nazev="Víme, co vám chutná" data-kroky="0">
   <h1 class="sz-nadpis">Víme, co vám chutná</h1>
 
-  <!-- profil pacienta z talířů za týden: tablet v šeru, jediný zdroj světla vlevo -->
-  <div class="p6-svit bez-vstupu" aria-hidden="true"></div>
+  <!-- profil pacienta z talířů za týden na tabletu -->
   <div class="p6-tablet bez-vstupu" aria-label="Profil pacienta, ukázková data">
     <div class="p6-displej">
       <div class="p6-hlava">
@@ -17,32 +16,30 @@
       <!-- návrh přijde na „aplikace z jídelníčku navrhne jídlo“, terapeut na „Rozhoduje terapeut.“ -->
       <div class="p6-navrh pozde" data-cas="5500">
         <p class="p6-navrh-nad">Návrh z&nbsp;jídelníčku FNUSA</p>
-        <p class="p6-navrh-jidlo">palačinky s&nbsp;ovocným tvarohem</p>
+        <p class="p6-navrh-jidlo"><span>palačinky s&nbsp;ovocným tvarohem</span></p>
         <p class="p6-navrh-pod">≈ stejně bílkovin jako vepřová pečeně</p>
         <p class="p6-terapeut pozde" data-cas="10500">→ rozhoduje terapeut</p>
       </div>
     </div>
   </div>
 
-  <!-- třetina jídla se vrací: číslo a talíř, na kterém se rozsvítí třetina (motiv talíře z loga) -->
-  <div class="p6-tretina pozde bez-vstupu" data-cas="13000">
+  <!-- třetina jídla se vrací: talíř, ze kterého jídlo mizí po soustech, až zbude třetina (výseče kreslí js/s06-chut.js;
+       až budou rendery media/s06-talir-00…11.png, přehraje je místo výsečí) -->
+  <div class="p6-talir-obal pozde bez-vstupu" data-cas="12500">
+    <svg class="p6-talir" viewBox="0 0 400 400" aria-hidden="true">
+      <circle class="p6-okraj" cx="200" cy="200" r="190"/>
+      <circle class="p6-dno" cx="200" cy="200" r="146"/>
+      <g class="p6-jidlo"></g>
+      <g class="p6-drobky"></g>
+    </svg>
+    <img class="p6-render" alt="" hidden>
+  </div>
+  <div class="p6-tretina pozde bez-vstupu" data-cas="15000">
     <p class="sz-cislo sz-obri">⅓</p>
     <p class="sz-popis">jídla se vrací</p>
   </div>
-  <svg class="p6-talir pozde bez-vstupu" data-cas="13000" viewBox="0 0 400 400" aria-hidden="true">
-    <defs>
-      <radialGradient id="p6-jidlo" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" class="p6-st-jadro"/>
-        <stop offset="0.55" class="p6-st-svetlo"/>
-        <stop offset="1" class="p6-st-okraj"/>
-      </radialGradient>
-    </defs>
-    <circle class="p6-okraj" cx="200" cy="200" r="190"/>
-    <circle class="p6-dno" cx="200" cy="200" r="138"/>
-    <path class="p6-vysec" d="M200 200 L200 62 A138 138 0 0 1 319.5 269 Z" fill="url(#p6-jidlo)"/>
-  </svg>
 
   <p class="sz-zdroj">⅓: zadání výzvy (studie z&nbsp;Itálie a&nbsp;Libanonu), Favaretto et al., Nutrients 2026 (31&nbsp;%) · návrh: jídelníček FNUSA 23.–29.&nbsp;11. · profil: ukázková data</p>
 
-  <script type="application/json" class="poznamky-data">["1:30–1:52 · Honza", "Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní, a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá. Rozhoduje terapeut. A kuchyně vidí, co se vrací. V nemocnicích je to zhruba třetina jídla.", "[návrh jídla přijde sám asi po 5,5 s, „rozhoduje terapeut“ po 10,5 s, talíř a ⅓ po 13 s na „A kuchyně vidí, co se vrací“]", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
+  <script type="application/json" class="poznamky-data">["1:30–1:52 · Honza", "Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní, a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá. Rozhoduje terapeut. A kuchyně vidí, co se vrací. V nemocnicích je to zhruba třetina jídla.", "[návrh jídla přijde sám asi po 5,5 s, „rozhoduje terapeut“ po 10,5 s; talíř se začne dojídat po 12,5 s na „A kuchyně vidí, co se vrací“, ⅓ po 15 s]", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
 </section>

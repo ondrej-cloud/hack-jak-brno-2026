@@ -1,58 +1,53 @@
-/* Slajd 6 · Víme, co vám chutná (Honza). Barvy jen z 00-tema.css, písmo a dílky z 00-sazba.css.
-   Teplé světlo = co pacient sní, naše řešení a jídlo na talíři; studená bílá = co nechává (dnešní stav). Hodnoty --sz-* jen záloha (viz s05). */
-#s-chut { --sz-x: 150px; --sz-nadpis-y: 84px; --sz-nad-y: 44px; --sz-pod-y: 186px; --sz-pod-y2: 267px; --sz-zdroj-dole: 34px; }
+/* Slajd 6 · Víme, co vám chutná (Honza). Styl Dosyty: barvy jen z 00-tema.css (nové názvy), písmo a dílky z 00-sazba.css.
+   Co pacient nechává = rajče (zbytky), co sní = bylinka, nemocnice a jídelníček = modrošedá podnosu, jedno zvýraznění = máslo (návrh jídla).
+   Třetina, která se vrací: talíř, ze kterého jídlo mizí po soustech (rajčatově zbylé jídlo, drobky). */
 
-/* tablet v šeru vlevo, světlo padá dolů na lesklou desku */
-#s-chut .p6-svit {
-  position: absolute; left: 60px; top: 720px; width: 980px; height: 360px; pointer-events: none;
-  background: radial-gradient(ellipse 48% 34% at 50% 28%, color-mix(in srgb, var(--svetlo) 16%, transparent), transparent 75%);
-  filter: blur(22px); opacity: 0; transition: opacity 1800ms var(--ven) 300ms;
-}
+/* tablet vlevo */
 #s-chut .p6-tablet {
-  position: absolute; left: var(--okraj-x); top: 236px; width: 800px; padding: 16px;
-  background: var(--noc2); border: 1px solid var(--linka2); border-radius: 46px;
-  box-shadow: 0 60px 110px -40px color-mix(in srgb, var(--svetlo) 22%, transparent), 0 30px 60px -10px color-mix(in srgb, var(--stranka) 85%, transparent);
-  opacity: 0; transform: translateY(20px); transition: opacity 1000ms var(--ven), transform 1000ms var(--ven);
+  position: absolute; left: var(--sz-x); top: 230px; width: 800px; padding: 16px;
+  background: var(--inkoust); border-radius: 46px; box-shadow: var(--stin-j);
+  opacity: 0; transform: translateX(30px); transition: opacity 800ms var(--ven), transform 800ms var(--ven);
 }
-#s-chut .p6-displej { padding: 28px 40px 34px; border-radius: 30px; background: var(--karta); }
+#s-chut .p6-displej { padding: 28px 40px 34px; border-radius: 30px; background: var(--bila); }
 #s-chut.p6-hotovo .p6-tablet { opacity: 1; transform: none; }
-#s-chut.p6-hotovo .p6-svit { opacity: 1; }
 
 #s-chut .p6-hlava { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-#s-chut .p6-titulek { font-size: 30px; font-weight: 600; color: var(--text); }
-#s-chut .p6-ukazka { font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); padding: 6px 14px; border: 1px solid var(--linka2); border-radius: 999px; white-space: nowrap; }
+#s-chut .p6-titulek { font-size: 30px; font-weight: 600; color: var(--inkoust); }
+#s-chut .p6-ukazka { font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tuzka); padding: 6px 14px; border: 1px solid var(--linka-j2); border-radius: 999px; white-space: nowrap; }
 
 /* co nechává a co sní */
-#s-chut .p6-radek { margin: 0; padding: 16px 0; display: flex; align-items: center; gap: 0.3em; font-size: 52px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: var(--text); border-top: 1px solid var(--linka2); }
-#s-chut .p6-co { font-weight: 500; color: var(--text3); }
-#s-chut .p6-ikona { width: 46px; height: 46px; margin-left: 0.15em; fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-#s-chut .p6-ne { stroke: var(--plan); }
-#s-chut .p6-ano { stroke: var(--svetlo); }
+#s-chut .p6-radek { margin: 0; padding: 16px 0; display: flex; align-items: center; gap: 0.3em; font-family: var(--pismo-nadpis); font-size: 52px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: var(--inkoust); border-top: 1px solid var(--linka-j); }
+#s-chut .p6-co { font-weight: 500; color: var(--inkoust-2); }
+#s-chut .p6-ikona { width: 46px; height: 46px; margin-left: 0.15em; fill: none; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#s-chut .p6-ne { stroke: var(--rajce); }
+#s-chut .p6-ano { stroke: var(--bylinka); }
 
-/* návrh jídla: oddíl displeje (žádná karta v kartě), oddělený studenou linkou */
-#s-chut .p6-navrh { margin-top: 0; padding-top: 24px; border-top: 1px solid var(--linka2); }
-#s-chut .p6-navrh-nad { font-size: 24px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo); }
-#s-chut .p6-navrh-jidlo { margin-top: 10px; font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -0.015em; color: var(--svetlo-jadro); }
-#s-chut .p6-navrh-pod { margin-top: 8px; font-size: 30px; line-height: 1.25; color: var(--text); }
+/* návrh jídla: oddíl displeje oddělený linkou, název jídla zvýrazněný máslem (jediné zvýraznění na slajdu) */
+#s-chut .p6-navrh { padding-top: 24px; border-top: 1px solid var(--linka-j); }
+#s-chut .p6-navrh-nad { font-size: 24px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--podnos); }
+#s-chut .p6-navrh-jidlo { margin-top: 10px; font-family: var(--pismo-nadpis); font-size: 46px; line-height: 1.12; font-weight: 700; letter-spacing: -0.015em; color: var(--inkoust); }
+#s-chut .p6-navrh-jidlo span { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--maslo) 55%, transparent) 58%, color-mix(in srgb, var(--maslo) 55%, transparent) 92%, transparent 92%); }
+#s-chut .p6-navrh-pod { margin-top: 10px; font-size: 30px; line-height: 1.25; color: var(--inkoust-2); }
 #s-chut .p6-terapeut {
   display: inline-block; margin-top: 18px; padding: 8px 20px 10px; border-radius: 999px;
-  font-size: 28px; font-weight: 600; color: var(--svetlo); border: 2px solid color-mix(in srgb, var(--svetlo) 70%, transparent);
+  font-size: 28px; font-weight: 600; color: var(--bylinka); border: 2px solid var(--bylinka);
 }
 
-/* třetina: číslo vlevo, talíř vpravo; rozsvítí se výseč jídla */
-#s-chut .p6-tretina { position: absolute; left: 1060px; top: 300px; }
-#s-chut .p6-tretina .sz-popis { margin-top: 40px; }
-#s-chut .p6-talir { position: absolute; left: 1410px; top: 286px; width: 360px; height: 360px; overflow: visible; }
-#s-chut .p6-okraj { fill: var(--karta); stroke: var(--linka2); stroke-width: 3; }
-#s-chut .p6-dno { fill: var(--noc2); stroke: var(--linka2); stroke-width: 2; }
-#s-chut .p6-st-jadro { stop-color: var(--svetlo-jadro); }
-#s-chut .p6-st-svetlo { stop-color: var(--svetlo); }
-#s-chut .p6-st-okraj { stop-color: var(--svetlo-tlumene); }
-#s-chut .p6-vysec {
-  transform-box: view-box; transform-origin: 200px 200px; transform: scale(0.7); opacity: 0;
-  transition: transform 1300ms var(--ven) 350ms, opacity 900ms var(--ven) 350ms;
-}
-#s-chut .p6-talir.je .p6-vysec { transform: none; opacity: 1; }
+/* talíř a třetina vpravo */
+#s-chut .p6-talir-obal { position: absolute; left: 1320px; top: 300px; width: 460px; height: 460px; }
+#s-chut .p6-talir, #s-chut .p6-render { position: absolute; inset: 0; width: 100%; height: 100%; }
+#s-chut .p6-talir { filter: drop-shadow(0 10px 18px rgba(30, 26, 22, 0.10)); overflow: visible; }
+#s-chut .p6-okraj { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 2; }
+#s-chut .p6-dno { fill: var(--bila); stroke: var(--linka-j); stroke-width: 3; }
+#s-chut .p6-vysec { fill: var(--rajce-svetle); stroke: var(--bila); stroke-width: 1.5; transition: opacity 260ms var(--ven), transform 260ms var(--ven); transform-box: view-box; transform-origin: 200px 200px; }
+#s-chut .p6-vysec.kus { fill: var(--rajce); opacity: 0.85; }
+#s-chut .p6-vysec.snezeno { opacity: 0; transform: scale(0.92); }
+#s-chut .p6-drobek { fill: var(--rajce); opacity: 0; transition: opacity 400ms var(--ven); }
+#s-chut .p6-talir-obal.dojedeno .p6-drobek { opacity: 0.7; }
+
+#s-chut .p6-tretina { position: absolute; left: 1010px; top: 330px; }
+#s-chut .p6-tretina .sz-cislo { color: var(--rajce); }
+#s-chut .p6-tretina .sz-popis { margin-top: 18px; }
 
 /* prvky, které přijdou s řečí (čas v data-cas, js/s06-chut.js) */
 #s-chut .pozde { opacity: 0; transform: translateY(14px); transition: opacity 900ms var(--ven), transform 900ms var(--ven); }
