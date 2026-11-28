@@ -1,77 +1,69 @@
 /* Slajd 5 · Víme, co potřebujete (Honza). Barvy jen z 00-tema.css, písmo a dílky z 00-sazba.css.
+   Sémantika Světla: plán (cíl, ryska 75 %) studenou --plan, skutečný příjem teplým --svetlo. Tablet je jediný zdroj světla v šeru.
    Hodnoty --sz-* jsou tu jen jako záloha: v 00-sazba.css teď chybí řádek „:root {“ (nahlášeno Ondrovi), čísla jsou stejná. */
 #s-potreba { --sz-x: 150px; --sz-nadpis-y: 84px; --sz-nad-y: 44px; --sz-pod-y: 186px; --sz-pod-y2: 267px; --sz-zdroj-dole: 34px; }
 
-/* cíl pacienta vlevo */
-#s-potreba .p5-cil { position: absolute; left: var(--okraj-x); top: 300px; }
-#s-potreba .p5-cil-stitek { font-size: 26px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); margin-bottom: 18px; }
+/* vlevo: co pacient potřebuje (velké číslo slajdu) */
+#s-potreba .p5-cil { position: absolute; left: var(--okraj-x); top: 268px; }
 #s-potreba .p5-druhe { margin-top: 18px; }
-#s-potreba .sz-popis { margin-top: 30px; }
+#s-potreba .p5-cil .sz-popis { margin-top: 30px; }
 
-/* obrazovka aplikace v šeru: jediný zdroj světla na snímku */
+/* vlevo dole: pointa, přijde s druhou větou */
+#s-potreba .p5-pointa { position: absolute; left: var(--okraj-x); top: 836px; }
+#s-potreba .p5-pointa-text { font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; color: var(--svetlo-jadro); white-space: nowrap; }
+#s-potreba .p5-pointa-zdroj { margin-top: 10px; font-size: 26px; color: var(--text3); }
+
+/* tablet v šeru: rámeček zařízení, displej svítí, světlo padá dolů na lesklou desku */
 #s-potreba .p5-svit {
-  position: absolute; left: 880px; top: 520px; width: 1040px; height: 560px; pointer-events: none;
-  background: radial-gradient(ellipse 50% 46% at 50% 38%, color-mix(in srgb, var(--svetlo) 15%, transparent), transparent 72%);
-  filter: blur(18px); opacity: 0; transition: opacity 1600ms var(--ven) 200ms;
+  position: absolute; left: 900px; top: 700px; width: 980px; height: 380px; pointer-events: none;
+  background: radial-gradient(ellipse 48% 34% at 50% 30%, color-mix(in srgb, var(--svetlo) 17%, transparent), transparent 75%);
+  filter: blur(22px); opacity: 0; transition: opacity 1800ms var(--ven) 300ms;
 }
-#s-potreba .p5-obrazovka {
-  position: absolute; left: 1000px; top: 214px; width: 770px; padding: 34px 40px 36px;
-  background: var(--karta); border: 1px solid var(--linka2); border-radius: 34px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--svetlo) 10%, transparent), 0 40px 140px color-mix(in srgb, var(--svetlo) 13%, transparent);
-  opacity: 0; transform: translateY(18px); transition: opacity 900ms var(--ven), transform 900ms var(--ven);
+#s-potreba .p5-tablet {
+  position: absolute; left: 990px; top: 206px; width: 790px; padding: 16px;
+  background: var(--noc2); border: 1px solid var(--linka2); border-radius: 46px;
+  box-shadow: 0 60px 110px -40px color-mix(in srgb, var(--svetlo) 22%, transparent), 0 30px 60px -10px color-mix(in srgb, var(--stranka) 85%, transparent);
+  opacity: 0; transform: translateY(20px); transition: opacity 1000ms var(--ven), transform 1000ms var(--ven);
 }
-#s-potreba.p5-hotovo .p5-obrazovka { opacity: 1; transform: none; }
+#s-potreba .p5-displej { padding: 28px 36px 30px; border-radius: 30px; background: var(--karta); }
+#s-potreba.p5-hotovo .p5-tablet { opacity: 1; transform: none; }
 #s-potreba.p5-hotovo .p5-svit { opacity: 1; }
 
-#s-potreba .p5-hlava { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+#s-potreba .p5-hlava { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 #s-potreba .p5-pacient { font-size: 30px; font-weight: 600; color: var(--text); }
-#s-potreba .p5-ukazka {
-  font-size: 20px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3);
-  padding: 6px 14px; border: 1px solid var(--linka2); border-radius: 999px;
-}
+#s-potreba .p5-ukazka { font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); padding: 6px 14px; border: 1px solid var(--linka2); border-radius: 999px; }
 
-/* kruhy energie a bílkovin proti cíli, ryska na 75 % */
-#s-potreba .p5-kruhy { position: relative; display: flex; gap: 56px; align-items: flex-start; }
-#s-potreba .p5-kruh { margin: 0; display: flex; flex-direction: column; align-items: center; width: 220px; }
-#s-potreba .p5-kruh svg { width: 184px; height: 184px; }
-#s-potreba .p5-kruh svg { display: block; overflow: visible; }
-#s-potreba .p5-draha { fill: none; stroke: var(--linka2); stroke-width: 20; }
+/* kruhy: dráha = plán (studeně, tence), plnění = skutečný příjem (teple), ryska 75 % studeně přes celý prstenec */
+#s-potreba .p5-kruhy { display: flex; justify-content: space-around; }
+#s-potreba .p5-kruh { margin: 0; display: flex; flex-direction: column; align-items: center; }
+#s-potreba .p5-kruh svg { display: block; width: 204px; height: 204px; overflow: visible; }
+#s-potreba .p5-draha { fill: none; stroke: var(--plan-tlumena); stroke-width: 8; }
 #s-potreba .p5-plneni {
-  fill: none; stroke: var(--svetlo); stroke-width: 20; stroke-linecap: round;
+  fill: none; stroke: var(--svetlo); stroke-width: 24; stroke-linecap: round;
   stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1500ms var(--kresli) 450ms;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--svetlo) 45%, transparent));
 }
 #s-potreba.p5-hotovo .p5-plneni { stroke-dashoffset: calc(100 - var(--p)); }
-#s-potreba .p5-ryska { stroke: var(--text); stroke-width: 5; stroke-linecap: round; }
-#s-potreba .p5-kruh figcaption { margin-top: 10px; text-align: center; line-height: 1.2; }
-#s-potreba .p5-kruh figcaption b { display: block; font-size: 30px; font-weight: 600; color: var(--text); }
-#s-potreba .p5-kruh figcaption span { display: block; margin-top: 6px; font-size: 24px; color: var(--text3); font-variant-numeric: tabular-nums; }
-#s-potreba .p5-ryska-popis { align-self: center; margin-top: -40px; font-size: 24px; color: var(--text3); white-space: nowrap; }
+#s-potreba .p5-ryska { stroke: var(--plan); stroke-width: 6; stroke-linecap: round; }
+#s-potreba .p5-kruh figcaption { margin-top: 8px; text-align: center; line-height: 1.2; }
+#s-potreba .p5-kruh figcaption b { display: block; font-size: 32px; font-weight: 600; color: var(--text); }
+#s-potreba .p5-kruh figcaption span { display: block; margin-top: 4px; font-size: 28px; color: var(--plan); font-variant-numeric: tabular-nums; }
 
-/* posledních 5 dní pod ryskou */
+/* pět dní: sloupec = příjem (teple), šrafa nad ním až k rysce = co chybí (studeně) */
 #s-potreba .p5-dny { margin-top: 22px; }
-#s-potreba .p5-dny svg { display: block; overflow: visible; }
-#s-potreba .p5-hranice { stroke: var(--text3); stroke-width: 3; stroke-dasharray: 10 9; }
-#s-potreba .p5-hranice-popis { fill: var(--text3); font: 600 24px var(--pismo); }
+#s-potreba .p5-dny-popis { font-size: 32px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+#s-potreba .p5-dny svg { display: block; width: 100%; height: auto; overflow: visible; }
+#s-potreba .p5-hranice { stroke: var(--plan); stroke-width: 4; stroke-dasharray: 12 10; }
+#s-potreba .p5-hranice-popis { fill: var(--plan); font: 600 28px var(--pismo); }
 #s-potreba .p5-osa { stroke: var(--linka2); stroke-width: 2; }
-#s-potreba .p5-den { fill: var(--text3); font: 500 24px var(--pismo); text-anchor: middle; }
+#s-potreba .p5-sraf { stroke: var(--plan-tlumena); stroke-width: 3; }
+#s-potreba .p5-mezera { fill: url(#p5-chybi); opacity: 0; transition: opacity 700ms var(--ven) 1500ms; }
+#s-potreba.p5-hotovo .p5-mezera { opacity: 1; }
 #s-potreba .p5-sloupec {
-  fill: var(--svetlo); rx: 8px;
+  fill: var(--svetlo);
   transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0);
   transition: transform 900ms var(--ven) calc(700ms + var(--d, 0ms));
 }
 #s-potreba.p5-hotovo .p5-sloupec { transform: none; }
-#s-potreba .p5-dny-popis { margin-top: 4px; font-size: 30px; font-weight: 600; color: var(--svetlo); }
-
-/* upozornění terapeutovi */
-#s-potreba .p5-upozorneni {
-  margin-top: 20px; padding: 16px 26px 18px; display: flex; flex-direction: column; gap: 2px;
-  border-radius: 20px; border: 1px solid color-mix(in srgb, var(--svetlo) 45%, transparent);
-  background: color-mix(in srgb, var(--svetlo) 11%, var(--karta));
-  box-shadow: 0 0 60px color-mix(in srgb, var(--svetlo) 18%, transparent);
-}
-#s-potreba .p5-u-text { font-size: 34px; font-weight: 700; letter-spacing: -0.01em; color: var(--svetlo-jadro); white-space: nowrap; }
-#s-potreba .p5-u-zdroj { font-size: 22px; color: var(--text3); white-space: nowrap; }
 
 /* prvky, které přijdou s řečí (čas v data-cas, js/s05-potreba.js) */
 #s-potreba .pozde { opacity: 0; transform: translateY(14px); transition: opacity 900ms var(--ven), transform 900ms var(--ven); }
