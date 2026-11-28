@@ -14,8 +14,8 @@
   if (!s) return;
   const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* talíř v posledním snímku videa (plocha 1920 × 1080, změřeno na media/konec-ai.jpg): střed, poloosy okraje a jeho náklon */
-  const TALIR = { x: 1584, y: 842, a: 196, b: 78, uhel: 7.7 };
+  /* talíř v posledním snímku videa (plocha 1920 × 1080, změřeno na media/konec-teply.jpg): střed, poloosy okraje a jeho náklon */
+  const TALIR = { x: 1601, y: 844, a: 203, b: 70, uhel: 10.9 };   // konec-teply.jpg (Blender, promítnutý okraj talíře)
   const PRIBLIZENI = 1.6;                                   // stejně jako .ko-logo-hotovo .ko-scena v CSS
   const R = 250;                                            // poloměr čistého kolečka (.ko-kruh je 500 × 500)
   /* časy 10.2 v ms: [začátek, délka] */

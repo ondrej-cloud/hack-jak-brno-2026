@@ -1,22 +1,23 @@
-<!-- 10 · Konec: kruh talíře se stane logem (Ondra). Pod slajdem AI časosběr media/konec-ai.mp4 (Higgsfield, styl Teplé odpoledne: pohled pacienta
-     z lůžka, oběd z talíře zmizí, slunce zezlátne, video stojí na snědeném talíři; když video chybí, ukáže se poslední snímek konec-ai.jpg).
+<!-- 10 · Konec: kruh talíře se stane logem (Ondra). Pod slajdem časosběr z Blenderu media/konec-teply.mp4 (styl Teplé odpoledne, pohled pacienta z lůžka:
+     návrh Dosyty, tvarohové palačinky, pacient je sní do posledního sousta, slunce zezlátne; když video chybí, ukáže se konec-teply.jpg).
      Motiv celé prezentace je kruh talíře: na archu sestry kolečka vybarvená od oka (slajd 2), u nás změřený talíř. Vše na stisk (data-kroky="3"):
-     10.0 jen video, malé „až 1,5× delší pobyt“ a štítek AI · 10.1 obří „Snědl půlku? Teď to víme.“ ·
+     10.0 video, malé „až 1,5× delší pobyt“ a štítek návrhu Dosyty · 10.1 obří „Snědl půlku? Teď to víme.“ ·
      10.2 hlavní moment: obraz se přiblíží do talíře a prolne do porcelánu, okraj talíře se narovná v tištěné kolečko z archu sestry,
      to se dokola vybarví bylinkovou zelenou (snědl všechno a víme to přesně) a zmenší se do „o“ ve slově Dosyta; pod logem pilot v jednom řádku ·
      10.3 tým a „Děkujeme.“ Choreografii 10.2 řídí js/s10-konec.js, konečné stavy jsou v css/s10-konec.css (třída .ko-logo-hotovo). -->
 <section class="slajd" id="s-konec" data-nazev="Konec" data-kroky="3">
   <!-- záběr: video nad záložním posledním snímkem; při 10.2 se celé přiblíží do talíře -->
   <div class="ko-scena bez-vstupu" aria-hidden="true">
-    <img class="ko-zaloha" src="media/konec-ai.jpg" alt="" width="1920" height="1080">
-    <video class="svet-video" muted playsinline preload="auto" src="media/konec-ai.mp4"></video>
+    <img class="ko-zaloha" src="media/konec-teply.jpg" alt="" width="1920" height="1080">
+    <video class="svet-video" muted playsinline preload="auto" src="media/konec-teply.mp4"></video>
   </div>
   <div class="svet-zavoj bez-posunu" data-krok="1" aria-hidden="true"></div>
 
   <!-- 10.0 a 10.1: nad videem, při 10.2 zmizí -->
-  <p class="ko-ai-stitek bez-posunu" data-jen-krok="0,1">AI vizualizace</p>
+  <p class="ko-navrh bez-posunu" data-jen-krok="0,1"><span>Návrh Dosyty</span> tvarohové palačinky · +20 g bílkovin</p>
   <p class="ko-fakt bez-posunu" data-jen-krok="0,1">až <b>1,5×</b> delší pobyt</p>
   <h1 class="sz-nadpis ko-nadpis bez-posunu" data-jen-krok="1">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
+  <p class="ko-pod bez-posunu" data-jen-krok="1">A dáme mu, co sní.</p>
 
   <!-- 10.2: porcelán, logo s prázdným místem pro „o“ (tam doletí zelené kolečko), pilot -->
   <div class="ko-porcelan bez-vstupu" aria-hidden="true"></div>
@@ -29,5 +30,5 @@
   <p class="ko-dekujeme" data-krok="3">Děkujeme.</p>
 
   <p class="sz-zdroj">až 1,5× delší pobyt: přehled literatury v úvodu Favaretto et al., Nutrients 2026.</p>
-  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "(běží časosběr, obraz se zastaví na snědeném talíři) Podvyživení pacienti leží v nemocnici až o polovinu déle.", "[mezerník] Snědl půlku? Teď to víme.", "[mezerník] (talíř se stane logem Dosyta) Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze.", "[mezerník] Děkujeme."]</script>
+  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "(běží časosběr: návrh Dosyty, tvarohové palačinky, pacient je sní celé) Podvyživení pacienti leží v nemocnici až o polovinu déle.", "[mezerník] Snědl půlku? Teď to víme. A dáme mu, co sní.", "[mezerník] (talíř se stane logem Dosyta) Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze.", "[mezerník] Děkujeme."]</script>
 </section>

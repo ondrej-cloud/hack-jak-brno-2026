@@ -10,7 +10,7 @@
 }
 
 /* záběr: video ze společného světa nad posledním snímkem; přiblížení míří do středu talíře v posledním snímku (1584 × 842) */
-#s-konec .ko-scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 1584px 842px; }
+#s-konec .ko-scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 1601px 844px; }
 #s-konec .ko-zaloha, #s-konec .svet-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
 #s-konec .ko-zaloha { opacity: 0; }
 #s-konec.ko-bez-videa .ko-zaloha { opacity: 1; }              /* video chybí: místo něj poslední snímek */
@@ -83,3 +83,10 @@
 @media print {
   #s-konec .ko-scena, #s-konec .svet-zavoj, #s-konec [data-jen-krok] { display: none !important; }
 }
+
+/* 10.0: štítek, že na podnosu je návrh Dosyty (palačinky ze slajdu 6) */
+#s-konec .ko-navrh { position: absolute; right: var(--sz-x, 150px); top: 44px; margin: 0; padding: 12px 22px 14px; border-radius: 14px; z-index: 3;
+  background: color-mix(in srgb, var(--bila) 94%, transparent); font-size: 28px; font-weight: 600; color: var(--inkoust); white-space: nowrap; box-shadow: var(--stin-j); }
+#s-konec .ko-navrh span { color: var(--bylinka); margin-right: 10px; }
+#s-konec .ko-pod { position: absolute; left: var(--sz-x); top: 744px; margin: 0; font-family: var(--pismo-nadpis); font-size: 56px; font-weight: 700; letter-spacing: -0.02em; color: var(--inkoust); }
+@media print { #s-konec .ko-navrh, #s-konec .ko-pod { display: none; } }
