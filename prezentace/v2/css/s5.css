@@ -1,0 +1,235 @@
+/* s5 · Ukázka „Za X s po složkách.“ · tým TS5 (vlna 2: změny režie s5.1–s5.5, G1, G4, G5.1, G7)
+   Plátno 1920 × 1080, mřížka bible kap. 2: vlevo záznam v plochém rámečku (střed sloupců 1–6, x 536),
+   vpravo sloupce 7–12 (x 976–1792).
+   Svislá osa (režie s5.3): telefon 394 × 828 na y 112–940. Horní hrana telefonu = horní hrana štítku (112),
+   spodní hrana telefonu = účaří posledního řádku upozornění (940). Spodní řádek (účaří 984) jako na ostatních
+   snímcích: vlevo štítek světa pod telefonem, vpravo řádek týmu pod kartou.
+   Barvy jen tokeny ze zaklad.css. Konečný stav kroku 1 = .s5.k1. Pohyb jen WAAPI z js/s5.js (transform, translate, opacity).
+   Telefon je čistý 2D rámeček (opravy po kritice: žádný porcelán, žádný stín, žádná tlačítka).
+   Bez záznamu (do soboty) je displej vypnutý: tmavé sklo v rámu, ne prázdný rámeček (s5displej, viz níže). */
+
+.s5 {
+  --s5-x: calc(var(--okraj-x) + 6 * var(--krok-sl));   /* 976: levá hrana sloupce 7 */
+  --s5-tel-x: 339px;            /* JS srovná podle poměru záznamu (střed x 536, sudá šířka) */
+  --s5-tel-y: 112px;
+  --s5-tel-w: 394px;
+  --s5-tel-h: 828px;
+  --s5-ram: 12px;               /* plochý rám (režie s5.3: 10 → 12 px) */
+  --s5-r-vnitrni: 48px;         /* soustředný s vnějším poloměrem 60 px */
+  --s5-stopa-x: calc(var(--s5-x) + 288px);   /* 1264 při kartě vpravo, 840 při kartě uprostřed */
+  --s5-stopa-w: 344px;
+  --s5-ucari: .8638em;          /* účaří od horní hrany řádku při line-height 1 (Inter 4.1: 0,96875 − 0,1050) */
+
+  /* svislý rytmus karty (účaří v px plátna). Hlavička → řádky 72, řádky po 68 (režie: 66 → 68),
+     dělicí linka uprostřed mezi Polévkou a řádkem dne, upozornění končí účařím na spodní hraně telefonu (940). */
+  --s5-y-titulek: 452px;
+  --s5-y-r1: 524px;
+  --s5-krok-r: 68px;
+  --s5-y-delic: 760px;          /* střed linky 2 px */
+  --s5-y-den: 822px;
+  --s5-y-u1: 888px;
+  --s5-y-u2: 940px;
+
+  /* vypnutý displej do soboty: grafitové sklo znatelně světlejší než rám (rám proti sklu ≈ 1,8 : 1, kontrolor s5 bod 4),
+     aby se rám četl jako hrana skla a telefon nebyl černý blok */
+  --s5-displej-vyp: color-mix(in srgb, var(--inkoust) 80%, var(--pozadi));
+}
+
+/* ---------- levá polovina: záznam v rámečku ---------- */
+.s5 .s5-telefon {
+  position: absolute; left: var(--s5-tel-x); top: var(--s5-tel-y);
+  width: var(--s5-tel-w); height: var(--s5-tel-h);
+}
+/* displej: o 2 px pod rám na každou stranu (poloměr r + 2), takže mezi sklem a rámem nikdy nevznikne spára */
+.s5 .s5-displej {
+  position: absolute; inset: calc(var(--s5-ram) - 2px); overflow: hidden;
+  border-radius: calc(var(--s5-r-vnitrni) + 2px);
+  background: transparent;
+}
+.s5 .s5-displej .s5-video,
+.s5 .s5-displej .klip-konec {
+  position: absolute; left: 0; top: 0; right: auto; bottom: auto;
+  width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: 50% 0;   /* případný ořez bere spodní okraj, ne stavový řádek */
+}
+.s5 .s5-displej .s5-video { opacity: 1; }     /* plakát a první snímek jsou vidět už při přechodu */
+.s5 .s5-ram {
+  position: absolute; left: 0; top: 0; width: var(--s5-tel-w); height: var(--s5-tel-h);
+  overflow: visible; pointer-events: none;
+}
+.s5 .s5-ram-telo { fill: var(--inkoust); }
+
+/* bez záznamu (do soboty): vypnutý displej. Žádný štítek světa, protože na displeji nic skutečného není
+   (v režimu Z odznak DOPLNIT přes data-doplnit). */
+.s5.s5-bez-zaznamu .s5-displej { background: var(--s5-displej-vyp); }
+/* tmavé téma (nejnižší priorita): rám je světlý, vypnuté sklo zůstane tmavé, jen o chlup světlejší než pozadí */
+.s5.s5-bez-zaznamu:is([data-tema="tmave"] *) .s5-displej { background: color-mix(in srgb, var(--inkoust) 6%, var(--pozadi)); }
+.s5.s5-bez-zaznamu .s5-displej .s5-video,
+.s5.s5-bez-zaznamu .s5-displej .klip-konec { visibility: hidden; }
+/* varianta s5displej:'svetly' (režie s5.5): plocha --pozadi ztmavená o 4 % */
+.s5.s5-bez-zaznamu.s5-displej-svetly .s5-displej { background: color-mix(in srgb, var(--inkoust) 4%, var(--pozadi)); }
+/* varianta s5displej:'prazdny' (stav vlny 1): jen rámeček */
+.s5.s5-bez-zaznamu.s5-displej-prazdny .s5-displej { background: transparent; }
+
+/* bez záznamu jako výchozí (s5bezzaznamu:'karta', pokyn vedoucího 05:10): žádný prázdný ani černý displej.
+   Telefon se nekreslí a karta výsledku je hrdina uprostřed plátna (sloupce 4–9, x 552–1368, osa 960).
+   Jména ze s4 do ní doletí stejně, svislý rytmus karty, nadpisu i spodního řádku zůstává. Telefon se záznamem
+   přijde až se záznamem v datech (třída s5-bez-zaznamu zmizí po načtení záznamu). Varianta s5bezzaznamu:'telefon'
+   = dřívější podoba s telefonem a s5displej. Živá ukázka (s5:'zive') ukáže telefon až se zrcadlením (klávesa L). */
+.s5.s5-bez-telefonu.s5-bez-zaznamu { --s5-x: calc(var(--okraj-x) + 3 * var(--krok-sl)); }
+.s5.s5-bez-telefonu.s5-bez-zaznamu .s5-telefon { display: none; }
+/* živě (s5:'zive'): bez zrcadlení jen nadpis uprostřed (karta je skrytá), se zrcadlením (klávesa L) telefon vlevo a nadpis vpravo */
+.s5.s5-bez-telefonu.s5-bez-zaznamu.s5-zive-bezi { --s5-x: calc(var(--okraj-x) + 6 * var(--krok-sl)); }
+.s5.s5-bez-telefonu.s5-bez-zaznamu.s5-zive-bezi .s5-telefon { display: block; }
+
+/* varianta s5ram:'zadny': jen záznam jako fotka světa SKUTEČNOST (rohy 8 px, bez rámu a bez stínu) */
+.s5.s5-bez-ramu .s5-ram { display: none; }
+.s5.s5-bez-ramu .s5-displej { inset: 0; border-radius: var(--roh-foto); }
+/* bez rámu a bez záznamu by tmavé sklo bylo jen černý obdélník: místo pro fotku světa SKUTEČNOST v tónu pozadí */
+.s5.s5-bez-ramu.s5-bez-zaznamu .s5-displej { background: color-mix(in srgb, var(--inkoust) 4%, var(--pozadi)); }
+
+/* štítek světa pod telefonem na účaří spodního řádku (984, pravidlo TSK-A 02:27), jen když je záznam.
+   Výjimka z „k levé hraně obrazu“ (kontrolor s5 bod 3): štítek (28 px, verzálky +0,1 em ≈ 555 px) je o 41 % širší
+   než telefon (394 px). Zarovnaný vlevo by o 161 px přečníval ke kartě a na účaří 984 se slil s řádkem týmu
+   v x 976 do jednoho řádku „ZÁZNAM OBRAZOVKY … Živě v telefonu“. Proto stojí na středu telefonu (x 536):
+   ≈ x 258–813, od řádku týmu 163 px. padding-left = prostrkání, takže na středu je inkoust, ne mezera za posledním znakem. */
+.s5 .s5-svet {
+  position: absolute; top: 962px; margin: 0; box-sizing: border-box;
+  left: calc(var(--s5-tel-x) + var(--s5-tel-w) / 2 - 400px); width: 800px;
+  padding-left: .1em; text-align: center;
+}
+.s5.s5-bez-zaznamu .s5-svet,
+.s5.s5-zive .s5-svet { visibility: hidden; }
+
+/* spodní řádek pod kartou: text týmu „Živě v telefonu. Záloha: video.“ (návrh: zdroj hodnot), účaří 984 (.zdroj) */
+.s5 .s5-pata {
+  left: var(--s5-x); right: auto; width: 816px; white-space: nowrap;
+}
+/* návrh „Hodnoty v kartě: týž běh aplikace jako na záznamu“ mluví o kartě i o záznamu: bez záznamu (karta uprostřed)
+   a v živé ukázce (karta skrytá) by tvrdil, co na plátně není. Stejně jako štítek světa se proto ukáže jen se záznamem
+   (vlna 3). Text týmu ve 'tym' zůstává vždy. */
+.s5.s5-bez-zaznamu .s5-pata[data-texty="navrh"],
+.s5.s5-zive .s5-pata[data-texty="navrh"] { visibility: hidden; }
+
+/* ---------- pravá polovina: štítek a nadpis se stopkami ---------- */
+.s5 .s5-stitek { position: absolute; left: var(--s5-x); top: var(--okraj-h); margin: 0; }
+.s5 .s5-nadpis {
+  position: absolute; left: var(--s5-x); top: calc(var(--y-nadpis-ucari) - .874em); margin: 0;
+  width: 816px; white-space: nowrap; text-wrap: nowrap;
+}
+/* optické zarovnání: „p“ má při 112 px o 3 px větší levý přesah než „Z“ a jména složek */
+.s5 .s5-nadpis-r2 { margin-left: -.027em; }
+.s5 .s5-stopky {
+  display: inline-grid; justify-items: end; vertical-align: baseline;
+  height: 1.02em;                 /* čárkované X (vyšší o rámeček) nesmí posunout druhý řádek nadpisu */
+  font-variant-numeric: tabular-nums;
+}
+.s5 .s5-stopky > span { grid-area: 1 / 1; }
+/* výchozí stav (začátek snímku, krok 0): stopky ukazují šedé 0,0; bez stopek stojí rovnou konečné číslo (nebo X) */
+.s5 .s5-stopky-bezi { color: var(--inkoust-2); opacity: 1; }
+.s5 .s5-stopky-bezi::before { content: attr(data-bezi); }
+.s5 .s5-stopky-stoji { color: var(--inkoust); opacity: 0; }
+.s5.s5-bez-stopek .s5-stopky-bezi { display: none; }
+.s5.s5-bez-stopek .s5-stopky-stoji { opacity: 1; }
+
+/* ---------- karta výsledku: bez bílé karty, jen sazba, prostor a linky ---------- */
+.s5 .s5-karta { position: absolute; left: var(--s5-x); top: 0; width: 816px; height: 1080px; pointer-events: none; }
+.s5 .s5-karta > * { position: absolute; left: 0; margin: 0; }
+
+/* hlavička karty 40 px verzálky (režie s5.4: slovo SNĚDENO nese význam hodnot) */
+.s5 .s5-titulek {
+  top: calc(var(--s5-y-titulek) - var(--s5-ucari));
+  font-size: 40px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; line-height: 1;
+  font-feature-settings: "case";
+  color: var(--inkoust-2); white-space: nowrap; opacity: 0;
+}
+
+/* řádky: řádek je 56 px vysoký, účaří 46 px od jeho horní hrany (jméno i hodnota na stejném účaří) */
+.s5 .s5-radek { width: 816px; height: 56px; }
+.s5 .s5-r1 { top: calc(var(--s5-y-r1) - 46px); }
+.s5 .s5-r2 { top: calc(var(--s5-y-r1) + var(--s5-krok-r) - 46px); }
+.s5 .s5-r3 { top: calc(var(--s5-y-r1) + 2 * var(--s5-krok-r) - 46px); }
+.s5 .s5-r4 { top: calc(var(--s5-y-r1) + 3 * var(--s5-krok-r) - 46px); }
+/* jméno složky: stejná sazba jako .s4-nazev (48/600, line-height 52,8 px), aby let ze s4 byl čistý posun */
+.s5 .s5-nazev {
+  position: absolute; left: 0; top: calc(46px - .9137em);
+  display: inline-block; font-size: var(--t-slozka); font-weight: 600; letter-spacing: 0; line-height: 52.8px;
+  color: var(--inkoust); white-space: nowrap;
+}
+/* stopa pruhu: střed pruhu 14 px na středu verzálek (účaří − 17,5 px) */
+.s5 .s5-stopa {
+  position: absolute; left: calc(var(--s5-stopa-x) - var(--s5-x)); width: var(--s5-stopa-w);
+  top: calc(46px - 17.5px - 7px); height: 14px;
+}
+.s5 .s5-stopa::before {   /* kolej pruhu nese strukturu (režie G7): --linka-struktura */
+  content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; border-radius: 1px;
+  background: var(--linka-struktura, var(--linka));
+}
+.s5 .s5-okno { position: absolute; left: 0; top: 0; height: 14px; width: var(--s5-okno-w, 0px); overflow: hidden; border-radius: 7px; }   /* šířka z dat (s5.js) */
+.s5 .s5-pruh { position: absolute; inset: 0; border-radius: 7px; background: var(--inkoust); transform: translateX(-100%); }
+.s5 .s5-hodnota {
+  position: absolute; right: 0; top: calc(46px - .9137em);   /* stejná sazba řádku jako jméno: společné účaří */
+  font-size: var(--t-slozka); font-weight: 700; letter-spacing: -.01em; line-height: 52.8px; white-space: nowrap;
+  font-variant-numeric: tabular-nums; color: var(--inkoust); opacity: 0;
+}
+
+.s5 .s5-delic { top: calc(var(--s5-y-delic) - 1px); width: 816px; height: 2px; background: var(--linka); }
+
+.s5 .s5-den {
+  top: calc(var(--s5-y-den) - var(--s5-ucari));
+  font-size: var(--t-druhotny); font-weight: 500; line-height: 1; color: var(--inkoust); white-space: nowrap; opacity: 0;
+}
+.s5 .s5-den b { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* upozornění: svislá linka 4 px od horní hrany verzálek 1. řádku po účaří 2. řádku (= spodní hrana telefonu) */
+.s5 .s5-upozorneni { top: 0; width: 816px; height: 1080px; }
+.s5 .s5-ulinka {
+  position: absolute; left: 0; top: calc(var(--s5-y-u1) - 35px); width: 4px; height: calc(var(--s5-y-u2) - var(--s5-y-u1) + 35px);
+  border-radius: 2px;
+  background: var(--problem); transform: scaleY(0); transform-origin: 50% 0;
+}
+.s5 .s5-u1 {
+  position: absolute; left: 28px; top: calc(var(--s5-y-u1) - .8638 * var(--t-slozka));
+  font-size: var(--t-slozka); font-weight: 600; letter-spacing: -.005em; line-height: 1;
+  color: var(--problem); white-space: nowrap; opacity: 0;
+}
+.s5 .s5-u2 {
+  position: absolute; left: 28px; top: calc(var(--s5-y-u2) - .8638 * var(--t-druhotny));
+  font-size: var(--t-druhotny); font-weight: 500; line-height: 1; color: var(--inkoust); white-space: nowrap; opacity: 0;
+}
+.s5 .s5-sipka {
+  display: inline-block; width: 37px; height: 26px; margin-right: 14px; vertical-align: .1em;
+  fill: none; stroke: var(--inkoust); stroke-width: 3.3px; stroke-linecap: round; stroke-linejoin: round; overflow: visible;   /* ≈ 3,6 px = tah písma 44/500 */
+}
+.s5 .s5-skryte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* varianta s5barvy:'reseni' (bible kap. 10): hodnoty a pruhy v barvě řešení. Výchozí je 'jedna' (režie s5.2):
+   hodnoty a pruhy inkoustem, barvu má jen upozornění (bible kap. 3, aplikace odhaduje). */
+.s5.s5-barvy-reseni .s5-hodnota { color: var(--reseni); }
+.s5.s5-barvy-reseni .s5-pruh { background: var(--reseni); }
+
+/* varianta s5:'zive': ukázka běží v ruce řečníka; na plátně nadpis a telefon, v něm zrcadlení telefonu (klávesa L) */
+.s5.s5-zive .s5-karta { visibility: hidden; }
+.s5 .s5-zive-video {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  object-fit: contain; background: var(--inkoust); display: none;
+}
+.s5.s5-zive-bezi .s5-zive-video { display: block; }
+
+/* ---------- konečný stav kroku 1 ---------- */
+.s5.k1 .s5-titulek,
+.s5.k1 .s5-hodnota,
+.s5.k1 .s5-den,
+.s5.k1 .s5-u1,
+.s5.k1 .s5-u2,
+.s5.k1 .s5-stopky-stoji { opacity: 1; }
+.s5.k1 .s5-stopky-bezi { opacity: 0; }
+.s5.k1 .s5-pruh,
+.s5.k1 .s5-ulinka { transform: none; }
+
+/* tisk a PDF: konečný stav, místo videa konečný obrázek (když existuje) */
+@media print {
+  .s5 .s5-titulek, .s5 .s5-hodnota, .s5 .s5-den, .s5 .s5-u1, .s5 .s5-u2, .s5 .s5-stopky-stoji { opacity: 1 !important; }
+  .s5 .s5-stopky-bezi { opacity: 0 !important; }
+  .s5 .s5-pruh, .s5 .s5-ulinka { transform: none !important; }
+}

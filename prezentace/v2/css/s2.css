@@ -1,0 +1,250 @@
+/* Snímek 2 · „Nepřesné. Navíc. Nezměřené.“ · tým TS2
+   Konečný stav je tady v CSS. s2.js k němu jen „přijíždí“ animacemi WAAPI (fill: backwards).
+   Mřížka: 3 sloupce po 4 sloupcích bible (533,33 px), žlab 32 px, x = 128 / 693,33 / 1258,67.
+   Slova nadpisu stojí přesně nad svými sloupci, nadpis je zároveň záhlaví sloupců.
+   Svislé polohy se počítají z účaří (posun účaří od horní hrany rámečku je změřený v Interu 4.1). */
+
+.s2 {
+  --s2-x1: 128px;
+  --s2-x2: 693.333px;
+  --s2-x3: 1258.667px;
+  --s2-w: 533.333px;
+  --s2-uc-cislo: 604px;     /* účaří velkých čísel a velkých slov */
+  --s2-pruh-y: 640px;       /* horní hrana pruhu 0–100 %, 36 px pod účařím čísla */
+  --s2-pruh-h: 16px;
+  /* šířka pruhu = 100 %. REZIE2 R2-s2.2 (vlna 3): pruh končí na pravé hraně inkoustu popisu „zápisů sestry sedí
+     s váhou“ (x 628), takže pruh a popis tvoří jeden blok, a 66 px (2 žlaby) před inkoustem „Ručně“.
+     Dřív 533,33 px přes celý sloupec: oranžový konec stál 33 px před „Ručně“ a z dálky se četl jako jeho podtržení. */
+  --s2-pruh-w: 500px;
+  --s2-uc-popis: 732px;     /* účaří prvního řádku popisů, 52 px vzduchu pod pruhem k výšce x */
+  --s2-popis: 44px;
+  --s2-linka-y: 300px;      /* linky záhlaví sloupců, 50 px pod účařím nadpisu */
+  --s2-uc-citat: 852px;     /* účaří 1. řádku citátu sestry (sloupec 2, jen když ho tým v sobotu doplní) */
+}
+
+/* ---------- nadpis = záhlaví sloupců ---------- */
+/* Rámeček je stejný jako h1 na ostatních snímcích (top 152, výška 114,24, účaří 250),
+   aby se při přechodu s2 → s3 (sdílený „nadpis“) nic neposunulo. */
+.s2 .s2-nadpis {
+  position: absolute;
+  left: var(--s2-x1);
+  top: 152px;
+  width: 1664px;
+  height: 114.24px;
+  margin: 0;
+  padding: 9px 0 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, var(--s2-w));
+  column-gap: 32px;
+  font-size: 100px;                 /* PLAN §1.3: „Nezměřené.“ má při 112 px 585 px, sloupec 533 px */
+  font-weight: 700;
+  line-height: 105.24px;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: var(--inkoust);
+  text-wrap: nowrap;
+}
+.s2 .s2-slovo { display: block; margin-left: -5px; }   /* optický posun: levý okraj „N“ při 100 px */
+
+/* Linky záhlaví sloupců: vážou slovo nadpisu k jeho sloupci (varianta s2linky = 'ne' je vypne) */
+.s2[data-s2linky="ne"] .s2-linky { display: none; }
+.s2 .s2-linka {
+  position: absolute;
+  top: var(--s2-linka-y);
+  width: var(--s2-w);
+  height: 2px;
+  /* Režie G7 / s2.3: linka nese strukturu (záhlaví sloupců), proto --linka-struktura (≈ 2,2 : 1), ne --linka (1,4 : 1),
+     která na projektoru mizí. Token je v zaklad.css (TSK-A 03:46: 45 %, změřeně ≈ 2,2 : 1); záloha má stejnou hodnotu. */
+  background: var(--linka-struktura, color-mix(in srgb, var(--inkoust-2) 45%, transparent));
+}
+.s2 .s2-linka1 { left: var(--s2-x1); }
+.s2 .s2-linka2 { left: var(--s2-x2); }
+.s2 .s2-linka3 { left: var(--s2-x3); }
+
+/* ---------- sloupce ---------- */
+.s2 .s2-sl {
+  position: absolute;
+  top: 0;
+  width: var(--s2-w);
+  height: 1080px;
+  pointer-events: none;
+}
+.s2 .s2-sl1 { left: var(--s2-x1); }
+.s2 .s2-sl2 { left: var(--s2-x2); }
+.s2 .s2-sl3 { left: var(--s2-x3); }
+
+/* velké číslo: 240 px, 700, −0,05 em, řádkování 0,9 → účaří 195 px pod horní hranou */
+.s2 .s2-cislo {
+  position: absolute;
+  left: -7px;                                   /* optický posun: levý okraj „6“ a „0“ */
+  top: calc(var(--s2-uc-cislo) - 195px);
+  margin: 0;
+  font-size: var(--t-cislo-s2);                 /* 240 px */
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  /* Proporční číslice: tabulková „1“ by v „61“ nechala díru 30 px na každé straně.
+     Tabulkové číslice bible chtěla kvůli počítadlu, které se po kritice nedělá (varianta s2cislice = 'tabulkove'). */
+  font-variant-numeric: proportional-nums;
+  white-space: nowrap;
+  color: var(--inkoust);
+  /* Režie G6 / s2.4: číslo se vynoří z účaří. Obal ořízne jen svisle a končí 6 px pod účařím
+     (rezerva pro přetah kulatých tvarů 0, 6, % ≈ 3 px), nahoře zůstává 17 px nad vrcholem číslic.
+     V konečném stavu se nic neořízne (ověřeno pixelově proti stavu bez obalu). */
+  height: calc(195px + 6px);
+  overflow-x: visible;
+  overflow-y: clip;
+}
+/* vnitřek, který jede zdola nahoru (translateY 105 % → 0); jednotka jede s číslem */
+.s2 .s2-vynor { display: block; }
+.s2 .s2-c61 { color: var(--problem); }
+/* Varianta s2barva = 'pruh': 61 % inkoustem, jediná oranžová je chybějících 39 % v pruhu (barva = podíl, který nesedí) */
+.s2[data-s2barva="pruh"] .s2-c61 { color: var(--inkoust); }
+.s2[data-s2nula="problem"] .s2-c0 { color: var(--problem); }
+.s2[data-s2cislice="tabulkove"] .s2-cislo { font-variant-numeric: tabular-nums; }
+.s2 .jednotka { font-size: 0.42em; font-weight: 600; letter-spacing: 0; }
+/* Režie s2.1: mezera inkoustu „1“ → „%“ byla 33 px (0,14 em čísla), cíl ≈ 0,09 em = 21,6 px jako s1 a s6.
+   −0,113 em jednotky (100,8 px) = −11,4 px. Jen u proporčních číslic (výchozí s2cislice). */
+.s2[data-s2cislice="proporcni"] .s2-c61 .jednotka { margin-left: -0.113em; }
+
+/* velké slovo (jen s2): 160 px, 700, −0,035 em, řádkování 1 → účaří 138 px pod horní hranou */
+.s2 .s2-slovo-velke {
+  position: absolute;
+  left: -8px;                                   /* optický posun: levý okraj „R“ a „N“ */
+  top: calc(var(--s2-uc-cislo) - 138px);
+  margin: 0;
+  font-size: 160px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: var(--inkoust);
+}
+.s2 .s2-slovo-velke .s2-vynor { display: block; }
+/* Varianta s2vynor = 'vse' (vlna 2, výchozí 'cisla' podle Režie G6): i „Ručně“ (a „Nikde“ v navrh) se vynoří
+   ze stejného účaří jako 61 % a 0. Ořez 6 px pod účařím, nahoře zůstává ≥ 10 px nad háčky č a ě. */
+.s2[data-s2vynor="vse"] .s2-slovo-velke {
+  height: calc(138px + 6px);
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+/* popisy: 44 px, 500, řádkování 1,2 → účaří 42 px pod horní hranou */
+.s2 .s2-popis {
+  position: absolute;
+  left: -2px;                                   /* optický posun „z“ a „k“ */
+  width: calc(var(--s2-w) + 2px);
+  top: calc(var(--s2-uc-popis) - 42px);
+  margin: 0;
+  font-size: var(--s2-popis);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  color: var(--inkoust);
+}
+.s2 .s2-popis3 { left: 0; width: var(--s2-w); }  /* „v“ nemá levý přesah */
+.s2 .s2-popis3n { left: -1px; width: calc(var(--s2-w) + 1px); }
+
+/* ---------- pruh 0–100 % pod 61 % ---------- */
+/* Stopa 0–100 % se ukáže těsně před kresbou; v konečném stavu ji úplně zakryjí oba úseky.
+   Úseky dělí mezera 4 px v barvě pozadí (i ve stopě), takže se liší i tvarem, ne jen barvou,
+   a mezera má během kresby pořád stejnou šířku. */
+.s2 .s2-pruh {
+  position: absolute;
+  left: 0;
+  top: var(--s2-pruh-y);
+  width: var(--s2-pruh-w);
+  height: var(--s2-pruh-h);
+}
+.s2 .s2-pruh i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: block;
+  transform-origin: 0 50%;
+}
+.s2 .s2-stopa {
+  left: 0;
+  right: 0;
+  background: linear-gradient(to right, var(--linka) 0 61%, transparent 61% calc(61% + 4px), var(--linka) calc(61% + 4px));
+}
+.s2 .s2-sedi { left: 0; width: 61%; background: var(--inkoust); }
+.s2 .s2-chybi { left: calc(61% + 4px); right: 0; background: var(--problem); }
+/* Varianta s2pruh = 'sloupec' (stav V2): pruh přes celou šířku sloupce. Výchozí 'popis' = REZIE2 R2-s2.2. */
+.s2[data-s2pruh="sloupec"] { --s2-pruh-w: 533.333px; }
+
+/* ---------- citát sestry (kostra ř. 32 a 80, PLAN s2: volitelný) ----------
+   Text a role doplní tým v sobotu do data/citat-s2.js. Prázdný citát se nezobrazí.
+   V režimu zkouška je na jeho místě šedý rámeček NEPOVINNÉ, schválně bez data-doplnit: engine by ho jinak
+   počítal mezi chybějící a kontrola 'final' by selhala kvůli nepovinnému citátu.
+   Vlna 2 (Režie G1.4: text, který nese význam, ≥ 36 px): citát nejvýš 2 řádky po 36 px (≈ 60 znaků podle slov),
+   pod ním role 24 px (jako řádek zdroje). Menší stupeň 26 px zrušen; delší citát se nezobrazí. */
+.s2 .s2-citat {
+  position: absolute;
+  left: 0;
+  top: calc(var(--s2-uc-citat) - 35.6px);   /* 36 px, řádkování 1,25 → účaří 35,6 px pod horní hranou */
+  width: var(--s2-w);
+  margin: 0;
+  color: var(--inkoust);
+}
+.s2 .s2-citat[data-prazdny] { display: none; }
+html[data-rezim="zkouska"] .s2 .s2-citat[data-prazdny] {
+  display: block;
+  height: 124px;
+  outline: 2px dashed var(--inkoust-2);
+  outline-offset: -2px;
+}
+html[data-rezim="zkouska"] .s2 .s2-citat[data-prazdny]::after {
+  content: "NEPOVINNÉ · citát sestry · data/citat-s2.js";
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .06em;
+  color: var(--inkoust-2);
+}
+@media print {
+  .s2 .s2-citat[data-prazdny] { display: none !important; }
+}
+.s2 .s2-citat-text {
+  margin: 0;
+  text-indent: -0.36em;                     /* visící „ (jen 1. řádek): písmena lícují se sloupcem */
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+/* příliš dlouhý citát (víc než 2 řádky po 36 px, měří s2.js) se nezobrazí */
+.s2 .s2-citat[data-prilis-dlouhy] { display: none; }
+html[data-rezim="zkouska"] .s2 .s2-citat[data-prilis-dlouhy] {
+  display: block;
+  height: 124px;
+  outline: 2px dashed var(--inkoust-2);
+  outline-offset: -2px;
+}
+html[data-rezim="zkouska"] .s2 .s2-citat[data-prilis-dlouhy] > * { visibility: hidden; }
+html[data-rezim="zkouska"] .s2 .s2-citat[data-prilis-dlouhy]::after {
+  content: "CITÁT JE MOC DLOUHÝ · nezobrazuje se · zkrátit v data/citat-s2.js";
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .06em;
+  color: var(--inkoust-2);
+}
+@media print {
+  .s2 .s2-citat[data-prilis-dlouhy] { display: none !important; }
+}
+.s2 .s2-citat-kdo {
+  margin-top: 4px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--inkoust-2);
+}

@@ -1,0 +1,412 @@
+/* zaklad.css — společný základ prezentace (TSK-A).
+   Tokeny palety, typografie, mřížky a pohybu podle bible (kap. 2, 3, 4, 7), plátno, společné třídy,
+   přechody mezi snímky (view transitions, bible kap. 9) a vrstvy videa (spec kap. 8).
+   Pravidlo pro všechny: hex barvy jen tady v :root a v bloku tématu. Snímky používají jen var(--…).
+   Snímky smí bez předpony sN- používat třídy definované v tomto souboru (seznam v zdroj/sablona/). */
+
+/* ---------- Písmo: Inter Variable 4.1 (OFL, fonts/OFL.txt), vlastní jméno rodiny ----------
+   Jedinečné jméno „Inter Prez“ zaručí, že se na Macu nevezme jinak nainstalovaný Inter.
+   Bez <link rel=preload>: z file:// hlásí chybu v konzoli (spec kap. 1). */
+@font-face {
+  font-family: "Inter Prez";
+  src: url("../fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+/* ---------- Tokeny: světlé téma „Klinické světlo“ (výchozí, bible kap. 3) ---------- */
+:root {
+  --pozadi: #EDEDF0;
+  --inkoust: #1D1D1F;
+  --inkoust-2: #48484A;
+  --linka: #C7C7CC;
+  --problem: #C8581A;
+  --reseni: #156A37;
+  --studie: #3E4650;
+  --na-fotce: #F2F1EE;            /* světlá linka a text přímo na fotce (obě témata, TS7) */
+
+  /* technické barvy: jen režim zkouška, poznámky řečníka a zatemnění, nikdy obsah snímku */
+  --zkouska: #D92D20;
+  --zkouska-text: #FFFFFF;
+  --panel-ok: #8BE0A4;
+  --panel-chyba: #FF8A80;
+  --panel-linka: #FFFFFF14;
+  --zatemneni: #000000;
+  --poznamky-pozadi: #161618;
+  --poznamky-text: #F5F5F7;
+  --stin-barva: #00000024;
+
+  /* stín v HTML padá stejně jako v renderu: světlo zleva shora (bible kap. 6) */
+  --stin: 16px 28px 56px var(--stin-barva);
+  --roh-foto: 8px;
+
+  /* písmo a velikosti (bible kap. 4; režie G1 v 03:40: štítek 32, štítek světa 28, druhotný řádek 44 pro projektor z 15 m).
+     Pravidlo režie G1.4: text, který nese význam, má aspoň 36 px. Menší smí být jen zdroj a pata (24), štítek světa (28),
+     štítek snímku (32) a čip. Barevný text dál jen od 48 px. Návrat k bibli: --t-stitek 28, --t-svet 24, --t-druhotny 40. */
+  --pismo: "Inter Prez", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --t-stitek: 32px;
+  --t-svet: 28px;
+  --t-h1: 112px;
+  --t-h1-velky: 156px;
+  --t-cislo: 280px;
+  --t-cislo-s2: 240px;
+  --t-popis: 52px;
+  --t-slozka: 48px;
+  --t-hodnota: 40px;
+  --t-druhotny: 44px;
+  --t-zdroj: 24px;
+  --t-titulky: 40px;
+
+  /* linka, která nese strukturu (koleje pruhů s5, mřížka ±D g na s6), režie G7: ≈ 2,2 : 1 proti pozadí.
+     Režie psala 35 %, to je změřeně 1,8 : 1; 2,2 : 1 dává 45 %. --linka (1,4 : 1) jen tam, kde smí na projektoru zmizet. */
+  --linka-struktura: color-mix(in srgb, var(--inkoust-2) 45%, transparent);
+
+  /* mřížka 1920 × 1080 (bible kap. 2): 12 sloupců po 109,33 px, žlab 32 px */
+  --okraj-x: 128px;
+  --okraj-h: 112px;
+  --okraj-d: 96px;
+  --bezpecny: 64px;
+  --sloupec: 109.3333px;
+  --zlab: 32px;
+  --krok-sl: 141.3333px;          /* sloupec + žlab: levá hrana sloupce n = okraj-x + (n − 1) × krok-sl */
+  --uzitna: 1664px;
+  --y-stitek: 112px;
+  --y-nadpis-ucari: 250px;
+  --y-obsah: 380px;
+  --y-obsah-konec: 900px;
+  --y-zdroj-ucari: 984px;
+  --spad-sirka: 972px;            /* fotka na spad 9 : 10 = 972 × 1080 u levé hrany */
+  --x-text-spad: 1068px;          /* textový sloupec vedle fotky na spad */
+
+  /* pohyb (bible kap. 7) */
+  --krivka-prichod: cubic-bezier(.16, 1, .3, 1);
+  --krivka-odchod: cubic-bezier(.7, 0, .84, 0);
+  --krivka-presun: cubic-bezier(.65, 0, .35, 1);
+  --krivka-kresba: cubic-bezier(.45, 0, .2, 1);
+  --d-text: 520ms;
+  --d-rozestup: 70ms;
+  --d-linka: 600ms;
+  --d-ztlumeni: 600ms;
+  --d-prolnuti: 320ms;
+  --d-sdileny: 750ms;
+  --d-konec-videa: 200ms;
+
+  color-scheme: light;
+}
+
+/* ---------- Tmavé téma „Grafit“: jen připravené tokeny (klávesa T), ladí se až nakonec ---------- */
+:root[data-tema="tmave"] {
+  --pozadi: #161B1F;
+  --inkoust: #F2F1EE;
+  --inkoust-2: #A9B0B7;
+  --linka: #3A434B;
+  --problem: #F59A5E;
+  --reseni: #36A062;
+  --studie: #C9CED3;
+  --stin-barva: #00000066;
+  --poznamky-pozadi: #0B0E10;
+  color-scheme: dark;
+}
+
+/* ---------- Základ ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--pozadi); }
+body {
+  font-family: var(--pismo);
+  color: var(--inkoust);
+  font-optical-sizing: auto;          /* Inter 4 má osu opsz: velké písmo dostane řez Display */
+  font-kerning: normal;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  hyphens: manual;
+}
+img, video { display: block; }
+h1, h2, h3, p { font-weight: inherit; }
+
+/* Plátno 1920 × 1080 zmenšené do okna. Měřítko a přesah na spad počítá engine. */
+#platno {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 50% 50%;
+  transform: translate(-50%, -50%);
+  user-select: none; -webkit-user-select: none;
+  --presah-x: 0px;                    /* šířka pruhů vlevo a vpravo v px plátna (engine) */
+  --presah-y: 0px;                    /* výška pruhů nahoře a dole v px plátna (engine) */
+}
+#platno img { -webkit-user-drag: none; }
+html.js-nacita #platno { visibility: hidden; }
+
+/* ---------- Snímek ---------- */
+.slajd {
+  position: absolute; left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  padding: var(--okraj-h) var(--okraj-x) var(--okraj-d);
+  display: block;
+}
+@media screen {
+  .slajd:not(.aktivni) { display: none !important; }
+}
+
+/* ---------- Společné třídy (smí se použít bez předpony sN-) ---------- */
+
+/* štítek snímku: horní hrana y = 112 */
+.stitek {
+  font-size: var(--t-stitek); font-weight: 600; line-height: 1;
+  letter-spacing: .08em; text-transform: uppercase;
+  font-feature-settings: "case";
+  color: var(--inkoust-2);
+}
+/* nadpis h1: účaří prvního řádku y ≈ 250, když stojí hned pod štítkem
+   (štítek 32 px má rámeček 112–144, mezera 8 px → h1 od 152, účaří 250 jako u štítku 28 px s mezerou 12 px) */
+:where(.slajd) h1 {
+  font-size: var(--t-h1); font-weight: 700; line-height: 1.02;
+  letter-spacing: -.035em;
+  color: var(--inkoust);
+  text-wrap: balance;
+}
+:where(.stitek) + h1 { margin-top: calc(40px - var(--t-stitek)); }
+
+/* velké číslo a jeho jednotka */
+.cislo {
+  font-size: var(--t-cislo); font-weight: 700; line-height: .9;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.jednotka { font-size: .42em; font-weight: 600; letter-spacing: 0; }
+
+/* popisy a druhotné řádky */
+.popis { font-size: var(--t-popis); font-weight: 500; line-height: 1.15; letter-spacing: -.01em; text-wrap: pretty; }
+.druhotny { font-size: var(--t-druhotny); font-weight: 400; line-height: 1.25; color: var(--inkoust-2); text-wrap: pretty; }
+.tlumene { color: var(--inkoust-2); }
+.nezlom { white-space: nowrap; }
+
+/* barvy významu: barevný text jen od 48 px (bible kap. 3) */
+.barva-problem { color: var(--problem); }
+.barva-reseni { color: var(--reseni); }
+.barva-studie { color: var(--studie); }
+
+/* řádek zdroje: účaří y = 984 (změřeno), 24 px, jeden řádek */
+.zdroj {
+  position: absolute; left: var(--okraj-x); right: var(--okraj-x); top: 962px;
+  font-size: var(--t-zdroj); font-weight: 500; line-height: 1.2;
+  color: var(--inkoust-2);
+  text-wrap: pretty;
+}
+
+/* štítek světa: FOTO · …, MODEL · ilustrace principu, ZÁZNAM OBRAZOVKY · … (bible kap. 1)
+   Pravidlo pro celou prezentaci (TSK-A 02:25): stojí na účaří zdroje (y = 984, tedy top 962 px jako .zdroj),
+   zarovnaný k levé hraně obrazu, který popisuje (nejméně x = 128). Na fotce na spad je to čip .cip uvnitř fotky. */
+.stitek-svet {
+  font-size: var(--t-svet); font-weight: 600;
+  /* účaří 22 px pod horní hranou (top 962 → 984, čip 955 → 984) pro 28 px (řádek 25 px) i pro 24 px z bible (28 px) */
+  line-height: calc(46px - .75 * var(--t-svet));
+  letter-spacing: .1em; text-transform: uppercase;
+  font-feature-settings: "case";
+  color: var(--inkoust-2);
+  white-space: nowrap;
+}
+/* čip na fotce: podklad v barvě pozadí, čitelný na jakékoli fotce; účaří textu zůstává na 984 při top: 955px */
+.stitek-svet.cip {
+  padding: 7px 12px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--pozadi) 90%, transparent);
+}
+
+/* svět SKUTEČNOST: fotka v barvách, rohy 8 px, bez stínu a bez filtru */
+.foto { border-radius: var(--roh-foto); }
+
+/* vynoření hrdinského čísla z účaří (ctx.vynor, režie G6): obal ořízne a vnitřek s číslem i jednotkou vyjede zespodu.
+   Konečný stav = vnitřek bez posunu, takže obal na sazbu nemá vliv (stejné účaří, šířka i zalomení).
+   Ořez sahá kousek nad a pod řádek: rezerva pro diakritiku, dotahy a rámeček X. Engine obal vkládá sám. */
+.vynor-obal {
+  display: inline-block;
+  clip-path: inset(-.24em -.12em -.14em -.12em);
+}
+.vynor-obsah { display: inline-block; }
+
+/* místo pro číslo, které doplní sobotní měření (null v datech = X) */
+.x {
+  position: relative;
+  display: inline-block;
+  min-width: 1.1em;
+  padding: 0 .12em;
+  border: max(2px, .022em) dashed currentColor;
+  border-radius: .14em;
+  line-height: 1;
+  text-align: center;
+  opacity: .55;
+}
+
+/* fotka nebo obraz na spad: sahá do pruhů na 16 : 10 (spec kap. 6.6).
+   Obal .spad je okno s ořezem, vnitřek .spad-obsah má souřadnice rámu 972 × 1080 u levé hrany plátna,
+   takže kresba nad fotkou (½, kroužek, výřez) zůstane přesně na svém místě při jakémkoli poměru stran. */
+.spad {
+  position: absolute;
+  left: calc(-1 * var(--presah-x));
+  top: calc(-1 * var(--presah-y));
+  width: calc(var(--spad-sirka) + var(--presah-x));
+  height: calc(1080px + 2 * var(--presah-y));
+  overflow: hidden;
+}
+img.spad, video.spad { object-fit: cover; object-position: 100% 50%; }
+.spad-obsah {
+  position: absolute;
+  left: var(--presah-x);
+  top: var(--presah-y);
+  width: var(--spad-sirka);
+  height: 1080px;
+}
+
+/* video klipu: přes celé plátno nebo přes rám obalu. Odkryje ho engine až s prvním snímkem.
+   .klip-konec je ostrý 4K obrázek posledního snímku, engine ho vkládá hned za video. */
+.klip, .klip-konec {
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.klip { opacity: 0; }
+.klip.vide { opacity: 1; }
+.klip-konec { opacity: 0; }
+.klip-konec.ukaz { opacity: 1; }
+.klip.skryte, .klip-konec.skryte { visibility: hidden; }
+/* záloha H.264 (bez alfy, složená na --pozadi): měkké okraje, aby na 16 : 10 nebyla vidět hrana obdélníku */
+.klip.klip-h264 {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+  mask-composite: intersect;
+}
+
+/* pomocná vrstva přes celý snímek */
+.vrstva { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+
+/* poznámky řečníka: klávesa N */
+.poznamky {
+  display: none;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 60;
+  padding: 32px var(--okraj-x) 56px;
+  background: var(--poznamky-pozadi);
+  color: var(--poznamky-text);
+  font-size: 30px; font-weight: 450; line-height: 1.4;
+  text-wrap: pretty;
+  user-select: text; -webkit-user-select: text;
+}
+html.ukaz-poznamky .slajd.aktivni .poznamky { display: block; }
+.poznamky .poznamky-dalsi { opacity: .45; }
+
+/* patička a číslo snímku: jen v režimu zkouška */
+.paticka {
+  display: none;
+  position: absolute; left: var(--okraj-x); right: var(--okraj-x); bottom: 28px; z-index: 40;
+  justify-content: space-between;
+  font-size: 20px; font-weight: 500;
+  color: var(--inkoust-2);
+  pointer-events: none;
+}
+
+/* texty: varianta týmu (výchozí) nebo návrh z bible (spec kap. 10.6) */
+html:not([data-texty="navrh"]) [data-texty="navrh"],
+html[data-texty="navrh"] [data-texty="tym"] { display: none !important; }
+
+/* zatemnění (B nebo .): přes celé okno včetně pruhů */
+#zatemneni { position: fixed; inset: 0; z-index: 1000; background: var(--zatemneni); cursor: none; }
+
+/* kurzor se v celé obrazovce po 1,5 s nečinnosti skryje */
+html.bez-kurzoru, html.bez-kurzoru * { cursor: none !important; }
+
+/* ---------- Přechody mezi snímky (bible kap. 9, spec kap. 7) ----------
+   Jen dopředu. Engine nastaví <html data-prechod="sA-sB"> a dá view-transition-name prvkům s data-vt.
+   Střih s „ponořením“ (TS1, TS2): všechno, co odchází, zmizí za 160 ms, všechno, co přichází, přijde za 220 ms
+   se zpožděním 100 ms. Dva různé nadpisy se tak nikdy nepřekryjí do dvojexpozice; pozadí je na obou stejné
+   (změřeno 237, 237, 239), takže nic neblikne. Platí i pro prvky s data-vt, které jsou jen na jednom snímku. */
+::view-transition-group(*) {
+  animation-duration: var(--d-prolnuti);
+  animation-timing-function: var(--krivka-presun);
+}
+::view-transition-old(*) { animation-name: vt-zmiz; animation-duration: 160ms; animation-timing-function: cubic-bezier(.3, 0, .7, 1); }
+::view-transition-new(*) { animation-name: vt-objev; animation-duration: 220ms; animation-delay: 100ms; animation-timing-function: cubic-bezier(.3, 0, .7, 1); }
+
+/* sdílený text s jiným zněním (štítek, nadpis): obrazy se neškálují na velikost skupiny, jen se vymění na místě
+   (jinak by se krátké „DNES“ roztáhlo na šířku „PROČ NA TOM ZÁLEŽÍ“); starý zmizí do 45 % času, nový přijde od 40 % */
+::view-transition-old(stitek), ::view-transition-new(stitek),
+::view-transition-old(nadpis), ::view-transition-new(nadpis) {
+  inset: 0 auto auto 0;
+  width: auto; height: auto;
+}
+::view-transition-old(stitek), ::view-transition-old(nadpis) { animation: vt-text-ven var(--d-prolnuti) linear both; }
+::view-transition-new(stitek), ::view-transition-new(nadpis) { animation: vt-text-dovnitr var(--d-prolnuti) linear both; }
+/* štítek a nadpis bez protějšku na novém snímku (s3 → s4) zmizí spolu s rootem (režie G5.2) */
+::view-transition-old(stitek):only-child,
+::view-transition-old(nadpis):only-child { animation: vt-zmiz 160ms cubic-bezier(.3, 0, .7, 1) both; }
+html[data-prechod="s3-s4"]::view-transition-old(stitek):only-child,
+html[data-prechod="s3-s4"]::view-transition-old(nadpis):only-child { animation-duration: 200ms; }
+/* štítek a nadpis bez protějšku na starém snímku (s1 → s2, s5 → s6) přijdou až po zmizení starého rootu (160 ms):
+   jinak se na 30–60 ms překrýval starý nadpis s novým („Snědl půlku.“ přes „Nezměřené.“, změřeno 06:15) */
+::view-transition-new(stitek):only-child,
+::view-transition-new(nadpis):only-child { animation: vt-objev 220ms cubic-bezier(.3, 0, .7, 1) 160ms both; }
+
+/* s1 → s2: obraz jen zmizí s rootem, bez posunu o 40 px (režie G5.3: urazil 1,1 px, nikdo ho neviděl).
+   REZIE2 R2-A5: měkčí odchod obrazu podnosu 260 ms křivkou (.2, 0, .4, 1) místo 160 ms (.3, 0, .7, 1): obraz klesne
+   na 10 % až po ≥ 180 ms a ve chvíli, kdy má nadpis s2 krytí 0,25, má podnos nejvýš 0,25. Starý root (texty s1) zůstává
+   160 ms: při 260 ms ležel nadpis „Snědl půlku.“ přes „Nezměřené.“ (změřeno 06:14, dvojí expozice v pravém sloupci). Návrat: smazat. */
+html[data-prechod="s1-s2"]::view-transition-old(obraz-s1) { animation: vt-zmiz 260ms cubic-bezier(.2, 0, .4, 1) both; }
+
+/* s3 → s4, s4 → s5, s7 → s8: delší střih 400 ms (PLAN kap. 1.3, bible kap. 9) */
+html[data-prechod="s3-s4"]::view-transition-group(*),
+html[data-prechod="s7-s8"]::view-transition-group(*) { animation-duration: 400ms; }
+html[data-prechod="s3-s4"]::view-transition-old(*),
+html[data-prechod="s4-s5"]::view-transition-old(*),
+html[data-prechod="s7-s8"]::view-transition-old(*) { animation-duration: 200ms; }
+html[data-prechod="s3-s4"]::view-transition-new(*),
+html[data-prechod="s4-s5"]::view-transition-new(*),
+html[data-prechod="s7-s8"]::view-transition-new(*) { animation-duration: 260ms; animation-delay: 140ms; }
+
+/* s4 → s5 (režie G5.1): jména složek přeletí do řádků karty (750 ms, rozestup 0 / 30 / 60 / 90 ms, bez prolínání obrazů,
+   poslední dosedne v 840 ms); podnos odjede doprava a uvolní místo dřív, než dosednou texty s5; rám telefonu přijde zleva
+   se zpožděním 150 ms za 650 ms (konec 800 ms). Štítek a nadpis s5 přivádí s5.js až po průletu jmen (od ≈ 450 ms, 400 ms).
+   Celý přechod ≤ 900 ms (bible kap. 13). */
+html[data-prechod="s4-s5"]::view-transition-group(*) { animation-duration: var(--d-sdileny); }
+html[data-prechod="s4-s5"]::view-transition-group(root) { animation-duration: 400ms; }
+html[data-prechod="s4-s5"]::view-transition-old(podnos-s4) { animation: vt-odjed-vpravo 320ms var(--krivka-presun) both; }
+/* rám telefonu až po zmizení textu s4 (starý root 200 ms): zpoždění 200 ms místo 150 z G5.1, jinak v 0,3–0,4 s po stisku
+   leží rozjíždějící se rám přes doznívající nadpis a kroky s4 (kontrolor s4, nález 9, 05:06); 200 + 650 = 850 ms ≤ 900 */
+html[data-prechod="s4-s5"]::view-transition-new(telefon-s5) { animation: vt-prijed-zleva 650ms var(--krivka-prichod) 200ms both; }
+html[data-prechod="s4-s5"]::view-transition-old(slozka-maso),
+html[data-prechod="s4-s5"]::view-transition-old(slozka-brambory),
+html[data-prechod="s4-s5"]::view-transition-old(slozka-kapusta),
+html[data-prechod="s4-s5"]::view-transition-old(slozka-polevka) { animation: none; opacity: 0; }
+/* jména bez protějšku na s5 (varianta s5:'zive', karta skrytá, s5.js jménům data-vt nedá): odejdou na místě spolu s s4
+   za 200 ms jako starý root, nezmizí v prvním snímku (TS5 06:24). Při normálním letu se neuplatní (protějšek je vždy). */
+html[data-prechod="s4-s5"]::view-transition-old(slozka-maso):only-child,
+html[data-prechod="s4-s5"]::view-transition-old(slozka-brambory):only-child,
+html[data-prechod="s4-s5"]::view-transition-old(slozka-kapusta):only-child,
+html[data-prechod="s4-s5"]::view-transition-old(slozka-polevka):only-child { animation: vt-zmiz 200ms cubic-bezier(.3, 0, .7, 1) both; opacity: 1; }
+html[data-prechod="s4-s5"]::view-transition-new(slozka-maso),
+html[data-prechod="s4-s5"]::view-transition-new(slozka-brambory),
+html[data-prechod="s4-s5"]::view-transition-new(slozka-kapusta),
+html[data-prechod="s4-s5"]::view-transition-new(slozka-polevka) { animation: none; }
+html[data-prechod="s4-s5"]::view-transition-group(slozka-brambory) { animation-delay: 30ms; }
+html[data-prechod="s4-s5"]::view-transition-group(slozka-kapusta) { animation-delay: 60ms; }
+html[data-prechod="s4-s5"]::view-transition-group(slozka-polevka) { animation-delay: 90ms; }
+
+/* s6 → s7: stejná fotka přejde jako sdílený prvek foto-s6-s7: plynulé prolnutí bez ponoření, 750 ms */
+::view-transition-group(foto-s6-s7) { animation-duration: var(--d-sdileny); }
+::view-transition-old(foto-s6-s7) { animation: vt-zmiz var(--d-sdileny) linear both; }
+::view-transition-new(foto-s6-s7) { animation: vt-objev var(--d-sdileny) linear both; }
+
+@keyframes vt-zmiz { to { opacity: 0; } }
+@keyframes vt-objev { from { opacity: 0; } }
+@keyframes vt-text-ven { 0% { opacity: 1; animation-timing-function: cubic-bezier(.3, 0, .7, 1); } 45%, 100% { opacity: 0; } }
+@keyframes vt-text-dovnitr { 0%, 40% { opacity: 0; animation-timing-function: cubic-bezier(.3, 0, .7, 1); } 100% { opacity: 1; } }
+@keyframes vt-odjed-vpravo { to { transform: translateX(60px); opacity: 0; } }
+@keyframes vt-prijed-zleva { from { transform: translateX(-60px); opacity: 0; } }
+
+/* omezený pohyb (systém nebo NASTAVENI.pohyb, rozhoduje engine atributem; při pohyb: 'plny' přechody běží) */
+html[data-bez-pohybu]::view-transition-group(*),
+html[data-bez-pohybu]::view-transition-old(*),
+html[data-bez-pohybu]::view-transition-new(*) { animation: none !important; }

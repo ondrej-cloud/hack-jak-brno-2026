@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umisťovač kroužku a ½ (snímek 1)</title>
+<style>
+  /* Nástroj týmu na sobotu (není součást prezentace). */
+  @font-face { font-family: "Inter Prez"; src: url("../../prezentace/v2/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --pozadi: #EDEDF0; --inkoust: #1D1D1F; --inkoust-2: #48484A; --linka: #C7C7CC; --problem: #C8581A; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--pozadi); color: var(--inkoust); font-family: "Inter Prez", system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: auto 420px; gap: 28px; padding: 24px 28px; align-items: start; }
+  .ram { position: relative; width: 729px; height: 810px; overflow: hidden; background: #fff; border-radius: 6px; }   /* 972 × 1080 při 0,75 */
+  .ram img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .ram svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .elipsa { fill: none; stroke: var(--problem); stroke-width: 13; opacity: .9; }
+  .uchyt { fill: #fff; stroke: var(--inkoust); stroke-width: 3; cursor: grab; }
+  .stred { fill: var(--problem); stroke: #fff; stroke-width: 3; cursor: move; }
+  .panel { display: grid; gap: 12px; position: sticky; top: 24px; }
+  h1 { font-size: 24px; letter-spacing: -.02em; }
+  p, li { font-size: 14px; line-height: 1.45; color: var(--inkoust-2); }
+  ol { padding-left: 18px; display: grid; gap: 4px; }
+  label { font-size: 13px; font-weight: 600; display: grid; gap: 4px; }
+  input[type=text] { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--linka); }
+  input[type=range] { width: 100%; }
+  button { font: inherit; font-size: 15px; font-weight: 600; padding: 11px 14px; border-radius: 10px; border: 0; background: var(--inkoust); color: #fff; cursor: pointer; }
+  code { font-size: 12px; }
+  .hodnoty { font: 12px/1.4 monospace; background: #fff; padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; }
+  .pulka { fill: none; stroke: var(--problem); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; opacity: .94; }
+  .pulka-ram, .popis-ram { fill: transparent; stroke: var(--inkoust); stroke-width: 2; stroke-dasharray: 6 6; cursor: move; }
+  .popis { font-family: "Inter Prez", system-ui, sans-serif; font-size: 52px; font-weight: 500; letter-spacing: -.52px; fill: var(--inkoust); pointer-events: none; }
+</style>
+<!-- současný obsah datového souboru (S1_PULKA se při uložení zachová) -->
+<script src="../../prezentace/v2/data/s1-pulka.js"></script>
+</head>
+<body>
+<div class="ram" id="ram">
+  <img id="foto" alt="" src="../../prezentace/v2/img/s1-foto-vydej.jpg">
+  <svg id="svg" viewBox="0 0 972 1080">
+    <g id="el"><ellipse class="elipsa" id="elipsa"/></g>
+    <!-- ½ přímo na talíři (s1pulka:'na-talir'): přetáhni rámeček; výška a natočení posuvníky -->
+    <g id="pulka-g"><path class="pulka" id="pulka"/><rect class="pulka-ram" id="pulka-ram" width="210" height="240"/></g>
+    <!-- popis „talíře zapíše sestra“ (52 px inkoustem, každé slovo na řádku): přetáhni na bílý talíř vedle ½ -->
+    <g id="popis-g"><text class="popis" id="popis"><tspan x="0" dy="0">talíře</tspan><tspan x="0" dy="59.8">zapíše</tspan><tspan x="0" dy="59.8">sestra</tspan></text><rect class="popis-ram" id="popis-ram"/></g>
+    <circle class="stred" id="u-stred" r="12"/>
+    <circle class="uchyt" id="u-rx" r="11"/>
+    <circle class="uchyt" id="u-ry" r="11"/>
+  </svg>
+</div>
+<aside class="panel">
+  <h1>Umisťovač kroužku a ½ · snímek 1</h1>
+  <ol>
+    <li>Fotku nejdřív uprav: <code>node podklady/sobota/priprav-foto.mjs --vstup … --vystup prezentace/v2/img/s1-foto-po-jidle.jpg</code> (ořez 9 : 10, zakrytí štítku).</li>
+    <li>Vyber ji tady (zůstane jen v tomto počítači).</li>
+    <li>Kroužek: táhni oranžový střed na maso, bílé úchyty mění šířku a výšku, posuvník natočení. Kroužek má maso obejmout volně, jako by ho řečník zakroužkoval fixou.</li>
+    <li>½ a popis „talíře zapíše sestra“: přetáhni čárkované rámečky na snědenou (dolní) část talíře, ½ mimo kroužek, popis vedle ½ na bílém talíři (čitelný, ne na jídle). Výška ½ 260–300 px.</li>
+    <li>Doplň štítek: kdo jídlo snědl („snědl pacient“ / „snědeno při měření“).</li>
+    <li>„Uložit s1-pulka.js“ a soubor zkopíruj do <code>prezentace/v2/data/</code>. V <code>data/nastaveni.js</code> dej <code>"s1": "foto"</code>.</li>
+  </ol>
+  <label>Fotka <input type="file" id="soubor" accept="image/*"></label>
+  <label>Cesta v prezentaci <input type="text" id="src" value="img/s1-foto-po-jidle.jpg"></label>
+  <label>Štítek světa <input type="text" id="stitek" value="FOTO · měření, kuchyně FNUSA · 28. 11. 2026 · snědl pacient"></label>
+  <label>Popis pro čtečky (alt) <input type="text" id="alt" value="Podnos po obědě z kuchyně FNUSA: maso zůstalo, ostatní je snědené"></label>
+  <label>Natočení kroužku <input type="range" id="rot" min="-30" max="30" step="1" value="-4"></label>
+  <label>Výška ½ (px plátna) <input type="range" id="pv" min="260" max="300" step="2" value="270"></label>
+  <label>Natočení ½ <input type="range" id="prot" min="-8" max="6" step="1" value="-3"></label>
+  <div class="hodnoty" id="hodnoty"></div>
+  <button id="ulozit">Uložit s1-pulka.js</button>
+</aside>
+<script>
+(function () {
+  'use strict';
+  var E = { x: 452, y: 197, rx: 246, ry: 128, rot: -4 };
+  if (window.S1_FOTO && window.S1_FOTO.maso) E = Object.assign(E, window.S1_FOTO.maso);
+  // ½ (box 210 × 240 jako zástupná ½ v js/s1.js: x, y = levý horní roh, výška, natočení) a popis (x = levá hrana, uc = první účaří)
+  var PU = { x: 200, y: 520, vyska: 270, rot: -3 }, PO = { x: 470, uc: 590 };
+  if (window.S1_FOTO && window.S1_FOTO.pulka) PU = Object.assign(PU, window.S1_FOTO.pulka);
+  if (window.S1_FOTO && window.S1_FOTO.popis) PO = Object.assign(PO, window.S1_FOTO.popis);
+  var TVAR = 'M40 45L48 35L58 22L70 9L68.5 38L66 70L63 102L61 119M157 4L139 44L117 96L95 148L75 196L61 231' +
+    'M124 152L126 139L137 128L155 123.5L173 128L184 141L185.5 158L178.5 175L164 192L146 210L130 225L121.5 232L141 233L164 231.5L187 228L204 223.5';
+  if (window.S1_FOTO) ['src', 'stitek', 'alt'].forEach(function (k) { if (window.S1_FOTO[k]) document.getElementById(k).value = window.S1_FOTO[k]; });
+  var $ = function (id) { return document.getElementById(id); };
+  function kresli() {
+    var el = $('elipsa');
+    el.setAttribute('cx', E.x); el.setAttribute('cy', E.y); el.setAttribute('rx', E.rx); el.setAttribute('ry', E.ry);
+    $('el').setAttribute('transform', 'rotate(' + E.rot + ' ' + E.x + ' ' + E.y + ')');
+    var r = E.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    $('u-stred').setAttribute('cx', E.x); $('u-stred').setAttribute('cy', E.y);
+    $('u-rx').setAttribute('cx', E.x + E.rx * c); $('u-rx').setAttribute('cy', E.y + E.rx * s);
+    $('u-ry').setAttribute('cx', E.x - E.ry * s); $('u-ry').setAttribute('cy', E.y + E.ry * c);
+    $('rot').value = E.rot;
+    var k = PU.vyska / 240;
+    $('pulka').setAttribute('d', TVAR); $('pulka').style.strokeWidth = (14 / k).toFixed(2);
+    $('pulka-g').setAttribute('transform', 'translate(' + PU.x + ' ' + PU.y + ') rotate(' + PU.rot + ' ' + (105 * k) + ' ' + (120 * k) + ') scale(' + k + ')');
+    $('pv').value = PU.vyska; $('prot').value = PU.rot;
+    var bb = $('popis').getBBox();
+    $('popis-g').setAttribute('transform', 'translate(' + PO.x + ' ' + PO.uc + ')');
+    var pr = $('popis-ram'); pr.setAttribute('x', bb.x - 6); pr.setAttribute('y', bb.y - 6); pr.setAttribute('width', bb.width + 12); pr.setAttribute('height', bb.height + 12);
+    $('hodnoty').textContent = 'maso: ' + JSON.stringify({ x: Math.round(E.x), y: Math.round(E.y), rx: Math.round(E.rx), ry: Math.round(E.ry), rot: E.rot }) +
+      '  ·  pulka: ' + JSON.stringify({ x: Math.round(PU.x), y: Math.round(PU.y), vyska: PU.vyska, rot: PU.rot }) + '  ·  popis: ' + JSON.stringify({ x: Math.round(PO.x), uc: Math.round(PO.uc) });
+  }
+  function bod(e) { var r = $('svg').getBoundingClientRect(); return [(e.clientX - r.left) * 972 / r.width, (e.clientY - r.top) * 1080 / r.height]; }
+  var tah = null;
+  ['u-stred', 'u-rx', 'u-ry'].forEach(function (id) {
+    $(id).addEventListener('pointerdown', function (e) { e.preventDefault(); $('svg').setPointerCapture(e.pointerId); tah = id; });
+  });
+  var start = null;
+  ['pulka-ram', 'popis-ram'].forEach(function (id) {
+    $(id).addEventListener('pointerdown', function (e) { e.preventDefault(); $('svg').setPointerCapture(e.pointerId); tah = id; var p = bod(e); start = { p: p, PU: Object.assign({}, PU), PO: Object.assign({}, PO) }; });
+  });
+  $('svg').addEventListener('pointermove', function (e) {
+    if (!tah) return;
+    var p = bod(e), r = E.rot * Math.PI / 180, dx = p[0] - E.x, dy = p[1] - E.y;
+    if (tah === 'pulka-ram') { PU.x = start.PU.x + p[0] - start.p[0]; PU.y = start.PU.y + p[1] - start.p[1]; kresli(); return; }
+    if (tah === 'popis-ram') { PO.x = start.PO.x + p[0] - start.p[0]; PO.uc = start.PO.uc + p[1] - start.p[1]; kresli(); return; }
+    if (tah === 'u-stred') { E.x = p[0]; E.y = p[1]; }
+    if (tah === 'u-rx') E.rx = Math.max(30, Math.abs(dx * Math.cos(r) + dy * Math.sin(r)));
+    if (tah === 'u-ry') E.ry = Math.max(20, Math.abs(-dx * Math.sin(r) + dy * Math.cos(r)));
+    kresli();
+  });
+  $('svg').addEventListener('pointerup', function () { tah = null; });
+  $('rot').addEventListener('input', function () { E.rot = +this.value; kresli(); });
+  $('pv').addEventListener('input', function () { PU.vyska = +this.value; kresli(); });
+  $('prot').addEventListener('input', function () { PU.rot = +this.value; kresli(); });
+  $('soubor').addEventListener('change', function () { var f = this.files[0]; if (f) { $('foto').src = URL.createObjectURL(f); $('src').value = 'img/' + f.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-'); } });
+  $('ulozit').addEventListener('click', function () {
+    var F = { src: $('src').value.trim(), stitek: $('stitek').value.trim(), alt: $('alt').value.trim(),
+      maso: { x: Math.round(E.x), y: Math.round(E.y), rx: Math.round(E.rx), ry: Math.round(E.ry), rot: E.rot },
+      pulka: { x: Math.round(PU.x), y: Math.round(PU.y), vyska: PU.vyska, rot: PU.rot }, popis: { x: Math.round(PO.x), uc: Math.round(PO.uc) } };
+    var txt = '// data/s1-pulka.js — ruční kresba na snímku 1 (vlastník TS1). Uložil umisťovač ' + new Date().toLocaleString('cs-CZ') + '.\n' +
+      '// S1_PULKA = nahraný tah ½ (null = zástupná ½), S1_FOTO = sobotní fotka po jídle pro NASTAVENI.s1 = \'foto\'.\n' +
+      'window.S1_PULKA = ' + JSON.stringify(window.S1_PULKA || null) + ';\n' +
+      'window.S1_FOTO = ' + JSON.stringify(F) + ';\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' }));
+    a.download = 's1-pulka.js'; document.body.appendChild(a); a.click(); a.remove();
+    window.__posledniExport = txt;
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(kresli);
+  kresli();
+})();
+</script>
+</body>
+</html>

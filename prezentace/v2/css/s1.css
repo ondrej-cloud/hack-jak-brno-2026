@@ -1,0 +1,181 @@
+/* s1 · „Snědl půlku. Od oka.“ · tým TS1
+   Stav je v CSS (třídy k1, k2 na sekci), pohyb dělá js/s1.js přes WAAPI (ctx.animuj, fill: backwards).
+   Mřížka podle bible kap. 2: textový sloupec x 1068–1792, horní hrana štítku y 112, účaří h1 250 a 364,
+   pásmo obsahu 380–900, účaří zdroje a štítku světa y 984.
+   Výchozí rozvržení (REZIE s1.2, s1pulka:'na-talir'): ½ fixou přímo na talíři a „talíře zapíše sestra“ sazbou vedle ní,
+   vpravo jen 28 % (280 px). Varianta s1pulka:'sloupec' (třída .s1-sloupec) = rozvržení z vlny 1 (½ a 28 % vedle sebe).
+   Barvy jen tokeny z :root (zaklad.css). */
+
+.s1 {
+  --s1-x: 1068px;             /* začátek textového sloupce (bible: vedle obrazu na spad) */
+  --s1-w: 724px;              /* šířka do 1792 */
+  --s1-cislo: var(--t-cislo); /* hrdinské číslo 28 % (REZIE s1.3: 280 px) */
+  --s1-uc-cisla: 712px;       /* účaří velkého čísla */
+  --s1-tah: 14px;             /* tah fixy u ½ na talíři (REZIE s1.2) */
+  --s1-kruh-tah: 14px;        /* kroužek kolem masa: stejná fixa jako ½ */
+  /* varianta 'sloupec' (dnešní stav vlny 1) */
+  --s1-sl-cislo: 248px;
+  --s1-pul-w: 222px;
+  --s1-mezera: 62px;
+  --s1-sl-tah: 16px;
+}
+
+/* ---------- obraz ---------- */
+.s1 .s1-obraz { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+/* pomalé přiblížení 1,000 → 1,025 jen u fotky (u modelu pohyb kamery nese úvodní jízda, REZIE s1.5) */
+.s1 .s1-zoom { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: var(--s1-ohnisko, 466px 268px); }
+.s1[data-s1-obraz="foto"].k1 .s1-zoom { scale: 1.025; }
+
+/* okno na spad: render sahá do pruhů na 16 : 10 (stín pokračuje k hraně obrazovky), vpravo měkce končí před textem
+   (slabé skvrny shadow catcheru nesmí ležet pod sazbou) */
+.s1 .s1-okno {
+  --spad-sirka: 1068px;
+  /* maska na celém okně (i v pruzích 16 : 10), ne na vnitřku: maska ořízne obsah na svůj rámeček */
+  -webkit-mask-image: linear-gradient(to right, black calc(1000px + var(--presah-x)), transparent calc(1068px + var(--presah-x)));
+          mask-image: linear-gradient(to right, black calc(1000px + var(--presah-x)), transparent calc(1068px + var(--presah-x)));
+}
+/* rámování renderu (posun a měřítko ≤ 1,2) počítá js/s1.js; render CAM_S1B v2 se ukazuje 1 : 1 */
+.s1 .s1-ram { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: var(--s1-ram, none); }
+.s1 .s1-model { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.s1 .s1-model img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; max-width: none; }
+.s1 .s1-model-akcent { opacity: 0; will-change: opacity; }      /* vlastní vrstva: prolnutí bez překreslování (pohyb C4) */
+.s1.k2 .s1-model-akcent { opacity: 1; }
+.s1.s1-maso-vzdy .s1-model-akcent { opacity: 1; }              /* varianta s1maso:'vzdy': maso v akcentu už v klidu */
+.s1 .s1-foto { display: none; }
+
+/* ztlumení okolí masa v kroku 2 (foto, nebo model ve variantě s1maso:'vzdy'):
+   vrstva v barvě pozadí / inkoustu s měkkou eliptickou dírou kolem kroužku (souřadnice obrazu) */
+.s1 .s1-tlum {
+  position: absolute; left: 0; top: 0; width: 1068px; height: 1080px; opacity: 0; display: none;
+  background: var(--pozadi);
+  -webkit-mask-image: radial-gradient(ellipse var(--s1-dira-rx, 300px) var(--s1-dira-ry, 166px) at var(--s1-dira-x, 466px) var(--s1-dira-y, 268px), transparent 0, transparent 76%, black 100%);
+          mask-image: radial-gradient(ellipse var(--s1-dira-rx, 300px) var(--s1-dira-ry, 166px) at var(--s1-dira-x, 466px) var(--s1-dira-y, 268px), transparent 0, transparent 76%, black 100%);
+}
+.s1.s1-maso-vzdy .s1-tlum { display: block; }
+.s1.k2 .s1-tlum { opacity: .22; }
+
+/* varianta foto: rám 972 × 1080 u levé hrany s ořezem, bez přesahu (zdroj má jen 1056 × 1182 px) */
+.s1[data-s1-obraz="foto"] .s1-okno { --spad-sirka: 972px; left: 0; top: 0; width: 972px; height: 1080px; -webkit-mask-image: none; mask-image: none; }
+.s1[data-s1-obraz="foto"] .s1-plocha { left: 0; top: 0; }
+.s1[data-s1-obraz="foto"] .s1-ram { width: 972px; overflow: hidden; }
+.s1[data-s1-obraz="foto"] .s1-model { display: none; }
+.s1[data-s1-obraz="foto"] .s1-foto { display: block; position: absolute; left: 0; top: 0; width: 972px; height: 1080px; object-fit: cover; object-position: 50% 50%; max-width: none; }
+.s1[data-s1-obraz="foto"] .s1-tlum { display: block; width: 972px; background: var(--inkoust); }
+.s1[data-s1-obraz="foto"].k2 .s1-tlum { opacity: .45; }
+
+/* ---------- úvodní jízda kamery (REZIE G8, s1uvod:'opona') ----------
+   Klip 3D-B (1 : 1 přes celé plátno) běží nad prázdným oknem; v klidové části klipu (konec pohybu + 0,2 s, čas odvozený
+   z délky klipu v js/s1.js casyUvodu; video = still pixel na pixel) js/s1.js tvrdým střihem vrátí still a video schová.
+   Konečný obrázek enginu se tu nepoužívá, still je přímo pod ním. */
+.s1 .klip[data-klip="s1-uvod"] { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.s1 .klip-konec { display: none; }
+.s1:not(.s1-uvod-bezi) .klip[data-klip="s1-uvod"] { visibility: hidden !important; }
+.s1.s1-uvod-bezi .klip[data-klip="s1-uvod"] { opacity: 1 !important; visibility: visible !important; }
+.s1.s1-uvod-bezi .s1-okno { visibility: hidden; }
+/* záloha H.264 (složená na pozadí) bez měkkých okrajů enginu: podnos sahá k x 107 a stín k dolní hraně, poslední snímek
+   musí být pixel na pixel still (střih ve 2,7 s); okraj stínu má klip zapečený (alfa 96 px u hran), na 16 : 10 jde jen o 1–2 úrovně */
+.s1 .klip.klip-h264[data-klip="s1-uvod"] { -webkit-mask-image: none; mask-image: none; }
+
+/* ---------- kresba fixou (kroužek, ½ na talíři), px plátna ---------- */
+.s1 .s1-kresba { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+/* foto: rámeček kresby jen přes oblast fotky (24–1044 × 24–1050 px plátna; viewBox stejně nastaví js/s1.js), aby při
+   přiblížení 1,000 → 1,025 nepřesáhl plátno (kontrola T8). Souřadnice kresby zůstávají v px plátna, overflow je viditelný,
+   takže se nic neořízne ani neposune. */
+.s1[data-s1-obraz="foto"] .s1-kresba { left: 24px; top: 24px; width: 1020px; height: 1026px; }
+.s1 .s1-tah {
+  fill: none; stroke: var(--problem); stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1 2; stroke-dashoffset: 1.01;
+  mix-blend-mode: multiply; opacity: .94;
+}
+.s1 .s1-kapka { fill: var(--problem); opacity: 0; mix-blend-mode: multiply; }   /* sytost v atributu fill-opacity */
+.s1 .s1-kruh .s1-tah { stroke-width: var(--s1-kruh-tah); }
+.s1.k2 .s1-kruh .s1-tah { stroke-dashoffset: 0; }
+.s1.k2 .s1-kruh .s1-kapka { opacity: 1; }
+/* varianta s1kruh:'prstenec' (B): odsazená linka kolem obrysu masa z renderu, místo kroužku fixou */
+.s1 .s1-prstenec { display: none; fill: none; stroke: var(--problem); stroke-width: 20px; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+.s1.s1-kruh-prstenec .s1-prstenec { display: inline; }
+.s1.s1-kruh-prstenec .s1-kruh { display: none; }
+.s1.k2 .s1-prstenec { stroke-dashoffset: 0; }
+/* varianta s1fixa:'cista': hladký tah bez textury a bez kapek */
+.s1.s1-cista .s1-fixa { filter: none; }
+.s1.s1-cista .s1-tah { mix-blend-mode: normal; opacity: 1; }
+.s1.s1-cista .s1-kapka { display: none; }
+
+/* ½ na talíři (výchozí s1pulka:'na-talir' a návrh textů) */
+.s1 .s1-pulka-obraz .s1-tah { stroke-width: var(--s1-tah); }
+.s1.k1 .s1-pulka-obraz .s1-tah { stroke-dashoffset: 0; }
+.s1.k1 .s1-pulka-obraz .s1-kapka { opacity: 1; }
+/* popis ½ na bílém talíři: sazba inkoustem 52 px (REZIE s1.2), poloha z geometrie talíře (js/s1.js) */
+.s1 .s1-pulka-popis {
+  position: absolute; left: var(--s1-pp-x, 513px); top: var(--s1-pp-y, 400px); width: min-content;   /* každé slovo na vlastním řádku */
+  margin: 0;
+  font-size: var(--t-popis); line-height: 1.15; font-weight: 500; letter-spacing: -.01em;
+  color: var(--inkoust);
+  opacity: 0;
+}
+.s1.k1 .s1-pulka-popis { opacity: 1; }
+.s1:is(html[data-tema="tmave"] *) .s1-pulka-popis { color: var(--pozadi); }   /* tmavé téma: na bílém talíři dál tmavý inkoust */
+.s1.s1-sloupec .s1-pulka-obraz, .s1.s1-sloupec .s1-pulka-popis { display: none; }
+
+/* ---------- štítek světa: čip dole vlevo, účaří 984 (pravidlo TSK-A 02:27, REZIE s1.1) ---------- */
+/* čip: top 955 → účaří 984 (zaklad.css drží účaří 22 px pod horní hranou řádku i u 28 px) */
+.s1 .s1-svet { position: absolute; left: 128px; top: 955px; }
+.s1 .s1-svet-foto { display: none; }
+.s1[data-s1-obraz="foto"] .s1-svet-model { display: none; }
+.s1[data-s1-obraz="foto"] .s1-svet-foto { display: block; }
+
+/* ---------- textový sloupec ---------- */
+.s1 .s1-text { position: absolute; left: var(--s1-x); top: 0; width: var(--s1-w); height: 1080px; }
+.s1 .s1-text > * { position: absolute; left: 0; margin: 0; }
+.s1 .stitek { top: calc(112px - .137em); width: var(--s1-w); white-space: nowrap; }   /* horní hrana verzálek y 112 při jakékoli velikosti */
+.s1 .s1-text > h1 { top: 152.1px; left: -3px; width: var(--s1-w); }                  /* účaří 250 a 364; inkoust „S“ na hranu štítku (REZIE s1.6) */
+
+/* 28 % (a v návrhu 72 %) */
+.s1 .s1-dvojice, .s1 .s1-navrh { top: 0; width: var(--s1-w); height: 1080px; pointer-events: none; }
+.s1 .s1-pul { display: none; }
+.s1 .s1-pct { position: absolute; left: 0; top: 0; width: var(--s1-w); }
+/* poloha čísla (účaří 712); vynoření z účaří (REZIE G6) dělá ctx.vynor: vloží obal s ořezem na spodku inkoustu */
+.s1 .s1-vynor {
+  position: absolute; left: -.056em; top: calc(var(--s1-uc-cisla) - .8636 * var(--s1-cislo));   /* rovná pata „2“ na hranu štítku (změřeno: inkoust 1069) */
+  font-size: var(--s1-cislo); line-height: 1; width: max-content;
+}
+.s1 .s1-cislo { position: relative; display: block; margin: 0; font-size: 1em; line-height: 1; color: var(--problem); }
+.s1 .s1-jednotka { font-size: .42em; font-weight: 600; letter-spacing: 0; margin-left: -.1em; }
+.s1 .s1-popis {
+  position: absolute; left: 0; width: 100%; margin: 0;
+  font-size: var(--t-popis); line-height: 1.15; font-weight: 500; letter-spacing: -.01em; color: var(--inkoust);
+  text-wrap: balance;
+  top: calc(var(--s1-uc-cisla) + 80px - .939em);      /* první účaří 80 px pod účařím čísla */
+}
+.s1 .s1-popis-pct { width: 520px; left: -2px; }     /* kmen „b“ na hranu štítku */
+
+/* co přijde v kroku 1 a 2 (výchozí stav; konečný je v .k1 / .k2) */
+.s1 .s1-pct .s1-cislo, .s1 .s1-pct .s1-popis, .s1 .s1-zdroj, .s1 .s1-navrh .s1-cislo, .s1 .s1-navrh .s1-popis { opacity: 0; }
+.s1.k2 .s1-pct .s1-cislo, .s1.k2 .s1-pct .s1-popis, .s1.k2 .s1-zdroj, .s1.k2 .s1-navrh .s1-cislo, .s1.k2 .s1-navrh .s1-popis { opacity: 1; }
+
+/* zdroj: poslední účaří na stejné lince jako ostatní snímky (y 984), dva řádky rostou nahoru */
+.s1 .s1-zdroj { top: auto; right: auto; bottom: 89.2px; width: var(--s1-w); text-wrap: balance; }   /* = top 962 px u jednoho řádku */
+
+/* ---------- varianta s1pulka:'sloupec' (dnešní stav vlny 1): ½ a 28 % vedle sebe ve sloupci ---------- */
+.s1.s1-sloupec { --s1-cislo: var(--s1-sl-cislo); }
+.s1.s1-sloupec .s1-pul { display: block; position: absolute; top: 0; left: 0; width: var(--s1-pul-w); }
+.s1.s1-sloupec .s1-pct { left: calc(var(--s1-pul-w) + var(--s1-mezera)); width: calc(var(--s1-w) - var(--s1-pul-w) - var(--s1-mezera)); }
+.s1.s1-sloupec .s1-pul .s1-cislo { position: absolute; left: 0; top: calc(var(--s1-uc-cisla) - .8636 * var(--s1-cislo)); font-size: var(--s1-cislo); }
+.s1.s1-sloupec .s1-popis { font-size: var(--t-druhotny); top: calc(var(--s1-uc-cisla) + 34px); }
+.s1.s1-sloupec .s1-popis-pct { width: 420px; }
+.s1 .s1-pulka { width: var(--s1-pul-w); height: var(--s1-cislo); }
+.s1 .s1-pulka-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.s1 .s1-pulka-tahy .s1-tah { stroke-width: var(--s1-sl-tah); }
+.s1.s1-pulka-hotova .s1-pulka-znak { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.s1 .s1-pulka-znak { opacity: 0; }
+.s1.k1 .s1-pulka-znak { opacity: 1; }
+.s1.k1 .s1-pulka-tahy .s1-tah { stroke-dashoffset: 0; }
+.s1.k1 .s1-pulka-tahy .s1-kapka { opacity: 1; }
+.s1 .s1-popis-pul { opacity: 0; }
+.s1.k1 .s1-popis-pul { opacity: 1; }
+
+/* tisk: konečný stav kroku 2 nastaví engine třídami k1 k2; tady jen pojistka */
+@media print {
+  .s1 .s1-model-akcent, .s1 .s1-popis, .s1 .s1-cislo, .s1 .s1-zdroj, .s1 .s1-pulka-popis { opacity: 1 !important; transform: none !important; translate: none !important; }
+  .s1 .s1-tah { stroke-dashoffset: 0 !important; }
+}

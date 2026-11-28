@@ -1,0 +1,28 @@
+/* tisk.css — tisk do PDF (TSK-A, spec kap. 13). Načítá se s media="print".
+   Engine před tiskem (beforeprint) i s ?stav=konec nastaví všechny snímky do konečného stavu posledního kroku.
+   Výjimka z pravidel snímků: sem smí přijít selektory .sN pro konečné stavy, které jinak nastavuje JS. */
+@page { size: 1920px 1080px; margin: 0; }
+html, body { width: 1920px; height: auto; overflow: visible; background: var(--pozadi); }
+* { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+#platno {
+  position: static; left: auto; top: auto;
+  width: 1920px; height: auto;
+  transform: none !important; filter: none !important;
+  --presah-x: 0px !important; --presah-y: 0px !important;
+}
+html.js-nacita #platno { visibility: visible; }
+.slajd {
+  position: relative; left: auto; top: auto;
+  width: 1920px; height: 1080px;
+  overflow: hidden;
+  break-after: page; page-break-after: always;
+  break-inside: avoid;
+}
+.slajd:last-of-type { break-after: auto; page-break-after: auto; }
+video, video.klip { display: none !important; }
+.klip-konec.ukaz { opacity: 1 !important; visibility: visible !important; }
+.poznamky, .paticka, .hud, .panel-data, #zatemneni { display: none !important; }
+/* vodoznak TESTOVACÍ zůstává i v PDF (fixed = na každé straně): zkušební data se nesmí vytisknout bez označení */
+.vodoznak-test { position: fixed; left: 0; top: 0; }
+[data-doplnit]::after, .x::after, [data-zastupna]::before { display: none !important; }
+[data-doplnit] { outline: none !important; }
