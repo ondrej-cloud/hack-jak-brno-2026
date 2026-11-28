@@ -4,8 +4,13 @@ Stav 28. 11. dopoledne. Popisuje, co aplikace dělá a pro koho, ne v čem je na
 
 ## Jak vzniká číslo (kamera a váha)
 1. **Výdej:** kuchyně vyfotí plný podnos na tabletovém pásu. Z jídelníčku víme, co na podnosu je, kolik gramů každé složky se naložilo a kolik má energie a bílkovin.
-2. **Vracení:** sestra podnos po jídle přikryje, nalepí lísteček s identifikátorem pacienta (ten na něm je už dnes) a zasune ho do vozíku. Vozík se vrací do jídelny. Tam se podnos odkryje pod kamerou stanice: kamera přečte kód a vyfotí zbytky.
-3. **Koš na váze:** zbytky se vysypou do kbelíku na váze. Přírůstek na váze patří poslednímu naskenovanému podnosu. Stanice jede v pořadí: fotka, vysypání, ustálená váha, zelená kontrolka, další podnos. Přírůstek bez skenu jde do fronty „nepřiřazeno“, výměnu kbelíku váha pozná podle velkého poklesu. Polévka se vylije do stejného kbelíku.
+2. **Vracení:** sestra podnos po jídle přikryje a zasune do vozíku. Lísteček s identifikátorem je na něm už od výdeje. Vozík se vrací do jídelny.
+   - **V jídelně jde podnos po lince:** vozík s naskládanými podnosy → stanice (čtečka v desce a 3D kamera nad ní) → pracovní stůl → koš na zemi na podlahové váze.
+   - Pracovník vytáhne podnos z vozíku a projede s ním stanicí: čtečka přečte čárový kód na lístečku, víko jde stranou a kamera nasnímá odkrytý talíř. Pak podnos položí na stůl a zbytky seškrábne do koše.
+   - **Lísteček se nesundává.** Stanice ho jen přečte, jako pokladna čte zboží, a nic se neodlepuje ani nepřepisuje. Lísteček odchází s víkem do myčky jako dnes.
+   - Kód nese jen identifikátor objednávky. S pacientem ho spojí až server nemocnice, ven nejde.
+   - Když kód nejde přečíst (zmačkaný, mokrý, odlepený), stanice pípne a pracovník ho naskenuje ruční čtečkou. Když lísteček chybí úplně, záznam jde do „nepřiřazeno“.
+3. **Koš na váze:** zbytky se seškrábnou do koše na podlahové váze. Přírůstek na váze patří poslednímu naskenovanému podnosu. Stanice jede v pořadí: fotka, vysypání, ustálená váha, zelená kontrolka, další podnos. Přírůstek bez skenu jde do fronty „nepřiřazeno“, výměnu kbelíku váha pozná podle velkého poklesu. Polévka se vylije do stejného kbelíku.
 4. **Spojení váhy a fotky:** z fotky odhadneme, jaký díl z každé složky zbyl, a z naložených gramů spočítáme čekané gramy zbytků. Váha řekne skutečný součet a čekané gramy se tím poměrem přepočítají.
    - Příklad: čekali jsme 60 g masa a 30 g brambor, celkem 90 g. Váha ukáže 108 g, takže maso má 72 g a brambory 36 g.
    - Dělí se podle hmotnosti, ne podle plochy na fotce, protože čtvrtina talíře masa váží jinak než čtvrtina brambor.
