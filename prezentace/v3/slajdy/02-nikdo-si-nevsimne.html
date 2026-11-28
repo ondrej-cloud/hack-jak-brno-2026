@@ -1,34 +1,53 @@
-<section class="slajd" id="s-nikdo-si-nevsimne" data-nazev="Nikdo si toho nevšimne" data-kroky="0">
-  <!-- 3D (Dan, media/s02-*): přepis = sesterna v noci, sestra čte kartu ½ a přepisuje ji do počítače;
-       dny = stejný pokoj, dny se střídají, karta pořád ½, talíř den po dni plnější. Poslední snímek dnů = statická záloha. -->
-  <div class="s2-obraz bez-vstupu" aria-hidden="true">
-    <img class="s2-konec" src="media/s02-dny-konec.webp" alt="" decoding="async">
-    <video class="s2-video s2-dny" muted playsinline preload="auto" poster="media/s02-dny-start.webp">
-      <source src="media/s02-dny.webm" type="video/webm">
-      <source src="media/s02-dny.mp4" type="video/mp4">
-    </video>
-    <video class="s2-video s2-prepis" muted playsinline preload="auto" poster="media/s02-prepis-start.webp">
-      <source src="media/s02-prepis.webm" type="video/webm">
-      <source src="media/s02-prepis.mp4" type="video/mp4">
-    </video>
+<!-- 02 · Nikdo si toho nevšimne (staví Ondra, mluví Dan). Porcelánové pozadí, vše na stisk (data-kroky="3"):
+     2.0 nadpis · 2.1 papírová karta sestry s talířem nakresleným tužkou a vyšrafovanou půlkou (šrafy se po stisku dokreslí) ·
+     2.2 řetěz obrázek → přepis → systém, každý článek rozmazanější (z ½ je v systému 50 %) · 2.3 obří 61 % zápisů sedí s váhou.
+     Tužková šedá = dnešní stav, rajčatová = problém. Pohyb jen přes CSS přechody na třídě .je od decku. -->
+<section class="slajd" id="s-nikdo" data-nazev="Nikdo si toho nevšimne" data-kroky="3">
+  <h1 class="sz-nadpis ni-nadpis">Nikdo si toho nevšimne.</h1>
+
+  <!-- 2.1 karta sestry (bez jmen, jen šedé řádky) -->
+  <svg class="ni-karta" data-krok="1" viewBox="0 0 420 540" width="420" height="540" aria-label="Karta sestry: talíř, vyšrafovaná půlka">
+    <defs>
+      <filter id="ni-stin" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1e1a16" flood-opacity="0.1"/></filter>
+      <clipPath id="ni-pulka"><path d="M210 170A130 130 0 0 0 210 430Z"/></clipPath>
+    </defs>
+    <rect x="10" y="10" width="400" height="520" rx="12" class="ni-papir" filter="url(#ni-stin)"/>
+    <rect x="42" y="46" width="190" height="14" rx="7" class="ni-radek"/><rect x="42" y="74" width="120" height="12" rx="6" class="ni-radek"/>
+    <path d="M42 112H378" class="ni-linka"/>
+    <g class="ni-srafy" clip-path="url(#ni-pulka)">
+      <path pathLength="1" d="M60 230L200 90"/><path pathLength="1" d="M60 262L232 90"/><path pathLength="1" d="M60 294L264 90"/>
+      <path pathLength="1" d="M60 326L296 90"/><path pathLength="1" d="M60 358L328 90"/><path pathLength="1" d="M60 390L360 90"/>
+      <path pathLength="1" d="M60 422L392 90"/><path pathLength="1" d="M60 454L424 90"/><path pathLength="1" d="M70 476L456 90"/>
+      <path pathLength="1" d="M102 476L488 90"/><path pathLength="1" d="M134 476L520 90"/>
+    </g>
+    <circle cx="210" cy="300" r="130" class="ni-tuzka ni-talir"/>
+    <circle cx="211.5" cy="298.5" r="131" class="ni-tuzka ni-talir-2"/>
+    <circle cx="210" cy="300" r="96" class="ni-tuzka ni-stred"/>
+    <path d="M210 166V434" class="ni-tuzka ni-rysa"/>
+    <text x="210" y="488" class="ni-obed">oběd</text>
+  </svg>
+
+  <!-- 2.2 řetěz: obrázek → přepis → systém, každý článek rozmazanější -->
+  <div class="ni-retez" data-krok="2">
+    <p class="ni-clanek ni-c1">obrázek</p>
+    <span class="ni-sipka ni-s1" aria-hidden="true">→</span>
+    <div class="ni-dlazdice ni-d2">
+      <div class="ni-obsah"><span class="ni-rukou">½</span></div>
+      <p class="ni-clanek">přepis</p>
+    </div>
+    <span class="ni-sipka ni-s2" aria-hidden="true">→</span>
+    <div class="ni-dlazdice ni-d3">
+      <div class="ni-obsah ni-obrazovka"><i></i><i></i><b>50 %</b><i></i></div>
+      <p class="ni-clanek">systém</p>
+    </div>
   </div>
-  <div class="s2-clona bez-vstupu" aria-hidden="true"></div>
-  <div class="s2-pruh s2-pruh-horni bez-vstupu" aria-hidden="true"></div>
-  <div class="s2-pruh s2-pruh-dolni bez-vstupu" aria-hidden="true"></div>
 
-  <h1 class="sz-nadpis sz-nad-mestem">Nikdo si toho nevšimne</h1>
-
-  <p class="sz-pod chladne sz-nad-mestem s2-retez bez-vstupu">
-    <span class="s2-clanek">obrázek</span><span class="s2-sipka"> → </span><span class="s2-clanek">přepis</span><span class="s2-sipka"> → </span><span class="s2-clanek">systém</span>
-  </p>
-
-  <div class="s2-cislo sz-nad-mestem bez-vstupu">
-    <p class="sz-cislo sz-obri chladne">61<small>&nbsp;%</small></p>
-    <p class="sz-popis">zápisů sedí s váhou</p>
+  <!-- 2.3 obří 61 % -->
+  <div class="ni-cislo" data-krok="3">
+    <p class="sz-cislo">61<small>&nbsp;%</small></p>
+    <p class="ni-popis">zápisů sedí<br>s&nbsp;váhou</p>
   </div>
 
-  <p class="sz-zdroj s2-zdroj bez-vstupu">Zdroj: Favaretto et al., Nutrients 2026</p>
-  <p class="sz-zdroj s2-model bez-vstupu">MODEL · ilustrace principu</p>
-
-  <script type="application/json" class="poznamky-data">["0:20–0:38 · Dan", "Ten obrázek pak někdo čte a přepisuje do systému. S váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Na kartě jíte půlku, ve skutečnosti den po dni míň."]</script>
+  <p class="sz-zdroj" data-krok="3">61 % zápisů sedí s váhou: Favaretto et al., Nutrients 2026.</p>
+  <script type="application/json" class="poznamky-data">["0:20–0:38 · Dan", "[nadpis přijde s přechodem, hned mezerník]", "[mezerník] Ten obrázek pak někdo čte", "[mezerník] a přepisuje do systému.", "[mezerník] S váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Na kartě jíte půlku, ve skutečnosti den po dni míň."]</script>
 </section>

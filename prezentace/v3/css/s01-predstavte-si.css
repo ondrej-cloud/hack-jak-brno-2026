@@ -1,60 +1,28 @@
-/* Snímek 1 · Představte si. Styl jen pro #s-predstavte-si. Barvy a písmo z 00-tema.css a 00-sazba.css.
-   Obraz: klip areálu v noci (s01-budova) → klip pokoje na JIP (s01-pokoj) → poslední snímek pokoje jako klidný konec.
-   Na konci sestra „zakreslí“ do karty talíř a půlku (studená bílá = dnešní stav), velké ½; po stisku 28 % bílkovin (teplé = skutečnost). */
-#s-predstavte-si {
-  padding: 0; background: var(--stranka);
-  /* rozměry sazby (00-sazba.css je nemá v :root, viz V3-s01.md); stejné hodnoty, jen pro tento snímek */
-  --sz-x: var(--okraj-x); --sz-zdroj-dole: 34px;
-  --s01-pruh: 72px;                       /* filmové pruhy nahoře a dole */
-  --s01-prolnuti: 600ms;
+/* 01 · Představte si. Obří čísla vlevo nad 3D videem svet-uvod (talíř je vpravo). Barvy z css/00-tema.css:
+   tužka = dnešní stav (sestra zakreslí půlku od oka), rajčatová = problém (snědl jen 28 % bílkovin). */
+#s-uvod { padding: 0; }
+
+/* vrstvy: video ze společného 3D světa, jemný porcelánový přechod pod textem vlevo a pod zdrojem */
+#s-uvod .svet-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; transition: opacity 300ms var(--ven); }
+#s-uvod .svet-video.nacteno { opacity: 1; }
+#s-uvod .svet-zavoj {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 90%, transparent) 0%, color-mix(in srgb, var(--porcelan) 74%, transparent) 30%, transparent 52%),
+    linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 88%, transparent) 0%, transparent 150px);
 }
 
-/* obraz přes celou plochu */
-#s-predstavte-si .s01-obraz { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; z-index: 0; }
-#s-predstavte-si .s01-video,
-#s-predstavte-si .s01-still { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block; }
-#s-predstavte-si .s01-still-konec { opacity: 0; }
-#s-predstavte-si .s01-pokoj { opacity: 0; transition: opacity var(--s01-prolnuti) var(--plynule); }
-#s-predstavte-si.s01-b .s01-pokoj { opacity: 1; }
-/* klidný konec: poslední snímek pokoje (je stejný jako konec klipu), klipy pod ním zmizí */
-#s-predstavte-si.s01-hotovo .s01-still-konec { opacity: 1; }
-#s-predstavte-si.s01-hotovo .s01-video { opacity: 0; transition: none; }
+/* 1.1 obří ½ tužkou */
+#s-uvod .uv-pulka { position: absolute; left: var(--sz-x); top: 70px; }
+#s-uvod .uv-pulka .sz-cislo { font-size: 420px; line-height: 0.86; letter-spacing: -0.04em; color: var(--tuzka); }
+#s-uvod .uv-popis { margin: 6px 0 0; font: 600 46px/1.15 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); }
 
-/* kresba do karty: talíř, rysa a půlka; poloha a perspektiva podle rohů karty (js) */
-#s-predstavte-si .s01-kresba {
-  position: absolute; left: 0; top: 0; width: 300px; height: 400px; transform-origin: 0 0; overflow: visible; opacity: 0;
-  fill: none; stroke: var(--plan); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(198, 205, 217, 0.45));
-}
-#s-predstavte-si .s01-kresba * { stroke-dasharray: 1; stroke-dashoffset: 1; }
-#s-predstavte-si .s01-pulka { fill: var(--plan); fill-opacity: 0; stroke: none; }
-#s-predstavte-si.s01-hotovo .s01-kresba { opacity: 1; transition: opacity 200ms linear 150ms; }
-#s-predstavte-si.s01-hotovo .s01-talir { stroke-dashoffset: 0; transition: stroke-dashoffset 900ms var(--kresli) 200ms; }
-#s-predstavte-si.s01-hotovo .s01-rysa { stroke-dashoffset: 0; transition: stroke-dashoffset 450ms var(--kresli) 1050ms; }
-#s-predstavte-si.s01-hotovo .s01-pulka { fill-opacity: 0.38; transition: fill-opacity 500ms var(--ven) 1400ms; }
+/* 1.2 28 % bílkovin rajčatově */
+#s-uvod .uv-bilkoviny { position: absolute; left: var(--sz-x); top: 560px; }
+#s-uvod .uv-bilkoviny .sz-cislo { font-size: 250px; line-height: 0.86; letter-spacing: -0.045em; color: var(--rajce); }
+#s-uvod .uv-bilkoviny .sz-cislo small { font-size: 0.42em; }
+#s-uvod .uv-drobne { margin: 16px 0 0; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--inkoust-2); white-space: nowrap; }
 
-/* šero vlevo pod čísly: čísla jsou čitelná nad jakýmkoli renderem (barva stránky, žádný rámeček) */
-#s-predstavte-si .s01-sero {
-  position: absolute; left: 0; top: 0; width: 1100px; height: 1080px; z-index: 1; pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--stranka) 78%, transparent) 0%, color-mix(in srgb, var(--stranka) 55%, transparent) 45%, transparent 100%);
-}
-#s-predstavte-si.s01-hotovo .s01-sero { opacity: 1; transition: opacity 900ms var(--plynule) 300ms; }
-
-/* filmové pruhy */
-#s-predstavte-si .s01-pruh { position: absolute; left: 0; width: 1920px; height: var(--s01-pruh); background: var(--stranka); z-index: 2; pointer-events: none; }
-#s-predstavte-si .s01-pruh-nahore { top: 0; }
-#s-predstavte-si .s01-pruh-dole { bottom: 0; }
-
-/* čísla: ½ (karta, studená bílá) a vedle 28 % bílkovin (teplé) */
-#s-predstavte-si .s01-cisla { position: absolute; left: var(--okraj-x); top: 352px; display: flex; align-items: flex-start; gap: 120px; z-index: 3; }
-#s-predstavte-si .s01-karta-cislo { opacity: 0; transform: translateY(16px); }
-#s-predstavte-si.s01-hotovo .s01-karta-cislo { opacity: 1; transform: none; transition: opacity 700ms var(--ven) 700ms, transform 700ms var(--ven) 700ms; }
-
-/* zdroj a štítek modelu v dolním pruhu */
-#s-predstavte-si .s01-zdroj { z-index: 3; }
-#s-predstavte-si .s01-model { left: auto; right: var(--okraj-x); z-index: 3; }
-
-/* hned (návrat zpět, skok adresou, tisk): bez animací */
-#s-predstavte-si.s01-hned * { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { #s-predstavte-si * { transition: none !important; } }
-@media print { #s-predstavte-si .s01-video { display: none; } #s-predstavte-si .s01-still-konec, #s-predstavte-si .s01-kresba, #s-predstavte-si .s01-karta-cislo { opacity: 1 !important; } }
+/* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
+#s-uvod.hned *, #s-uvod.uv-ihned * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-uvod * { transition: none !important; } }

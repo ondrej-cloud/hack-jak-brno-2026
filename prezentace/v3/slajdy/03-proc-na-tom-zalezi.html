@@ -1,30 +1,29 @@
-<section class="slajd" id="s-proc-na-tom-zalezi" data-nazev="Proč na tom záleží" data-kroky="0">
-  <!-- obraz: klip pokoje na JIP (pokoj ztmavne, svítí jen talíř), klidný konec = poslední snímek klipu -->
-  <div class="s03-obraz bez-vstupu" aria-hidden="true">
-    <img class="s03-konec" src="media/s03-pokoj-tma-konec.webp" alt="" decoding="async">
-    <video class="s03-video" muted playsinline preload="auto" poster="media/s03-pokoj-tma-plakat.webp">
-      <source src="media/s03-pokoj-tma.webm" type="video/webm">
-      <source src="media/s03-pokoj-tma.mp4" type="video/mp4">
-    </video>
-  </div>
-  <div class="s03-pruh s03-pruh-nahore bez-vstupu" aria-hidden="true"></div>
-  <div class="s03-pruh s03-pruh-dole bez-vstupu" aria-hidden="true"></div>
+<!-- 03 · Proč na tom záleží (staví Ondra, mluví Dan). Porcelánové pozadí, vše na stisk (data-kroky="2"):
+     3.0 nadpis · 3.1 obří 2× vyšší riziko úmrtí do 30 dnů při čtvrtině porce, vedle talíř snědený na ¼ ·
+     3.2 10 % → 7 % úmrtnost, když nutriční podpora přijde včas. Rajčatová = problém a zbytky, tužka = dnes, bylinková = včasná podpora.
+     Jen souvislost a výsledek studie, žádné „zachraňuje životy“. -->
+<section class="slajd" id="s-proc" data-nazev="Proč na tom záleží" data-kroky="2">
+  <h1 class="sz-nadpis pr-nadpis">Proč na tom záleží.</h1>
 
-  <h1 class="sz-nadpis sz-nad-mestem s03-nadpis">Proč na tom záleží</h1>
-
-  <div class="s03-cisla bez-vstupu">
-    <div class="s03-blok s03-blok-1">
-      <p class="sz-cislo sz-nad-mestem">2×</p>
-      <p class="sz-popis sz-nad-mestem">vyšší riziko úmrtí do 30 dnů při čtvrtině porce</p>
-    </div>
-    <div class="s03-blok s03-blok-2">
-      <p class="sz-cislo sz-nad-mestem" aria-label="10 % → 7 %"><span class="chladne s03-pred">10<small>&#8239;%</small></span><span class="s03-sipka" aria-hidden="true"><svg viewBox="0 0 130 60" width="130" height="60"><defs><linearGradient id="s03-sipka-barva" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="s03-stop-chladne"/><stop offset="1" class="s03-stop-teple"/></linearGradient></defs><path class="s03-sipka-cara" d="M8 30 H116 M94 10 L118 30 L94 50" pathLength="1"/></svg></span><span class="s03-po">7<small>&#8239;%</small></span></p>
-      <p class="sz-popis sz-nad-mestem">úmrtnost, když nutriční podpora přijde včas</p>
-    </div>
+  <div class="pr-radek pr-r1" data-krok="1">
+    <p class="sz-cislo pr-2x">2×</p>
+    <svg class="pr-talir" viewBox="-130 -130 260 300" width="260" height="300" aria-label="Talíř snědený jen na čtvrtinu">
+      <defs><filter id="pr-stin" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#1e1a16" flood-opacity="0.12"/></filter></defs>
+      <circle r="118" class="pr-okraj" filter="url(#pr-stin)"/>
+      <circle r="88" class="pr-stred"/>
+      <!-- zbylé tři čtvrtiny jídla (zbytky), snědená čtvrtina vpravo nahoře je prázdná, jen drobky -->
+      <path d="M0 0V-76A76 76 0 1 0 76 0Z" class="pr-zbytek"/>
+      <circle cx="34" cy="-48" r="3" class="pr-drobek"/><circle cx="52" cy="-22" r="2.4" class="pr-drobek"/><circle cx="22" cy="-26" r="2" class="pr-drobek"/>
+      <text y="160" class="pr-ctvrt">snědl ¼</text>
+    </svg>
+    <p class="pr-popis">vyšší riziko úmrtí do 30&nbsp;dnů<br>při čtvrtině porce</p>
   </div>
 
-  <p class="sz-zdroj s03-zdroj">Zdroje: Hiesmayr 2009 (průřezová data), Schuetz 2019 (EFFORT)</p>
-  <p class="sz-zdroj s03-model">MODEL · ilustrace principu</p>
+  <div class="pr-radek pr-r2" data-krok="2">
+    <p class="sz-cislo pr-pomer"><span class="pr-pred">10<small>&nbsp;%</small></span><span class="pr-sipka" aria-hidden="true">→</span><span class="pr-po">7<small>&nbsp;%</small></span></p>
+    <p class="pr-popis">úmrtnost, když nutriční<br>podpora přijde včas</p>
+  </div>
 
-  <script type="application/json" class="poznamky-data">["0:38–0:55 · Dan", "A kdo sní jen čtvrtinu porce, má dvakrát vyšší riziko, že do měsíce zemře. Včasná nutriční podpora přitom snížila úmrtnost z deseti na sedm procent. Jenže včas to jde, jen když víme, kolik pacient opravdu snědl.", "Zdroje: Hiesmayr 2009 (průřezová data), Schuetz 2019 (EFFORT)."]</script>
+  <p class="sz-zdroj" data-krok="1">2×: Hiesmayr et al., Clin Nutr 2009 (průřezová data, jen souvislost) · 10 % → 7 %: Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie).</p>
+  <script type="application/json" class="poznamky-data">["0:38–0:55 · Dan", "[nadpis přijde s přechodem, hned mezerník]", "[mezerník] A kdo sní jen čtvrtinu porce, má dvakrát vyšší riziko, že do měsíce zemře.", "[mezerník] Včasná nutriční podpora přitom snížila úmrtnost z deseti na sedm procent. Jenže včas to jde, jen když víme, kolik pacient opravdu snědl."]</script>
 </section>

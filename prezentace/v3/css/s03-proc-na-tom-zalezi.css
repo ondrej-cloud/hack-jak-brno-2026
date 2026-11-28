@@ -1,67 +1,30 @@
-/* Snímek 3 · Proč na tom záleží. Styl jen pro #s-proc-na-tom-zalezi. Barvy a písmo z 00-tema.css a 00-sazba.css.
-   Obraz: klip pokoje na JIP, pokoj ztmavne a svítí jen talíř (s03-pokoj-tma), klidný konec = jeho poslední snímek.
-   Přes obraz vlevo dvě velká čísla pod sebou: 2× (teplé = skutečnost) a 10 % → 7 % (studená bílá = dnešní stav, teplé = včasná podpora).
-   Kroky žádné (v řeči není ▸): čísla naskočí sama během prvních 3,5 s, pak už se nic nehýbe. */
-#s-proc-na-tom-zalezi {
-  padding: 0; background: var(--stranka);
-  --s03-pruh: 72px;                        /* filmové pruhy nahoře a dole, stejné jako na snímku 1 */
-}
+/* 03 · Proč na tom záleží. Porcelánové pozadí, obří nadpis a dvě obří čísla pod sebou, u 2× malý talíř snědený na ¼.
+   Barvy z css/00-tema.css: rajčatová = problém a zbytky, tužka = dnes (10 %), bylinková = včasná podpora (7 %). */
+#s-proc { padding: 0; }
+#s-proc .pr-nadpis { font-size: 104px; line-height: 1.02; letter-spacing: -0.04em; }
 
-/* obraz přes celou plochu */
-#s-proc-na-tom-zalezi .s03-obraz { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; z-index: 0; background: var(--stranka); }
-#s-proc-na-tom-zalezi .s03-konec,
-#s-proc-na-tom-zalezi .s03-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block; }
-/* bez videa (Safari v úsporném režimu, návrat zpět, tisk): jen poslední snímek */
-#s-proc-na-tom-zalezi.s03-staticky .s03-video { opacity: 0; }
+#s-proc .pr-radek { position: absolute; left: var(--sz-x); display: flex; align-items: center; gap: 44px; }
+#s-proc .pr-r1 { top: 268px; }
+#s-proc .pr-r2 { top: 640px; }
+#s-proc .sz-cislo { font-size: 280px; line-height: 0.86; letter-spacing: -0.05em; }
+#s-proc .sz-cislo small { font-size: 0.42em; }
+#s-proc .pr-2x { color: var(--rajce); }
+#s-proc .pr-popis { margin: 0; font: 600 48px/1.14 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); white-space: nowrap; }
 
-/* filmové pruhy */
-#s-proc-na-tom-zalezi .s03-pruh { position: absolute; left: 0; width: 1920px; height: var(--s03-pruh); background: var(--stranka); z-index: 2; pointer-events: none; }
-#s-proc-na-tom-zalezi .s03-pruh-nahore { top: 0; }
-#s-proc-na-tom-zalezi .s03-pruh-dole { bottom: 0; }
+/* talíř snědený na čtvrtinu */
+#s-proc .pr-talir { flex: none; overflow: visible; margin-top: 40px; }
+#s-proc .pr-okraj { fill: #fbfaf7; stroke: var(--linka-j2); stroke-width: 1.5; }
+#s-proc .pr-stred { fill: var(--bila); stroke: var(--linka-j); stroke-width: 2.5; }
+#s-proc .pr-zbytek { fill: var(--rajce-svetle); stroke: var(--rajce); stroke-width: 3; stroke-linejoin: round; }
+#s-proc .pr-drobek { fill: var(--rajce); opacity: 0.6; }
+#s-proc .pr-ctvrt { font: 600 30px var(--pismo-nadpis); fill: var(--tuzka); text-anchor: middle; }
 
-/* nadpis: polohy dílku .sz-nadpis (00-sazba.css), s pojistkou, dokud tam chybí :root s --sz-x a --sz-nadpis-y (viz V3-s03.md) */
-#s-proc-na-tom-zalezi .s03-nadpis { position: absolute; left: var(--sz-x, var(--okraj-x)); top: var(--sz-nadpis-y, 84px); margin: 0; z-index: 3; white-space: nowrap; }
+/* 10 % → 7 % */
+#s-proc .pr-pomer { font-size: 220px; display: flex; align-items: baseline; gap: 0.12em; }
+#s-proc .pr-pred { color: var(--tuzka); }
+#s-proc .pr-sipka { font-size: 0.5em; font-weight: 500; color: var(--tuzka); }
+#s-proc .pr-po { color: var(--bylinka); }
 
-/* čísla vlevo pod sebou, talíř svítí vpravo */
-#s-proc-na-tom-zalezi .s03-cisla { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; }
-#s-proc-na-tom-zalezi .s03-blok { position: absolute; left: var(--sz-x, var(--okraj-x)); }
-#s-proc-na-tom-zalezi .s03-blok-1 { top: 282px; }
-#s-proc-na-tom-zalezi .s03-blok-2 { top: 592px; }
-
-/* šipka mezi 10 % a 7 %: z studené bílé do teplého světla */
-#s-proc-na-tom-zalezi .s03-sipka { display: inline-block; margin: 0 0.12em; }
-#s-proc-na-tom-zalezi .s03-sipka svg { display: block; width: 130px; height: 60px; overflow: visible; }
-#s-proc-na-tom-zalezi .s03-sipka { vertical-align: 0.2em; }
-#s-proc-na-tom-zalezi .s03-sipka-cara { fill: none; stroke: url(#s03-sipka-barva); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
-#s-proc-na-tom-zalezi .s03-stop-chladne { stop-color: var(--plan); }
-#s-proc-na-tom-zalezi .s03-stop-teple { stop-color: var(--svetlo-jadro); }
-
-/* naskakování: k1 = 2× s popiskem, k2 = 10 %, k3 = šipka, 7 % a popisek (třídy dává js) */
-#s-proc-na-tom-zalezi .s03-blok-1,
-#s-proc-na-tom-zalezi .s03-pred,
-#s-proc-na-tom-zalezi .s03-blok-2 .sz-popis { opacity: 0; transform: translateY(16px); }
-#s-proc-na-tom-zalezi .s03-pred { display: inline-block; }
-#s-proc-na-tom-zalezi .s03-po { display: inline-block; opacity: 0; transform: translateX(-14px); }
-#s-proc-na-tom-zalezi .s03-sipka { opacity: 0; }
-#s-proc-na-tom-zalezi .s03-sipka-cara { stroke-dashoffset: 1; }
-
-#s-proc-na-tom-zalezi.s03-k1 .s03-blok-1 { opacity: 1; transform: none; transition: opacity 900ms var(--ven), transform 900ms var(--ven); }
-#s-proc-na-tom-zalezi.s03-k2 .s03-pred { opacity: 1; transform: none; transition: opacity 800ms var(--ven), transform 800ms var(--ven); }
-#s-proc-na-tom-zalezi.s03-k3 .s03-sipka { opacity: 1; transition: opacity 120ms linear; }
-#s-proc-na-tom-zalezi.s03-k3 .s03-sipka-cara { stroke-dashoffset: 0; transition: stroke-dashoffset 600ms var(--kresli); }
-#s-proc-na-tom-zalezi.s03-k3 .s03-po { opacity: 1; transform: none; transition: opacity 800ms var(--ven) 380ms, transform 800ms var(--ven) 380ms; }
-#s-proc-na-tom-zalezi.s03-k3 .s03-blok-2 .sz-popis { opacity: 1; transform: none; transition: opacity 800ms var(--ven) 520ms, transform 800ms var(--ven) 520ms; }
-
-/* zdroj a štítek modelu v dolním pruhu */
-#s-proc-na-tom-zalezi .sz-zdroj { left: var(--sz-x, var(--okraj-x)); right: var(--sz-x, var(--okraj-x)); bottom: var(--sz-zdroj-dole, 34px); z-index: 3; }
-#s-proc-na-tom-zalezi .s03-model { left: auto; text-align: right; }
-
-/* hned (návrat zpět, skok adresou, tisk): bez animací */
-#s-proc-na-tom-zalezi.s03-hned, #s-proc-na-tom-zalezi.s03-hned * { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { #s-proc-na-tom-zalezi * { transition: none !important; } }
-@media print {
-  #s-proc-na-tom-zalezi .s03-video { display: none; }
-  #s-proc-na-tom-zalezi .s03-blok-1, #s-proc-na-tom-zalezi .s03-pred, #s-proc-na-tom-zalezi .s03-po,
-  #s-proc-na-tom-zalezi .s03-sipka, #s-proc-na-tom-zalezi .s03-blok-2 .sz-popis { opacity: 1 !important; transform: none !important; }
-  #s-proc-na-tom-zalezi .s03-sipka-cara { stroke-dashoffset: 0 !important; }
-}
+/* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
+#s-proc.hned *, #s-proc.pr-ihned * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-proc * { transition: none !important; } }

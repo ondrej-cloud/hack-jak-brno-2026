@@ -1,38 +1,21 @@
-<section class="slajd" id="s-predstavte-si" data-nazev="Představte si" data-kroky="1">
-  <!-- obraz: dva klipy za sebou (areál v noci → okno JIP, pokoj: sestra odnáší podnos), konec = poslední snímek pokoje -->
-  <div class="s01-obraz bez-vstupu" aria-hidden="true">
-    <img class="s01-still s01-still-konec" src="media/s01-pokoj-konec.webp" alt="" decoding="async">
-    <video class="s01-video s01-budova" muted playsinline preload="auto" poster="media/s01-budova-plakat.webp">
-      <source src="media/s01-budova.webm" type="video/webm">
-      <source src="media/s01-budova.mp4" type="video/mp4">
-    </video>
-    <video class="s01-video s01-pokoj" muted playsinline preload="auto" poster="media/s01-pokoj-plakat.webp">
-      <source src="media/s01-pokoj.webm" type="video/webm">
-      <source src="media/s01-pokoj.mp4" type="video/mp4">
-    </video>
-    <!-- kresba sestry do karty: talíř a půlka, studená bílá (dnešní stav); rohy karty z renderu -->
-    <svg class="s01-kresba" viewBox="0 0 300 400" width="300" height="400">
-      <circle class="s01-talir" cx="150" cy="170" r="92" pathLength="1"/>
-      <path class="s01-pulka" d="M150 78 A92 92 0 0 0 150 262 Z" pathLength="1"/>
-      <line class="s01-rysa" x1="150" y1="70" x2="150" y2="270" pathLength="1"/>
-    </svg>
-  </div>
-  <div class="s01-sero bez-vstupu" aria-hidden="true"></div>
-  <div class="s01-pruh s01-pruh-nahore bez-vstupu" aria-hidden="true"></div>
-  <div class="s01-pruh s01-pruh-dole bez-vstupu" aria-hidden="true"></div>
+<!-- 01 · Představte si (staví Ondra, mluví Dan). Nad 3D videem media/svet-uvod.mp4: pohled pacienta z lůžka na JIP, otevření očí
+     z porcelánové bílé, nájezd na napůl snědený oběd, maso zůstalo celé (talíř je vpravo, střed asi x 1280; poslední snímek = svet-uvod.jpg).
+     Vše na stisk (data-kroky="2"): 1.0 video · 1.1 obří ½ „snědl půlku“ (tužka = dnešní odhad od oka) · 1.2 28 % bílkovin (rajčatová = problém).
+     Video řídí js/s01-predstavte-si.js; když chybí, zůstane porcelán. -->
+<section class="slajd" id="s-uvod" data-nazev="Představte si" data-kroky="2">
+  <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-uvod.mp4" aria-hidden="true"></video>
+  <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
-  <div class="s01-cisla bez-vstupu">
-    <div class="s01-karta-cislo">
-      <p class="sz-cislo chladne">½</p>
-    </div>
-    <div class="s01-snedeno" data-krok="1">
-      <p class="sz-cislo">28<small>&#8239;%</small></p>
-      <p class="sz-popis">bílkovin</p>
-    </div>
+  <div class="uv-pulka" data-krok="1">
+    <p class="sz-cislo">½</p>
+    <p class="uv-popis">snědl půlku</p>
+  </div>
+  <div class="uv-bilkoviny" data-krok="2">
+    <p class="sz-cislo">28<small>&nbsp;%</small></p>
+    <p class="uv-popis">bílkovin</p>
+    <p class="uv-drobne">maso nese 28 z 39 g bílkovin a zbylo celé</p>
   </div>
 
-  <p class="sz-zdroj s01-zdroj" data-krok="1">Zdroj: oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin (72 %).</p>
-  <p class="sz-zdroj s01-model bez-vstupu">MODEL · ilustrace principu</p>
-
-  <script type="application/json" class="poznamky-data">["0:00–0:20 · Dan", "Představte si, že ležíte na interně. Přinesou vám oběd, sníte brambory, maso necháte. Sestra podnos odnese a do karty zakreslí půlku.", "▸ Jenže bílkovin jste snědli jen 28 procent."]</script>
+  <p class="sz-zdroj" data-krok="1">Oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin (72 %).</p>
+  <script type="application/json" class="poznamky-data">["0:00–0:20 · Dan", "Představte si, že ležíte na interně. Přinesou vám oběd, sníte brambory, maso necháte.", "[mezerník] Sestra podnos odnese a do karty zakreslí půlku.", "[mezerník] Jenže bílkovin jste snědli jen 28 procent."]</script>
 </section>
