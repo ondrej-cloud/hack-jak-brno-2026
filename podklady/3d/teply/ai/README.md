@@ -1,7 +1,9 @@
 # AI záběry (Higgsfield), styl Teplé odpoledne
 
 ## H1: úvod slajdu 1, sestra přináší oběd
-Výsledek je v `prezentace/v3/media/s01-ai-prinasi.mp4` (1276 × 720, 24 fps, 6 s, štítek „AI vizualizace“ dělá slajd).
+Výsledek je v `prezentace/v3/media/s01-ai-prinasi.mp4`: 1914 × 1080, 24 fps, 6 s. Štítek „AI vizualizace“ dělá slajd.
+
+**Zvětšení:** Kling dal 1276 × 720. Na 1080p ho zvětšil Bytedance Video Upscale (standard, preset aigc) za 1 kredit.
 
 1. **Klíčový snímek** `h1-klicovy-snimek.jpg`
    - Model Seedream 5.5, úprava obrázku 2K, 1,5 kreditu.
