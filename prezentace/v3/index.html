@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/s08-jak.css">
 <link rel="stylesheet" href="css/s09-skala.css">
 <link rel="stylesheet" href="css/s10-konec.css">
+<link rel="stylesheet" href="css/s90-zalohy.css">
 </head>
 <body>
 <div class="jeviste">
@@ -240,6 +241,150 @@
   <p class="konec-tym bez-vstupu">Tým Dosyta · <span class="konec-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
   <p class="sz-zdroj">až 1,5× delší pobyt: přehled literatury v úvodu Favaretto et al., Nutrients 2026.</p>
   <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "Podvyživení pacienti leží v nemocnici až o polovinu déle. Snědl půlku? Teď to víme.", "Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze. Děkujeme."]</script>
+</section>
+
+<!-- 90 · záložní slajd Stanice v jídelně (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
+<section class="slajd zal" id="s-z-stanice" data-nazev="Záloha: stanice" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Stanice v jídelně</p>
+  <h1 class="sz-nadpis">Podnos projede tam, kde se dnes vysypává.</h1>
+  <div class="zal-mriz" style="grid-template-columns: repeat(4, 1fr)">
+    <div class="zal-karta"><h3>1 · Odkrytí pod kamerou</h3><p>Kamera přečte identifikátor z lístečku, který na podnosu je už dnes, a nasnímá zbytky.</p></div>
+    <div class="zal-karta"><h3>2 · Kbelík na váze</h3><p>Zbytky se vysypou do kbelíku. Přírůstek váhy patří poslednímu naskenovanému podnosu.</p></div>
+    <div class="zal-karta"><h3>3 · Zelená kontrolka</h3><p>Až se váha ustálí, svítí zelená a jde další podnos. Výměnu kbelíku váha pozná sama.</p></div>
+    <div class="zal-karta"><h3>4 · Pojistky</h3><p>„Naskenuj podnos“, „zkontroluj koš“. Co se nevyřeší, je nejisté, u pacienta se ukáže jako neznámé, ne nula.</p></div>
+  </div>
+  <p class="sz-zdroj">Postup podle provozu jídelny FNUSA (ověřeno na oddělení 28. 11. 2026). Ubrousky a víčka mimo kbelík, polévka do kbelíku. 3D kamera je návrh.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Stanice jede v pořadí: odkrytí a fotka, vysypání, ustálená váha, zelená, další podnos. Přírůstek bez skenu jde do fronty nepřiřazeno, sken bez váhy a váha bez skenu se dají spárovat jedním klepnutím.", "Kdyby pořadí v praxi drhlo: vážit celý podnos před vysypáním a odečíst nádobí, jednodušší, ale méně přesné."]</script>
+</section>
+
+<!-- 91 · záložní slajd Váha a fotka (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
+<section class="slajd zal" id="s-z-vaha" data-nazev="Záloha: váha a fotka" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Váha a fotka</p>
+  <h1 class="sz-nadpis">Váha řekne kolik, 3D snímek čeho.</h1>
+  <div class="zal-dva">
+    <div class="zal-cisla">
+      <p class="sz-cislo">108<small>g</small></p><p class="sz-popis">zbytky na váze</p>
+      <p class="zal-rozpad"><span class="teple">maso 72 g</span> · <span class="teple">brambory 36 g</span></p>
+    </div>
+    <ol class="zal-kroky">
+      <li>Z receptury a snímku při výdeji víme, co se naložilo.</li>
+      <li>Snímek po jídle: jaký díl každé složky zbyl, z toho čekané gramy, třeba 60 g masa a 30 g brambor, celkem 90 g.</li>
+      <li>Váha ukáže 108 g, čekané gramy se přepočítají stejným poměrem: 72 g a 36 g.</li>
+      <li>Dělí se podle objemu a hmotnosti, ne podle plochy na fotce. Čtvrtina talíře masa váží jinak než čtvrtina brambor.</li>
+      <li>Snědeno = naloženo − zbylo, energie a bílkoviny z receptury.</li>
+    </ol>
+  </div>
+  <p class="sz-zdroj">Příklad pro ilustraci. Rozdělení na složky ověří vážení každé složky zvlášť v pilotu.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Bez váhy se fotka plete v gramech, s váhou jsou celkové gramy přesné a fotka jen rozděluje. Když se fotka a váha hodně rozcházejí, podnos jde ke kontrole (ubrousek v koši, schované jídlo)."]</script>
+</section>
+
+<!-- 92 · záložní slajd Kolik se naložilo (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
+<section class="slajd zal" id="s-z-nalozeno" data-nazev="Záloha: kolik se naložilo" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Kolik se naložilo</p>
+  <h1 class="sz-nadpis">Porce se liší od jídelníčku.</h1>
+  <div class="zal-dva">
+    <div class="zal-cisla">
+      <p class="sz-cislo chladne">500<small>g</small></p><p class="sz-popis">porce podle jídelníčku (frikasé + špecle)</p>
+      <p class="sz-cislo zal-mezera">338<small>g</small></p><p class="sz-popis">skutečně naloženo v kuchyni, změřeno 28. 11.</p>
+    </div>
+    <ol class="zal-kroky">
+      <li><b>Bez práce navíc:</b> kuchyně denně zváží pár vzorových porcí od každého jídla, průměr nahradí jídelníček.</li>
+      <li>3D snímek z tabletového pásu doladí odchylku konkrétní porce proti dnešním vzorům.</li>
+      <li><b>Přesnější varianta pro pilot:</b> zvážit celý podnos při výdeji i při vracení. Rozdíl je přesně to, co pacient snědl.</li>
+    </ol>
+  </div>
+  <p class="sz-zdroj">Náš test 28. 11. 2026 (podklady/test-api): dva talíře z kuchyně FNUSA vážily 382 g a 338 g jídla proti 500 g v jídelníčku.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Snědeno = naloženo − zbylo. Zbytky váží váha v jídelně, naložené se dnes bere z jídelníčku, a ten se v našem testu lišil až o třetinu. Proto denní vzorové porce, nebo vážení podnosu dvakrát."]</script>
+</section>
+
+<!-- 93 · záložní slajd InterSystems IRIS a FHIR (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
+<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: InterSystems IRIS a FHIR" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · InterSystems IRIS a FHIR</p>
+  <h1 class="sz-nadpis">Pro lékaře záznam, pro AI paměť.</h1>
+  <div class="zal-mriz" style="grid-template-columns: repeat(3, 1fr)">
+    <div class="zal-karta"><h3>FHIR server · pro lékaře</h3><p>Za každý podnos záznam o jídle (NutritionIntake): snědeno po složkách, energie, bílkoviny. Původ čísel: z jaké fotky a váhy. Upozornění terapeutovi.</p></div>
+    <div class="zal-karta"><h3>Vektorové vyhledávání · paměť</h3><p>Claude fotku popíše větou, IRIS ji převede na vektor a uloží k ní, co vážila váha. U nového podnosu najde tři nejpodobnější zvážené jako vzory.</p></div>
+    <div class="zal-karta"><h3>K čemu je paměť</h3><p>Rozdělení zbytků na složky, odhad naložené porce, kontrola podezřelých podnosů, telefon tam, kde váha není. Do paměti jen změřené, nikdy odhady.</p></div>
+  </div>
+  <p class="sz-zdroj">Obojí běží v IRIS uvnitř nemocnice, FNUSA platformu InterSystems používá. FHIR R5 NutritionIntake (zatím trial use).</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Pro InterSystems: FHIR server je pro lékaře, vektorová tabulka je paměť pro AI. Celkové gramy dává váha, paměť pomáhá s rozdělením a s porcí."]</script>
+</section>
+
+<!-- 94 · záložní slajd Soukromí (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
+<section class="slajd zal" id="s-z-data" data-nazev="Záloha: co kam jde" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Soukromí</p>
+  <h1 class="sz-nadpis">Co kam jde.</h1>
+  <table class="zal-tab zal-dvasloupce">
+      <tr><th>Zůstává v nemocnici</th><th>Ven (Claude API)</th></tr>
+      <tr><td>fotka celého podnosu s lístečkem</td><td>jen výřez talíře</td></tr>
+      <tr><td>identifikátor pacienta a spojení s ním</td><td>bez lístečku, lidí a jmen</td></tr>
+      <tr><td>záznamy o jídle (FHIR) a paměť (IRIS)</td><td>jen co je na talíři</td></tr>
+      <tr><td>pokud nemocnice chce: i model (lokální)</td><td>nic dalšího</td></tr>
+  </table>
+  <p class="sz-zdroj">Pravidlo pořadatelů a FNUSA: Claude jen na fotky jídla. Souhrny a doporučení počítají pravidla v aplikaci, ne jazykový model.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Ven jde jen výřez talíře. S pacientem ho spojí až server nemocnice podle identifikátoru z lístečku. Kdyby nemocnice chtěla všechno u sebe, model se dá vyměnit za lokální."]</script>
+</section>
+
+<!-- 95 · záložní slajd Test přesnosti (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
+<section class="slajd zal" id="s-z-test" data-nazev="Záloha: test přesnosti" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Test přesnosti</p>
+  <h1 class="sz-nadpis">Samotná fotka se plete, váha ne.</h1>
+  <div class="zal-dva zal-test">
+    <div class="zal-cisla">
+      <p class="sz-cislo chladne">61<small>g</small></p><p class="sz-popis">průměrná chyba jen z fotky (26 %)</p>
+      <p class="zal-rozpad"><span class="chladne">do ±10 % jen 4 z 12</span></p>
+      <p class="zal-rozpad"><span class="teple">s váhou celkové gramy přesně</span></p>
+    </div>
+  <table class="zal-tab zal-cislice">
+      <tr><th>Co (g jídla)</th><th>skutečně</th><th>jen fotka</th><th>s váhou</th></tr>
+      <tr><td>polévka</td><td>196</td><td>120</td><td>196</td></tr>
+      <tr><td>polévka</td><td>200</td><td>140</td><td>200</td></tr>
+      <tr><td>špecle</td><td>292</td><td>100</td><td>292</td></tr>
+      <tr><td>frikasé se špeclemi, kuchyně</td><td>338</td><td>480</td><td>338</td></tr>
+      <tr><td>frikasé se špeclemi, kuchyně</td><td>382</td><td>475</td><td>382</td></tr>
+      <tr><td>rizoto se sýrem</td><td>386</td><td>430</td><td>386</td></tr>
+      <tr><td>rizoto</td><td>266</td><td>205</td><td>266</td></tr>
+      <tr><td>rizoto rozjedené</td><td>230</td><td>190</td><td>230</td></tr>
+      <tr><td>frikasé se špeclemi</td><td>494</td><td>485</td><td>494</td></tr>
+      <tr><td>skoro prázdné (3×)</td><td>2–18</td><td>5–10</td><td>přesně</td></tr>
+  </table>
+  </div>
+  <p class="sz-zdroj">Claude Opus 5.5, 12 nádob, 28. 11. 2026. Pravda = displej váhy − nádoba (±15 g). Rozdělení na složky jsme neověřovali. Skript: podklady/test-api.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Nejzajímavější: kuchyně naložila 338 g, fotka odhadla 480 g, protože se drží porce z jídelníčku. Proto váha."]</script>
+</section>
+
+<!-- 96 · záložní slajd Konkurence (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
+<section class="slajd zal" id="s-z-konkurence" data-nazev="Záloha: konkurence" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Konkurence</p>
+  <h1 class="sz-nadpis">Podobné systémy existují. Trh je skutečný.</h1>
+  <table class="zal-tab zal-dvasloupce">
+      <tr><th>Kdo</th><th>Co dělá</th></tr>
+      <tr><td>Nutrai FoodScanner (Švýcarsko)</td><td>3D kamera u výdeje a vracení, čárový kód, do nemocničního systému, výrobce uvádí ±10 %</td></tr>
+      <tr><td>Skeal (Monako)</td><td>telefon, fotka před a po, pilot na geriatrii</td></tr>
+      <tr><td>Trayvisor, Foodintech (Francie)</td><td>z CHU Dijon, telefon na vozíku, upozornění dietologům</td></tr>
+      <tr><td>Nuvilab Nutri-Guard (Korea, USA)</td><td>fotky před a po, kalorie a bílkoviny, firma uvádí 35+ nemocnic v USA</td></tr>
+  </table>
+  <p class="zal-lisime"><b>Čím se lišíme:</b> skutečná váha zbytků · stanice tam, kde se dnes vysypává, s lístečkem, který už existuje · česká jídla, FHIR a InterSystems, které FNUSA má · návrh jídla podle toho, co pacientovi chutná.</p>
+  <p class="sz-zdroj">Weby firem, 28. 11. 2026, údaje nezávisle neověřené. Netvrdíme, že jsme první, přesnější ani levnější.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Podobné systémy ve Francii, Švýcarsku a USA existují, a to potvrzuje, že to nemocnice potřebují a platí za to. My vážíme, stavíme do stávajícího provozu FNUSA a navrhujeme jídlo podle chuti."]</script>
+</section>
+
+<!-- 97 · záložní slajd Zdroje (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
+<section class="slajd zal" id="s-z-zdroje" data-nazev="Záloha: zdroje" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Zdroje</p>
+  <h1 class="sz-nadpis">Odkud jsou čísla.</h1>
+  <ul class="zal-zdroje">
+    <li>2× vyšší riziko úmrtí do 30 dnů při čtvrtině porce: Hiesmayr et al., Clin Nutr 2009 (nutritionDay, 16 290 pacientů, průřezová data)</li>
+    <li>61 % zápisů sedí s váhou, 31 % jídla se vrací: Favaretto et al., Nutrients 2026 (Padova, 362 jídel)</li>
+    <li>10 % → 7 % úmrtnost, pravidlo 75 % za 5 dní: Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie)</li>
+    <li>cíl 27 kcal a 1 g bílkovin na kilo: Gomes et al., ESPEN, Clin Nutr 2018</li>
+    <li>screening NRS 2002: Kondrup et al., Clin Nutr 2003 · podvýživa GLIM: Cederholm et al., Clin Nutr 2019</li>
+    <li>až 1,5× delší pobyt podvyživených: přehled literatury v úvodu Favaretto 2026</li>
+    <li>maso 28 z 39 g bílkovin (oběd dieta 3, 23. 11.): jídelníček kuchyně FNUSA ze zadání</li>
+    <li>~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025</li>
+  </ul>
+  <p class="sz-zdroj">Úplný seznam s poznámkami: KOSTRA-PREZENTACE.md v repozitáři.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Kdyby padla otázka na zdroj, je tady."]</script>
 </section>
 
 </div>
