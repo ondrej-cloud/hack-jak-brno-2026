@@ -8,7 +8,7 @@ z `svet/talir-frikase-specle.blend` v zadaném stavu dojedení (jako s06-talir-N
   ... -- --uloha tyden --jen-snimky 1,90     # jen vybrané snímky klipu (náhled)
 Výstupy do prezentace/v3/media/: s05-dnes.jpg + s05-dnes.json (elipsy okraje a dna talíře v px).
 """
-import bpy, sys, os, math, random, time, json, shutil, subprocess, tempfile, argparse
+import bpy, bmesh, sys, os, math, random, time, json, shutil, subprocess, tempfile, argparse
 from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view
 
@@ -23,7 +23,7 @@ import jidla as J  # noqa: E402
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
-ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden', 'prichod', 'slajd6'])
+ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden', 'prichod', 'slajd6', 'slajd7'])
 ap.add_argument('--vrstvy', default='stul,vepr,vejce,palacinky')
 ap.add_argument('--vzorky', type=int, default=0)
 ap.add_argument('--procenta', type=int, default=100)
@@ -467,9 +467,205 @@ def slajd6():
         print('[hero] s06-podnos-%s.png  %.0f s  %d kB' % (nazev, time.time() - t, os.path.getsize(sc.render.filepath) // 1000))
 
 
+# ======================================================================= R11 slajd 7: fotka z vážení, talíř A, talíř B na váze
+PX_M7 = 430.0 / (2 * R_OKRAJ)      # talíř A na stole má průměr ~430 px
+BLEND_VAHA = os.path.join(TADY, 'svet', 'vaha-esw-kbelik.blend')
+FOTKA = os.path.join(MEDIA, 's07-vazeni.jpg')
+VAHA_MERITKO = 1.4                 # plošina modelu (25 × 21 cm) je menší než talíř 27,4 cm; zadání chce plošinu kolem talíře
+
+
+def na_rovinu(cam, px, py, z):
+    m = cam.matrix_world
+    d = m.to_3x3() @ Vector(((px / W * 2 - 1) * (18 / LENS), -(py / H * 2 - 1) * (18 / LENS) * (H / W), -1))
+    o = m.translation
+    return o + d * ((z - o.z) / d.z)
+
+
+def fotka_tistena(kol, stred, uhel):
+    """Vytištěná fotka jako z instantního fotoaparátu: bílý papír s okrajem (dole širší), obraz 3 : 4 v původních barvách."""
+    sw, sh, okraj, spodek, tl = 0.254, 0.337, 0.016, 0.025, 0.0012
+    papir = J.material('Papir_fotky', '#f7f5ef', 0.78, 0.3)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(sw, sh, tl), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(0, 0, tl / 2), verts=bm.verts)
+    p = J.obj('Fotka_papir', bm, papir, kol, smooth=False)
+    iw = sw - 2 * okraj
+    ih = iw * 4 / 3
+    yc = sh / 2 - okraj - ih / 2
+    me = bpy.data.meshes.new('Fotka_obraz')
+    me.from_pydata([(-iw / 2, yc - ih / 2, tl + 0.0002), (iw / 2, yc - ih / 2, tl + 0.0002),
+                    (iw / 2, yc + ih / 2, tl + 0.0002), (-iw / 2, yc + ih / 2, tl + 0.0002)], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(name='UV')
+    for li, (u, v) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        uv.data[li].uv = (u, v)
+    m = bpy.data.materials.new('Fotka_vazeni')
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    tx = m.node_tree.nodes.new('ShaderNodeTexImage')
+    tx.image = bpy.data.images.load(FOTKA)
+    tx.image.colorspace_settings.name = 'sRGB'
+    m.node_tree.links.new(tx.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.6           # lehce matný fotopapír
+    b.inputs['Specular IOR Level'].default_value = 0.3
+    me.materials.append(m)
+    o = bpy.data.objects.new('Fotka_obraz', me)
+    kol.objects.link(o)
+    for ob in (p, o):
+        ob.location = (stred.x, stred.y, 0.0)
+        ob.rotation_euler = (0, 0, uhel)
+    return p, (sw, sh)
+
+
+def vloz_fotku(png, rohy):
+    """Do vyrenderovaného PNG vloží původní pixely fotky (homografie z rohů obrazu v px, bilineárně, okraj 2×2
+    vzorky), aby fotka zůstala nepřebarvená (AgX a expozice scény by ji jinak zesvětlily)."""
+    import numpy as np
+    def nacti(cesta):
+        im = bpy.data.images.load(cesta)
+        im.colorspace_settings.name = 'Non-Color'
+        w, h = im.size
+        a = np.empty(w * h * 4, dtype=np.float32)
+        im.pixels.foreach_get(a)
+        return im, a.reshape(h, w, 4)
+    simg, s = nacti(FOTKA)
+    dimg, d = nacti(png)
+    sh_, sw_ = s.shape[:2]
+    h, w = d.shape[:2]
+    # homografie px (x vpravo, y dolů) -> uv obrazu (u vpravo, v nahoru), rohy v pořadí uv (0,0) (1,0) (1,1) (0,1)
+    Am, bv = [], []
+    for (x, y), (u, v) in zip(rohy, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        Am.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); bv.append(u)
+        Am.append([0, 0, 0, x, y, 1, -v * x, -v * y]); bv.append(v)
+    hm = np.append(np.linalg.solve(np.array(Am, float), np.array(bv, float)), 1.0).reshape(3, 3)
+    x0, x1 = int(min(p[0] for p in rohy)) - 1, int(max(p[0] for p in rohy)) + 2
+    y0, y1 = int(min(p[1] for p in rohy)) - 1, int(max(p[1] for p in rohy)) + 2
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(float)
+    barva = np.zeros(yy.shape + (3,))
+    kryti = np.zeros(yy.shape)
+    for ox, oy in ((0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)):
+        X, Y = xx + ox, yy + oy
+        q = hm[2, 0] * X + hm[2, 1] * Y + hm[2, 2]
+        u = (hm[0, 0] * X + hm[0, 1] * Y + hm[0, 2]) / q
+        v = (hm[1, 0] * X + hm[1, 1] * Y + hm[1, 2]) / q
+        uvnitr = (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
+        fx, fy = np.clip(u, 0, 1) * (sw_ - 1), np.clip(v, 0, 1) * (sh_ - 1)
+        ix, iy = np.minimum(fx.astype(int), sw_ - 2), np.minimum(fy.astype(int), sh_ - 2)
+        tx, ty = (fx - ix)[..., None], (fy - iy)[..., None]
+        c = (s[iy, ix, :3] * (1 - tx) * (1 - ty) + s[iy, ix + 1, :3] * tx * (1 - ty) +
+             s[iy + 1, ix, :3] * (1 - tx) * ty + s[iy + 1, ix + 1, :3] * tx * ty)
+        barva += c * uvnitr[..., None]
+        kryti += uvnitr
+    a = (kryti / 4.0)[..., None]
+    barva = barva / np.maximum(kryti, 1)[..., None]
+    radky = (h - 1 - np.arange(y0, y1))          # řádky Blenderu jsou zdola
+    blok = d[radky][:, x0:x1, :3]
+    d[radky[:, None], np.arange(x0, x1)[None, :], :3] = blok * (1 - a) + barva * a
+    dimg.pixels.foreach_set(d.ravel())
+    dimg.filepath_raw = png
+    dimg.file_format = 'PNG'
+    dimg.save()
+    bpy.data.images.remove(dimg)
+    bpy.data.images.remove(simg)
+
+
+def vaha_esw(kol):
+    """Váha ESW z .blend (jen kolekce Vaha ESW, bez kbelíku), zvětšená; vrací kořen, displej a plošinu."""
+    with bpy.data.libraries.load(BLEND_VAHA, link=False) as (src, dst):
+        dst.collections = [c for c in src.collections if c == 'Vaha ESW']
+    c = dst.collections[0]
+    koren = bpy.data.objects.new('Vaha_koren', None)
+    kol.objects.link(koren)
+    for ob in list(c.all_objects):
+        kol.objects.link(ob)
+        if ob.parent is None:
+            ob.parent = koren
+    bpy.data.collections.remove(c)
+    koren.scale = (VAHA_MERITKO,) * 3
+    return koren, bpy.data.objects['Displej'], bpy.data.objects['Plosina']
+
+
+def slozky_talire(inst, kol_talire, predpony):
+    """Světové vrcholy dílů talíře v instanci (bez drobků po soustech)."""
+    out = []
+    for ob in kol_talire.objects:
+        jm = ob.name
+        if '.d' in jm or not any(jm.startswith(p) for p in predpony):
+            continue
+        mw = inst.matrix_world @ ob.matrix_basis
+        out += [mw @ v.co for v in ob.data.vertices]
+    return out
+
+
+def slajd7():
+    vycisti()
+    M = materialy_hero()
+    kol = S.kolekce('Slajd7')
+    S.kvadr('stul_deska', (12.0, 8.0, 0.03), (0.0, 0.3, -0.015), M['laminat'], kol, None, zkoseni=0.004)
+    svetlo()
+    sc = nastav_render(A.vzorky or 160)
+    vzdal = (W / PX_M7) / 2 / (18 / LENS)
+    cam = kamera(Vector((0.0, 0.0, 0.0)), vzdal, vzdal)
+    bpy.context.view_layer.update()
+    # váha ESW: plošina pod středem talíře B (1480, 560)
+    koren, displej, plosina = vaha_esw(kol)
+    z_plosiny = 0.0995 * VAHA_MERITKO
+    pB = na_rovinu(cam, 1480, 560, z_plosiny)
+    koren.location = (pB.x, pB.y - 0.002 * VAHA_MERITKO, 0.0)
+    pA = na_rovinu(cam, 930, 590, 0.0)
+    pF = na_rovinu(cam, 360, 600, 0.0)
+    papir, (sw, sh) = fotka_tistena(kol, pF, math.radians(5))     # na obrazovce o 5° proti směru hodin (CSS −5°)
+    talir = nacti_talir(6)
+    insts = {}
+    for jm, p in (('A', pA), ('B', Vector((pB.x, pB.y, z_plosiny)))):
+        t = bpy.data.objects.new('talir_' + jm, None)
+        t.instance_type = 'COLLECTION'
+        t.instance_collection = talir
+        kol.objects.link(t)
+        t.location = p
+        insts[jm] = t
+    bpy.context.view_layer.update()
+    ohnisko = (pA + Vector((0, 0, 0.06)))
+    cam.data.dof.focus_distance = (cam.location - ohnisko).length
+    cam.data.dof.aperture_fstop = 3.2               # oba talíře (na stole i na váze o 14 cm výš) ostré
+    # JSON
+    rohy = [papir.matrix_world @ Vector((sx * sw / 2, sy * sh / 2, 0.0012)) for sx, sy in ((-1, 1), (1, 1), (-1, -1))]
+    (x0, y0), (x1, y1), (x2, y2) = [px_bodu(sc, cam, p) for p in rohy]
+    fw, fh = math.hypot(x1 - x0, y1 - y0), math.hypot(x2 - x0, y2 - y0)
+    fc = px_bodu(sc, cam, papir.matrix_world @ Vector((0, 0, 0.0012)))
+    uhel_st = math.degrees(math.atan2(y1 - y0, x1 - x0))
+    dbody = [displej.matrix_world @ Vector(v) for v in displej.bound_box]
+    dp = [px_bodu(sc, cam, p) for p in dbody]
+    dx0, dy0 = min(p[0] for p in dp), min(p[1] for p in dp)
+    disp = [round(dx0), round(dy0), round(max(p[0] for p in dp) - dx0), round(max(p[1] for p in dp) - dy0)]
+    data = {'fotka': [round(fc[0] - fw / 2, 1), round(fc[1] - fh / 2, 1), round(fw, 1), round(fh, 1), round(uhel_st, 2)],
+            'talirA': elipsa(sc, cam, insts['A'].location, R_OKRAJ, Z_OKRAJ),
+            'talirB': elipsa(sc, cam, insts['B'].location, R_OKRAJ, Z_OKRAJ),
+            'displej': disp,
+            'slozkyA': {'specle': elipsa_kolem(sc, cam, slozky_talire(insts['A'], talir, ('Luzko', 'Nudle'))),
+                        'frikase': elipsa_kolem(sc, cam, slozky_talire(insts['A'], talir,
+                                                                       ('Omacka', 'Maso', 'Hrasek', 'Mrkev', 'Fazolka')))}}
+    print('[hero] json', data)
+    os.makedirs(A.vystup, exist_ok=True)
+    with open(os.path.join(A.vystup, 's07-stul.json'), 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+    png = os.path.join(tempfile.gettempdir(), 'hero-s07-stul.png')
+    sc.render.filepath = png
+    t = time.time()
+    bpy.ops.render.render(write_still=True)
+    print('[hero] render %.0f s' % (time.time() - t))
+    obraz = bpy.data.objects['Fotka_obraz']
+    rohy = [px_bodu(sc, cam, obraz.matrix_world @ v.co) for v in obraz.data.vertices]   # uv (0,0) (1,0) (1,1) (0,1)
+    vloz_fotku(png, rohy)
+    uloz_jpg(png, os.path.join(A.vystup, 's07-stul.jpg'), 450)
+
+
 def main():
     if A.uloha == 'slajd6':
         slajd6()
+        return
+    if A.uloha == 'slajd7':
+        slajd7()
         return
     t0 = time.time()
     dny = DNY if A.uloha == 'tyden' else DNY[-1:]
