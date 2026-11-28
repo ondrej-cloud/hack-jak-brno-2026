@@ -1,5 +1,10 @@
 # Prezentace do finále (v3): stavíme od nuly
 
+> **POZOR, ZMĚNA STYLU (28. 11. odpoledne): Dosyta má vlastní vzhled z jídla, ne tmavý vzhled Světla na míru.**
+> Světlé porcelánové pozadí, rajčatová červená = zbytky, bylinková zelená = snězeno a Dosyta, modrošedá podnosů FNUSA, čísla jako displej kuchyňské váhy (`.lcd`). Žádná tma, žádná zářící světla, žádné animace Světla.
+> Barvy jen z `prezentace/v3/css/00-tema.css` (nové názvy `--porcelan`, `--rajce`, `--bylinka`, `--tuzka`, `--podnos`, `--maslo`), pravidla v `prezentace/v3/README.md` oddíl Vzhled. Kdo už má slajd ve tmavém stylu, předělá ho.
+
+
 Stav 28. 11. odpoledne. **Starou v2 ani první verzi neberte v úvahu, nic z nich nepřebírejte.** Každý staví svoje slajdy úplně od nuly tady ve `v3`.
 
 - **Obsah:** `KOSTRA-PREZENTACE.md` v kořeni repa, oddíl „Slajdy a co říkáme“. Texty, čísla a řeč jsou povinné.

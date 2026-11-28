@@ -1,5 +1,10 @@
 # Dosyta – Hack jak Brno 2026 (navazuje na náš projekt Dojezeno z Hack Prague)
 
+> **POZOR, ZMĚNA STYLU (28. 11. odpoledne): Dosyta má vlastní vzhled z jídla, ne tmavý vzhled Světla na míru.**
+> Světlé porcelánové pozadí, rajčatová červená = zbytky, bylinková zelená = snězeno a Dosyta, modrošedá podnosů FNUSA, čísla jako displej kuchyňské váhy (`.lcd`). Žádná tma, žádná zářící světla, žádné animace Světla.
+> Barvy jen z `prezentace/v3/css/00-tema.css` (nové názvy `--porcelan`, `--rajce`, `--bylinka`, `--tuzka`, `--podnos`, `--maslo`), pravidla v `prezentace/v3/README.md` oddíl Vzhled. Kdo už má slajd ve tmavém stylu, předělá ho.
+
+
 **Duševní vlastnictví:** co je předem existující (Dojezeno, kostra ze Světla na míru) a co vzniklo tady, je v `DUSEVNI-VLASTNICTVI.md`.
 
 Výzva 01 „Kolik toho pacient snědl“ (FNUSA). Finále v neděli 29. 11.: 3 minuty prezentace + 4 minuty otázek.
