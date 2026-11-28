@@ -31,12 +31,15 @@
 
 <!-- 01 · Představte si (staví Ondra, mluví Dan). Nad 3D videem media/svet-uvod.mp4: pohled pacienta z lůžka na JIP, otevření očí
      z porcelánové bílé, nájezd na napůl snědený oběd, maso zůstalo celé (talíř je vpravo, střed asi x 1280; poslední snímek = svet-uvod.jpg).
-     Vše na stisk (data-kroky="2"): 1.0 Danův klip, sestra přináší oběd (media/pribeh-1-prinasi.mp4) · od 1.1 pohled z lůžka (svet-uvod.mp4) a 1.1 obří ½ „snědl půlku“ (tužka = dnešní odhad od oka) · 1.2 28 % bílkovin (rajčatová = problém).
+     Vše na stisk (data-kroky="2"): 1.0 AI záběr, sestra přináší oběd (media/s01-ai-prinasi.mp4, se štítkem „AI vizualizace“, bez porcelánového závoje) · od 1.1 pohled z lůžka (svet-uvod.mp4) a 1.1 obří ½ „snědl půlku“ (tužka = dnešní odhad od oka) · 1.2 28 % bílkovin (rajčatová = problém).
+     AI záběr (Kling 3.0, 6 s): první snímek je náš Blender pokoj s vloženou sestrou (Seedream), poslední je čistý Blender render podklady/3d/teply/test-1-jip-podnos.jpg.
+     Danův klip media/pribeh-1-prinasi.mp4 zůstává jako záloha: stačí vrátit src u .uv-v1. Odsouhlasil Ondra 28. 11.
      Video řídí js/s01-predstavte-si.js; když chybí, zůstane porcelán. -->
 <section class="slajd" id="s-uvod" data-nazev="Představte si" data-kroky="2">
-  <video class="svet-video uv-v1 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-1-prinasi.mp4" aria-hidden="true"></video>
+  <video class="svet-video uv-v1 bez-vstupu" muted playsinline preload="auto" src="media/s01-ai-prinasi.mp4" aria-hidden="true"></video>
   <video class="svet-video uv-v2 bez-vstupu" muted playsinline preload="auto" src="media/svet-uvod.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
+  <p class="uv-ai-stitek" data-jen-krok="0">AI vizualizace</p>
 
   <div class="uv-pulka" data-krok="1">
     <p class="sz-cislo">½</p>
