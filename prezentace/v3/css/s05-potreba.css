@@ -56,13 +56,34 @@
 #s-potreba .p5-alarm { position: absolute; left: 1350px; top: 650px; width: 420px; height: 330px; }
 #s-potreba .p5-tyc { position: absolute; left: 208px; top: 0; width: 5px; height: 300px; border-radius: 3px; background: var(--inkoust-2); }
 #s-potreba .p5-podstava { position: absolute; left: 170px; bottom: 6px; width: 80px; height: 26px; border-radius: 50%; background: var(--linka-j2); }
+/* štěrbina tiskárny je vidět jen během tisku; klidový stav = lísteček visí na bodci */
+#s-potreba .p5-sterbina { position: absolute; left: -14px; top: 0; width: 448px; height: 16px; border-radius: 8px; background: var(--inkoust); opacity: 0; }
+#s-potreba .p5-tisk { position: absolute; left: 0; top: 38px; width: 420px; transform: rotate(-1.8deg); transform-origin: 50% 0;
+  filter: drop-shadow(0 1px 1px rgba(30, 26, 22, 0.08)) drop-shadow(0 10px 14px rgba(30, 26, 22, 0.10)); }
 #s-potreba .p5-listek {
-  position: absolute; left: 0; top: 38px; width: 420px; padding: 22px 30px 34px; background: var(--bila); box-shadow: var(--stin-j);
+  padding: 22px 30px 34px; background: var(--bila);
   /* zubatý spodní okraj jako utržený lísteček z tiskárny */
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 97.5% 100%, 95% calc(100% - 10px), 92.5% 100%, 90% calc(100% - 10px), 87.5% 100%, 85% calc(100% - 10px), 82.5% 100%, 80% calc(100% - 10px), 77.5% 100%, 75% calc(100% - 10px), 72.5% 100%, 70% calc(100% - 10px), 67.5% 100%, 65% calc(100% - 10px), 62.5% 100%, 60% calc(100% - 10px), 57.5% 100%, 55% calc(100% - 10px), 52.5% 100%, 50% calc(100% - 10px), 47.5% 100%, 45% calc(100% - 10px), 42.5% 100%, 40% calc(100% - 10px), 37.5% 100%, 35% calc(100% - 10px), 32.5% 100%, 30% calc(100% - 10px), 27.5% 100%, 25% calc(100% - 10px), 22.5% 100%, 20% calc(100% - 10px), 17.5% 100%, 15% calc(100% - 10px), 12.5% 100%, 10% calc(100% - 10px), 7.5% 100%, 5% calc(100% - 10px), 2.5% 100%, 0 calc(100% - 10px));
-  transform: translateY(-46px); transition: transform 760ms var(--ven);
 }
-#s-potreba .p5-alarm.je .p5-listek { transform: rotate(-1.8deg); }
+/* tisk po stisku dopředu (třídu .p5-tiskne přidá js/s05-potreba.js): papír vyjíždí po kouscích ze štěrbiny,
+   utrhne se a spadne na bodec; skok, zpět a tisk stránky ukáží rovnou klidový stav */
+#s-potreba .p5-alarm.p5-tiskne .p5-sterbina { animation: p5-sterbina 1500ms linear both; }
+#s-potreba .p5-alarm.p5-tiskne .p5-tisk { animation: p5-tisk 1500ms both; }
+@keyframes p5-sterbina { 0% { opacity: 0; } 5% { opacity: 1; } 60% { opacity: 1; } 76% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes p5-tisk {
+  0%   { clip-path: inset(0 -40px 100% -40px); transform: translateY(-30px); animation-timing-function: steps(7, end); }
+  56%  { clip-path: inset(0 -40px -40px -40px); transform: translateY(-30px); animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.4); }
+  63%  { clip-path: inset(-40px); transform: translateY(-38px) rotate(0.6deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  83%  { clip-path: inset(-40px); transform: translateY(5px) rotate(-2.6deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  100% { clip-path: inset(-40px); transform: rotate(-1.8deg); }
+}
+
+/* příjezd slajdu: talíře přijedou po pásu zprava a dotočí se (jen při vstupu dopředu, deck přidá .vstup) */
+@keyframes p5-pas { from { opacity: 0; transform: translateX(260px); } to { opacity: 1; transform: none; } }
+@keyframes p5-kutali { from { transform: rotate(70deg); } to { transform: none; } }
+#s-potreba .p5-talir.vstup { animation-name: p5-pas; animation-duration: 900ms; }
+#s-potreba .p5-talir.vstup svg { animation: p5-kutali 900ms var(--ven) var(--zpozdeni, 0ms) both; }
+#s-potreba .p5-t2.vstup, #s-potreba .p5-t2.vstup svg { animation-delay: calc(var(--zpozdeni, 0ms) + 60ms); }
 #s-potreba .p5-listek p { margin: 0; white-space: nowrap; font-family: var(--pismo-nadpis); }
 #s-potreba .p5-l1 { font-size: 56px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: var(--rajce); }
 #s-potreba .p5-l2 { margin-top: 6px; font-size: 42px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: var(--inkoust); }
@@ -74,4 +95,5 @@
 
 /* cesta zpět o krok: bez přechodů */
 #s-potreba.p5-ihned *, #s-potreba.p5-ihned *::before { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { #s-potreba * { transition: none !important; } }
+@media print { #s-potreba * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #s-potreba * { transition: none !important; animation: none !important; } }

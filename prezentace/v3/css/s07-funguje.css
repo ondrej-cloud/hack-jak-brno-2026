@@ -11,6 +11,9 @@
 #s-funguje .p7-mereni { position: absolute; left: var(--sz-x); top: 262px; width: 540px; height: 720px; margin: 0;
   border-radius: 26px; overflow: hidden; background: var(--bila); box-shadow: var(--stin-j); }
 #s-funguje .p7-foto, #s-funguje .p7-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* příjezd slajdu: fotka z vážení dopadne na stůl (jen při vstupu dopředu, deck přidá .vstup) */
+@keyframes p7-dopad { from { opacity: 0; transform: translateY(48px) rotate(-2.4deg) scale(0.96); } to { opacity: 1; transform: none; } }
+#s-funguje .p7-mereni.vstup { animation-name: p7-dopad; animation-duration: 860ms; }
 #s-funguje .p7-cip { position: absolute; left: 18px; bottom: 18px; padding: 9px 16px 10px; border-radius: 10px;
   background: color-mix(in srgb, var(--bila) 94%, transparent); font-size: 22px; font-weight: 600; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--inkoust); white-space: nowrap; }
