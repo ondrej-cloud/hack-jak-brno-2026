@@ -156,7 +156,7 @@ Podle REZIE2 R2-B3, změřeno v reálném čase. Platí s výchozím `"s1uvod": 
 9. **Poctivost:** render má štítek `MODEL · ilustrace principu`, fotka FOTO, záznam ZÁZNAM OBRAZOVKY. Žádná TESTOVACÍ data.
 10. **Commit:** jen `prezentace/v2/data/`, `img/` a `video/` podle dohody s vlastníkem repa. Nic se nerenderuje.
 
-## Co je v datech dnes X (stav 09:05, 24 míst)
+## Co je v datech dnes X (stav 09:42, 24 míst)
 
 - `data/mereni.js`: `podnosy (zatím žádný podnos)`, `bilkoviny_chyba_pct`, `cas_na_podnos_s`, `foto`, `odhad_oko_kdo`, `odhad_oko_vedel`, `vyrazeno`
 - `data/ukazka.js`: `video`, `t_foto`, `t_vysledek`, `cas_zpracovani_s`, `slozky[0].snedeno_pct`, `slozky[0].t`, `slozky[1].snedeno_pct`, `slozky[1].t`, `slozky[2].snedeno_pct`, `slozky[2].t`, `slozky[3].snedeno_pct`, `slozky[3].t`, `den.kcal`, `den.cil_kcal`, `den.bilkoviny_g`

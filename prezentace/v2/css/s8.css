@@ -1,133 +1,225 @@
-/* s8 · Závěr „Přesnější než od oka. A sestra nepíše nic.“ (TS8)
-   Čistá typografie na prázdném pozadí. Tento soubor popisuje KONEČNÝ stav (bez JS, v tisku,
-   po skoku na konec). Příchod textu a rozsvícení dělá js/s8.js přes ctx.animuj (WAAPI, fill backwards).
-
-   Sazba na účaří (plátno 1920×1080):
-     ř. 1 nadpisu 400 · ř. 2 nadpisu 559 · pilot 712 (60 px, vlna 2) · tým (štítek 32 px, jména, kontakt) dosedá na 984
-   Každý řádek má `text-box: trim-both cap alphabetic`: spodní hrana boxu JE účaří a horní hrana
-   je výška verzálek. `bottom` tak určuje účaří přesně, bez odhadu metrik písma.
-   Levé hrany stojí na x = 128; s8.js je posune (margin-left) o boční mezeru prvního písmene (--s8-dx),
-   aby na x = 128 stál inkoust, ne počátek znaku (dřík „P“ nad dříkem „P“). */
+/* s8.css — snímek 7 „Ven jde jen fotka jídla.“ (TS7). Pravidla: zdroj/sablona/sN.css.
+   Bez .k1 = začátek snímku (fotka, nadpis). .s8.k1 = konečný stav kroku 1 (jediný krok); pohyb do něj dělá js/s8.js.
+   Geometrii (umístění fotky na spad, výřez, cíl letu) počítá js/s8.js do proměnných --s8-* na sekci.
+   Rozvržení podle data-s8rozvrzeni (NASTAVENI.s8rozvrzeni, režie s8.1–s8.3), px plátna 1920 × 1080:
+   'zed' fotka na spad x 0–972 = NEMOCNICE (čip vlevo nahoře, řádky nemocnice 52/40 px na ztlumené fotce y ≈ 554–808, nad blokem)
+         · čárkovaná hranice x 1000, y 112–984 · VEN = sloupec x 1068–1792: obrysový čip VEN vpravo nahoře (zrcadlo čipu
+         NEMOCNICE na téže řádce, pravá hrana 1792), nadpis (účaří 250, 364), „Bez jména…“ 52 px (účaří 466),
+         výřez Ø 460 (x 1068–1528, y 503–935) · štítek světa na účaří 984
+   'pas' textový sloupec od x 1068 · pod nadpisem pásma NEMOCNICE (x 1068–1438) | hranice x 1470 | VEN (x 1502–1856)
+         · popisky pásem 44 px (horní hrana verzálek 432) · výřez Ø 330 · štítek světa na účaří 984. */
 
 .s8 {
-  --s8-x: 128px;
-  /* Barvy nadpisu řídí data (s8.js → data-barvy). Výchozí = jako dnes: ř. 1 inkoust, ř. 2 zelená. */
-  --s8-barva-r1: var(--inkoust);
-  --s8-barva-r2: var(--reseni);
-}
-.s8[data-barvy="porota"] { --s8-barva-r1: var(--reseni); --s8-barva-r2: var(--inkoust); }
-.s8[data-barvy="bez"]    { --s8-barva-r1: var(--inkoust); --s8-barva-r2: var(--inkoust); }
-
-/* h1 je jen sémantický obal (čtečka přečte jednu větu), řádky se sázejí samostatně. */
-.s8 .s8-nadpis {
-  position: static; margin: 0; padding: 0;
-  font-size: 156px; font-weight: 700; line-height: 1.02; letter-spacing: -.035em;
-  text-wrap: nowrap;
+  --s8-hranice-x: 1470px;
+  --s8-ven-x: 1502px;
+  --s8-nem-sirka: 370px;
+  --s8-ven-sirka: 354px;
+  /* výchozí geometrie pro plátno bez přesahu a výřez 'talir' (přepíše s8.js; hodnoty z s8.js při 1920 × 1080, 'pas') */
+  --s8-ox: 0px;  --s8-oy: 0px;  --s8-k: .980926;
+  --s8-vx: 0px;  --s8-vy: 0px;
+  --s8-bx: 429.06px; --s8-by: 405.32px;
+  --s8-dx: 1237.94px; --s8-dy: 259.53px; --s8-kd: .4161;
+  --s8-bod1-y: 833.25px;
+  --s8-okno: inset(0 0 0 0);
 }
 
-.s8 .s8-r,
-.s8 .s8-pilot,
-.s8 .s8-tymblok {
-  position: absolute; left: var(--s8-x); margin: 0;
+/* ---------- SKUTEČNOST: fotka na spad ---------- */
+.s8 .s8-ram { z-index: 0; }
+.s8 .s8-scena {
+  position: absolute; left: 0; top: 0;
+  width: 991px; height: 1101px;
+  transform-origin: 0 0;
+  transform: translate(var(--s8-ox), var(--s8-oy)) scale(var(--s8-k));
 }
-.s8 .s8-r,
-.s8 .s8-pilot,
-.s8 .s8-tym-stitek,
-.s8 .s8-jmena,
-.s8 .s8-kontakt {
-  display: block; white-space: nowrap;
-  text-box: trim-both cap alphabetic;
-  margin-left: var(--s8-dx, 0px);      /* optické zarovnání jako posun v sazbě: animace translate/transform ho neovlivní */
-  font-kerning: normal;
-  font-optical-sizing: auto;
+.s8 .s8-foto { position: absolute; left: 0; top: 0; width: 991px; height: 1101px; max-width: none; }
+.s8 .s8-tlumena { filter: saturate(.15) brightness(.72); opacity: 0; }   /* statický filtr, animuje se jen opacity */
+
+/* clona pod řádky nemocnice ('zed'): ve px fotky (jede s fotkou i na 16 : 10), přichází s prvním řádkem nemocnice.
+   Vědomá odchylka od „ztlumení 0,72 / 0,15 a nic víc“: bez clony mají řádky na světlém talíři jen 2 : 1.
+   Pás jen tak široký, jak řádky potřebují (kontrolor s8, bod 1a): nad 470 a od 875 px fotky nic, takže dolní polovina
+   fotky není „tmavá deska“ a blok štítku zůstane proti okolí výrazný (2,10 → 2,30 : 1); řádky beze změny ≥ 5,2 : 1. */
+/* 28. 11.: bez řádku 3 kryje clona jen pás řádku 2 (dřív scaleY 0,66 z pásu 470–875 do příchodu řádku 3 = 470–737). */
+.s8 .s8-clona {
+  position: absolute; left: 0; top: 0; width: 991px; height: 1101px;
+  display: none; opacity: 0; pointer-events: none;
+  transform-origin: 0 470px;                     /* s8.js: pás roste s řádky shora (scaleY), konečný stav bez transformace */
+  --s8-clona-barva: light-dark(var(--inkoust), var(--pozadi));
+  background: linear-gradient(to bottom,
+    transparent 0,
+    transparent 470px,
+    color-mix(in srgb, var(--s8-clona-barva) 50%, transparent) 527px,
+    color-mix(in srgb, var(--s8-clona-barva) 54%, transparent) 698px,
+    transparent 737px);
 }
 
-/* Nadpis: 156 px, 700, −0,035 em, řádkování 1,02 (bible kap. 4) */
-.s8 .s8-r {
-  font-size: var(--s8-px, 156px); font-weight: 700; line-height: 1.02; letter-spacing: -.035em;
-}
-.s8 .s8-r1 { bottom: 680px; color: var(--s8-barva-r1); --s8-dx: -8.45px; }  /* účaří 400; „P“ */
-.s8 .s8-r2 { bottom: 521px; color: var(--s8-barva-r2); --s8-dx: -3.81px; }  /* účaří 559; „A“ + optický přesah */
-
-/* Rozsvícení (jen s8pohyb 'rec'): s8.js vloží pod text šedou kopii; zelený text se nad ní prolne.
-   Konečný stav: kopie neviditelná, text v barvě řádku. */
-.s8 .s8-r-text { position: relative; }
-.s8 .s8-r-sedy {
-  position: absolute; left: 0; bottom: 0;
-  white-space: nowrap; text-box: trim-both cap alphabetic;
-  color: var(--inkoust-2);
+.s8 .s8-stopa { position: absolute; left: 0; top: 0; width: 991px; height: 1101px; overflow: visible; pointer-events: none; }
+.s8 .s8-rez {
+  fill: none;
+  stroke: var(--na-fotce, light-dark(var(--pozadi), var(--inkoust)));   /* světlá linka na fotce v obou tématech */
+  stroke-width: 5;                                                   /* ≈ 4,9 px plátna: linka řezu musí být vidět z 15 m */
+  stroke-linecap: round; stroke-linejoin: round;
   opacity: 0;
+}
+.s8 .s8-dira { opacity: 0; }
+.s8 .s8-dira-vypln { fill: var(--pozadi); }
+.s8 .s8-dira-stin { fill: none; stroke: var(--stin-barva); stroke-width: 44; transform: translate(10px, 18px); filter: blur(14px); }
+
+/* blok přes štítek: plný, viditelný, od začátku (bible 1.2). Pod ním je tentýž blok zapečený v souboru fotky.
+   Text bloku 36 px (režie s8.2): z 15 m je to jediný důkaz soukromí na fotce. Při 36 px zbývá v bloku 280 px
+   kolem „štítek oříznut“ (218 px) po 31 px z každé strany, blok se proto nezvětšuje a fotka se nepřegenerovává. */
+.s8 .s8-blok {
+  position: absolute;
+  left: var(--s8-blok-x, 219px); top: var(--s8-blok-y, 858px);                 /* px fotky, z S8.stitek */
+  width: var(--s8-blok-w, 286px); height: var(--s8-blok-h, 236px);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  background: light-dark(var(--inkoust), var(--pozadi));            /* tmavý blok v obou tématech */
+  color: light-dark(var(--pozadi), var(--inkoust));
+  font-size: 36.7px;                                                /* 36 px plátna (scéna je ve px fotky, měřítko 0,981) */
+  font-weight: 600; line-height: 1; letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+/* ---------- textový sloupec ---------- */
+.s8 .s8-stitek { position: absolute; left: var(--x-text-spad); top: calc(112px - .1358 * var(--t-stitek)); margin: 0; white-space: nowrap; }   /* horní hrana verzálek y 112 */
+.s8 .s8-nadpis { position: absolute; left: var(--x-text-spad); top: 152.1px; width: 724px; margin: 0; }          /* účaří 250 a 364 */
+
+/* hranice nemocnice: 3 px, --inkoust-2, kulaté konce (režie G7), kreslí se shora dolů (clip-path, bible 7.5).
+   Vzor čárek 11 + 2 × 1,5 px konce = 14, mezera 13 − 3 ≈ 10 (vzor 14/10); mezera dopočtená, aby linka začala
+   i skončila celou čárkou: 'pas' y 432–922 (21 čárek), 'zed' y 112–984 (37 čárek). */
+.s8 .s8-hranice {
+  position: absolute; left: calc(var(--s8-hranice-x) - 1.5px); top: 432px;
+  width: 3px; height: 490px;
+  clip-path: inset(0 0 100% 0);
+}
+.s8 .s8-hranice-svg { display: block; overflow: visible; width: 3px; height: 100%; }
+.s8 .s8-hranice line { stroke: var(--inkoust-2); stroke-width: 3; stroke-dasharray: 11 12.8; stroke-linecap: round; }
+
+/* popisky pásem NEMOCNICE | VEN: 44 px verzálky (režie s8.1, s8.3), horní hrana verzálek y 432 */
+.s8 .s8-zona {
+  position: absolute; top: calc(432px - .1358 * 44px); margin: 0;
+  font-size: 44px; font-weight: 600; line-height: 1;
+  letter-spacing: .08em; text-transform: uppercase; font-feature-settings: "case";
+  color: var(--inkoust-2);
+  white-space: nowrap;
+  opacity: 0;
+}
+.s8 .s8-zona-nem { left: var(--x-text-spad); }
+.s8 .s8-zona-ven { left: var(--s8-ven-x); }
+
+/* tři řádky týmu: NEMOCNICE má řádky 2 a 3, řádek 1 („Bez jména…“) popisuje výřez, proto stojí u něj ve VEN */
+.s8 .s8-body { list-style: none; margin: 0; padding: 0; }
+.s8 .s8-bod {
+  position: absolute; margin: 0;
+  font-size: 44px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em;
+  color: var(--inkoust);
+  text-wrap: balance;
+  opacity: 0;
+}
+.s8 .s8-druhy {
+  display: block; margin-top: 8px;
+  font-size: 36px; font-weight: 400; line-height: 1.22; letter-spacing: 0;      /* ≥ 36 px (režie G1.4, s8.3) */
+  color: var(--inkoust-2);
+  text-wrap: balance;
+}
+.s8 .s8-bod1 { left: var(--s8-ven-x); top: var(--s8-bod1-y); width: var(--s8-ven-sirka); }
+.s8 .s8-bod2 { left: var(--x-text-spad); top: 492px; width: var(--s8-nem-sirka); }      /* horní hrana verzálek 500 */
+.s8 .s8-bod3 { left: var(--x-text-spad); top: 722px; width: var(--s8-nem-sirka); }
+/* návrh textů: dvě krátká hesla 48 px (bible: popisek 48/600), bez druhotných řádků */
+.s8 .s8-heslo { font-size: var(--t-slozka); line-height: 1.08; letter-spacing: -.012em; }
+.s8 .s8-heslo.s8-bod3 { top: 668px; }
+
+/* štítek světa: řádek zdroje, účaří y 984 (na fotce vlevo dole je blok štítku, čip by ho zakryl); velikost z tokenu --t-svet */
+.s8 .s8-svet { position: absolute; left: var(--x-text-spad); top: 962px; margin: 0; }   /* účaří 984 drží zaklad.css (line-height 25 px) */
+
+/* ---------- let výřezu (vrstva nad texty, přes celé plátno) ---------- */
+.s8 .s8-let, .s8 .s8-let-y, .s8 .s8-let-s {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;          /* nulové obaly: jen nesou transformace (T8) */
+  overflow: visible;
   pointer-events: none;
 }
-
-/* Pilot: 60 px, 500, inkoust, bez pilulky (Režie s8.1, vlna 2: o pilotu porota hlasuje; dřív 48 px inkoust-2).
-   Účaří zůstává na 712: od účaří ř. 2 nadpisu k výšce verzálek pilotu je 109 px, tedy 2,4× mezera uvnitř nadpisu
-   (46 px), takže pilot patří k nadpisu jako jeho žádost a tým dole zůstává podpisem. */
-.s8 .s8-pilot {
-  bottom: 368px;                                  /* účaří 712 */
-  font-size: var(--s8-px, 60px); font-weight: 500; line-height: 1.15; letter-spacing: -.01em;
-  color: var(--inkoust);
-  --s8-dx: -3.98px;                               /* „P“ (500/opsz 32: 136/2048 em × 60) */
+.s8 .s8-let { z-index: 5; }
+.s8 .s8-let-s { transform-origin: var(--s8-bx) var(--s8-by); }
+.s8 .s8-vyrez-scena {
+  position: absolute; left: 0; top: 0;
+  width: 0; height: 0;                                                /* nulový obal ve px fotky: jen nese umístění fotky */
+  transform-origin: 0 0;
+  transform: translate(var(--s8-vx), var(--s8-vy)) scale(var(--s8-k));
 }
-/* --s8-px: s8.js zmenší pilot, který by přesáhl mřížku 1 664 px (návrh textu „Chceme pilot: … II. interní …“
-   má v 60 px 1 675 px → 59 px; text týmu 1 212 px se nemění). */
-
-/* Tým: blok dosedá na řádek zdroje ostatních snímků (účaří 984) a roste nahoru. */
-.s8 .s8-tymblok { bottom: 96px; }
-.s8 .s8-tym { margin: 0; }
-.s8 .s8-tym-odd { display: none; }                /* „ · “ z dnešního textu nahrazuje zalomení řádku */
-.s8 .s8-tym-stitek {                              /* 32 px jako štítek snímku (Režie s8.2 a G1.1, dřív 28 px); */
-  /* token štítku snímku: když se ráno vrátí --t-stitek na 28 px (Režie kap. 7), vrátí se i tady */
-  font-size: var(--t-stitek, 32px); font-weight: 600; line-height: 1; letter-spacing: .08em; text-transform: uppercase;
-  font-feature-settings: "case";
-  color: var(--inkoust-2);
-  --s8-dx: -.85px;                                /* „T“ (600/opsz 32: 46/2048 em + optický přesah 0,004 em) */
+/* kopie fotky jen v obdélníku výřezu (s8.js: --s8-rx0 …), oříznutá na tvar výřezu; obdélník leží uvnitř viditelného okna fotky */
+.s8 .s8-vyrez {
+  position: absolute; left: var(--s8-rx0, 33px); top: var(--s8-ry0, 34px);
+  width: var(--s8-rw, 809px); height: var(--s8-rh, 758px); max-width: none;
+  object-fit: none; object-position: calc(-1 * var(--s8-rx0, 33px)) calc(-1 * var(--s8-ry0, 34px));
+  clip-path: var(--s8-tvar-vyrez, none);
 }
-.s8 .s8-jmena,
-.s8 .s8-kontakt {
-  font-size: 44px; font-weight: 500; line-height: 54px; letter-spacing: -.005em;
-  margin-top: 22px;                               /* rozestup účaří 54 px = 22 + výška verzálek 32 */
+/* stín jen ve variantě s8pohyb 'zvednuti' (B): statický rozostřený tvar výřezu, animuje se jen opacity */
+.s8 .s8-stin {
+  position: absolute; left: 16px; top: 28px; width: 991px; height: 1101px; overflow: visible;
+  filter: blur(22px);
+  opacity: 0;
 }
-.s8 .s8-jmena { color: var(--inkoust); }
-.s8 .s8-kontakt { color: var(--inkoust-2); font-size: var(--s8-px, 44px); }   /* --s8-px: zmenšení dlouhého kontaktu (s8.js) */
-.s8 .s8-jmeno { white-space: nowrap; }
-.s8 .s8-jmena.s8-mensi { font-size: 40px; line-height: 50px; margin-top: 25px; }
-.s8 .s8-jmena.s8-zalom { white-space: normal; max-width: 1664px; }
+.s8 .s8-stin-tvar { fill: var(--stin-barva); }
 
-/* Kontakt: vyplněný se ukáže vždy; prázdný řetězec = tým kontakt nechce; null = chybí
-   (jen v režimu zkouška jako X s odznakem DOPLNIT; dnešní snímek týmu kontakt nemá). */
-.s8 .s8-kontakt[data-stav="prazdny"],
-.s8 .s8-kontakt[data-stav="chybi"] { display: none; }
-.s8:is([data-rezim="zkouska"] *) .s8-kontakt[data-stav="chybi"] { display: block; }
-/* kontrola 'final' a chybějící jména: řádek se skryje (čárkované X na projektoru vypadá nedodělaně) */
-.s8 .s8-jmena[data-stav="skryt"] { display: none; }
+/* ================= rozvržení 'zed': hranice = pravá hrana fotky, NEMOCNICE = fotka ================= */
+.s8[data-s8rozvrzeni="zed"] { --s8-hranice-x: 1000px; }
+.s8[data-s8rozvrzeni="zed"] .s8-hranice { top: 112px; height: 872px; }
+.s8[data-s8rozvrzeni="zed"] .s8-hranice line { stroke-dasharray: 11 12.833; }
+.s8[data-s8rozvrzeni="zed"] .s8-clona { display: block; }
 
-/* Odznak tvrzení „Přesnější než od oka“ proti MERENI: jen v režimu zkouška, na plátně jinak nic. */
-.s8 .s8-tvrzeni { display: none; }
-.s8:is([data-rezim="zkouska"] *) .s8-tvrzeni {
-  display: block; position: absolute; right: 128px; top: 112px; margin: 0;
-  font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: .04em;
-  color: var(--zkouska-text); background: var(--inkoust-2); padding: 7px 12px 6px; border-radius: 6px;
+/* Popisky zón jako dvojice na jedné řádce (horní hrana verzálek y 112, jako štítek snímku), stejný čip 44 px:
+   NEMOCNICE vlevo nahoře na fotce (plný světlý podklad), VEN vpravo nahoře v pásmu VEN (obrys 3 px --inkoust-2 jako
+   hranice, pravá hrana na okraji 1792). Roh obdélníku výřezu je volný jen ≈ 85 × 30 px, čip ≈ 140 × 67 se tam nevejde.
+   Čip NEMOCNICE leží přes okraj ztlumeného talíře, proto přichází až po dosednutí výřezu (s8.js, casy.nemocnice);
+   čip VEN přichází s ním jako dvojice, spolu s „Bez jména…“ (casy.ven 6150, REZIE2 R2-s8.1). */
+.s8[data-s8rozvrzeni="zed"] .s8-zona {
+  top: calc(112px - .1358 * 44px - 12px);
+  border-radius: 8px;
 }
-.s8:is([data-rezim="zkouska"] *) .s8-tvrzeni[data-stav="potvrzeno"]   { background: var(--reseni); }
-.s8:is([data-rezim="zkouska"] *) .s8-tvrzeni[data-stav="malo"]        { background: var(--problem); }
-.s8:is([data-rezim="zkouska"] *) .s8-tvrzeni[data-stav="nepotvrzeno"] { background: var(--zkouska); }
-/* odznak DOPLNIT u X jmen a kontaktu vpravo vedle rámečku, aby nepřekryl štítek týmu nad ním */
-.s8 .s8-tymblok .x::after { right: auto; left: 100%; top: 50%; transform: translate(14px, -50%); }
-@media print { .s8 .s8-tvrzeni { display: none !important; } }
-
-/* Pojistka pro prohlížeč bez text-box (Chrome < 133): stejné účaří z metrik Inter 4.1
-   (ascent 0,96875 em, descent 0,2412 em; hhea, typo i win metriky jsou v písmu shodné). */
-@supports not (text-box: trim-both cap alphabetic) {
-  .s8 .s8-r1 { bottom: 657.19px; }
-  .s8 .s8-r2 { bottom: 498.19px; }
-  .s8 .s8-r-sedy { bottom: 0; }
-  .s8 .s8-pilot { bottom: 355.33px; }             /* 60 px, řádek 69 px: účaří 12,67 px nad spodkem řádku */
-  .s8 .s8-tymblok { bottom: 85px; }
-  .s8 .s8-jmena { margin-top: 6.02px; }           /* štítek 32 px (výpočet z metrik 6,64, dorovnáno měřením o −0,62) */
-  .s8 .s8-kontakt { margin-top: 0; }
-  .s8 .s8-jmena.s8-mensi { margin-top: 9.47px; }
+.s8[data-s8rozvrzeni="zed"] .s8-zona-nem {
+  left: 128px;
+  padding: 12px 20px 11px;
+  background: color-mix(in srgb, var(--pozadi) 92%, transparent);
+  z-index: 6;
+}
+.s8[data-s8rozvrzeni="zed"] .s8-zona-ven {
+  left: auto; right: 128px;
+  padding: 9px 17px 8px;                                    /* + obrys 3 px = stejný rámeček jako čip NEMOCNICE */
+  border: 3px solid var(--inkoust-2);
 }
 
-/* Návrh textu (texty:'navrh'): „II. interní“ s patkovým I (Inter cv08), aby se římská dvojka nečetla jako „ll“. */
-.s8 .s8-pilot[data-texty="navrh"] { font-feature-settings: "cv08"; }
+/* „Bez jména, diagnózy i štítku“ (popisuje výřez): 52 px pod nadpisem, účaří 466, jeden řádek */
+.s8[data-s8rozvrzeni="zed"] .s8-bod1 {
+  left: var(--x-text-spad); top: calc(466px - 47.5px); width: auto;
+  font-size: 52px; line-height: 1.1; white-space: nowrap;
+}
+/* řádky nemocnice na ztlumené fotce: 52 / 40 px v --na-fotce, x 128, nad blokem štítku (spodek ≈ 808, blok od 842) */
+.s8[data-s8rozvrzeni="zed"] :is(.s8-bod2, .s8-bod3) {
+  left: 128px; width: auto;
+  font-size: 52px; line-height: 1.1; white-space: nowrap;
+  color: var(--na-fotce);
+}
+.s8[data-s8rozvrzeni="zed"] .s8-bod2 { top: 554px; }
+.s8[data-s8rozvrzeni="zed"] .s8-bod3 { top: 697px; }
+.s8[data-s8rozvrzeni="zed"] .s8-druhy {
+  margin-top: 6px;
+  font-size: 40px; line-height: 1.25;
+  color: var(--na-fotce);
+}
+.s8[data-s8rozvrzeni="zed"] .s8-heslo { font-size: 52px; }
+.s8[data-s8rozvrzeni="zed"] .s8-heslo.s8-bod3 { top: 640px; }
+
+/* ---------- konečný stav kroku 1 ---------- */
+.s8.k1 .s8-tlumena { opacity: 1; }
+.s8.k1 .s8-clona { opacity: 1; }
+.s8.k1 .s8-rez { opacity: .45; }                       /* stopa „obrys“: odkud se výřez vzal */
+.s8.k1 .s8-hranice { clip-path: inset(0 0 0 0); }
+.s8.k1 .s8-zona,
+.s8.k1 .s8-bod { opacity: 1; }
+.s8.k1 .s8-let   { transform: translateX(var(--s8-dx)); }
+.s8.k1 .s8-let-y { transform: translateY(var(--s8-dy)); }
+.s8.k1 .s8-let-s { transform: scale(var(--s8-kd)); }
+
+/* varianta s8stopa: 'dira' = na místě výřezu zůstane díra v barvě pozadí (jen 'pas') */
+.s8[data-s8stopa="dira"].k1 .s8-dira { opacity: 1; }
+.s8[data-s8stopa="dira"].k1 .s8-rez { opacity: 0; }

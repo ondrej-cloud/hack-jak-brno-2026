@@ -1,288 +1,310 @@
-/* s8 · Závěr „Přesnější než od oka. A sestra nepíše nic.“ (TS8)
-   Smlouva fragmentu: pruzkum/skladani/spec.md kap. 5.3. Konečný stav je v css/s8.css, tady jen:
-   1. data: jména a kontakt z TYM, barvy nadpisu podle MERENI (tvrzení „Přesnější než od oka“),
-      volitelné znění nadpisu podle výsledku z ZAVER (data/zaver.js; bez něj platí text týmu v HTML),
-   2. optické zarovnání levých hran podle bočních mezer Inter 4.1 Variable (tabulka, nic se neměří v pixelech),
-   3. příchod a rozsvícení přes ctx.animuj (WAAPI, fill 'backwards'). Nic se neopakuje, pak obraz stojí.
-   Varianty v data/nastaveni.js (chybí-li klíč, platí výchozí):
-     s8barva: 'tym'    (výchozí, jako dnes: ř. 1 inkoust, ř. 2 zelená)
-              'porota' (zeleně jen ř. 1, a to jen když ho MERENI potvrdí)
-              V obou platí: když MERENI tvrzení vyvrátí, nadpis nemá žádnou zelenou.
-     s8pohyb: 'rec'    (výchozí, podle řeči z kostry: zelený řádek přijde šedý a rozsvítí se na svých slovech,
-                        pilot přijde na „Chceme to vyzkoušet…“, tým na „Děkujeme.“)
-              'klid'   (vše přijde rovnou v konečných barvách a do 2 s stojí) */
+// s8.js — snímek 7 „Ven jde jen fotka jídla.“ (TS7). Smlouva: zdroj/sablona/sN.js, spec skládání kap. 5.3.
+// Jeden krok (vstup na snímek). Konečný stav je v css/s8.css (.s8.k1), tady je jen pohyb do něj (ctx.animuj)
+// a geometrie: umístění fotky na spad, tvar výřezu, cíl a dráha letu se počítají do proměnných --s8-* na sekci.
+//
+// Rozvržení (NASTAVENI.s8rozvrzeni, režie s8.1–s8.3):
+//   'zed' = hranice je pravá hrana fotky (čárkovaná linka x 1000, y 112–984); NEMOCNICE = fotka (čip vlevo nahoře,
+//           řádky nemocnice 52/40 px na ztlumené fotce nad blokem štítku); VEN = pravý sloupec: výřez Ø 460 vlevo dole,
+//           „Bez jména, diagnózy i štítku“ 52 px pod nadpisem, obrysový čip VEN vpravo nahoře (zrcadlo čipu NEMOCNICE:
+//           stejná řádka, horní hrana verzálek y 112, pravá hrana na okraji 1792). Výřez jen talíř (miska ořezaná rámem = úlomek).
+//   'pas' = pásma NEMOCNICE | VEN pod nadpisem (hranice x 1470), výřez Ø 330 ve VEN (záloha, dnešní stav s opravami).
+//
+// Choreografie (ms od vstupu; řeč podle kostry, 2,17 slova/s):
+//   0      štítek a nadpis (příchod textu), 300 hranice se nakreslí shora dolů, 500 popisky pásem (jen 'pas')
+//   3320   fotka stála 3 s beze změny i po prolnutí (bible 1.3) → linka řezu obtáhne talíř „…ořízneme“
+//   3900   zbytek podnosu se ztlumí (jas 0,72, sytost 0,15), blok štítku zůstane plný            „Štítek z podnosu ořízneme,“
+//   5000   výřez se JEDNÍM pohybem (posun po oblouku i měřítko řídí tentýž průběh, 900 ms) přesune ven, bez zvednutí
+//                                                                                     „jméno ani diagnóza nikam neodchází.“
+//   6150   „Bez jména, diagnózy i štítku“; ve 'zed' s ním čip VEN a v 6220 čip NEMOCNICE: obě zóny se pojmenují jako
+//          dvojice, až výřez dosedl (REZIE2 R2-s8.1; čip NEMOCNICE tak nikdy neleží přes vybraný talíř)
+//   7600   „S pacientem ji spojí nemocnice“; ve 'zed' s ním clona pod řádky (pás patří k textu)  „S pacientem fotku spojí až nemocnice…“
+//   11200  „Kuchyně uvidí, co se vrací“                                               „A kuchyně poprvé uvidí…“
+// Stisk během osy = engine dokončí krok (konečný stav z CSS) a jde dál. Nic se neopakuje.
 (function () {
   'use strict';
 
-  // Časové osy od vstupu na snímek, ms (bible kap. 7: text 520 ms, posun 18 px, rozestup 70 ms).
-  // Nadpis přijde až po prolnutí s7 → s8 (400 ms, zaklad.css), tedy na čisté pozadí: dřív by se
-  // přes mizející fotku a text s7 promítl (ověřeno snímky přechodu, kontrola/ts8/out/arch-prechod.jpg).
-  // 'rec': řeč 25 slov při 2,17 slova/s (KOSTRA ř. 58), řečník začne mluvit, když nadpis dosedne (≈ 0,4 s):
-  //        „…a sestra nepíše nic.“ ≈ 2,2 s, „Chceme to vyzkoušet…“ ≈ 4,4 s, „Děkujeme.“ ≈ 11,5 s.
-  //        Tým přijde v 11,0 s (Režie s8.3, vlna 2; dřív 12,2 s), aby jména dosedla (11,5–11,7 s) do „Děkujeme“,
-  //        ne až po něm. Ladí se po zkoušce s řečí na stopky (K2), jen tato čísla, bez renderu.
-  var OSY = {
-    rec:  { nadpis: 420, rozsvit_r1: 1400, rozsvit_r2: 2200, pilot: 4400, tym: 11000 },
-    klid: { nadpis: 420, pilot: 1080, tym: 1540 }
+  // ---------- DATA snímku (po sobotě se mění jen tady, bez renderu) ----------
+  // Souřadnice v px zpracované fotky img/s7-podnos-23-11.jpg (991 × 1101, kontrola/ts7/s7_fotka.py).
+  var D = window.S8 = window.S8 || {
+    foto: { w: 991, h: 1101 },
+    // talíř: elipsa proložená obrysem okraje (OpenCV fitEllipse) + 12 px tmavé prohlubně podnosu, aby měl výřez hranu
+    talir: { cx: 437.4, cy: 413.2, rx: 407.4, ry: 376.1, uhel: -17.7 },
+    // miska: obrys tmavého okraje misky po rám fotky (vpravo a dole ji ořezává fotka), +5 px ven
+    miska: [[991, 681], [951, 679], [900, 679], [849, 678], [799, 677], [773, 683], [748, 699], [722, 722], [697, 743],
+            [676, 762], [662, 787], [657, 830], [648, 860], [643, 891], [643, 921], [646, 952], [657, 983], [673, 1013],
+            [684, 1044], [701, 1075], [711, 1101]],
+    // co jde ven: 'talir' (výchozí: opravy po kritice a řeč „Ven posíláme jen výřez talíře“) | 'talir-miska' (PLAN:
+    // aplikace odhaduje i polévku; pak do NAVRHY „výřez jídla“). Přepíše NASTAVENI.s8vyrez nebo ?s8vyrez= v adrese.
+    vyrez: 'talir',
+    stitek: { x: 219, y: 858, w: 286, h: 236 },   // HTML blok; o 4 px větší než blok zapečený v souboru
+    // rozvržení: hranice (x px plátna), cíl výřezu = rámeček {x, y, w, h} px plátna (výřez se do něj vejde, zarovnaný
+    // vlevo nahoru) a tvar dráhy: kubický Bézierův oblouk, řídicí body jako podíl cesty start → cíl [a1, b1, a2, b2]
+    // (C1 = start + (a1·dx, b1·dy), C2 = start + (a2·dx, b2·dy)); mer = jak moc měřítko předbíhá posun (1 = stejný průběh).
+    // Dráhy jsou spočítané tak, aby výřez nikdy nepřejel text (kontrola/ts7/v2/drahy.py, ověření kontrola/ts7/v2/let.mjs).
+    rozvrzeni: {
+      zed: { hranice: 1000, dok: { x: 1068, y: 503, w: 460, h: 432 }, draha: [0.4, 0.2, 0.1, 0.8], mer: 1 },
+      pas: { hranice: 1470, dok: { x: 1502, y: 500, w: 330, h: 310 }, draha: [0.2, 0, 0.1, 2], mer: 1.3 }
+    },
+    // rez ≥ 3320: fotka je plně vidět až po prolnutí ze s6 (320 ms), pak 3 s beze změny (bible 1.3)
+    // zony: popisky pásem jen v 'pas'. Ve 'zed' se obě zóny pojmenují jako dvojice až po dosednutí výřezu (5900):
+    // ven = čip VEN spolu s „Bez jména…“ (REZIE2 R2-s8.1), nemocnice = čip NEMOCNICE o rozestup 70 ms později
+    casy: { stitek: 0, nadpis: 70, hranice: 300, zony: 500, rez: 3320, tlumeni: 3900, odjezd: 5000, let: 900,
+            bod1: 6150, ven: 6150, nemocnice: 6220, bod2: 7600, bod3: 11200 },
+    // 'zed': část clony (scaleY od horní hrany pásu) mezi řádkem 2 a 3; ≥ 0,64, aby řádek 2 ležel na plném pásu i na 16 : 10
+    clonaCast: 0.66
   };
-  var PRICHOD = { opacity: 0, translate: '0 18px' };  // „odkud“ jako ctx.K.textPrichod; konec = stav v CSS
-  var KRIVKA = 'cubic-bezier(.16, 1, .3, 1)';         // --krivka-prichod
-  var KRIVKA_PRESUN = 'cubic-bezier(.65, 0, .35, 1)'; // --krivka-presun (prolnutí barvy)
-  var SIRKA = 1664;                                   // užitná šířka mřížky (bible kap. 2)
 
-  // Levá boční mezera prvního znaku v jednotkách písma (2048/em), Inter 4.1 Variable,
-  // instance wght/opsz tak, jak je Chrome vykreslí (font-optical-sizing: auto → opsz = min(px, 32)).
-  // Spočteno fontTools z InterVariable.ttf téhož vydání (vyroba/stazene/inter-4.1).
-  var ZNAKY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽabcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž0123456789„(@+';
-  var LSB = {
-    '700/32': '9,111,63,111,111,111,63,111,111,59,111,111,111,111,63,111,63,111,70,45,108,9,9,12,9,54,9,63,111,111,111,111,111,63,111,70,45,108,108,9,54,64,104,58,58,58,18,58,104,83,-72,104,104,104,104,58,104,58,104,54,18,104,12,12,12,12,96,64,58,58,58,58,104,104,58,57,54,18,104,104,12,96,63,39,74,71,58,58,63,45,63,63,36,120,63,159',
-    '500/32': '16,136,81,136,136,136,81,136,136,70,136,136,136,136,81,136,81,136,75,48,129,16,16,21,16,57,16,81,136,136,136,136,136,81,136,75,48,129,129,16,57,75,119,67,67,67,16,67,119,91,-61,119,119,119,119,67,119,67,119,69,16,119,24,24,24,24,95,75,67,67,67,67,119,119,67,54,69,16,119,119,24,95,81,45,83,88,54,73,81,48,81,81,45,139,81,162',
-    '600/28': '21,129,79,129,129,129,79,129,129,67,129,129,129,129,79,129,79,129,78,55,125,21,21,24,21,70,21,79,129,129,129,129,129,79,129,78,55,125,125,21,70,71,117,68,68,68,18,68,117,93,-61,117,117,117,117,68,117,68,117,67,18,117,22,24,25,22,101,71,68,68,68,68,117,117,68,59,67,18,117,117,22,101,79,54,90,86,68,74,79,55,79,79,58,142,79,166',
-    // štítek týmu 32 px (vlna 2), stejným postupem (fontTools instancer, xMin glyfu); kontrola: 600/28 vyšlo shodně
-    '600/32': '13,124,72,124,124,124,72,124,124,64,124,124,124,124,72,124,72,124,73,46,118,13,13,16,13,55,13,72,124,124,124,124,124,72,124,73,46,118,118,13,55,69,112,63,63,63,17,63,112,87,-67,112,112,112,112,63,112,63,112,62,17,112,18,18,18,18,95,69,63,63,63,63,112,112,63,55,62,17,112,112,18,95,72,42,80,79,56,66,72,46,72,72,40,129,72,160'
-  };
-  // Optický přesah (em): šikmé a kulaté tvary přečnívají přes hranu, aby působily zarovnaně s dříkem „P“.
-  var PREVIS = { A: .02, 'Á': .02, V: .02, W: .02, Y: .02, 'Ý': .02, X: .012,
-                 O: .008, 'Ó': .008, C: .008, 'Č': .008, G: .008, Q: .008, S: .006, 'Š': .006, T: .004, 'Ť': .004 };
+  var geo = null;
 
-  var tabulka = {};
-  Object.keys(LSB).forEach(function (k) {
-    var cisla = LSB[k].split(',').map(Number), m = {};
-    Array.from(ZNAKY).forEach(function (z, i) { m[z] = cisla[i] / 2048; });
-    tabulka[k] = m;
-  });
+  function cislo(v) { return Math.round(v * 100) / 100; }
 
-  function sekce() { return document.querySelector('section.s8'); }
-  function nastaveni(ctx) { return (ctx && ctx.nastaveni) || window.NASTAVENI || {}; }
-  function data(ctx, klic) { return (ctx && ctx.data && ctx.data[klic]) || window[klic] || null; }
-  var hlaseno = {};                                   // každé hlášení jen jednou za načtení stránky
-  function zapis(ctx, text) { if (hlaseno[text]) return; hlaseno[text] = 1; if (ctx && typeof ctx.log === 'function') ctx.log(text); }
-  function chyba(text) { if (hlaseno[text]) return; hlaseno[text] = 1; console.error(text); }
-  function pohyb(ctx) { return nastaveni(ctx).s8pohyb === 'klid' ? 'klid' : 'rec'; }
+  // křivka cubic-bezier(x1, y1, x2, y2) jako funkce času 0–1 (pro husté klíčové snímky letu)
+  function krivka(x1, y1, x2, y2) {
+    function b(a1, a2, u) { return 3 * (1 - u) * (1 - u) * u * a1 + 3 * (1 - u) * u * u * a2 + u * u * u; }
+    return function (t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      var lo = 0, hi = 1, u = t;
+      for (var i = 0; i < 40; i++) { u = (lo + hi) / 2; if (b(x1, x2, u) < t) lo = u; else hi = u; }
+      return b(y1, y2, u);
+    };
+  }
+  var PRESUN = krivka(0.65, 0, 0.35, 1);    // --krivka-presun (bible kap. 7)
 
-  /* ---------- 1. Data ---------- */
-
-  // Tvrzení „Přesnější než od oka“: stejný vzorec jako s6 (bible kap. 5.3, spec skládání kap. 10.4).
-  // Přednost mají ODVOZENE od enginu, aby s6 a s8 nikdy nepočítaly jinak.
-  function tvrzeni(ctx) {
-    var o = (ctx && ctx.odvozene) || window.ODVOZENE, n, d, e;
-    if (o && 'chyba_dojezeno_g' in o) { n = o.n || 0; d = o.chyba_dojezeno_g; e = o.chyba_oko_g; }   // engine (n: null = 0)
-    else {
-      var m = data(ctx, 'MERENI'), p = (m && Array.isArray(m.podnosy)) ? m.podnosy : [];
-      p = p.filter(function (r) {
-        return r && ['snedeno_vaha_g', 'snedeno_dojezeno_g', 'snedeno_oko_g'].every(function (k) { return typeof r[k] === 'number' && isFinite(r[k]); });
-      });
-      n = p.length;
-      if (n) {
-        var mae = function (k) { return Math.round(p.reduce(function (s, r) { return s + Math.abs(r[k] - r.snedeno_vaha_g); }, 0) / n); };
-        d = mae('snedeno_dojezeno_g'); e = mae('snedeno_oko_g');
-      }
+  // elipsa jako dva oblouky (x-axis-rotation), ve stejném smyslu jako obrys misky
+  function cestaElipsy(e) {
+    var u = e.uhel * Math.PI / 180, c = Math.cos(u), s = Math.sin(u);
+    var ax = e.cx + e.rx * c, ay = e.cy + e.rx * s, bx = e.cx - e.rx * c, by = e.cy - e.rx * s;
+    return 'M' + cislo(ax) + ' ' + cislo(ay) +
+      'A' + e.rx + ' ' + e.ry + ' ' + e.uhel + ' 1 0 ' + cislo(bx) + ' ' + cislo(by) +
+      'A' + e.rx + ' ' + e.ry + ' ' + e.uhel + ' 1 0 ' + cislo(ax) + ' ' + cislo(ay) + 'Z';
+  }
+  // hladká křivka přes body (Catmull-Rom → kubické Bézierovy úseky)
+  function cestaKrivky(b) {
+    var d = 'M' + b[0][0] + ' ' + b[0][1];
+    for (var i = 0; i < b.length - 1; i++) {
+      var p0 = b[Math.max(0, i - 1)], p1 = b[i], p2 = b[i + 1], p3 = b[Math.min(b.length - 1, i + 2)];
+      d += 'C' + cislo(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + cislo(p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
+                 cislo(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + cislo(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + p2[0] + ' ' + p2[1];
     }
-    if (!n || typeof d !== 'number' || typeof e !== 'number') return { stav: 'nelze', n: n || 0 };
-    if (d >= e) return { stav: 'nepotvrzeno', n: n, d: d, e: e };     // remíza = nepotvrzeno
-    return { stav: n >= 3 ? 'potvrzeno' : 'malo', n: n, d: d, e: e };
+    return d;
   }
-
-  function jmenaZDat(v) {
-    if (v == null) return null;
-    var pole = Array.isArray(v) ? v : String(v).split(/\s*[·,;]\s*/);
-    return pole.map(function (s) { return String(s == null ? '' : s).trim(); }).filter(Boolean);
+  function obrysMisky(px, py) {
+    // okraj misky + uzavření po rámu fotky (dolní a pravá hrana); px, py = posun (pro box kopie ve vrstvě letu)
+    px = px || 0; py = py || 0;
+    var b = D.miska.map(function (q) { return [cislo(q[0] + px), cislo(q[1] + py)]; }), posl = b[b.length - 1], prvni = b[0];
+    return cestaKrivky(b) + 'L' + cislo(D.foto.w + px) + ' ' + posl[1] + 'L' + cislo(D.foto.w + px) + ' ' + prvni[1] + 'Z';
   }
-
-  function x(text) {
-    var s = document.createElement('span');
-    s.className = 'x'; s.textContent = text;
-    return s;
+  // tvar výřezu (talíř, ve variantě i miska) posunutý o px, py
+  function tvarVyrezu(px, py) {
+    var t = D.talir, e = { cx: t.cx + px, cy: t.cy + py, rx: t.rx, ry: t.ry, uhel: t.uhel };
+    return D.vyrez === 'talir' ? cestaElipsy(e) : cestaElipsy(e) + obrysMisky(px, py);
   }
-
-  // Volitelné znění nadpisu podle výsledku (PLAN 1.2 bod 17). Bez ZAVER, nebo s null, platí text týmu z HTML.
-  //   window.ZAVER = { "nepotvrzeno": ["…ř. 1…", "…ř. 2…"], "potvrzeno": null, "nelze": null, "malo": null }
-  function zneni(S, stav) {
-    var z = window.ZAVER, alt = z && z[stav];
-    var ma = Array.isArray(alt) && alt.some(function (t) { return typeof t === 'string' && t.trim(); });
-    S.querySelectorAll('.s8-r .s8-r-text').forEach(function (el, i) {
-      if (ma) {
-        if (!('tym' in el.dataset)) el.dataset.tym = el.textContent;  // text týmu si pamatujeme
-        var novy = (typeof alt[i] === 'string' && alt[i].trim()) ? alt[i].trim() : el.dataset.tym;
-        if (el.textContent !== novy) el.textContent = novy;
-      } else if ('tym' in el.dataset) {                              // návrat k textu týmu
-        el.textContent = el.dataset.tym; delete el.dataset.tym;
-      }
+  // obdélník, který opisuje tvar výřezu (px fotky)
+  function obrysVyrezu() {
+    var e = D.talir, u = e.uhel * Math.PI / 180;
+    var hx = Math.sqrt(Math.pow(e.rx * Math.cos(u), 2) + Math.pow(e.ry * Math.sin(u), 2));
+    var hy = Math.sqrt(Math.pow(e.rx * Math.sin(u), 2) + Math.pow(e.ry * Math.cos(u), 2));
+    var r = { x0: e.cx - hx, y0: e.cy - hy, x1: e.cx + hx, y1: e.cy + hy };
+    if (D.vyrez !== 'talir') D.miska.forEach(function (p) {
+      r.x0 = Math.min(r.x0, p[0]); r.y0 = Math.min(r.y0, p[1]); r.x1 = Math.max(r.x1, p[0]); r.y1 = Math.max(r.y1, p[1]);
     });
-    return ma;
+    if (D.vyrez !== 'talir') { r.x1 = Math.max(r.x1, D.foto.w); r.y1 = Math.max(r.y1, D.foto.h); }
+    return r;
+  }
+  function rozvrzeni(sekce) {
+    var v = sekce.getAttribute('data-s8rozvrzeni') === 'zed' ? 'zed' : 'pas';
+    return D.rozvrzeni[v];
   }
 
-  // Šedá kopie pod zeleným řádkem pro rozsvícení (jen s8pohyb 'rec'). Konečný stav kopie = neviditelná.
-  function pripravRozsviceni(S, ctx) {
-    S.querySelectorAll('.s8-r-sedy').forEach(function (el) { el.remove(); });
-    if (pohyb(ctx) !== 'rec') return;
-    var b = S.dataset.barvy, zelene = b === 'tym' ? ['.s8-r2'] : b === 'porota' ? ['.s8-r1'] : [];
-    zelene.forEach(function (sel) {
-      var r = S.querySelector(sel), t = r && r.querySelector('.s8-r-text');
-      if (!t) return;
-      var k = document.createElement('span');
-      k.className = 's8-r-sedy'; k.setAttribute('aria-hidden', 'true'); k.textContent = t.textContent;
-      r.insertBefore(k, t);                                            // pod textem (pořadí vykreslení)
-    });
+  // Umístění fotky do okna .spad (sahá do pruhů na 16 : 10): pokrýt okno, ukotvit vlevo (talíř je u levé hrany),
+  // svisle na střed. Stejné umístění dostane kopie fotky ve vrstvě letu, takže výřez sedí na pixel.
+  function spocitej(sekce, bezPresahu) {
+    var ram = sekce.querySelector('.s8-ram');
+    if (!ram) return null;
+    var R = rozvrzeni(sekce);
+    var W = bezPresahu ? 972 : (ram.offsetWidth || 972), H = bezPresahu ? 1080 : (ram.offsetHeight || 1080);
+    var px = Math.max(0, W - 972), py = Math.max(0, (H - 1080) / 2);
+    var F = D.foto, k = Math.max(W / F.w, H / F.h);
+    var ox = 0, oy = (H - F.h * k) / 2;              // v souřadnicích okna .spad
+    var vx = -px + ox, vy = -py + oy;                // tentýž bod v souřadnicích plátna
+    // viditelné okno fotky v px fotky (kopie fotky ve vrstvě letu se na něj ořízne)
+    var okno = { x0: 0, y0: Math.max(0, -oy / k), x1: Math.min(F.w, W / k), y1: Math.min(F.h, (H - oy) / k) };
+    var r = obrysVyrezu();
+    r = { x0: Math.max(r.x0, okno.x0), y0: Math.max(r.y0, okno.y0), x1: Math.min(r.x1, okno.x1), y1: Math.min(r.y1, okno.y1) };
+    var b = { x: vx + r.x0 * k, y: vy + r.y0 * k, w: (r.x1 - r.x0) * k, h: (r.y1 - r.y0) * k };
+    // cíl: výřez se celý vejde do rámečku R.dok, zarovnaný vlevo nahoru
+    var kd = Math.min(R.dok.w / b.w, R.dok.h / b.h);
+    var cil = { cx: R.dok.x + b.w * kd / 2, cy: R.dok.y + b.h * kd / 2 };
+    return {
+      k: k, ox: ox, oy: oy, vx: vx, vy: vy, kd: kd,
+      bx: b.x + b.w / 2, by: b.y + b.h / 2,
+      dx: cil.cx - (b.x + b.w / 2), dy: cil.cy - (b.y + b.h / 2),
+      okno: 'inset(' + cislo(okno.y0) + 'px ' + cislo(F.w - okno.x1) + 'px ' + cislo(F.h - okno.y1) + 'px ' + cislo(okno.x0) + 'px)',
+      dno: R.dok.y + b.h * kd, prava: R.dok.x + b.w * kd,
+      draha: R.draha, mer: R.mer || 1,
+      r: r                                           // obdélník výřezu v px fotky (jen ten nese kopie fotky ve vrstvě letu)
+    };
+  }
+  function zapis(sekce, bezPresahu) {
+    var g = spocitej(sekce, bezPresahu);
+    if (!g) return;
+    geo = g;
+    var st = sekce.style;
+    st.setProperty('--s8-k', String(g.k));
+    st.setProperty('--s8-ox', cislo(g.ox) + 'px'); st.setProperty('--s8-oy', cislo(g.oy) + 'px');
+    st.setProperty('--s8-vx', cislo(g.vx) + 'px'); st.setProperty('--s8-vy', cislo(g.vy) + 'px');
+    st.setProperty('--s8-bx', cislo(g.bx) + 'px'); st.setProperty('--s8-by', cislo(g.by) + 'px');
+    st.setProperty('--s8-dx', cislo(g.dx) + 'px'); st.setProperty('--s8-dy', cislo(g.dy) + 'px');
+    st.setProperty('--s8-kd', String(Math.round(g.kd * 10000) / 10000));
+    st.setProperty('--s8-okno', g.okno);
+    // kopie fotky ve vrstvě letu má box jen v obdélníku výřezu (menší vrstva, nic mimo plátno); tvar posunutý do něj
+    st.setProperty('--s8-rx0', cislo(g.r.x0) + 'px'); st.setProperty('--s8-ry0', cislo(g.r.y0) + 'px');
+    st.setProperty('--s8-rw', cislo(g.r.x1 - g.r.x0) + 'px'); st.setProperty('--s8-rh', cislo(g.r.y1 - g.r.y0) + 'px');
+    st.setProperty('--s8-tvar-vyrez', 'path("' + tvarVyrezu(-g.r.x0, -g.r.y0) + '")');
+    // 'pas': řádek „Bez jména…“ stojí 32 px pod výřezem v cíli (horní hrana verzálek), ať je výřez jakkoli vysoký
+    st.setProperty('--s8-bod1-y', cislo(g.dno + 32 - 8.2) + 'px');
   }
 
-  function obnov(ctx) {
-    var S = sekce(); if (!S) return;
-    var N = nastaveni(ctx), T = data(ctx, 'TYM') || {}, final = N.kontrola === 'final';
-
-    // Jména: pole nebo řetězec („·“, „,“ nebo „;“ mezi jmény). Jméno se nikdy nerozdělí.
-    var J = S.querySelector('.s8-jmena'), jmena = jmenaZDat(T.jmena);
-    J.textContent = ''; J.removeAttribute('data-stav');
-    if (jmena && jmena.length) {
-      jmena.forEach(function (jm, i) {
-        var s = document.createElement('span');
-        s.className = 's8-jmeno';
-        s.textContent = jm.replace(/\s+/g, ' ') + (i < jmena.length - 1 ? ' ·' : '');
-        J.appendChild(s);
-        if (i < jmena.length - 1) J.appendChild(document.createTextNode(' '));
-      });
-    } else {
-      J.appendChild(x('jména'));
-      if (final) { J.dataset.stav = 'skryt'; chyba('s8: chybí TYM.jmena (data/tym.js)'); }
+  // Dráha letu: posun po kubickém oblouku a měřítko řídí jediný průběh p = presun(t) (režie s8.2: „jedním pohybem,
+  // měřítko i posun na stejné křivce, oblouk dovolen“). Husté klíčové snímky (lineárně mezi nimi), konec = stav v CSS.
+  function klicoveLetu(g, n, zvednuti, podil) {
+    var a = g.draha || [0.3, 0.3, 0.7, 1], dx = g.dx, dy = g.dy;
+    var c1 = [a[0] * dx, a[1] * dy], c2 = [a[2] * dx, a[3] * dy];
+    var x = [], y = [], s = [];
+    var s0 = zvednuti ? 1.02 : 1;
+    if (zvednuti) {           // varianta B: 250 ms zvednutí (měřítko 1 → 1,02, stín), pak let
+      x.push({ transform: 'translateX(0px)', offset: 0 });
+      y.push({ transform: 'translateY(0px)', offset: 0 });
+      s.push({ transform: 'scale(1)', offset: 0, easing: 'cubic-bezier(.16, 1, .3, 1)' });
     }
-
-    // Kontakt: null = chybí (jen zkouška ukáže X), '' = tým kontakt nechce, text = ukázat.
-    var K = S.querySelector('.s8-kontakt');
-    K.textContent = '';
-    if (T.kontakt == null) {
-      K.dataset.stav = 'chybi'; K.appendChild(x('kontakt'));
-      if (final) chyba('s8: chybí TYM.kontakt (data/tym.js); když ho tým nechce, zapsat "kontakt": ""');
-    } else if (String(T.kontakt).trim() === '') {
-      K.dataset.stav = 'prazdny';
-    } else {
-      K.dataset.stav = 'vyplneno'; K.textContent = String(T.kontakt).trim();
+    for (var i = 0; i < n; i++) {
+      var t = i / n, p = PRESUN(t), q = 1 - p;
+      var bx = 3 * q * q * p * c1[0] + 3 * q * p * p * c2[0] + p * p * p * dx;
+      var by = 3 * q * q * p * c1[1] + 3 * q * p * p * c2[1] + p * p * p * dy;
+      var ps = 1 - Math.pow(1 - p, g.mer || 1);
+      var off = zvednuti ? podil + t * (1 - podil) : t;
+      x.push({ transform: 'translateX(' + cislo(bx) + 'px)', offset: off });
+      y.push({ transform: 'translateY(' + cislo(by) + 'px)', offset: off });
+      s.push({ transform: 'scale(' + (Math.round((s0 + (g.kd - s0) * ps) * 100000) / 100000) + ')', offset: off });
     }
-
-    // Barvy nadpisu podle dat. Výchozí jako dnes. Zelená nikdy nestojí na tvrzení, které měření vyvrátilo.
-    var t = tvrzeni(ctx), jineZneni = zneni(S, t.stav), barvy;
-    if (t.stav === 'nepotvrzeno' && !jineZneni) barvy = 'bez';
-    else if (N.s8barva === 'porota') barvy = (t.stav === 'potvrzeno' || jineZneni) ? 'porota' : 'bez';
-    else barvy = 'tym';
-    S.dataset.barvy = barvy;
-    S.dataset.tvrzeni = t.stav;
-    pripravRozsviceni(S, ctx);
-
-    // Odznak pro režim zkouška (v prezentaci se nezobrazí, CSS).
-    var B = S.querySelector('.s8-tvrzeni');
-    if (!B) { B = document.createElement('p'); B.className = 's8-tvrzeni'; B.setAttribute('aria-hidden', 'true'); S.appendChild(B); }
-    B.dataset.stav = jineZneni ? 'zaver' : t.stav;
-    B.textContent = t.stav === 'nelze' && !jineZneni ? 'Nadpis: měření zatím chybí'
-      : 'Nadpis: ' + (jineZneni ? 'znění z data/zaver.js („' + t.stav + '“)'
-        : ({ potvrzeno: 'měření potvrzuje', malo: 'málo podnosů', nepotvrzeno: 'NEODPOVÍDÁ DATŮM' })[t.stav]) +
-        (t.n ? ' · n = ' + t.n + ' · Dojezeno ' + t.d + ' g · od oka ' + t.e + ' g' : '');
-    if (t.stav === 'nepotvrzeno' && !jineZneni) {
-      var zprava = 's8: nadpis neodpovídá datům: měření nepotvrzuje „Přesnější než od oka“ (n = ' + t.n +
-        ', Dojezeno ' + t.d + ' g, od oka ' + t.e + ' g). Nadpis je bez zelené; znění rozhodne tým (data/zaver.js).';
-      if (final) chyba(zprava); else zapis(ctx, zprava);
-    } else zapis(ctx, 's8: tvrzení ' + t.stav + ', barvy ' + barvy);
+    return { x: x, y: y, s: s };
   }
-
-  /* ---------- 2. Sazba ---------- */
-
-  // Tabulka stejné váhy s nejbližší optickou velikostí (Chrome: opsz = velikost v px, osa Interu 14–32).
-  function bocniMezera(z, vaha, px) {
-    var w = vaha >= 650 ? '700' : vaha >= 550 ? '600' : '500', o = Math.max(14, Math.min(32, px || 32)), k = null;
-    Object.keys(tabulka).forEach(function (t) {
-      var p = t.split('/');
-      if (p[0] === w && (k === null || Math.abs(+p[1] - o) < Math.abs(+k.split('/')[1] - o))) k = t;
-    });
-    var m = k && tabulka[k];
-    return (m && z in m) ? m[z] : null;
-  }
-
-  function zarovnej(el) {
-    if (!el) return;
-    var prvni = el.firstElementChild;
-    if (el.querySelector('.x') && prvni && prvni.classList.contains('x')) { el.style.setProperty('--s8-dx', '0px'); return; }
-    var zdroj = el.querySelector('.s8-r-text') || el;
-    var text = (zdroj.textContent || '').replace(/^[\s ]+/, '');
-    if (!text) return;
-    var cs = getComputedStyle(el), z = Array.from(text)[0];
-    if (cs.textTransform === 'uppercase') z = z.toLocaleUpperCase('cs');
-    var px = parseFloat(cs.fontSize), lsb = bocniMezera(z, parseInt(cs.fontWeight, 10) || 400, px);
-    if (lsb == null || !px) return;                                                  // zůstane výchozí z CSS
-    el.style.setProperty('--s8-dx', (-(lsb + (PREVIS[z] || 0)) * px).toFixed(2) + 'px');
-  }
-
-  // Přizpůsobení délky jmen a kontaktu. Měří se jen vykreslený snímek (display:none nemá rozměry).
-  function prizpusob(S) {
-    if (!S.getClientRects().length) return;
-    var J = S.querySelector('.s8-jmena');
-    J.classList.remove('s8-mensi', 's8-zalom');
-    if (J.scrollWidth > SIRKA) {
-      J.classList.add('s8-mensi');
-      if (J.scrollWidth > SIRKA) J.classList.add('s8-zalom');
-    }
-    var K = S.querySelector('.s8-kontakt');
-    K.style.removeProperty('--s8-px');
-    if (K.dataset.stav === 'vyplneno' && K.scrollWidth > SIRKA) {   // nejméně 36 px: text nesoucí význam (Režie G1.4)
-      K.style.setProperty('--s8-px', Math.max(36, Math.floor(44 * SIRKA / K.scrollWidth)) + 'px');
-    }
-    S.querySelectorAll('.s8-r').forEach(function (r) {
-      r.style.removeProperty('--s8-px');
-      if (r.scrollWidth > SIRKA + 24) {                        // jiné znění z ZAVER nebo nenačtené písmo
-        var px = Math.floor(156 * SIRKA / r.scrollWidth) + 'px';
-        r.style.setProperty('--s8-px', px);
-        console.warn('s8: řádek nadpisu je širší než mřížka, zmenšen na ' + px);
-      }
-    });
-    // Pilot je vždy jeden řádek: delší znění (texty:'navrh') nebo záložní písmo se zmenší do mřížky.
-    S.querySelectorAll('.s8-pilot').forEach(function (p) {
-      p.style.removeProperty('--s8-px');
-      if (!p.getClientRects().length || p.scrollWidth <= SIRKA) return;   // skrytá varianta textu nemá rozměry
-      p.style.setProperty('--s8-px', Math.floor(parseFloat(getComputedStyle(p).fontSize) * SIRKA / p.scrollWidth) + 'px');
-    });
-  }
-
-  function sazba() {
-    var S = sekce(); if (!S) return;
-    prizpusob(S);
-    S.querySelectorAll('.s8-r, .s8-pilot, .s8-tym-stitek, .s8-jmena, .s8-kontakt').forEach(zarovnej);
-  }
-
-  /* ---------- 3. Pohyb ---------- */
-
-  function animuj(ctx, sel, kf, delay, stagger, opts) {
-    var o = { duration: (opts && opts.duration) || 520, delay: delay, easing: (opts && opts.easing) || KRIVKA, stagger: stagger || 0 };
-    if (ctx && typeof ctx.animuj === 'function') return ctx.animuj(sel, kf, o);
-    var kfs = Array.isArray(kf) ? kf : [Object.assign({}, kf, { offset: 0 })];   // „odkud“ → do stavu v CSS
-    document.querySelectorAll(sel).forEach(function (el, i) {        // bez enginu (samostatný náhled)
-      el.animate(kfs, { duration: o.duration, delay: delay + i * o.stagger, easing: o.easing, fill: 'backwards' });
-    });
-  }
-
-  function vstup(krok, ctx) {
-    obnov(ctx); sazba();
-    var S = sekce(), druh = pohyb(ctx), osa = OSY[druh];
-    var prichod = (ctx && ctx.K && ctx.K.textPrichod) || PRICHOD;
-    animuj(ctx, '.s8 .s8-r', prichod, osa.nadpis, 70);
-    if (druh === 'rec') {
-      // Zelený řádek přijde šedý a na svých slovech se rozsvítí: šedá kopie drží, zelený text se nad ní prolne.
-      [['.s8-r1', osa.rozsvit_r1], ['.s8-r2', osa.rozsvit_r2]].forEach(function (p) {
-        if (!S.querySelector(p[0] + ' .s8-r-sedy')) return;
-        animuj(ctx, '.s8 ' + p[0] + ' .s8-r-text', [{ opacity: 0 }, { opacity: 1 }], p[1], 0, { duration: 600, easing: KRIVKA_PRESUN });
-        animuj(ctx, '.s8 ' + p[0] + ' .s8-r-sedy', [{ opacity: 1 }, { opacity: 1, offset: 0.999 }, { opacity: 0 }], p[1], 0, { duration: 600, easing: 'linear' });
-      });
-    }
-    animuj(ctx, '.s8 .s8-pilot', prichod, osa.pilot, 0);
-    animuj(ctx, '.s8 .s8-tym-stitek, .s8 .s8-jmena, .s8 .s8-kontakt', prichod, osa.tym, 70);
-  }
-
-  function konec(krok, ctx) { obnov(ctx); sazba(); }
 
   (window.SNIMKY = window.SNIMKY || {}).s8 = {
     kroky: 1,
     media: [],
-    pripravit: function (ctx) { obnov(ctx); sazba(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sazba); },
-    vstup: vstup,
-    konec: konec,
-    odchod: function () {},
-    tvrzeni: tvrzeni,           // pro testy a panel Data
-    OSY: OSY                    // časy pro režim zkouška a podklady
+
+    pripravit: function (ctx) {
+      var sekce = ctx.sekce, n = ctx.nastaveni || {};
+      var q = (location.search.match(/[?&]s8vyrez=([a-z-]+)/) || [])[1];
+      if (n.s8vyrez === 'talir' || n.s8vyrez === 'talir-miska') D.vyrez = n.s8vyrez;
+      if (q === 'talir' || q === 'talir-miska') D.vyrez = q;
+      var zed = n.s8rozvrzeni === 'zed';
+      // ve 'zed' jde ven jen talíř: miska je v cíli useknutá rovnými hranami rámu fotky a čte se jako úlomek
+      // (kontrolor s8, bod 6). Varianta 'talir-miska' platí jen v 'pas'.
+      if (zed && D.vyrez !== 'talir') { ctx.log('s8: s8vyrez ' + D.vyrez + ' platí jen v rozvržení pas, ve zed talir'); D.vyrez = 'talir'; }
+      sekce.setAttribute('data-s8rozvrzeni', zed ? 'zed' : 'pas');
+      sekce.setAttribute('data-s8vyrez', D.vyrez);
+      // ve 'zed' leží řádky nemocnice na místě talíře: díra v barvě pozadí by jim vzala kontrast, platí jen obrys
+      sekce.setAttribute('data-s8stopa', n.s8stopa === 'dira' && !zed ? 'dira' : 'obrys');
+      sekce.setAttribute('data-s8pohyb', n.s8pohyb === 'zvednuti' ? 'zvednuti' : 'posun');
+
+      var talir = cestaElipsy(D.talir), miska = obrysMisky();
+      var tvar = D.vyrez === 'talir' ? talir : talir + miska;
+      sekce.style.setProperty('--s8-tvar', 'path("' + tvar + '")');
+      ctx.$$('.s8-dira-tvar, .s8-dira-vypln, .s8-dira-stin').forEach(function (el) { el.setAttribute('d', tvar); });
+      var stin = ctx.$('.s8-stin-tvar'); if (stin) stin.setAttribute('d', tvar);
+      var rt = ctx.$('.s8-rez-talir'); if (rt) rt.setAttribute('d', talir);
+      var rm = ctx.$('.s8-rez-miska');
+      if (rm) { if (D.vyrez === 'talir') rm.remove(); else rm.setAttribute('d', cestaKrivky(D.miska)); }
+
+      var s = D.stitek;
+      if (s) {
+        sekce.style.setProperty('--s8-blok-x', s.x + 'px'); sekce.style.setProperty('--s8-blok-y', s.y + 'px');
+        sekce.style.setProperty('--s8-blok-w', s.w + 'px'); sekce.style.setProperty('--s8-blok-h', s.h + 'px');
+      }
+
+      zapis(sekce);
+      // okno .spad mění velikost s přesahem (16 : 10, celá obrazovka): přepočítat umístění fotky a cíl letu
+      if (window.ResizeObserver && !sekce._s7Hlidac) {
+        var ram = sekce.querySelector('.s8-ram');
+        sekce._s7Hlidac = new ResizeObserver(function () { zapis(sekce); });
+        if (ram) sekce._s7Hlidac.observe(ram);
+      }
+      // tisk do PDF: plátno je bez přesahu (tisk.css), takže geometrie pro 972 × 1080; po tisku zpět podle okna
+      if (!sekce._s7Tisk) {
+        sekce._s7Tisk = true;
+        window.addEventListener('beforeprint', function () { zapis(sekce, true); });
+        window.addEventListener('afterprint', function () { zapis(sekce); });
+      }
+      // dekódovat fotku předem, aby první snímek letu nečekal
+      ctx.$$('img').forEach(function (i) { if (i.decode) i.decode().catch(function () {}); });
+      ctx.log('s8 pripraveno: rozvrzeni ' + sekce.getAttribute('data-s8rozvrzeni') + ', vyrez ' + D.vyrez +
+        ', stopa ' + sekce.getAttribute('data-s8stopa') + ', pohyb ' + sekce.getAttribute('data-s8pohyb'));
+    },
+
+    vstup: function (krok, ctx) {
+      if (krok !== 1) return;
+      var K = ctx.K, T = D.casy, sekce = ctx.sekce;
+      var zed = sekce.getAttribute('data-s8rozvrzeni') === 'zed';
+      zapis(sekce);              // snímek je teď vidět: změřit skutečné okno .spad (při pripravit mohl být skrytý)
+
+      // 0 ms: štítek a nadpis, pak se nakreslí hranice; ve 'pas' přijdou popisky pásem v 500 ms
+      ctx.animuj('.s8 .s8-stitek', K.textPrichod, { delay: T.stitek });
+      ctx.animuj('.s8 .s8-nadpis', K.textPrichod, { delay: T.nadpis });
+      ctx.animuj('.s8 .s8-hranice', [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }],
+        { delay: T.hranice, duration: K.d.linka, easing: K.kresba });
+      if (zed) {
+        // R2-s8.1: VEN až s „Bez jména…“ po dosednutí výřezu, jako dvojice s čipem NEMOCNICE (níže, casy.nemocnice).
+        // Do té doby nese pravý sloupec jen nadpis a hranici (žádný osamocený čip). Náhrada bod1 pro starší window.S8.
+        ctx.animuj('.s8 .s8-zona-ven', K.textPrichod, { delay: T.ven != null ? T.ven : T.bod1 });
+      } else {
+        ctx.animuj('.s8 .s8-zona', K.textPrichod, { delay: T.zony, stagger: K.d.rozestup });
+      }
+
+      // ≥ 3 s: linka řezu obtáhne talíř, ve variantě i misku (fotka do té doby stála beze změny)
+      ctx.kresli('.s8 .s8-rez', { delay: T.rez, duration: 700, stagger: 150 });
+      // ztlumení zbytku podnosu (statický filtr na druhé kopii fotky, animuje se jen opacity)
+      ctx.animuj('.s8 .s8-tlumena', K.prolnuti, { delay: T.tlumeni, duration: K.d.ztlumeni, easing: K.presun });
+      if (zed) {
+        // fotka je teď nemocnice. Čip NEMOCNICE přijde až po dosednutí výřezu (do té doby by ležel přes vybraný talíř),
+        // clona pod řádky nemocnice až s prvním řádkem (sama by se četla jako chyba expozice; ztlumení zůstává 0,72 / 0,15)
+        ctx.animuj('.s8 .s8-zona-nem', K.textPrichod, { delay: T.nemocnice });
+        // clona kryje jen pás řádku 2 (px fotky 470–737; dřív scaleY 0,66 do příchodu řádku 3) a přijde s ním.
+        // Řádek 3 (kuchyně) je od 28. 11. na snímku 7 „Každé číslo má adresáta.“ Konec = stav v CSS.
+        ctx.animuj('.s8 .s8-clona', K.prolnuti, { delay: T.bod2, duration: K.d.text, easing: K.prichod });
+      }
+
+      // odjezd výřezu přes hranici: jeden pohyb po oblouku (A); varianta B nejdřív zvedne výřez o 2 % se stínem
+      var zvednuti = sekce.getAttribute('data-s8pohyb') === 'zvednuti';
+      if (geo) {
+        var delka = T.let + (zvednuti ? 250 : 0);
+        var kf = klicoveLetu(geo, 36, zvednuti, 250 / delka);
+        var o = { delay: T.odjezd, duration: delka, easing: 'linear' };
+        ctx.animuj('.s8 .s8-let', kf.x, o);
+        ctx.animuj('.s8 .s8-let-y', kf.y, o);
+        ctx.animuj('.s8 .s8-let-s', kf.s, o);
+        if (zvednuti) {
+          // stín naroste se zvednutím a při dosednutí zmizí (fotka v klidu stín nemá, bible kap. 1)
+          ctx.animuj('.s8 .s8-stin', [
+            { opacity: 0, offset: 0 }, { opacity: 1, offset: 250 / (delka + 220) },
+            { opacity: 1, offset: delka / (delka + 220) }, { opacity: 0, offset: 1 }
+          ], { delay: T.odjezd, duration: delka + 220, easing: 'linear' });
+        }
+      }
+      // stopa: linka řezu zeslábne na obrys (A), nebo zmizí a zůstane díra (B)
+      var start = T.odjezd + (zvednuti ? 250 : 0);
+      ctx.animuj('.s8 .s8-rez', { opacity: 1 }, { delay: start + 300, duration: 600, easing: K.presun });
+      ctx.animuj('.s8 .s8-dira', K.prolnuti, { delay: start + 150, duration: 450, easing: K.presun });
+
+      // řádky týmu podle řeči
+      ctx.animuj('.s8 .s8-bod1', K.textPrichod, { delay: T.bod1 });
+      ctx.animuj('.s8 .s8-bod2', K.textPrichod, { delay: T.bod2 });
+    },
+
+    konec: function (krok, ctx) { zapis(ctx.sekce); },
+    reset: function (ctx) { /* nic: všechny změny jsou ve třídě k1 a v animacích */ },
+    odchod: function (ctx) { /* nic: animace dokončí engine */ }
   };
 })();

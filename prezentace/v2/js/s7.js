@@ -1,316 +1,61 @@
-// s7.js — snímek 7 „Ven jde jen fotka jídla.“ (TS7). Smlouva: zdroj/sablona/sN.js, spec skládání kap. 5.3.
-// Jeden krok (vstup na snímek). Konečný stav je v css/s7.css (.s7.k1), tady je jen pohyb do něj (ctx.animuj)
-// a geometrie: umístění fotky na spad, tvar výřezu, cíl a dráha letu se počítají do proměnných --s7-* na sekci.
-//
-// Rozvržení (NASTAVENI.s7rozvrzeni, režie s7.1–s7.3):
-//   'zed' = hranice je pravá hrana fotky (čárkovaná linka x 1000, y 112–984); NEMOCNICE = fotka (čip vlevo nahoře,
-//           řádky nemocnice 52/40 px na ztlumené fotce nad blokem štítku); VEN = pravý sloupec: výřez Ø 460 vlevo dole,
-//           „Bez jména, diagnózy i štítku“ 52 px pod nadpisem, obrysový čip VEN vpravo nahoře (zrcadlo čipu NEMOCNICE:
-//           stejná řádka, horní hrana verzálek y 112, pravá hrana na okraji 1792). Výřez jen talíř (miska ořezaná rámem = úlomek).
-//   'pas' = pásma NEMOCNICE | VEN pod nadpisem (hranice x 1470), výřez Ø 330 ve VEN (záloha, dnešní stav s opravami).
-//
-// Choreografie (ms od vstupu; řeč podle kostry, 2,17 slova/s):
-//   0      štítek a nadpis (příchod textu), 300 hranice se nakreslí shora dolů, 500 popisky pásem (jen 'pas')
-//   3320   fotka stála 3 s beze změny i po prolnutí (bible 1.3) → linka řezu obtáhne talíř „…ořízneme“
-//   3900   zbytek podnosu se ztlumí (jas 0,72, sytost 0,15), blok štítku zůstane plný            „Štítek z podnosu ořízneme,“
-//   5000   výřez se JEDNÍM pohybem (posun po oblouku i měřítko řídí tentýž průběh, 900 ms) přesune ven, bez zvednutí
-//                                                                                     „jméno ani diagnóza nikam neodchází.“
-//   6150   „Bez jména, diagnózy i štítku“; ve 'zed' s ním čip VEN a v 6220 čip NEMOCNICE: obě zóny se pojmenují jako
-//          dvojice, až výřez dosedl (REZIE2 R2-s7.1; čip NEMOCNICE tak nikdy neleží přes vybraný talíř)
-//   7600   „S pacientem ji spojí nemocnice“; ve 'zed' s ním clona pod řádky (pás patří k textu)  „S pacientem fotku spojí až nemocnice…“
-//   11200  „Kuchyně uvidí, co se vrací“                                               „A kuchyně poprvé uvidí…“
-// Stisk během osy = engine dokončí krok (konečný stav z CSS) a jde dál. Nic se neopakuje.
+/* Snímek 7 · „Každé číslo má adresáta.“ · port 28. 11. (slajd týmu 7)
+   Konečný stav je v css/s7.css. Tady jsou jen příchody (WAAPI přes ctx.animuj, fill: backwards), takže stisk během
+   animace, šipka zpět, tisk i prefers-reduced-motion ukážou rovnou konečný stav. Jeden krok, nic ve smyčce, žádné počítadlo.
+   Tichý příchod jako s2: štítek a nadpis přijdou se střihem, obsah sloupců až po prolnutí (od 300 ms), hodnoty
+   se vynoří z účaří (700 ms, bez průhlednosti), popisy přijdou jako text, nakonec se nakreslí předěl řešení.
+   Po ≈ 1,6 s obraz stojí. */
 (function () {
   'use strict';
 
-  // ---------- DATA snímku (po sobotě se mění jen tady, bez renderu) ----------
-  // Souřadnice v px zpracované fotky img/s7-podnos-23-11.jpg (991 × 1101, kontrola/ts7/s7_fotka.py).
-  var D = window.S7 = window.S7 || {
-    foto: { w: 991, h: 1101 },
-    // talíř: elipsa proložená obrysem okraje (OpenCV fitEllipse) + 12 px tmavé prohlubně podnosu, aby měl výřez hranu
-    talir: { cx: 437.4, cy: 413.2, rx: 407.4, ry: 376.1, uhel: -17.7 },
-    // miska: obrys tmavého okraje misky po rám fotky (vpravo a dole ji ořezává fotka), +5 px ven
-    miska: [[991, 681], [951, 679], [900, 679], [849, 678], [799, 677], [773, 683], [748, 699], [722, 722], [697, 743],
-            [676, 762], [662, 787], [657, 830], [648, 860], [643, 891], [643, 921], [646, 952], [657, 983], [673, 1013],
-            [684, 1044], [701, 1075], [711, 1101]],
-    // co jde ven: 'talir' (výchozí: opravy po kritice a řeč „Ven posíláme jen výřez talíře“) | 'talir-miska' (PLAN:
-    // aplikace odhaduje i polévku; pak do NAVRHY „výřez jídla“). Přepíše NASTAVENI.s7vyrez nebo ?s7vyrez= v adrese.
-    vyrez: 'talir',
-    stitek: { x: 219, y: 858, w: 286, h: 236 },   // HTML blok; o 4 px větší než blok zapečený v souboru
-    // rozvržení: hranice (x px plátna), cíl výřezu = rámeček {x, y, w, h} px plátna (výřez se do něj vejde, zarovnaný
-    // vlevo nahoru) a tvar dráhy: kubický Bézierův oblouk, řídicí body jako podíl cesty start → cíl [a1, b1, a2, b2]
-    // (C1 = start + (a1·dx, b1·dy), C2 = start + (a2·dx, b2·dy)); mer = jak moc měřítko předbíhá posun (1 = stejný průběh).
-    // Dráhy jsou spočítané tak, aby výřez nikdy nepřejel text (kontrola/ts7/v2/drahy.py, ověření kontrola/ts7/v2/let.mjs).
-    rozvrzeni: {
-      zed: { hranice: 1000, dok: { x: 1068, y: 503, w: 460, h: 432 }, draha: [0.4, 0.2, 0.1, 0.8], mer: 1 },
-      pas: { hranice: 1470, dok: { x: 1502, y: 500, w: 330, h: 310 }, draha: [0.2, 0, 0.1, 2], mer: 1.3 }
-    },
-    // rez ≥ 3320: fotka je plně vidět až po prolnutí ze s6 (320 ms), pak 3 s beze změny (bible 1.3)
-    // zony: popisky pásem jen v 'pas'. Ve 'zed' se obě zóny pojmenují jako dvojice až po dosednutí výřezu (5900):
-    // ven = čip VEN spolu s „Bez jména…“ (REZIE2 R2-s7.1), nemocnice = čip NEMOCNICE o rozestup 70 ms později
-    casy: { stitek: 0, nadpis: 70, hranice: 300, zony: 500, rez: 3320, tlumeni: 3900, odjezd: 5000, let: 900,
-            bod1: 6150, ven: 6150, nemocnice: 6220, bod2: 7600, bod3: 11200 },
-    // 'zed': část clony (scaleY od horní hrany pásu) mezi řádkem 2 a 3; ≥ 0,64, aby řádek 2 ležel na plném pásu i na 16 : 10
-    clonaCast: 0.66
+  /* Křivky a „odkud“ stavy bere snímek z ctx.K (engine, bible kap. 7); tady jsou jen zálohy se stejnými hodnotami. */
+  var ZALOHA_K = {
+    prichod: 'cubic-bezier(.16, 1, .3, 1)',
+    kresba: 'cubic-bezier(.45, 0, .2, 1)',
+    textPrichod: { opacity: 0, translate: '0 18px' },
+    prolnuti: { opacity: 0 }
   };
+  var TEXT = 'textPrichod';
+  var VYNOR = { transform: 'translateY(105%)' };          /* vnitřek vyjede zpod ořezu obalu (jako s2) */
+  var KRESBA = { transform: 'scaleX(0)' };                /* linky a předěl se kreslí zleva */
 
-  var geo = null;
-
-  function cislo(v) { return Math.round(v * 100) / 100; }
-
-  // křivka cubic-bezier(x1, y1, x2, y2) jako funkce času 0–1 (pro husté klíčové snímky letu)
-  function krivka(x1, y1, x2, y2) {
-    function b(a1, a2, u) { return 3 * (1 - u) * (1 - u) * u * a1 + 3 * (1 - u) * u * u * a2 + u * u * u; }
-    return function (t) {
-      if (t <= 0) return 0;
-      if (t >= 1) return 1;
-      var lo = 0, hi = 1, u = t;
-      for (var i = 0; i < 40; i++) { u = (lo + hi) / 2; if (b(x1, x2, u) < t) lo = u; else hi = u; }
-      return b(y1, y2, u);
-    };
-  }
-  var PRESUN = krivka(0.65, 0, 0.35, 1);    // --krivka-presun (bible kap. 7)
-
-  // elipsa jako dva oblouky (x-axis-rotation), ve stejném smyslu jako obrys misky
-  function cestaElipsy(e) {
-    var u = e.uhel * Math.PI / 180, c = Math.cos(u), s = Math.sin(u);
-    var ax = e.cx + e.rx * c, ay = e.cy + e.rx * s, bx = e.cx - e.rx * c, by = e.cy - e.rx * s;
-    return 'M' + cislo(ax) + ' ' + cislo(ay) +
-      'A' + e.rx + ' ' + e.ry + ' ' + e.uhel + ' 1 0 ' + cislo(bx) + ' ' + cislo(by) +
-      'A' + e.rx + ' ' + e.ry + ' ' + e.uhel + ' 1 0 ' + cislo(ax) + ' ' + cislo(ay) + 'Z';
-  }
-  // hladká křivka přes body (Catmull-Rom → kubické Bézierovy úseky)
-  function cestaKrivky(b) {
-    var d = 'M' + b[0][0] + ' ' + b[0][1];
-    for (var i = 0; i < b.length - 1; i++) {
-      var p0 = b[Math.max(0, i - 1)], p1 = b[i], p2 = b[i + 1], p3 = b[Math.min(b.length - 1, i + 2)];
-      d += 'C' + cislo(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + cislo(p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
-                 cislo(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + cislo(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + p2[0] + ' ' + p2[1];
-    }
-    return d;
-  }
-  function obrysMisky(px, py) {
-    // okraj misky + uzavření po rámu fotky (dolní a pravá hrana); px, py = posun (pro box kopie ve vrstvě letu)
-    px = px || 0; py = py || 0;
-    var b = D.miska.map(function (q) { return [cislo(q[0] + px), cislo(q[1] + py)]; }), posl = b[b.length - 1], prvni = b[0];
-    return cestaKrivky(b) + 'L' + cislo(D.foto.w + px) + ' ' + posl[1] + 'L' + cislo(D.foto.w + px) + ' ' + prvni[1] + 'Z';
-  }
-  // tvar výřezu (talíř, ve variantě i miska) posunutý o px, py
-  function tvarVyrezu(px, py) {
-    var t = D.talir, e = { cx: t.cx + px, cy: t.cy + py, rx: t.rx, ry: t.ry, uhel: t.uhel };
-    return D.vyrez === 'talir' ? cestaElipsy(e) : cestaElipsy(e) + obrysMisky(px, py);
-  }
-  // obdélník, který opisuje tvar výřezu (px fotky)
-  function obrysVyrezu() {
-    var e = D.talir, u = e.uhel * Math.PI / 180;
-    var hx = Math.sqrt(Math.pow(e.rx * Math.cos(u), 2) + Math.pow(e.ry * Math.sin(u), 2));
-    var hy = Math.sqrt(Math.pow(e.rx * Math.sin(u), 2) + Math.pow(e.ry * Math.cos(u), 2));
-    var r = { x0: e.cx - hx, y0: e.cy - hy, x1: e.cx + hx, y1: e.cy + hy };
-    if (D.vyrez !== 'talir') D.miska.forEach(function (p) {
-      r.x0 = Math.min(r.x0, p[0]); r.y0 = Math.min(r.y0, p[1]); r.x1 = Math.max(r.x1, p[0]); r.y1 = Math.max(r.y1, p[1]);
-    });
-    if (D.vyrez !== 'talir') { r.x1 = Math.max(r.x1, D.foto.w); r.y1 = Math.max(r.y1, D.foto.h); }
-    return r;
-  }
-  function rozvrzeni(sekce) {
-    var v = sekce.getAttribute('data-s7rozvrzeni') === 'zed' ? 'zed' : 'pas';
-    return D.rozvrzeni[v];
-  }
-
-  // Umístění fotky do okna .spad (sahá do pruhů na 16 : 10): pokrýt okno, ukotvit vlevo (talíř je u levé hrany),
-  // svisle na střed. Stejné umístění dostane kopie fotky ve vrstvě letu, takže výřez sedí na pixel.
-  function spocitej(sekce, bezPresahu) {
-    var ram = sekce.querySelector('.s7-ram');
-    if (!ram) return null;
-    var R = rozvrzeni(sekce);
-    var W = bezPresahu ? 972 : (ram.offsetWidth || 972), H = bezPresahu ? 1080 : (ram.offsetHeight || 1080);
-    var px = Math.max(0, W - 972), py = Math.max(0, (H - 1080) / 2);
-    var F = D.foto, k = Math.max(W / F.w, H / F.h);
-    var ox = 0, oy = (H - F.h * k) / 2;              // v souřadnicích okna .spad
-    var vx = -px + ox, vy = -py + oy;                // tentýž bod v souřadnicích plátna
-    // viditelné okno fotky v px fotky (kopie fotky ve vrstvě letu se na něj ořízne)
-    var okno = { x0: 0, y0: Math.max(0, -oy / k), x1: Math.min(F.w, W / k), y1: Math.min(F.h, (H - oy) / k) };
-    var r = obrysVyrezu();
-    r = { x0: Math.max(r.x0, okno.x0), y0: Math.max(r.y0, okno.y0), x1: Math.min(r.x1, okno.x1), y1: Math.min(r.y1, okno.y1) };
-    var b = { x: vx + r.x0 * k, y: vy + r.y0 * k, w: (r.x1 - r.x0) * k, h: (r.y1 - r.y0) * k };
-    // cíl: výřez se celý vejde do rámečku R.dok, zarovnaný vlevo nahoru
-    var kd = Math.min(R.dok.w / b.w, R.dok.h / b.h);
-    var cil = { cx: R.dok.x + b.w * kd / 2, cy: R.dok.y + b.h * kd / 2 };
-    return {
-      k: k, ox: ox, oy: oy, vx: vx, vy: vy, kd: kd,
-      bx: b.x + b.w / 2, by: b.y + b.h / 2,
-      dx: cil.cx - (b.x + b.w / 2), dy: cil.cy - (b.y + b.h / 2),
-      okno: 'inset(' + cislo(okno.y0) + 'px ' + cislo(F.w - okno.x1) + 'px ' + cislo(F.h - okno.y1) + 'px ' + cislo(okno.x0) + 'px)',
-      dno: R.dok.y + b.h * kd, prava: R.dok.x + b.w * kd,
-      draha: R.draha, mer: R.mer || 1,
-      r: r                                           // obdélník výřezu v px fotky (jen ten nese kopie fotky ve vrstvě letu)
-    };
-  }
-  function zapis(sekce, bezPresahu) {
-    var g = spocitej(sekce, bezPresahu);
-    if (!g) return;
-    geo = g;
-    var st = sekce.style;
-    st.setProperty('--s7-k', String(g.k));
-    st.setProperty('--s7-ox', cislo(g.ox) + 'px'); st.setProperty('--s7-oy', cislo(g.oy) + 'px');
-    st.setProperty('--s7-vx', cislo(g.vx) + 'px'); st.setProperty('--s7-vy', cislo(g.vy) + 'px');
-    st.setProperty('--s7-bx', cislo(g.bx) + 'px'); st.setProperty('--s7-by', cislo(g.by) + 'px');
-    st.setProperty('--s7-dx', cislo(g.dx) + 'px'); st.setProperty('--s7-dy', cislo(g.dy) + 'px');
-    st.setProperty('--s7-kd', String(Math.round(g.kd * 10000) / 10000));
-    st.setProperty('--s7-okno', g.okno);
-    // kopie fotky ve vrstvě letu má box jen v obdélníku výřezu (menší vrstva, nic mimo plátno); tvar posunutý do něj
-    st.setProperty('--s7-rx0', cislo(g.r.x0) + 'px'); st.setProperty('--s7-ry0', cislo(g.r.y0) + 'px');
-    st.setProperty('--s7-rw', cislo(g.r.x1 - g.r.x0) + 'px'); st.setProperty('--s7-rh', cislo(g.r.y1 - g.r.y0) + 'px');
-    st.setProperty('--s7-tvar-vyrez', 'path("' + tvarVyrezu(-g.r.x0, -g.r.y0) + '")');
-    // 'pas': řádek „Bez jména…“ stojí 32 px pod výřezem v cíli (horní hrana verzálek), ať je výřez jakkoli vysoký
-    st.setProperty('--s7-bod1-y', cislo(g.dno + 32 - 8.2) + 'px');
-  }
-
-  // Dráha letu: posun po kubickém oblouku a měřítko řídí jediný průběh p = presun(t) (režie s7.2: „jedním pohybem,
-  // měřítko i posun na stejné křivce, oblouk dovolen“). Husté klíčové snímky (lineárně mezi nimi), konec = stav v CSS.
-  function klicoveLetu(g, n, zvednuti, podil) {
-    var a = g.draha || [0.3, 0.3, 0.7, 1], dx = g.dx, dy = g.dy;
-    var c1 = [a[0] * dx, a[1] * dy], c2 = [a[2] * dx, a[3] * dy];
-    var x = [], y = [], s = [];
-    var s0 = zvednuti ? 1.02 : 1;
-    if (zvednuti) {           // varianta B: 250 ms zvednutí (měřítko 1 → 1,02, stín), pak let
-      x.push({ transform: 'translateX(0px)', offset: 0 });
-      y.push({ transform: 'translateY(0px)', offset: 0 });
-      s.push({ transform: 'scale(1)', offset: 0, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-    }
-    for (var i = 0; i < n; i++) {
-      var t = i / n, p = PRESUN(t), q = 1 - p;
-      var bx = 3 * q * q * p * c1[0] + 3 * q * p * p * c2[0] + p * p * p * dx;
-      var by = 3 * q * q * p * c1[1] + 3 * q * p * p * c2[1] + p * p * p * dy;
-      var ps = 1 - Math.pow(1 - p, g.mer || 1);
-      var off = zvednuti ? podil + t * (1 - podil) : t;
-      x.push({ transform: 'translateX(' + cislo(bx) + 'px)', offset: off });
-      y.push({ transform: 'translateY(' + cislo(by) + 'px)', offset: off });
-      s.push({ transform: 'scale(' + (Math.round((s0 + (g.kd - s0) * ps) * 100000) / 100000) + ')', offset: off });
-    }
-    return { x: x, y: y, s: s };
-  }
+  /* Časová osa kroku 1, čas od vstupu na snímek. Tři adresáti jednou vlnou 300 / 440 / 580 ms jako s2. */
+  var OSA = [
+    { krok: 1, t_ms: 300,  akce: 'linka1',  sel: '.s7 .s7-linka1',            kf: KRESBA, ms: 600, krivka: 'kresba' },
+    { krok: 1, t_ms: 300,  akce: 'kdo1',    sel: '.s7 .s7-kdo1',              kf: TEXT,   ms: 520, krivka: 'prichod' },
+    { krok: 1, t_ms: 300,  akce: 'c75',     sel: '.s7 .s7-c75 .s7-vynor',     kf: VYNOR,  ms: 700, krivka: 'prichod' },
+    { krok: 1, t_ms: 370,  akce: 'popis1',  sel: '.s7 .s7-popis1',            kf: TEXT,   ms: 520, krivka: 'prichod' },
+    { krok: 1, t_ms: 440,  akce: 'linka2',  sel: '.s7 .s7-linka2',            kf: KRESBA, ms: 600, krivka: 'kresba' },
+    { krok: 1, t_ms: 440,  akce: 'kdo2',    sel: '.s7 .s7-kdo2',              kf: TEXT,   ms: 520, krivka: 'prichod' },
+    { krok: 1, t_ms: 440,  akce: 'zprava',  sel: '.s7 .s7-zprava .s7-vynor',  kf: VYNOR,  ms: 700, krivka: 'prichod' },
+    { krok: 1, t_ms: 510,  akce: 'popis2',  sel: '.s7 .s7-popis2',            kf: TEXT,   ms: 520, krivka: 'prichod' },
+    { krok: 1, t_ms: 580,  akce: 'linka3',  sel: '.s7 .s7-linka3',            kf: KRESBA, ms: 600, krivka: 'kresba' },
+    { krok: 1, t_ms: 580,  akce: 'kdo3',    sel: '.s7 .s7-kdo3',              kf: TEXT,   ms: 520, krivka: 'prichod' },
+    { krok: 1, t_ms: 580,  akce: 'zbytky',  sel: '.s7 .s7-zbytky .s7-vynor',  kf: VYNOR,  ms: 700, krivka: 'prichod' },
+    { krok: 1, t_ms: 650,  akce: 'popis3',  sel: '.s7 .s7-popis3',            kf: TEXT,   ms: 520, krivka: 'prichod' },
+    /* čím pomoct: předěl řešení se nakreslí, pak dva řádky */
+    { krok: 1, t_ms: 840,  akce: 'predel',  sel: '.s7 .s7-predel',            kf: KRESBA, ms: 600, krivka: 'kresba' },
+    { krok: 1, t_ms: 960,  akce: 'uvod',    sel: '.s7 .s7-pruh-uvod',         kf: TEXT,   ms: 520, krivka: 'prichod' },
+    { krok: 1, t_ms: 1030, akce: 'reseni',  sel: '.s7 .s7-pruh-reseni',       kf: TEXT,   ms: 520, krivka: 'prichod' }
+  ];
 
   (window.SNIMKY = window.SNIMKY || {}).s7 = {
     kroky: 1,
     media: [],
+    osa: OSA,
 
-    pripravit: function (ctx) {
-      var sekce = ctx.sekce, n = ctx.nastaveni || {};
-      var q = (location.search.match(/[?&]s7vyrez=([a-z-]+)/) || [])[1];
-      if (n.s7vyrez === 'talir' || n.s7vyrez === 'talir-miska') D.vyrez = n.s7vyrez;
-      if (q === 'talir' || q === 'talir-miska') D.vyrez = q;
-      var zed = n.s7rozvrzeni === 'zed';
-      // ve 'zed' jde ven jen talíř: miska je v cíli useknutá rovnými hranami rámu fotky a čte se jako úlomek
-      // (kontrolor s7, bod 6). Varianta 'talir-miska' platí jen v 'pas'.
-      if (zed && D.vyrez !== 'talir') { ctx.log('s7: s7vyrez ' + D.vyrez + ' platí jen v rozvržení pas, ve zed talir'); D.vyrez = 'talir'; }
-      sekce.setAttribute('data-s7rozvrzeni', zed ? 'zed' : 'pas');
-      sekce.setAttribute('data-s7vyrez', D.vyrez);
-      // ve 'zed' leží řádky nemocnice na místě talíře: díra v barvě pozadí by jim vzala kontrast, platí jen obrys
-      sekce.setAttribute('data-s7stopa', n.s7stopa === 'dira' && !zed ? 'dira' : 'obrys');
-      sekce.setAttribute('data-s7pohyb', n.s7pohyb === 'zvednuti' ? 'zvednuti' : 'posun');
-
-      var talir = cestaElipsy(D.talir), miska = obrysMisky();
-      var tvar = D.vyrez === 'talir' ? talir : talir + miska;
-      sekce.style.setProperty('--s7-tvar', 'path("' + tvar + '")');
-      ctx.$$('.s7-dira-tvar, .s7-dira-vypln, .s7-dira-stin').forEach(function (el) { el.setAttribute('d', tvar); });
-      var stin = ctx.$('.s7-stin-tvar'); if (stin) stin.setAttribute('d', tvar);
-      var rt = ctx.$('.s7-rez-talir'); if (rt) rt.setAttribute('d', talir);
-      var rm = ctx.$('.s7-rez-miska');
-      if (rm) { if (D.vyrez === 'talir') rm.remove(); else rm.setAttribute('d', cestaKrivky(D.miska)); }
-
-      var s = D.stitek;
-      if (s) {
-        sekce.style.setProperty('--s7-blok-x', s.x + 'px'); sekce.style.setProperty('--s7-blok-y', s.y + 'px');
-        sekce.style.setProperty('--s7-blok-w', s.w + 'px'); sekce.style.setProperty('--s7-blok-h', s.h + 'px');
-      }
-
-      zapis(sekce);
-      // okno .spad mění velikost s přesahem (16 : 10, celá obrazovka): přepočítat umístění fotky a cíl letu
-      if (window.ResizeObserver && !sekce._s7Hlidac) {
-        var ram = sekce.querySelector('.s7-ram');
-        sekce._s7Hlidac = new ResizeObserver(function () { zapis(sekce); });
-        if (ram) sekce._s7Hlidac.observe(ram);
-      }
-      // tisk do PDF: plátno je bez přesahu (tisk.css), takže geometrie pro 972 × 1080; po tisku zpět podle okna
-      if (!sekce._s7Tisk) {
-        sekce._s7Tisk = true;
-        window.addEventListener('beforeprint', function () { zapis(sekce, true); });
-        window.addEventListener('afterprint', function () { zapis(sekce); });
-      }
-      // dekódovat fotku předem, aby první snímek letu nečekal
-      ctx.$$('img').forEach(function (i) { if (i.decode) i.decode().catch(function () {}); });
-      ctx.log('s7 pripraveno: rozvrzeni ' + sekce.getAttribute('data-s7rozvrzeni') + ', vyrez ' + D.vyrez +
-        ', stopa ' + sekce.getAttribute('data-s7stopa') + ', pohyb ' + sekce.getAttribute('data-s7pohyb'));
-    },
+    pripravit: function () {},
 
     vstup: function (krok, ctx) {
       if (krok !== 1) return;
-      var K = ctx.K, T = D.casy, sekce = ctx.sekce;
-      var zed = sekce.getAttribute('data-s7rozvrzeni') === 'zed';
-      zapis(sekce);              // snímek je teď vidět: změřit skutečné okno .spad (při pripravit mohl být skrytý)
-
-      // 0 ms: štítek a nadpis, pak se nakreslí hranice; ve 'pas' přijdou popisky pásem v 500 ms
-      ctx.animuj('.s7 .s7-stitek', K.textPrichod, { delay: T.stitek });
-      ctx.animuj('.s7 .s7-nadpis', K.textPrichod, { delay: T.nadpis });
-      ctx.animuj('.s7 .s7-hranice', [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }],
-        { delay: T.hranice, duration: K.d.linka, easing: K.kresba });
-      if (zed) {
-        // R2-s7.1: VEN až s „Bez jména…“ po dosednutí výřezu, jako dvojice s čipem NEMOCNICE (níže, casy.nemocnice).
-        // Do té doby nese pravý sloupec jen nadpis a hranici (žádný osamocený čip). Náhrada bod1 pro starší window.S7.
-        ctx.animuj('.s7 .s7-zona-ven', K.textPrichod, { delay: T.ven != null ? T.ven : T.bod1 });
-      } else {
-        ctx.animuj('.s7 .s7-zona', K.textPrichod, { delay: T.zony, stagger: K.d.rozestup });
-      }
-
-      // ≥ 3 s: linka řezu obtáhne talíř, ve variantě i misku (fotka do té doby stála beze změny)
-      ctx.kresli('.s7 .s7-rez', { delay: T.rez, duration: 700, stagger: 150 });
-      // ztlumení zbytku podnosu (statický filtr na druhé kopii fotky, animuje se jen opacity)
-      ctx.animuj('.s7 .s7-tlumena', K.prolnuti, { delay: T.tlumeni, duration: K.d.ztlumeni, easing: K.presun });
-      if (zed) {
-        // fotka je teď nemocnice. Čip NEMOCNICE přijde až po dosednutí výřezu (do té doby by ležel přes vybraný talíř),
-        // clona pod řádky nemocnice až s prvním řádkem (sama by se četla jako chyba expozice; ztlumení zůstává 0,72 / 0,15)
-        ctx.animuj('.s7 .s7-zona-nem', K.textPrichod, { delay: T.nemocnice });
-        // clona roste s řádky: s řádkem 2 kryje jen jeho pás (scaleY 0,66 od horní hrany pásu = px fotky 470–≈ 737),
-        // s řádkem 3 se dotáhne celá (do 875); řádek 2 leží celou dobu na plném pásu 50–54 %. Konec = stav v CSS.
-        var c = T.bod3 - T.bod2 + K.d.text, cast = 'scaleY(' + (D.clonaCast || 0.66) + ')';
-        ctx.animuj('.s7 .s7-clona', [
-          { opacity: 0, transform: cast, offset: 0, easing: K.prichod },
-          { opacity: 1, transform: cast, offset: K.d.text / c, easing: 'linear' },
-          { opacity: 1, transform: cast, offset: (T.bod3 - T.bod2) / c, easing: K.prichod }
-        ], { delay: T.bod2, duration: c, easing: 'linear' });
-      }
-
-      // odjezd výřezu přes hranici: jeden pohyb po oblouku (A); varianta B nejdřív zvedne výřez o 2 % se stínem
-      var zvednuti = sekce.getAttribute('data-s7pohyb') === 'zvednuti';
-      if (geo) {
-        var delka = T.let + (zvednuti ? 250 : 0);
-        var kf = klicoveLetu(geo, 36, zvednuti, 250 / delka);
-        var o = { delay: T.odjezd, duration: delka, easing: 'linear' };
-        ctx.animuj('.s7 .s7-let', kf.x, o);
-        ctx.animuj('.s7 .s7-let-y', kf.y, o);
-        ctx.animuj('.s7 .s7-let-s', kf.s, o);
-        if (zvednuti) {
-          // stín naroste se zvednutím a při dosednutí zmizí (fotka v klidu stín nemá, bible kap. 1)
-          ctx.animuj('.s7 .s7-stin', [
-            { opacity: 0, offset: 0 }, { opacity: 1, offset: 250 / (delka + 220) },
-            { opacity: 1, offset: delka / (delka + 220) }, { opacity: 0, offset: 1 }
-          ], { delay: T.odjezd, duration: delka + 220, easing: 'linear' });
-        }
-      }
-      // stopa: linka řezu zeslábne na obrys (A), nebo zmizí a zůstane díra (B)
-      var start = T.odjezd + (zvednuti ? 250 : 0);
-      ctx.animuj('.s7 .s7-rez', { opacity: 1 }, { delay: start + 300, duration: 600, easing: K.presun });
-      ctx.animuj('.s7 .s7-dira', K.prolnuti, { delay: start + 150, duration: 450, easing: K.presun });
-
-      // řádky týmu podle řeči
-      ctx.animuj('.s7 .s7-bod1', K.textPrichod, { delay: T.bod1 });
-      ctx.animuj('.s7 .s7-bod2', K.textPrichod, { delay: T.bod2 });
-      ctx.animuj('.s7 .s7-bod3', K.textPrichod, { delay: T.bod3 });
+      var K = ctx.K || ZALOHA_K;
+      OSA.forEach(function (a) {
+        var kf = typeof a.kf === 'string' ? (K[a.kf] || ZALOHA_K[a.kf]) : a.kf;
+        ctx.animuj(a.sel, kf, { delay: a.t_ms, duration: a.ms, easing: K[a.krivka] || ZALOHA_K[a.krivka] });
+      });
     },
 
-    konec: function (krok, ctx) { zapis(ctx.sekce); },
-    reset: function (ctx) { /* nic: všechny změny jsou ve třídě k1 a v animacích */ },
-    odchod: function (ctx) { /* nic: animace dokončí engine */ }
+    /* Konečný stav platí v CSS. Animace dokončí engine (finish), tady není co přepisovat. */
+    konec: function () {},
+    odchod: function () {}
   };
 })();

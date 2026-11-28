@@ -1,0 +1,133 @@
+/* s9 · Závěr „Přesnější než od oka. A sestra nepíše nic.“ (TS8)
+   Čistá typografie na prázdném pozadí. Tento soubor popisuje KONEČNÝ stav (bez JS, v tisku,
+   po skoku na konec). Příchod textu a rozsvícení dělá js/s9.js přes ctx.animuj (WAAPI, fill backwards).
+
+   Sazba na účaří (plátno 1920×1080):
+     ř. 1 nadpisu 400 · ř. 2 nadpisu 559 · pilot 712 (60 px, vlna 2) · tým (štítek 32 px, jména, kontakt) dosedá na 984
+   Každý řádek má `text-box: trim-both cap alphabetic`: spodní hrana boxu JE účaří a horní hrana
+   je výška verzálek. `bottom` tak určuje účaří přesně, bez odhadu metrik písma.
+   Levé hrany stojí na x = 128; s9.js je posune (margin-left) o boční mezeru prvního písmene (--s9-dx),
+   aby na x = 128 stál inkoust, ne počátek znaku (dřík „P“ nad dříkem „P“). */
+
+.s9 {
+  --s9-x: 128px;
+  /* Barvy nadpisu řídí data (s9.js → data-barvy). Výchozí = jako dnes: ř. 1 inkoust, ř. 2 zelená. */
+  --s9-barva-r1: var(--inkoust);
+  --s9-barva-r2: var(--reseni);
+}
+.s9[data-barvy="porota"] { --s9-barva-r1: var(--reseni); --s9-barva-r2: var(--inkoust); }
+.s9[data-barvy="bez"]    { --s9-barva-r1: var(--inkoust); --s9-barva-r2: var(--inkoust); }
+
+/* h1 je jen sémantický obal (čtečka přečte jednu větu), řádky se sázejí samostatně. */
+.s9 .s9-nadpis {
+  position: static; margin: 0; padding: 0;
+  font-size: 156px; font-weight: 700; line-height: 1.02; letter-spacing: -.035em;
+  text-wrap: nowrap;
+}
+
+.s9 .s9-r,
+.s9 .s9-pilot,
+.s9 .s9-tymblok {
+  position: absolute; left: var(--s9-x); margin: 0;
+}
+.s9 .s9-r,
+.s9 .s9-pilot,
+.s9 .s9-tym-stitek,
+.s9 .s9-jmena,
+.s9 .s9-kontakt {
+  display: block; white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  margin-left: var(--s9-dx, 0px);      /* optické zarovnání jako posun v sazbě: animace translate/transform ho neovlivní */
+  font-kerning: normal;
+  font-optical-sizing: auto;
+}
+
+/* Nadpis: 156 px, 700, −0,035 em, řádkování 1,02 (bible kap. 4) */
+.s9 .s9-r {
+  font-size: var(--s9-px, 156px); font-weight: 700; line-height: 1.02; letter-spacing: -.035em;
+}
+.s9 .s9-r1 { bottom: 680px; color: var(--s9-barva-r1); --s9-dx: -8.45px; }  /* účaří 400; „P“ */
+.s9 .s9-r2 { bottom: 521px; color: var(--s9-barva-r2); --s9-dx: -3.81px; }  /* účaří 559; „A“ + optický přesah */
+
+/* Rozsvícení (jen s9pohyb 'rec'): s9.js vloží pod text šedou kopii; zelený text se nad ní prolne.
+   Konečný stav: kopie neviditelná, text v barvě řádku. */
+.s9 .s9-r-text { position: relative; }
+.s9 .s9-r-sedy {
+  position: absolute; left: 0; bottom: 0;
+  white-space: nowrap; text-box: trim-both cap alphabetic;
+  color: var(--inkoust-2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Pilot: 60 px, 500, inkoust, bez pilulky (Režie s9.1, vlna 2: o pilotu porota hlasuje; dřív 48 px inkoust-2).
+   Účaří zůstává na 712: od účaří ř. 2 nadpisu k výšce verzálek pilotu je 109 px, tedy 2,4× mezera uvnitř nadpisu
+   (46 px), takže pilot patří k nadpisu jako jeho žádost a tým dole zůstává podpisem. */
+.s9 .s9-pilot {
+  bottom: 368px;                                  /* účaří 712 */
+  font-size: var(--s9-px, 60px); font-weight: 500; line-height: 1.15; letter-spacing: -.01em;
+  color: var(--inkoust);
+  --s9-dx: -3.98px;                               /* „P“ (500/opsz 32: 136/2048 em × 60) */
+}
+/* --s9-px: s9.js zmenší pilot, který by přesáhl mřížku 1 664 px (návrh textu „Chceme pilot: … II. interní …“
+   má v 60 px 1 675 px → 59 px; text týmu 1 212 px se nemění). */
+
+/* Tým: blok dosedá na řádek zdroje ostatních snímků (účaří 984) a roste nahoru. */
+.s9 .s9-tymblok { bottom: 96px; }
+.s9 .s9-tym { margin: 0; }
+.s9 .s9-tym-odd { display: none; }                /* „ · “ z dnešního textu nahrazuje zalomení řádku */
+.s9 .s9-tym-stitek {                              /* 32 px jako štítek snímku (Režie s9.2 a G1.1, dřív 28 px); */
+  /* token štítku snímku: když se ráno vrátí --t-stitek na 28 px (Režie kap. 7), vrátí se i tady */
+  font-size: var(--t-stitek, 32px); font-weight: 600; line-height: 1; letter-spacing: .08em; text-transform: uppercase;
+  font-feature-settings: "case";
+  color: var(--inkoust-2);
+  --s9-dx: -.85px;                                /* „T“ (600/opsz 32: 46/2048 em + optický přesah 0,004 em) */
+}
+.s9 .s9-jmena,
+.s9 .s9-kontakt {
+  font-size: 44px; font-weight: 500; line-height: 54px; letter-spacing: -.005em;
+  margin-top: 22px;                               /* rozestup účaří 54 px = 22 + výška verzálek 32 */
+}
+.s9 .s9-jmena { color: var(--inkoust); }
+.s9 .s9-kontakt { color: var(--inkoust-2); font-size: var(--s9-px, 44px); }   /* --s9-px: zmenšení dlouhého kontaktu (s9.js) */
+.s9 .s9-jmeno { white-space: nowrap; }
+.s9 .s9-jmena.s9-mensi { font-size: 40px; line-height: 50px; margin-top: 25px; }
+.s9 .s9-jmena.s9-zalom { white-space: normal; max-width: 1664px; }
+
+/* Kontakt: vyplněný se ukáže vždy; prázdný řetězec = tým kontakt nechce; null = chybí
+   (jen v režimu zkouška jako X s odznakem DOPLNIT; dnešní snímek týmu kontakt nemá). */
+.s9 .s9-kontakt[data-stav="prazdny"],
+.s9 .s9-kontakt[data-stav="chybi"] { display: none; }
+.s9:is([data-rezim="zkouska"] *) .s9-kontakt[data-stav="chybi"] { display: block; }
+/* kontrola 'final' a chybějící jména: řádek se skryje (čárkované X na projektoru vypadá nedodělaně) */
+.s9 .s9-jmena[data-stav="skryt"] { display: none; }
+
+/* Odznak tvrzení „Přesnější než od oka“ proti MERENI: jen v režimu zkouška, na plátně jinak nic. */
+.s9 .s9-tvrzeni { display: none; }
+.s9:is([data-rezim="zkouska"] *) .s9-tvrzeni {
+  display: block; position: absolute; right: 128px; top: 112px; margin: 0;
+  font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: .04em;
+  color: var(--zkouska-text); background: var(--inkoust-2); padding: 7px 12px 6px; border-radius: 6px;
+}
+.s9:is([data-rezim="zkouska"] *) .s9-tvrzeni[data-stav="potvrzeno"]   { background: var(--reseni); }
+.s9:is([data-rezim="zkouska"] *) .s9-tvrzeni[data-stav="malo"]        { background: var(--problem); }
+.s9:is([data-rezim="zkouska"] *) .s9-tvrzeni[data-stav="nepotvrzeno"] { background: var(--zkouska); }
+/* odznak DOPLNIT u X jmen a kontaktu vpravo vedle rámečku, aby nepřekryl štítek týmu nad ním */
+.s9 .s9-tymblok .x::after { right: auto; left: 100%; top: 50%; transform: translate(14px, -50%); }
+@media print { .s9 .s9-tvrzeni { display: none !important; } }
+
+/* Pojistka pro prohlížeč bez text-box (Chrome < 133): stejné účaří z metrik Inter 4.1
+   (ascent 0,96875 em, descent 0,2412 em; hhea, typo i win metriky jsou v písmu shodné). */
+@supports not (text-box: trim-both cap alphabetic) {
+  .s9 .s9-r1 { bottom: 657.19px; }
+  .s9 .s9-r2 { bottom: 498.19px; }
+  .s9 .s9-r-sedy { bottom: 0; }
+  .s9 .s9-pilot { bottom: 355.33px; }             /* 60 px, řádek 69 px: účaří 12,67 px nad spodkem řádku */
+  .s9 .s9-tymblok { bottom: 85px; }
+  .s9 .s9-jmena { margin-top: 6.02px; }           /* štítek 32 px (výpočet z metrik 6,64, dorovnáno měřením o −0,62) */
+  .s9 .s9-kontakt { margin-top: 0; }
+  .s9 .s9-jmena.s9-mensi { margin-top: 9.47px; }
+}
+
+/* Návrh textu (texty:'navrh'): „II. interní“ s patkovým I (Inter cv08), aby se římská dvojka nečetla jako „ll“. */
+.s9 .s9-pilot[data-texty="navrh"] { font-feature-settings: "cv08"; }

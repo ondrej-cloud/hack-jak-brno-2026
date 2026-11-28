@@ -131,7 +131,7 @@
         odvozene.chyba_dojezeno_g = Math.round(sd / uplne.length);
         odvozene.chyba_oko_g = Math.round(so / uplne.length);
         odvozene.vitez = odvozene.chyba_dojezeno_g < odvozene.chyba_oko_g ? 'dojezeno' : odvozene.chyba_dojezeno_g > odvozene.chyba_oko_g ? 'oko' : 'remiza';
-        if (odvozene.vitez !== 'dojezeno') varovani.push('Dojezeno NENÍ přesnější než odhad od oka (' + odvozene.chyba_dojezeno_g + ' g proti ' + odvozene.chyba_oko_g + ' g): nadpis s8 „Přesnější než od oka.“ a řeč s6 neodpovídají datům');
+        if (odvozene.vitez !== 'dojezeno') varovani.push('Dojezeno NENÍ přesnější než odhad od oka (' + odvozene.chyba_dojezeno_g + ' g proti ' + odvozene.chyba_oko_g + ' g): nadpis s9 „Přesnější než od oka.“ a řeč s6 neodpovídají datům');
         if (uplne.length < 5) varovani.push('n = ' + uplne.length + ': málo podnosů na srovnání, v řeči říct přesné n');
       }
     }
@@ -213,7 +213,7 @@
           if (h === null) return;
           if (!Array.isArray(h) || h.length !== 2 || !h.every(function (r) { return r === null || (typeof r === 'string' && r.trim()); })) chyby.push('ZAVER.' + k + ' = ' + popis(h) + ': čekám null nebo dva řádky ["…", "…"] (null v řádku = text týmu)');
         });
-        if (odvozene.vitez && odvozene.vitez !== 'dojezeno' && !Z.nepotvrzeno) (kontrola === 'final' ? chyby : varovani).push('měření nepotvrdilo „Přesnější než od oka.“ a ZAVER.nepotvrzeno je null: nadpis s8 neodpovídá datům, jiné znění zapsat do data/zaver.js (rozhodne vlastník repa)');
+        if (odvozene.vitez && odvozene.vitez !== 'dojezeno' && !Z.nepotvrzeno) (kontrola === 'final' ? chyby : varovani).push('měření nepotvrdilo „Přesnější než od oka.“ a ZAVER.nepotvrzeno je null: nadpis s9 neodpovídá datům, jiné znění zapsat do data/zaver.js (rozhodne vlastník repa)');
       }
     }
     var C = 'CITAT_S2' in vstup ? vstup.CITAT_S2 : g.CITAT_S2;

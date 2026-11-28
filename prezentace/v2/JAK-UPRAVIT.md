@@ -97,7 +97,7 @@ Noční změny po revizi režie jdou vrátit bez renderu:
 | rozvržení „zeď“ (s7) | `"s7rozvrzeni": "pas"` |
 | větší obraz s1 a nový konec s4 (rendery) | soubory z nočního vydání V1 (`img/`, `video/`, `data/kotvy-s4.js`), dostane je vlastník od týmu |
 
-## Příloha: všechny klíče v `data/nastaveni.js` (stav 09:05)
+## Příloha: všechny klíče v `data/nastaveni.js` (stav 09:42)
 
 Výchozí hodnota je doporučená. Význam vlastních klíčů snímků popisuje i hlavička `js/sN.js`.
 
@@ -153,9 +153,9 @@ Výchozí hodnota je doporučená. Význam vlastních klíčů snímků popisuje
 | `s6oko_ms` | `7000` |  |
 | `s6tabulka` | `"ne"` |  |
 | `s6spojka` | `"ne"` | 'ne' (bez spojky z dlaždice a šedého pásu) \| 'ano' (stav V1) |
-| `s7pohyb` | `"posun"` |  |
-| `s7stopa` | `"obrys"` |  |
-| `s7vyrez` | `"talir"` |  |
-| `s7rozvrzeni` | `"zed"` |  |
-| `s8barva` | `"tym"` |  |
-| `s8pohyb` | `"rec"` |  |
+| `s8pohyb` | `"posun"` |  |
+| `s8stopa` | `"obrys"` |  |
+| `s8vyrez` | `"talir"` |  |
+| `s8rozvrzeni` | `"zed"` |  |
+| `s9barva` | `"tym"` |  |
+| `s9pohyb` | `"rec"` |  |
