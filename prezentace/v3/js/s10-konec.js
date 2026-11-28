@@ -1,13 +1,13 @@
 /* 10 · Snědl půlku? Teď to víme. (Ondra). Pod textem běží 3D video konce (media/svet-konec.mp4), konec dělá video.
-   Bez kliknutí, texty podle řeči (Web Animations, přehraje se jednou a obraz stojí):
-   0,25 s „až 1,5×“ · 3 s nadpis · 5,6 s pilot · 10,5 s tým · 11,2 s nápis Dosyta jako poslední.
-   Skok, cesta zpět, tisk a omezený pohyb: všechno hned vidět, video na posledním snímku. Když video chybí, zůstane porcelán. */
+   Vše na stisk (data-kroky="3"), odhalování dělá deck přes data-krok, styly v css/s10-konec.css:
+   10.0 video od začátku a „až 1,5×“ s popiskem · 10.1 nadpis · 10.2 pilot · 10.3 tým a nápis Dosyta.
+   Tady je jen video a okamžitý stav: skok, cesta zpět a tisk = konečný stav kroku bez přechodů, video na posledním snímku.
+   Když video chybí, zůstane porcelán a nic nespadne. */
 (function () {
   'use strict';
   const s = document.getElementById('s-konec');
   if (!s) return;
   const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const VEN = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
   /* video ze společného 3D světa: od začátku, nebo rovnou poslední snímek (i když se teprve načítá) */
   function svet(v) {
@@ -31,20 +31,20 @@
   }
   const video = svet(s.querySelector('.svet-video'));
 
-  const CASY = [['.ko-cislo', 250, 18], ['.ko-nadpis', 3000, 18], ['.ko-pilot', 5600, 14], ['.ko-tym', 10500, 12], ['.ko-dosyta', 11200, 22]];
-  let animace = [];
-  function prehraj(rychle) {
-    animace.forEach(a => a.cancel()); animace = [];
-    CASY.forEach(([sel, t, posun]) => animace.push(s.querySelector(sel).animate(
-      [{ opacity: 0, transform: `translateY(${posun}px)` }, { opacity: 1, transform: 'none' }],
-      { delay: t, duration: sel === '.ko-dosyta' ? 900 : 700, easing: VEN, fill: 'backwards' })));
-    if (rychle || REDUKCE) animace.forEach(a => a.finish());
-  }
+  /* cesta zpět o krok: deck už přepnul třídy .je, přechody se vypnou ještě před vykreslením, takže je hned konečný stav */
+  function bezPrechodu() { s.classList.add('ko-ihned'); s.getBoundingClientRect(); s.classList.remove('ko-ihned'); }
 
-  s.addEventListener('vstup', e => {
-    if (e.detail && e.detail.dopredu && !REDUKCE) { prehraj(false); video.odZacatku(); }
-    else { prehraj(true); video.naKonec(); }
+  let krok = 0;
+  s.addEventListener('krok', e => {
+    const k = e.detail.k;
+    if (e.detail.hned) video.naKonec();
+    else if (k < krok) bezPrechodu();
+    krok = k;
   });
-  s.addEventListener('odchod', () => { animace.forEach(a => a.finish()); video.stop(); });
-  s.addEventListener('tisk', () => { prehraj(true); video.naKonec(); });
+  s.addEventListener('vstup', e => {
+    krok = +(s.dataset.k || 0);
+    if (e.detail && e.detail.dopredu && !REDUKCE) video.odZacatku(); else video.naKonec();
+  });
+  s.addEventListener('odchod', () => video.stop());
+  s.addEventListener('tisk', () => video.naKonec());
 })();

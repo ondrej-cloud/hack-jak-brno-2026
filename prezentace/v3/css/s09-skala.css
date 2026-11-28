@@ -41,3 +41,7 @@
 #s-skala .sk-typy { position: absolute; left: 1010px; top: 918px; display: flex; gap: 52px; margin: 0; padding: 0; list-style: none; }
 #s-skala .sk-typy li { display: flex; align-items: center; gap: 12px; font: 600 30px/1.2 var(--pismo-nadpis); color: var(--inkoust); white-space: nowrap; }
 #s-skala .sk-vzor { width: 44px; height: 44px; overflow: visible; filter: drop-shadow(0 1.5px 1.5px rgba(30, 26, 22, 0.2)); }
+
+/* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
+#s-skala.hned *, #s-skala.sk-ihned, #s-skala.sk-ihned * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-skala * { transition: none !important; } }

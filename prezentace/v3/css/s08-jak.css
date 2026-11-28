@@ -1,4 +1,4 @@
-/* 08 · Jak to děláme (Ondra). Obří text vlevo nad 3D videem, tři malé štítky u věcí v obraze. Barvy z css/00-tema.css. */
+/* 08 · Jak to děláme (Ondra). Obří text vlevo nad 3D videem, tři malé štítky u věcí v obraze, každý na svůj stisk. Barvy z css/00-tema.css. */
 #s-jak { padding: 0; }
 
 /* vrstvy odspodu: porcelán, video ze společného 3D světa, jemný porcelánový přechod pod textem */
@@ -12,10 +12,10 @@
     linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 88%, transparent) 0%, transparent 150px);
 }
 
-/* krok 0: obří nadpis */
+/* kroky 0–3: obří nadpis */
 #s-jak .jak-nadpis { font-size: 136px; line-height: 1.02; letter-spacing: -0.04em; }
 
-/* krok 1: obří věta místo nadpisu */
+/* krok 4: obří věta místo nadpisu a štítků */
 #s-jak .jak-veta { position: absolute; left: var(--sz-x); top: 84px; }
 #s-jak .jak-veta p { margin: 0; font-family: var(--pismo-nadpis); font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
 #s-jak .jak-v1 { font-size: 124px; line-height: 1.02; color: var(--inkoust); }
@@ -32,19 +32,21 @@
   content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--bila); box-shadow: inset 0 0 0 2.5px var(--inkoust), 0 1px 3px rgba(30, 26, 22, 0.25);
 }
-#s-jak .jak-stitek i { position: absolute; left: -1px; bottom: 0; width: 2px; height: var(--l); background: var(--inkoust); opacity: 0.75; }
+#s-jak .jak-stitek i { position: absolute; left: -1px; bottom: 0; width: 2px; height: var(--l); background: var(--inkoust); opacity: 0.75;
+  transform: scaleY(0); transform-origin: 50% 100%; transition: transform 450ms var(--ven); }
+#s-jak .jak-stitek.je i { transform: none; }                          /* linka vyroste od věci ke štítku */
 #s-jak .jak-stitek span {
   position: absolute; left: 0; bottom: var(--l); translate: -50% 0; padding: 6px 15px 7px; border-radius: 999px; white-space: nowrap;
   background: var(--bila); box-shadow: var(--stin-j); font: 700 24px/1.2 var(--pismo); color: var(--inkoust);
 }
-#s-jak .jak-stitek.dolu i { top: 0; bottom: auto; }
+#s-jak .jak-stitek.dolu i { top: 0; bottom: auto; transform-origin: 50% 0; }
 #s-jak .jak-stitek.dolu span { top: var(--l); bottom: auto; }
 
-/* přechod do kroku 1: nadpis a štítky odejdou rychle, věta přijde o chvilku později, ať se texty nepřekrývají */
-#s-jak .jak-nadpis:not(.je), #s-jak .jak-stitky:not(.je) { transition-duration: 240ms; }
+/* přechod do kroku 4: nadpis a štítky odejdou rychle, věta přijde o chvilku později, ať se texty nepřekrývají */
+#s-jak .jak-nadpis:not(.je), #s-jak .jak-stitek:not(.je) { transition-duration: 240ms; }
 #s-jak .jak-veta.je { transition-delay: 200ms; }
 
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
-#s-jak.hned * { transition: none !important; }
+#s-jak.hned *, #s-jak.jak-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-jak * { transition: none !important; } }
 @media print { #s-jak .jak-stitky, #s-jak .jak-nadpis { display: none; } }

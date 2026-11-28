@@ -1,8 +1,9 @@
-/* 09 · Škálovatelnost (Ondra). Mapa Česka jako modrošedá plocha podnosu, na kterou se pokládají porcelánové talířky.
-   Vstup: 0,3 s displej dováží 0 → ~600, pak STABILNÍ · 0,45 s talířek FNUSA Brno, 0,75 s jeho popisek (jediný na mapě) · od 1 s vlnou od Brna
-   nemocnice (velký talířek se zeleným okrajem), domovy pro seniory (střední) a školní jídelny (malý). Asi za 4,5 s obraz stojí.
-   Polohy měst podle zeměpisných souřadnic (stejné promítnutí a seznamy jako dřív), školy náhodně kolem měst, ale jen uvnitř obrysu.
-   Rozmístění je ilustrační (štítek ve zdroji). Skok, cesta zpět, tisk a omezený pohyb: rovnou konečný stav. */
+/* 09 · Škálovatelnost (Ondra). Všechno přichází na stisk (data-kroky="3"), řečník řídí tempo; animace běží jen jako reakce na stisk.
+   9.0 obří „1 stanice = 1 jídelna“ · 9.1 displej váhy dováží 0 → ~600, pak STABILNÍ, s popiskem ·
+   9.2 mapa Česka (modrošedá plocha podnosu) a vlnou od Brna talířky: FNUSA Brno s popiskem, nemocnice (velký se zeleným okrajem),
+       domovy (střední), školy (malý), asi za 2,7 s obraz stojí · 9.3 Nemocnice · Domovy · Školy.
+   Polohy měst podle zeměpisných souřadnic, školy náhodně kolem měst, ale jen uvnitř obrysu; rozmístění je ilustrační.
+   Skok, cesta zpět, tisk a omezený pohyb: rovnou konečný stav daného kroku. */
 (function () {
   'use strict';
   const s = document.getElementById('s-skala');
@@ -72,41 +73,58 @@
   });
 
   const lcd = s.querySelector('.sk-lcd'), lcdCislo = lcd.querySelector('.lcd-cislo');
-  let animace = [], casovace = [];
-  const zrus = () => { animace.forEach(a => a.cancel()); animace = []; casovace.forEach(clearTimeout); casovace = []; };
+  let animace = [], raf = 0, krok = 0;
 
-  /* displej: číslo se „dováží“ (rychle nahoru, malý zákmit) a pak naskočí STABILNÍ */
+  /* displej: po stisku se číslo „dováží“ (rychle nahoru, malý zákmit, obnova po 70 ms jako na displeji) a pak naskočí STABILNÍ */
   function vaha(cil, ms, hned) {
+    cancelAnimationFrame(raf);
     lcd.classList.remove('stabilni');
     if (hned || REDUKCE) { lcdCislo.textContent = '~' + cil; lcd.classList.add('stabilni'); return; }
     const t0 = performance.now();
-    const tik = () => {
-      const u = Math.min(1, (performance.now() - t0) / ms);
-      const p = Math.min(1, u / 0.62), zaklad = 1 - Math.pow(1 - p, 3);
-      const zakmit = 0.035 * Math.exp(-4 * u) * Math.sin(15 * u);
-      lcdCislo.textContent = '~' + Math.max(0, Math.round(cil * (zaklad + zakmit)));
-      if (u < 1) casovace.push(setTimeout(tik, 70));
-      else { lcdCislo.textContent = '~' + cil; casovace.push(setTimeout(() => lcd.classList.add('stabilni'), 280)); }
+    let posledni = -1;
+    const tik = now => {
+      const u = Math.min(1, (now - t0) / ms);
+      const okno = Math.floor((now - t0) / 70);
+      if (okno !== posledni && u < 1) {
+        posledni = okno;
+        const p = Math.min(1, u / 0.62), zaklad = 1 - Math.pow(1 - p, 3);
+        const zakmit = 0.035 * Math.exp(-4 * u) * Math.sin(15 * u);
+        lcdCislo.textContent = '~' + Math.max(0, Math.round(cil * (zaklad + zakmit)));
+      }
+      if (u >= 1) lcdCislo.textContent = '~' + cil;
+      if (now - t0 >= ms + 280) { lcd.classList.add('stabilni'); raf = 0; return; }
+      raf = requestAnimationFrame(tik);
     };
-    tik();
+    lcdCislo.textContent = '~0';
+    raf = requestAnimationFrame(tik);
   }
 
-  function prehraj(rychle) {
-    zrus();
+  /* mapa: talířky se pokládají vlnou od Brna (zpoždění odvozená od vzdálenosti, celé asi 2,7 s); rychle = hned konečný stav */
+  function mapa(rychle) {
+    animace.forEach(a => a.cancel()); animace = [];
     const pridej = (el, kf, o) => animace.push(el.animate(kf, Object.assign({ fill: 'backwards', easing: 'linear' }, o)));
-    pridej(s.querySelector('.sk-cesko'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: VEN });
     talire.forEach(t => pridej(t.el, [
       { opacity: 0, transform: 'scale(0.35)', easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
       { opacity: 1, transform: 'scale(1.1)', offset: 0.6, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
       { opacity: 1, transform: 'none' }
-    ], { delay: t.t, duration: t.typ === 'fnusa' ? 600 : 420 }));
-    pridej(s.querySelector('.sk-fnusa'), [{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { delay: 750, duration: 500, easing: VEN });
-    if (rychle || REDUKCE) { animace.forEach(a => a.finish()); vaha(600, 0, true); return; }
-    lcd.classList.remove('stabilni'); lcdCislo.textContent = '~0';
-    casovace.push(setTimeout(() => vaha(600, 1300), 300));
+    ], { delay: Math.max(0, (t.t - 450) * 0.7), duration: t.typ === 'fnusa' ? 600 : 420 }));
+    pridej(s.querySelector('.sk-fnusa'), [{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { delay: 250, duration: 500, easing: VEN });
+    if (rychle || REDUKCE) animace.forEach(a => a.finish());
   }
 
-  s.addEventListener('vstup', e => prehraj(!(e.detail && e.detail.dopredu) || REDUKCE));
-  s.addEventListener('odchod', () => { casovace.forEach(clearTimeout); casovace = []; animace.forEach(a => a.finish()); vaha(600, 0, true); });
-  s.addEventListener('tisk', () => prehraj(true));
+  /* cesta zpět: deck už přepnul třídy .je, přechody se vypnou ještě před vykreslením, takže je hned konečný stav */
+  function bezPrechodu() { s.classList.add('sk-ihned'); s.getBoundingClientRect(); s.classList.remove('sk-ihned'); }
+
+  /* kroky: dopředu o jeden = animace nové věci; skok, zpět, tisk = konečný stav */
+  s.addEventListener('krok', e => {
+    const k = e.detail.k, rychle = e.detail.hned || REDUKCE || k < krok;
+    if (rychle) { vaha(600, 0, true); mapa(true); if (k < krok) bezPrechodu(); }
+    else {
+      if (k === 1) vaha(600, 1300);
+      if (k === 2) mapa(false);
+    }
+    krok = k;
+  });
+  s.addEventListener('odchod', () => { vaha(600, 0, true); animace.forEach(a => a.finish()); });
+  s.addEventListener('tisk', () => { vaha(600, 0, true); mapa(true); });
 })();

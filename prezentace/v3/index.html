@@ -185,38 +185,39 @@
 </section>
 
 <!-- 08 · Jak to děláme (Ondra). Nad 3D videem stanice v jídelně (media/svet-stanice.mp4, staví se ve společném světě).
-     Krok 0: obří nadpis „Kamera, váha, paměť.“ a tři malé štítky s tenkou linkou přímo u věcí v obraze, přicházejí s řečí.
-     Krok 1: místo nadpisu obří „Ven jde jen talíř. Pacienta zná jen nemocnice.“ Video řídí js/s08-jak.js (při vstupu od začátku,
-     při skoku, cestě zpět a tisku poslední snímek); když video chybí, zůstane porcelánové pozadí. -->
-<section class="slajd" id="s-jak" data-nazev="Jak to děláme" data-kroky="1">
+     Vše na stisk (data-kroky="4"): 8.0 obří nadpis „Kamera, váha, paměť.“, video se pustí · 8.1 štítek 3D kamera · 8.2 štítek váha ·
+     8.3 štítek InterSystems IRIS · 8.4 místo nadpisu a štítků obří „Ven jde jen talíř. Pacienta zná jen nemocnice.“
+     Štítky jsou malé, s tenkou linkou přímo u věcí v obraze. Video řídí js/s08-jak.js (při vstupu od začátku, při skoku, cestě zpět
+     a tisku poslední snímek); když video chybí, zůstane porcelánové pozadí. -->
+<section class="slajd" id="s-jak" data-nazev="Jak to děláme" data-kroky="4">
   <div class="jak-pozadi bez-vstupu" aria-hidden="true"></div>
   <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-stanice.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
   <!-- štítky u věcí v obraze: polohy (bod, ke kterému linka míří) jsou v css/s08-jak.css, doladit podle hotového videa -->
-  <div class="jak-stitky" data-jen-krok="0" aria-hidden="true">
-    <p class="jak-stitek jak-st-kamera"><i></i><span>3D kamera</span></p>
-    <p class="jak-stitek jak-st-vaha dolu"><i></i><span>váha</span></p>
-    <p class="jak-stitek jak-st-iris"><i></i><span>InterSystems IRIS</span></p>
+  <div class="jak-stitky bez-vstupu" aria-hidden="true">
+    <p class="jak-stitek jak-st-kamera bez-posunu" data-jen-krok="1,2,3"><i></i><span>3D kamera</span></p>
+    <p class="jak-stitek jak-st-vaha dolu bez-posunu" data-jen-krok="2,3"><i></i><span>váha</span></p>
+    <p class="jak-stitek jak-st-iris bez-posunu" data-jen-krok="3"><i></i><span>InterSystems IRIS</span></p>
   </div>
 
   <p class="sz-nad">Jak to děláme</p>
-  <h1 class="sz-nadpis jak-nadpis bez-posunu" data-jen-krok="0">Kamera,<br>váha,<br>paměť.</h1>
-  <div class="jak-veta" data-krok="1">
+  <h1 class="sz-nadpis jak-nadpis bez-posunu" data-jen-krok="0,1,2,3">Kamera,<br>váha,<br>paměť.</h1>
+  <div class="jak-veta" data-krok="4">
     <p class="jak-v1">Ven jde<br>jen talíř.</p>
     <p class="jak-v2">Pacienta zná<br>jen nemocnice.</p>
   </div>
 
   <p class="sz-zdroj">MODEL · ilustrace principu, čísla ilustrační. 3D kamera (LiDAR) je navržená do stanice, ukázka běží s fotkou a váhou.</p>
-  <script type="application/json" class="poznamky-data">["2:12–2:34 · Ondra", "Technicky: 3D kamera změří objem, váha gramy a každý zvážený podnos si pamatuje InterSystems IRIS, takže se odhad zpřesňuje.", "[mezerník] Ven jde jen anonymní výřez talíře. S pacientem ho spojí až nemocnice uvnitř, podle kódu z lístečku."]</script>
+  <script type="application/json" class="poznamky-data">["2:12–2:34 · Ondra", "Technicky:", "[mezerník] 3D kamera změří objem,", "[mezerník] váha gramy", "[mezerník] a každý zvážený podnos si pamatuje InterSystems IRIS, takže se odhad zpřesňuje.", "[mezerník] Ven jde jen anonymní výřez talíře. S pacientem ho spojí až nemocnice uvnitř, podle kódu z lístečku."]</script>
 </section>
 
-<!-- 09 · Škálovatelnost (Ondra). Obří „1 stanice = 1 jídelna“, vlevo ~600 porcí denně jako displej váhy (dováží, pak STABILNÍ),
-     vpravo mapa Česka jako modrošedá plocha podnosu, na kterou se pokládají porcelánové talířky: nejdřív FNUSA Brno (jediný popisek),
-     pak vlnou od Brna nemocnice (velký se zeleným okrajem), domovy (střední) a školy (malý). Pod mapou tři typy jedním slovem.
-     Obrys Česka: Natural Earth 50m (volné dílo). Talířky skládá js/s09-skala.js, rozmístění je ilustrační. -->
-<section class="slajd" id="s-skala" data-nazev="Škálovatelnost" data-kroky="0">
-  <svg class="sk-mapa bez-vstupu" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+<!-- 09 · Škálovatelnost (Ondra). Vše na stisk (data-kroky="3"): 9.0 obří „1 stanice = 1 jídelna“ · 9.1 ~600 porcí denně jako displej váhy
+     (dováží, pak STABILNÍ) · 9.2 mapa Česka jako modrošedá plocha podnosu, talířky vlnou od Brna (nemocnice velký se zeleným okrajem,
+     domovy střední, školy malý; popisek jen FNUSA Brno) · 9.3 Nemocnice · Domovy · Školy. Obrys Česka: Natural Earth 50m (volné dílo).
+     Talířky skládá js/s09-skala.js, rozmístění je ilustrační. -->
+<section class="slajd" id="s-skala" data-nazev="Škálovatelnost" data-kroky="3">
+  <svg class="sk-mapa bez-posunu" data-krok="2" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
     <defs>
       <filter id="sk-stin-mapa" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#1e1a16" flood-opacity="0.08"/></filter>
       <filter id="sk-stin-talir" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#1e1a16" flood-opacity="0.2"/></filter>
@@ -224,44 +225,44 @@
     <path class="sk-cesko" filter="url(#sk-stin-mapa)" d="M1816 666L1812 666L1803 670L1791 671L1779 671L1769 677L1760 688L1750 695L1745 702L1742 708L1710 727L1706 735L1702 746L1698 774L1693 781L1676 787L1671 790L1668 797L1647 817L1626 828L1604 832L1575 828L1558 824L1549 828L1538 843L1526 868L1521 887L1517 882L1510 862L1491 857L1483 854L1466 843L1457 839L1447 838L1436 845L1429 853L1406 853L1381 849L1344 823L1335 822L1325 824L1309 817L1278 800L1263 796L1254 798L1246 802L1240 803L1237 797L1225 790L1214 790L1210 794L1207 832L1203 845L1187 845L1169 870L1166 887L1145 884L1134 880L1126 883L1115 893L1088 892L1066 886L1056 864L1046 856L1029 846L1022 835L1009 820L987 800L970 800L964 796L954 775L946 766L937 763L923 751L905 727L888 710L872 710L862 701L851 689L843 678L831 650L823 635L816 625L808 617L805 610L822 583L825 577L825 573L816 558L805 547L788 537L777 523L772 504L764 496L758 482L758 474L760 472L765 472L772 477L781 488L788 503L792 497L800 481L816 462L830 452L844 451L855 448L864 442L880 445L892 448L896 446L904 428L930 424L939 407L943 408L949 405L954 399L960 396L964 400L970 401L975 397L984 379L988 376L1011 373L1042 362L1058 353L1073 348L1089 338L1116 329L1117 325L1105 316L1101 310L1098 304L1102 298L1108 296L1115 298L1137 302L1144 306L1146 316L1151 324L1156 325L1154 340L1161 345L1171 349L1178 349L1183 343L1185 339L1198 338L1212 332L1213 322L1212 304L1214 301L1234 306L1255 314L1258 333L1270 350L1277 354L1288 354L1316 365L1329 368L1343 375L1355 383L1364 384L1368 393L1373 399L1382 394L1416 388L1428 397L1437 408L1431 422L1428 426L1416 430L1404 444L1408 452L1417 457L1424 458L1426 464L1448 487L1465 518L1472 522L1478 523L1485 519L1494 509L1504 502L1527 490L1527 484L1515 464L1508 447L1509 444L1525 446L1552 456L1593 485L1601 485L1616 483L1631 478L1639 473L1641 475L1644 491L1640 500L1620 509L1622 513L1627 519L1635 523L1645 534L1653 546L1659 551L1666 554L1683 547L1688 542L1689 538L1693 539L1699 545L1701 549L1717 556L1733 568L1740 564L1766 571L1774 576L1776 586L1774 591L1779 606L1812 641Z"/>
     <g class="sk-talire" filter="url(#sk-stin-talir)"></g>
   </svg>
-  <p class="sk-fnusa bez-vstupu">FNUSA Brno</p>
+  <p class="sk-fnusa bez-posunu" data-krok="2">FNUSA Brno</p>
 
   <p class="sz-nad">Škálovatelnost</p>
   <h1 class="sz-nadpis sk-nadpis">1 stanice = 1 jídelna</h1>
 
-  <div class="sk-cislo">
+  <div class="sk-cislo" data-krok="1">
     <div class="lcd sk-lcd" aria-label="Asi 600 porcí denně"><span class="lcd-cislo" data-duch="~888">~600</span><span class="lcd-stav">STABILNÍ</span></div>
     <p class="sk-popis">porcí pro pacienty denně<br>jen ve&nbsp;FNUSA</p>
   </div>
 
-  <ul class="sk-typy rozbal" aria-label="Kde všude">
+  <ul class="sk-typy" data-krok="3" aria-label="Kde všude">
     <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="15" class="sk-t-velky"/><circle r="9" class="sk-t-stred"/></svg>Nemocnice</li>
     <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="10" class="sk-t-stredni"/><circle r="6" class="sk-t-stred"/></svg>Domovy</li>
     <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="6" class="sk-t-maly"/></svg>Školy</li>
   </ul>
 
   <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025. Rozmístění talířků je ilustrační.</p>
-  <script type="application/json" class="poznamky-data">["2:34–2:46 · Ondra", "A škáluje se to snadno. Jedna stanice obslouží celou jídelnu, výstup ve standardu FHIR přečte každá nemocnice a stejný princip už nasazujeme ve školních jídelnách."]</script>
+  <script type="application/json" class="poznamky-data">["2:34–2:46 · Ondra", "A škáluje se to snadno.", "[mezerník] Jedna stanice obslouží celou jídelnu,", "[mezerník] výstup ve standardu FHIR přečte každá nemocnice", "[mezerník] a stejný princip už nasazujeme ve školních jídelnách."]</script>
 </section>
 
 <!-- 10 · Snědl půlku? Teď to víme. (Ondra). Nad 3D videem konce (media/svet-konec.mp4: pohled z lůžka, talíř snědený, kamera vyjede
-     ven z nemocnice). Bez kliknutí, časované na řeč (asi 2,2 slova za sekundu): „až 1,5×“ 0,25 s, nadpis na „Snědl půlku?“ 3 s,
-     pilot 5,6 s, tým na „Děkujeme“ 10,5 s a jako poslední nápis Dosyta 11,2 s. Časy a video řídí js/s10-konec.js. -->
-<section class="slajd" id="s-konec" data-nazev="Konec" data-kroky="0">
+     ven z nemocnice). Vše na stisk (data-kroky="3"): 10.0 video se pustí a „až 1,5×“ s popiskem · 10.1 „Snědl půlku? Teď to víme.“ ·
+     10.2 pilot · 10.3 tým a nápis Dosyta. Video řídí js/s10-konec.js. -->
+<section class="slajd" id="s-konec" data-nazev="Konec" data-kroky="3">
   <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-konec.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
-  <div class="ko-cislo bez-vstupu">
+  <div class="ko-cislo">
     <p class="sz-cislo"><small class="ko-az">až </small>1,5<small>×</small></p>
     <p class="ko-popis">delší pobyt podvyživených<br>pacientů v&nbsp;nemocnici</p>
   </div>
-  <h1 class="sz-nadpis ko-nadpis bez-vstupu">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
-  <p class="ko-pilot bez-vstupu"><b>Pilot:</b> 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
-  <p class="ko-tym bez-vstupu"><b>Tým Dosyta</b> · <span class="ko-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
-  <p class="ko-dosyta bez-vstupu">Dosyta</p>
+  <h1 class="sz-nadpis ko-nadpis" data-krok="1">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
+  <p class="ko-pilot" data-krok="2"><b>Pilot:</b> 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
+  <p class="ko-tym" data-krok="3"><b>Tým Dosyta</b> · <span class="ko-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
+  <p class="ko-dosyta" data-krok="3">Dosyta</p>
 
   <p class="sz-zdroj">až 1,5× delší pobyt: přehled literatury v úvodu Favaretto et al., Nutrients 2026.</p>
-  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "Podvyživení pacienti leží v nemocnici až o polovinu déle. Snědl půlku? Teď to víme. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze. Děkujeme.", "[texty přijdou samy: nadpis asi po 3 s, pilot po 5,6 s, tým po 10,5 s, Dosyta jako poslední po 11,2 s]"]</script>
+  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "Podvyživení pacienti leží v nemocnici až o polovinu déle.", "[mezerník] Snědl půlku? Teď to víme.", "[mezerník] Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze.", "[mezerník] Děkujeme."]</script>
 </section>
 
 <!-- 90 · záložní slajd Stanice v jídelně (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->

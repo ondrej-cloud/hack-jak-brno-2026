@@ -1,7 +1,8 @@
 /* 08 · Jak to děláme (Ondra). Pod textem běží 3D video stanice (media/svet-stanice.mp4).
-   Vstup dopředu: video od začátku; štítky přicházejí s řečí „3D kamera“ (1 s), „váha“ (2,6 s), „InterSystems IRIS“ (6 s).
-   Krok 1 (stisk): nadpis a štítky odejdou, přijde obří věta (to dělá deck přes data-krok a data-jen-krok).
-   Skok, cesta zpět a tisk: video na posledním snímku, štítky hned vidět. Když video chybí, zůstane porcelán a nic nespadne. */
+   Vše na stisk (data-kroky="4"), odhalování dělá deck přes data-jen-krok a data-krok, styly v css/s08-jak.css:
+   8.0 nadpis a video od začátku · 8.1 štítek 3D kamera · 8.2 štítek váha · 8.3 štítek InterSystems IRIS · 8.4 obří věta.
+   Tady je jen video a okamžitý stav: skok, cesta zpět a tisk = konečný stav kroku bez přechodů, video na posledním snímku.
+   Když video chybí, zůstane porcelán a nic nespadne. */
 (function () {
   'use strict';
   const s = document.getElementById('s-jak');
@@ -30,31 +31,20 @@
   }
   const video = svet(s.querySelector('.svet-video'));
 
-  const STITKY = [['.jak-st-kamera', 1000], ['.jak-st-vaha', 2600], ['.jak-st-iris', 6000]];
-  let animace = [];
-  const zrus = () => { animace.forEach(a => a.cancel()); animace = []; };
-  function stitky(rychle) {
-    zrus();
-    STITKY.forEach(([sel, t]) => {
-      const st = s.querySelector(sel);
-      animace.push(st.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-        { delay: t, duration: 500, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }));
-      animace.push(st.querySelector('i').animate([{ transform: 'scaleY(0)' }, { transform: 'none' }],
-        { delay: t, duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }));
-    });
-    if (rychle || REDUKCE) animace.forEach(a => a.finish());
-  }
-  s.querySelectorAll('.jak-stitek i').forEach(i => { i.style.transformOrigin = i.parentElement.classList.contains('dolu') ? '50% 0' : '50% 100%'; });
+  /* cesta zpět o krok: deck už přepnul třídy .je, přechody se vypnou ještě před vykreslením, takže je hned konečný stav */
+  function bezPrechodu() { s.classList.add('jak-ihned'); s.getBoundingClientRect(); s.classList.remove('jak-ihned'); }
 
-  /* skok: všechno hned; stisk do kroku 1 nebo zpět do kroku 0: štítky, které ještě nepřišly, se dokončí (zpátky jsou vidět všechny) */
+  let krok = 0;
   s.addEventListener('krok', e => {
-    if (e.detail.hned) { stitky(true); video.naKonec(); }
-    else animace.forEach(a => a.finish());
+    const k = e.detail.k;
+    if (e.detail.hned) video.naKonec();
+    else if (k < krok) bezPrechodu();
+    krok = k;
   });
   s.addEventListener('vstup', e => {
-    if (e.detail && e.detail.dopredu && !REDUKCE) { stitky(false); video.odZacatku(); }
-    else { stitky(true); video.naKonec(); }
+    krok = +(s.dataset.k || 0);
+    if (e.detail && e.detail.dopredu && !REDUKCE) video.odZacatku(); else video.naKonec();
   });
-  s.addEventListener('odchod', () => { animace.forEach(a => a.finish()); video.stop(); });
-  s.addEventListener('tisk', () => { stitky(true); video.naKonec(); });
+  s.addEventListener('odchod', () => video.stop());
+  s.addEventListener('tisk', () => video.naKonec());
 })();

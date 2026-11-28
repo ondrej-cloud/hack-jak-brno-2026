@@ -1,5 +1,5 @@
 /* 10 · Snědl půlku? Teď to víme. (Ondra). Obří text vlevo nad 3D videem, pilot a tým menší dole, Dosyta jako poslední prvek.
-   Barvy z css/00-tema.css. Prvky přicházejí podle řeči (js/s10-konec.js); bez skriptu je vidět konečný stav. */
+   Barvy z css/00-tema.css. Prvky přicházejí na stisk (data-krok, odhaluje deck), video řídí js/s10-konec.js. */
 #s-konec { padding: 0; }
 
 /* vrstvy: video ze společného 3D světa, jemný porcelánový přechod pod textem vlevo a pod nápisem vpravo dole */
@@ -35,3 +35,7 @@
 
 /* Dosyta: poslední prvek, nápis vpravo dole */
 #s-konec .ko-dosyta { position: absolute; right: var(--sz-x); bottom: 84px; margin: 0; font: 700 136px/1 var(--pismo-nadpis); letter-spacing: -0.045em; color: var(--bylinka); }
+
+/* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
+#s-konec.hned *, #s-konec.ko-ihned * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-konec * { transition: none !important; } }

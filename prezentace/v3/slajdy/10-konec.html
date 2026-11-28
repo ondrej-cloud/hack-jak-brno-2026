@@ -1,19 +1,19 @@
 <!-- 10 · Snědl půlku? Teď to víme. (Ondra). Nad 3D videem konce (media/svet-konec.mp4: pohled z lůžka, talíř snědený, kamera vyjede
-     ven z nemocnice). Bez kliknutí, časované na řeč (asi 2,2 slova za sekundu): „až 1,5×“ 0,25 s, nadpis na „Snědl půlku?“ 3 s,
-     pilot 5,6 s, tým na „Děkujeme“ 10,5 s a jako poslední nápis Dosyta 11,2 s. Časy a video řídí js/s10-konec.js. -->
-<section class="slajd" id="s-konec" data-nazev="Konec" data-kroky="0">
+     ven z nemocnice). Vše na stisk (data-kroky="3"): 10.0 video se pustí a „až 1,5×“ s popiskem · 10.1 „Snědl půlku? Teď to víme.“ ·
+     10.2 pilot · 10.3 tým a nápis Dosyta. Video řídí js/s10-konec.js. -->
+<section class="slajd" id="s-konec" data-nazev="Konec" data-kroky="3">
   <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-konec.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
-  <div class="ko-cislo bez-vstupu">
+  <div class="ko-cislo">
     <p class="sz-cislo"><small class="ko-az">až </small>1,5<small>×</small></p>
     <p class="ko-popis">delší pobyt podvyživených<br>pacientů v&nbsp;nemocnici</p>
   </div>
-  <h1 class="sz-nadpis ko-nadpis bez-vstupu">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
-  <p class="ko-pilot bez-vstupu"><b>Pilot:</b> 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
-  <p class="ko-tym bez-vstupu"><b>Tým Dosyta</b> · <span class="ko-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
-  <p class="ko-dosyta bez-vstupu">Dosyta</p>
+  <h1 class="sz-nadpis ko-nadpis" data-krok="1">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
+  <p class="ko-pilot" data-krok="2"><b>Pilot:</b> 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
+  <p class="ko-tym" data-krok="3"><b>Tým Dosyta</b> · <span class="ko-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
+  <p class="ko-dosyta" data-krok="3">Dosyta</p>
 
   <p class="sz-zdroj">až 1,5× delší pobyt: přehled literatury v úvodu Favaretto et al., Nutrients 2026.</p>
-  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "Podvyživení pacienti leží v nemocnici až o polovinu déle. Snědl půlku? Teď to víme. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze. Děkujeme.", "[texty přijdou samy: nadpis asi po 3 s, pilot po 5,6 s, tým po 10,5 s, Dosyta jako poslední po 11,2 s]"]</script>
+  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "Podvyživení pacienti leží v nemocnici až o polovinu déle.", "[mezerník] Snědl půlku? Teď to víme.", "[mezerník] Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze.", "[mezerník] Děkujeme."]</script>
 </section>
