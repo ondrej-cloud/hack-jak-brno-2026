@@ -8,6 +8,7 @@ Spuštění (z kořene repa):
   ... -- --uloha r1                 # 12 snímků talíře do prezentace/v3/media/s06-talir-00..11.png
   ... -- --uloha r1 --snimky 0,11   # jen vybrané snímky
   ... -- --uloha r2                 # váha s kbelíkem do prezentace/v3/media/s07-vaha.png + s07-vaha-displej.json
+  ... -- --uloha blend              # modely jako .blend do podklady/3d/svet/ (talíř po soustech, váha ESW + kbelík)
 Volby: --polovina (poloviční rozlišení), --vzorky N, --expozice X, --ven SLOZKA.
 
 R1: talíř přesně shora (ortografická kamera), krůtí frikasé a špecle. Jídlo je složené z prvků
@@ -16,7 +17,7 @@ R1: talíř přesně shora (ortografická kamera), krůtí frikasé a špecle. J
 rozdělí do 11 soust. Snímek N nemá sousta 1..N, místo nich drobky a šmouhy omáčky.
 R2: nerezová váha ESW (černý panel, prázdný displej #1f2b31, tlačítka bez popisků) a šedý kbelík.
 """
-import bpy, bmesh, math, random, sys, os, json, argparse
+import bpy, bmesh, math, random, sys, os, json, argparse, itertools
 from mathutils import Vector, Matrix, Euler, noise
 from bpy_extras.object_utils import world_to_camera_view
 
@@ -29,7 +30,7 @@ MEDIA = os.path.join(REPO, 'prezentace', 'v3', 'media')
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
-ap.add_argument('--uloha', default='nahled', choices=['nahled', 'r1', 'r2', 'vse'])
+ap.add_argument('--uloha', default='nahled', choices=['nahled', 'r1', 'r2', 'vse', 'blend'])
 ap.add_argument('--snimky', default='vse')
 ap.add_argument('--polovina', action='store_true')
 ap.add_argument('--vzorky', type=int, default=0)
@@ -69,7 +70,7 @@ def vycisti():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     for coll in (bpy.data.meshes, bpy.data.materials, bpy.data.curves, bpy.data.metaballs,
-                 bpy.data.lights, bpy.data.cameras, bpy.data.worlds, bpy.data.node_groups):
+                 bpy.data.lights, bpy.data.cameras, bpy.data.worlds, bpy.data.node_groups, bpy.data.collections):
         for d in list(coll):
             coll.remove(d)
 
@@ -600,64 +601,114 @@ def smaz_jidlo():
     JIDLO_OBJ.clear()
 
 
+def postav_cast(zde, st, M, rozliseni, pripona=''):
+    """Postaví objekty jídla z prvků `zde` a stop `st` (drobky, šmouhy). Vrací seznam objektů.
+    Metaballs se stejným základem jména (Luzko, Luzko.s01…) Blender slévá do jedné plochy."""
+    obs = []
+    by_t = lambda t: [e for e in zde if e['typ'] == t]
+    if by_t('luzko'):
+        obs.append(metaball('Luzko' + pripona, by_t('luzko'), M['luzko'], rozliseni))
+    if by_t('omacka'):
+        obs.append(metaball('Omacka' + pripona, by_t('omacka'), M['omacka'], rozliseni))
+    nudle = by_t('nudle') + [s for s in st if s['typ'] == 'nudlicka']
+    if nudle:
+        obs.append(krivka_nudli('Nudle' + pripona, nudle, M['nudle']))
+
+    if by_t('maso'):
+        bm = bmesh.new()
+        for e in by_t('maso'):
+            d = e['dim']
+            bm_ikosfera(bm, (e['p'].x, e['p'].y, e['z']), (d[0] / 2, d[1] / 2, d[2] / 2), e['rot'], 0.5, e['sem'], 3)
+        obs.append(mesh_z_bm('Maso' + pripona, bm, M['maso']))
+
+    hrasky = by_t('hrasek') + [dict(p=s['p'], z=PODLAHA + 0.0038, r=0.0038) for s in st if s['typ'] == 'hrasek']
+    if hrasky:
+        bm = bmesh.new()
+        for e in hrasky:
+            bm_ikosfera(bm, (e['p'].x, e['p'].y, e['z']), (e['r'], e['r'], e['r'] * 0.92), 0.0, 0.05, e['p'].x * 300)
+        obs.append(mesh_z_bm('Hrasek' + pripona, bm, M['hrasek']))
+
+    mrkve = by_t('mrkev') + [dict(p=s['p'], z=PODLAHA + 0.0036, a=0.0072, rot=s['p'].y * 200, nak=(0, 0)) for s in st if s['typ'] == 'mrkev']
+    if mrkve:
+        bm = bmesh.new()
+        postav_kostky(bm, mrkve)
+        obs.append(mesh_z_bm('Mrkev' + pripona, bm, M['mrkev']))
+
+    if by_t('fazolka'):
+        bm = bmesh.new()
+        postav_fazolky(bm, by_t('fazolka'))
+        obs.append(mesh_z_bm('Fazolka' + pripona, bm, M['fazolka']))
+
+    for nazev, druh in (('ZrnkaSpecle', 'luzko'), ('ZrnkaMaso', 'maso')):
+        zrnka = [s for s in st if s['typ'] == 'zrnko' and s['barva'] == druh]
+        if not zrnka:
+            continue
+        bm = bmesh.new()
+        for s in zrnka:
+            bm_ikosfera(bm, (s['p'].x, s['p'].y, PODLAHA + s['r'] * 0.5), (s['r'], s['r'] * 0.8, s['r'] * 0.6), s['p'].x * 99, 0.2, s['p'].y * 50, 1)
+        obs.append(mesh_z_bm(nazev + pripona, bm, M['nudle'] if druh == 'luzko' else M['zrnko_maso']))
+
+    for s in [s for s in st if s['typ'] == 'smouha']:
+        i = stopy_index(s)
+        bm = bmesh.new()
+        bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1.0)
+        me = bpy.data.meshes.new('Smouha%s_%d' % (pripona, i))
+        bm.to_mesh(me); bm.free()
+        me.materials.append(M['smouha'])
+        ob = link(bpy.data.objects.new('Smouha%s_%d' % (pripona, i), me))
+        ob.location = (s['p'].x, s['p'].y, PODLAHA + 0.00025 + i * 0.00002)
+        ob.rotation_euler = (0, 0, s['rot'])
+        ob.scale = (s['sx'], s['sy'], 1)
+        obs.append(ob)
+    return obs
+
+
+_POCITADLO_SMOUH = itertools.count()
+
+
+def stopy_index(s):
+    """Stálé pořadí šmouhy (kvůli výšce nad talířem, ať se šmouhy nepřekrývají v jedné rovině)."""
+    if '_i' not in s:
+        s['_i'] = next(_POCITADLO_SMOUH)
+    return s['_i']
+
+
 def postav_jidlo(prvky, stopy, M, snimek, rozliseni):
     smaz_jidlo()
     zde = [e for e in prvky if e['kus'] == 0 or e['kus'] > snimek]
     st = [s for s in stopy if s['kus'] <= snimek]
-    by_t = lambda t: [e for e in zde if e['typ'] == t]
-    JIDLO_OBJ.append(metaball('Luzko', by_t('luzko'), M['luzko'], rozliseni))
-    JIDLO_OBJ.append(metaball('Omacka', by_t('omacka'), M['omacka'], rozliseni))
-    JIDLO_OBJ.append(krivka_nudli('Nudle', by_t('nudle') + [s for s in st if s['typ'] == 'nudlicka'], M['nudle']))
-
-    bm = bmesh.new()
-    for e in by_t('maso'):
-        d = e['dim']
-        bm_ikosfera(bm, (e['p'].x, e['p'].y, e['z']), (d[0] / 2, d[1] / 2, d[2] / 2), e['rot'], 0.5, e['sem'], 3)
-    JIDLO_OBJ.append(mesh_z_bm('Maso', bm, M['maso']))
-
-    bm = bmesh.new()
-    hrasky = by_t('hrasek') + [dict(p=s['p'], z=PODLAHA + 0.0038, r=0.0038) for s in st if s['typ'] == 'hrasek']
-    for e in hrasky:
-        bm_ikosfera(bm, (e['p'].x, e['p'].y, e['z']), (e['r'], e['r'], e['r'] * 0.92), 0.0, 0.05, e['p'].x * 300)
-    JIDLO_OBJ.append(mesh_z_bm('Hrasek', bm, M['hrasek']))
-
-    bm = bmesh.new()
-    mrkve = by_t('mrkev') + [dict(p=s['p'], z=PODLAHA + 0.0036, a=0.0072, rot=s['p'].y * 200, nak=(0, 0)) for s in st if s['typ'] == 'mrkev']
-    postav_kostky(bm, mrkve)
-    JIDLO_OBJ.append(mesh_z_bm('Mrkev', bm, M['mrkev']))
-
-    bm = bmesh.new()
-    postav_fazolky(bm, by_t('fazolka'))
-    JIDLO_OBJ.append(mesh_z_bm('Fazolka', bm, M['fazolka']))
-
-    for nazev, druh in (('ZrnkaSpecle', 'luzko'), ('ZrnkaMaso', 'maso')):
-        bm = bmesh.new()
-        for s in st:
-            if s['typ'] == 'zrnko' and s['barva'] == druh:
-                bm_ikosfera(bm, (s['p'].x, s['p'].y, PODLAHA + s['r'] * 0.5), (s['r'], s['r'] * 0.8, s['r'] * 0.6), s['p'].x * 99, 0.2, s['p'].y * 50, 1)
-        JIDLO_OBJ.append(mesh_z_bm(nazev, bm, M['nudle'] if druh == 'luzko' else M['zrnko_maso']))
-
-    for i, s in enumerate([s for s in st if s['typ'] == 'smouha']):
-        bm = bmesh.new()
-        bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1.0)
-        me = bpy.data.meshes.new('Smouha%d' % i)
-        bm.to_mesh(me); bm.free()
-        me.materials.append(M['smouha'])
-        ob = link(bpy.data.objects.new('Smouha%d' % i, me))
-        ob.location = (s['p'].x, s['p'].y, PODLAHA + 0.00025 + i * 0.00002)
-        ob.rotation_euler = (0, 0, s['rot'])
-        ob.scale = (s['sx'], s['sy'], 1)
-        JIDLO_OBJ.append(ob)
+    JIDLO_OBJ.extend(postav_cast(zde, st, M, rozliseni))
 
 
-def render_r1(ven_cesty, snimky, polovina, vzorky, expozice):
+def do_kolekce(obs, nazev):
+    kol = bpy.data.collections.get(nazev) or bpy.data.collections.new(nazev)
+    if nazev not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(kol)
+    for ob in obs:
+        for c in list(ob.users_collection):
+            c.objects.unlink(ob)
+        kol.objects.link(ob)
+    return kol
+
+
+def klic_viditelnost(ob, snimek, objevi_se):
+    """Na snímku `snimek` se objekt objeví (objevi_se=True) nebo zmizí; o snímek dřív je opačně."""
+    for vlastnost in ('hide_render', 'hide_viewport'):
+        setattr(ob, vlastnost, objevi_se)
+        ob.keyframe_insert(vlastnost, frame=snimek - 1)
+        setattr(ob, vlastnost, not objevi_se)
+        ob.keyframe_insert(vlastnost, frame=snimek)
+    ob.hide_render = ob.hide_viewport = objevi_se   # stav na snímku 0
+
+
+def scena_r1(polovina, vzorky, expozice):
     vycisti()
     W = 600 if polovina else 1200
     sc = nastav_render(W, W, vzorky, expozice)
     svet('#fbf8f1', 0.45)
-    postav_talir()
-    lapac_stinu(0.0)
-    svetlo_plocha('Svetlo', (-0.33, 0.30, 0.90), 2.2, (0, 0, 0), 3.2, 190)
+    talir = postav_talir()
+    lapac = lapac_stinu(0.0)
+    svetlo = svetlo_plocha('Svetlo', (-0.33, 0.30, 0.90), 2.2, (0, 0, 0), 3.2, 190)
     cam = bpy.data.cameras.new('Kamera')
     cam.type = 'ORTHO'
     cam.ortho_scale = 2 * R_TALIR * 1.2      # talíř ~1000 px z 1200
@@ -666,7 +717,36 @@ def render_r1(ven_cesty, snimky, polovina, vzorky, expozice):
     co.location = (0, 0, 1.0)
     co.rotation_euler = (0, 0, 0)
     sc.camera = co
+    return sc, talir, [lapac, svetlo, co]
 
+
+def export_r1(cesta):
+    """Talíř s jídlem jako .blend: každé sousto ve vlastní kolekci, viditelnost zaklíčovaná po snímcích 0–11
+    (snímek N na časové ose = render s06-talir-NN), drobky a šmouhy po soustu N se objeví na snímku N."""
+    sc, talir, scena = scena_r1(False, 128, -0.3)
+    prvky, stopy, podil, sirka = pripravit_jidlo()
+    M = materialy_jidla()
+    sc.frame_start, sc.frame_end = 0, POCET_SOUST
+    do_kolekce([talir], 'Talir FNUSA')
+    do_kolekce(scena, 'Scena (kamera, svetlo, stin)')
+    for k in range(POCET_SOUST + 1):
+        obs = postav_cast([e for e in prvky if e['kus'] == k], [], M, 0.0014, '' if k == 0 else '.s%02d' % k)
+        do_kolekce(obs, 'Zbyde tretina' if k == 0 else 'Sousto %02d' % k)
+        if k:
+            for ob in obs:
+                klic_viditelnost(ob, k, objevi_se=False)
+    for k in range(1, POCET_SOUST + 1):
+        obs = postav_cast([], [s for s in stopy if s['kus'] == k], M, 0.0014, '.d%02d' % k)
+        do_kolekce(obs, 'Drobky po soustu %02d' % k)
+        for ob in obs:
+            klic_viditelnost(ob, k, objevi_se=True)
+    sc.frame_set(0)
+    bpy.ops.wm.save_as_mainfile(filepath=cesta, compress=True)
+    print('Uloženo:', cesta, 'výseč %.1f°, zbyde %.4f' % (sirka, podil))
+
+
+def render_r1(ven_cesty, snimky, polovina, vzorky, expozice):
+    sc, _, _ = scena_r1(polovina, vzorky, expozice)
     prvky, stopy, podil, sirka = pripravit_jidlo()
     M = materialy_jidla()
     rozl = 0.0014 if not polovina else 0.0018
@@ -776,13 +856,18 @@ def postav_kbelik(z0):
     link(bpy.data.objects.new('Drat', cu))
 
 
-def render_r2(cesta_png, cesta_json, polovina, vzorky, expozice):
+def scena_r2(polovina, vzorky, expozice):
     vycisti()
     W, H = (700, 525) if polovina else (1400, 1050)
     sc = nastav_render(W, H, vzorky, expozice)
     svet('#fbf8f1', 0.38, gradient=True)
+    pred = set(bpy.data.objects)
     lcd, (lx, ly, lz, lw, lh) = postav_vahu()
+    vaha = [o for o in bpy.data.objects if o not in pred]
+    pred = set(bpy.data.objects)
     postav_kbelik(0.0995)
+    kbelik = [o for o in bpy.data.objects if o not in pred]
+    pred = set(bpy.data.objects)
     lapac_stinu(0.0)
     cil = Vector((0, 0, 0.13))
     svetlo_plocha('Svetlo', (-0.6, -0.7, 1.0), 2.0, cil, 2.4, 120)
@@ -822,7 +907,22 @@ def render_r2(cesta_png, cesta_json, polovina, vzorky, expozice):
     rect = dict(x=int(round(min(xs))) + 1, y=int(round(min(ys))) + 1,
                 w=int(round(max(xs) - min(xs))) - 2, h=int(round(max(ys) - min(ys))) - 2)
     print('Displej (px):', rect, 'rohy x', [round(x, 1) for x in xs], 'y', [round(y, 1) for y in ys])
+    scena = [o for o in bpy.data.objects if o not in pred]
+    return sc, rect, vaha, kbelik, scena
 
+
+def export_r2(cesta):
+    """Váha ESW a kbelík jako .blend, každé ve vlastní kolekci (kamera a světla zvlášť)."""
+    sc, rect, vaha, kbelik, scena = scena_r2(False, 128, -0.3)
+    do_kolekce(vaha, 'Vaha ESW')
+    do_kolekce(kbelik, 'Kbelik na zbytky')
+    do_kolekce(scena, 'Scena (kamera, svetla, stin)')
+    bpy.ops.wm.save_as_mainfile(filepath=cesta, compress=True)
+    print('Uloženo:', cesta)
+
+
+def render_r2(cesta_png, cesta_json, polovina, vzorky, expozice):
+    sc, rect, _, _, _ = scena_r2(polovina, vzorky, expozice)
     sc.render.filepath = cesta_png
     bpy.ops.render.render(write_still=True)
     vypln_displej(cesta_png, rect)
@@ -857,6 +957,12 @@ def main():
     bpy.context.preferences.view.show_splash = False
     ven = A.ven or None
     vz = A.vzorky
+    if A.uloha == 'blend':
+        ven = ven or os.path.join(TADY, 'svet')
+        os.makedirs(ven, exist_ok=True)
+        export_r1(os.path.join(ven, 'talir-frikase-specle.blend'))
+        export_r2(os.path.join(ven, 'vaha-esw-kbelik.blend'))
+        return
     if A.uloha == 'nahled':
         ven = ven or TADY
         podil, sirka = render_r1(lambda n: os.path.join(ven, 'nahled-r1-%02d.png' % n), [0, 11], True,
