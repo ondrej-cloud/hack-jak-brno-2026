@@ -3,6 +3,11 @@
 > **POZOR, ZMĚNA STYLU (28. 11. odpoledne): Dosyta má vlastní vzhled z jídla, ne tmavý vzhled Světla na míru.**
 > Světlé porcelánové pozadí, rajčatová červená = zbytky, bylinková zelená = snězeno a Dosyta, modrošedá podnosů FNUSA, čísla jako displej kuchyňské váhy (`.lcd`). Žádná tma, žádná zářící světla, žádné animace Světla.
 > **Celý příběh se odehrává v prostředí, které jsme nafotili ve FNUSA:** pokoj na JIP → podnos na stolku u lůžka → vozík na chodbě → jídelna oddělení se stanicí (váha, kbelík, 3D kamera) → kuchyně. Pozadí slajdů jsou rendery tohohle prostředí, ne abstraktní plochy. Společné 3D modely a záběry staví Ondra do `podklady/3d/svet/` (průběžně). Kdo potřebuje záběr, vezme ho odtud. Honzovy rendery talíře a váhy (`podklady/3d/ZADANI-RENDER.md`) jsou detaily ve stejném stylu.
+> **Velký text, jen to podstatné.** Na slajdu jen to, co je v `KOSTRA-PREZENTACE.md` u „Na plátně“, obří čísla a nadpisy čitelné z konce sálu. Žádné dlouhé popisky, seznamy s podtitulky ani drobné ilustrace okolo.
+> **Prezentace stojí na 3D světě FNUSA** (videa a záběry `prezentace/v3/media/svet-*`, staví Ondra), text jen přes video. Kde se 3D nehodí, nemusí být. **Začátek a konec ale musí být ve 3D, úderně:**
+> - slajd 1 (Dan): `media/svet-uvod.mp4`, pohled pacienta z lůžka na JIP na napůl snědený oběd, přes něj obří „½“ a „28 % bílkovin“,
+> - slajd 10 (Ondra): `media/svet-konec.mp4`, stejný pohled, talíř snědený, kamera vyjede ven z nemocnice.
+> - Vložení: `<video class="svet-video" muted playsinline preload="auto" src="media/svet-uvod.mp4">` absolutně 1920 × 1080 pod textem, při vstupu přehrát od začátku, při skoku nebo zpět skočit na konec. Poslední snímek je i jako `.jpg`.
 > Barvy jen z `prezentace/v3/css/00-tema.css` (nové názvy `--porcelan`, `--rajce`, `--bylinka`, `--tuzka`, `--podnos`, `--maslo`), pravidla v `prezentace/v3/README.md` oddíl Vzhled. Kdo už má slajd ve tmavém stylu, předělá ho.
 
 
@@ -16,6 +21,7 @@ Výzva 01 „Kolik toho pacient snědl“ (FNUSA). Finále v neděli 29. 11.: 3 
 - `prezentace/index.html` – starší jednoduchá verze (MVP), už se neupravuje.
 - `prezentace/Dojezeno - Hack jak Brno (MVP).pdf` – záloha v PDF.
 - `podklady/` – zadání výzvy od FNUSA.
+- `aplikace/` – aplikace Dosyta (snímání, přehled oddělení, detail pacienta). Spuštění `python3 aplikace/server.py` → http://localhost:8787, návod v `aplikace/README.md`.
 
 ## Ovládání prezentace
 Šipky nebo mezerník = další a předchozí slajd, kliknutí vpravo/vlevo taky. **F** = celá obrazovka, **N** = mluvený text dole (na zkoušení).
