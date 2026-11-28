@@ -490,3 +490,112 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ================================================================ v5: tři obrazovky (stanice, oddělení, pacient) */
+.stav { display: inline-block; padding: 5px 11px; border-radius: 8px; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: 0; vertical-align: middle; }
+.stav-ok { background: var(--zelena-svetla); color: var(--zelena-tmava); }
+.stav-sledovat { background: var(--maslo-svetle, #fbefd2); color: #6f5210; }
+.stav-terapeut { background: var(--rajce-svetla); color: var(--rajce-text); }
+.titul h1 .stav { font-size: 18px; padding: 6px 12px; margin-left: 10px; vertical-align: 10px; letter-spacing: 0; }
+.krok a { color: inherit; text-decoration: none; }
+.obri.mas { color: #b8860b; }
+@keyframes cerstvy { 0%, 40% { background: #fbefd2; } 100% { background: transparent; } }
+
+/* stanice */
+.souhrn-dne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 6px; }
+.souhrn-dne > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; border-top: 0.5px solid var(--oddelovac); padding-top: 12px; }
+.souhrn-dne .obri { font-size: 96px; }
+.souhrn-dne .jednotka { margin-left: 0; font-size: 22px; }
+.stanice-mrizka { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.stanice-seznam .sekce-hlava { margin-bottom: 14px; }
+.stanice-seznam h2, .stanice-3d h2 { font-size: 28px; }
+.stanice-3d { position: sticky; top: 80px; display: grid; gap: 12px; }
+.stanice-3d .scena { aspect-ratio: 4 / 3.3; max-height: none; }
+.stanice-3d .scena-legenda { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
+.stanice-3d .scena-legenda li { display: flex; align-items: center; gap: 8px; }
+.stanice-3d .scena-legenda b { color: var(--zelena); min-width: 12px; }
+.stanice-3d .scena-legenda .lcd-mini { font-size: 12px; padding: 3px 6px; white-space: nowrap; }
+.podnosy li { display: grid; grid-template-columns: 50px 80px minmax(80px, 0.8fr) minmax(150px, 1.5fr) auto; align-items: center; gap: 14px; padding: 12px 0; font-size: 17px; }
+.podnosy li.cerstvy { animation: cerstvy 3.2s var(--ven) both; border-radius: 10px; }
+.p-cas { font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.p-nahled { width: 84px; height: 44px; object-fit: cover; border-radius: 8px; background: #e9e9ee; }
+.p-kod { display: grid; line-height: 1.2; }
+.p-kod b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.p-kod span { font-size: 14px; color: var(--text-2); }
+.p-pruh { display: grid; grid-template-columns: 1fr 56px; align-items: center; gap: 2px 10px; }
+.p-pruh .p-zivinny { grid-column: 1 / -1; font-size: 14px; }
+.p-pruh .pruh { height: 10px; }
+.p-pruh b { text-align: right; font-size: 20px; font-variant-numeric: tabular-nums; }
+.p-zivinny { color: var(--text-2); font-size: 15px; font-variant-numeric: tabular-nums; }
+.podnosy .stav { justify-self: end; }
+
+/* oddělení */
+.oddeleni li a { display: grid; grid-template-columns: minmax(150px, 1.3fr) 110px 110px 150px 124px 18px; align-items: center; gap: 16px; padding: 16px 0; color: inherit; text-decoration: none; }
+.oddeleni li a.cerstvy { animation: cerstvy 3.2s var(--ven) both; border-radius: 10px; }
+.oddeleni li a:hover .o-kdo b { color: var(--zelena); }
+.o-kdo { display: grid; line-height: 1.25; }
+.o-kdo b { font-size: 22px; font-weight: 600; }
+.o-kdo span { font-size: 15px; color: var(--text-2); }
+.o-cislo { font-family: var(--pismo-cisla); font-size: 38px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.o-cislo small { font-size: 18px; }
+.o-cislo span { display: block; font-family: var(--pismo); font-size: 13px; font-weight: 500; color: var(--text-2); margin-top: 4px; }
+.o-cislo.rajce { color: var(--rajce); }
+.o-cislo.sede { color: var(--seda); }
+.krivka { display: block; }
+.k-ryska { stroke: var(--rajce); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.k-cara { fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linejoin: round; }
+.k-ok { fill: var(--zelena); }
+.k-pod { fill: var(--rajce); }
+.oddeleni .stav { justify-self: start; }
+
+/* pacient */
+.hlavni-karta { background: var(--plocha); border-radius: 22px; padding: 26px 32px 28px; border-left: 8px solid var(--seda); margin-bottom: 8px; }
+.hlavni-karta.stav-ram-terapeut { border-left-color: var(--rajce); }
+.hlavni-karta.stav-ram-sledovat { border-left-color: #e8b43c; }
+.hlavni-karta.stav-ram-ok { border-left-color: var(--zelena); }
+.hk-popis { font-size: 22px; font-weight: 600; color: var(--text-2); }
+.hk-cisla { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 36px; margin: 4px 0 8px; }
+.hk-cisla .obri { font-size: 104px; }
+.hk-proc { font-size: 26px; font-weight: 600; }
+#obr-pacient .sekce { margin-top: 48px; }
+.udelat-akce { display: flex; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; font-size: 17px; }
+.den-nadpis { font-size: 18px; margin: 18px 0 8px; }
+.jidla li.jidlo { display: grid; grid-template-columns: 110px minmax(0, 1fr) 70px; align-items: center; gap: 16px; padding: 14px 0; }
+.jidla li.jidlo-klik { cursor: pointer; }
+.jidla li.jidlo-klik:hover .jidlo-nazev, .jidla li.jidlo-klik:focus-visible .jidlo-nazev { color: var(--zelena); }
+.j-nahled { width: 110px; height: 52px; object-fit: cover; border-radius: 8px; background: #e9e9ee; }
+.j-nahled.prazdny { display: block; border: 1.5px dashed var(--seda); background: transparent; }
+.j-telo { display: grid; gap: 8px; min-width: 0; }
+.jidla .jidlo-slozky { padding-left: 0; }
+.jidla .jidlo-souhrn { font-size: 22px; text-align: right; }
+.zmereno { font-size: 14px; }
+.fhir-odkaz { margin-top: 48px; }
+.sp-stitky-seznam { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 6px; }
+.sp-stitek-r { background: var(--plocha); font-size: 17px; font-weight: 600; padding: 5px 10px; border-radius: 9px; }
+.sp-stitek-r b { color: var(--rajce-text); }
+
+@media (max-width: 980px) {
+  .stanice-mrizka { grid-template-columns: 1fr; }
+  .stanice-3d { position: static; order: -1; }
+  .podnosy li { grid-template-columns: 50px 76px minmax(0, 1fr) auto; grid-template-areas: "cas foto kod stav" "cas foto pruh pruh"; row-gap: 4px; }
+  .p-cas { grid-area: cas; } .p-nahled { grid-area: foto; } .p-kod { grid-area: kod; } .p-pruh { grid-area: pruh; } .podnosy .stav { grid-area: stav; }
+  .oddeleni li a { grid-template-columns: minmax(0, 1fr) auto auto 18px; grid-template-areas: "kdo e b sip" "krivka krivka stav sip"; row-gap: 8px; }
+  .o-kdo { grid-area: kdo; } .oddeleni .o-cislo:nth-of-type(1) { grid-area: e; } .o-krivka { grid-area: krivka; } .oddeleni .stav { grid-area: stav; justify-self: end; } .oddeleni .r-sipka { grid-area: sip; }
+}
+@media (max-width: 680px) {
+  .souhrn-dne { grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .souhrn-dne .obri { font-size: 52px; }
+  .souhrn-dne .jednotka { font-size: 15px; }
+  .stanice-seznam .sekce-hlava .tlacitko { width: 100%; }
+  .p-nahled { width: 70px; height: 40px; }
+  .podnosy li { grid-template-columns: 44px 70px minmax(0, 1fr) auto; font-size: 15px; gap: 10px; }
+  .podnosy .stav { font-size: 13px; padding: 4px 8px; }
+  .o-cislo { font-size: 28px; }
+  .o-kdo b { font-size: 19px; }
+  .titul h1 .stav { display: inline-block; margin: 6px 0 0; vertical-align: 0; font-size: 15px; }
+  .hlavni-karta { padding: 20px 20px 22px; }
+  .hk-cisla .obri { font-size: 62px; }
+  .hk-proc { font-size: 20px; }
+  .jidla li.jidlo { grid-template-columns: 72px minmax(0, 1fr) 54px; gap: 10px; }
+  .j-nahled { width: 72px; height: 40px; }
+}

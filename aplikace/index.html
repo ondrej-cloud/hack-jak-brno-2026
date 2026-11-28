@@ -23,10 +23,9 @@
         <span>Dosyta</span>
       </a>
       <nav class="navigace" aria-label="Průvodce ukázkou">
-        <a href="#/stanice" data-nav="stanice"><span class="cislo-kroku">1</span>Stanice</a>
-        <a href="#/snimani" data-nav="snimani"><span class="cislo-kroku">2</span>Snímání</a>
-        <a href="#/pacient/4127" data-nav="pacient"><span class="cislo-kroku">3</span>Pacient</a>
+        <a href="#/stanice" data-nav="stanice">Stanice</a>
         <a href="#/oddeleni" data-nav="oddeleni">Oddělení</a>
+        <a href="#/pacient/4127" data-nav="pacient">Pacient</a>
       </nav>
       <span class="rezim" id="rezim" hidden></span>
     </div>
@@ -36,36 +35,42 @@
     <!-- 1 · Stanice v jídelně (3D model, stanice3d.js) -->
     <section id="obr-stanice" class="obrazovka" aria-labelledby="nadpis-stanice" hidden>
       <header class="titul">
-        <p class="krok">Krok 1 ze 3</p>
-        <h1 id="nadpis-stanice">Stanice v jídelně</h1>
-        <p class="podtitul">Podnos projede pod kamerou, zbytky se seškrábnou do koše na váze. Sestra nepíše nic.</p>
+        <p class="krok">Stanice v jídelně · dnes</p>
+        <div class="souhrn-dne" id="souhrn-dne"></div>
       </header>
-      <div class="scena" id="scena">
-        <div class="scena-platno" id="scena-platno"></div>
-        <div class="scena-stitky" id="scena-stitky" aria-hidden="true"></div>
-        <div class="scena-nahradni" id="scena-nahradni">
-          <p><b>Model stanice se připravuje</b></p>
-          <p>Vozík, stanice s 3D kamerou a čtečkou, stůl a koš na zbytky na váze.</p>
-        </div>
-        <div class="scena-ovladani">
-          <button type="button" class="tlacitko hlavni" id="prehrat" disabled>Přehrát</button>
-          <button type="button" class="tlacitko druhotne" id="ukaz-spojeni">Fotka + váha</button>
-          <span class="scena-napoveda">Otáčej myší nebo prstem</span>
-        </div>
+      <div class="stanice-mrizka">
+        <section class="stanice-seznam" aria-labelledby="h-podnosy">
+          <div class="sekce-hlava">
+            <h2 id="h-podnosy">Poslední podnosy</h2>
+            <button type="button" class="tlacitko hlavni velke" id="naskenovat">Naskenovat další podnos</button>
+          </div>
+          <ul class="skupina podnosy" id="podnosy"></ul>
+          <p class="poznamka-pod">Kde stanice není: <a href="#/snimani">ručně vyfotit talíř telefonem</a>. <span class="ukazkova">Ukázková data</span></p>
+        </section>
+        <aside class="stanice-3d" aria-labelledby="h-linka">
+          <h2 id="h-linka">Jak to funguje</h2>
+          <div class="scena" id="scena">
+            <div class="scena-platno" id="scena-platno"></div>
+            <div class="scena-stitky" id="scena-stitky" aria-hidden="true"></div>
+            <div class="scena-nahradni" id="scena-nahradni">
+              <p><b>Model linky se připravuje</b></p>
+              <p>Vozík, stanice s kamerou, stůl a koš na váze.</p>
+            </div>
+            <div class="scena-ovladani">
+              <button type="button" class="tlacitko hlavni" id="prehrat" disabled>Přehrát</button>
+              <button type="button" class="tlacitko druhotne" id="ukaz-spojeni">Fotka + váha</button>
+            </div>
+          </div>
+          <ol class="scena-legenda" id="scena-legenda" aria-label="Co je na lince"></ol>
+          <p class="poznamka-pod">Podnos projede pod kamerou, zbytky se seškrábnou do koše na váze. Sestra nepíše nic.</p>
+        </aside>
       </div>
-      <ol class="scena-legenda" id="scena-legenda" aria-label="Co je na lince"></ol>
-      <ol class="tok">
-        <li><span class="tok-cislo">1</span><b>Projede stanicí</b><span>kamera vyfotí talíř, čtečka přečte lísteček</span></li>
-        <li><span class="tok-cislo">2</span><b>Položí na stůl</b><span>lísteček do koše, víko na hromádku</span></li>
-        <li><span class="tok-cislo">3</span><b>Seškrábne do koše na váze</b><span>váha řekne gramy, výsledek jde k lékaři</span></li>
-      </ol>
-      <div class="dalsi"><a class="tlacitko hlavni" href="#/snimani">Další: snímání <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
     </section>
 
     <!-- 2 · Snímání: fotka + váha → po složkách → uložit -->
     <section id="obr-snimani" class="obrazovka" aria-labelledby="nadpis-snimani" hidden>
       <header class="titul">
-        <p class="krok">Krok 2 ze 3</p>
+        <p class="krok"><a href="#/stanice">‹ Stanice</a> · ruční snímání (telefon)</p>
         <h1 id="nadpis-snimani">Co zbylo na talíři</h1>
         <p class="podtitul" id="snimani-podtitul">Fotka řekne co, váha kolik.</p>
       </header>
