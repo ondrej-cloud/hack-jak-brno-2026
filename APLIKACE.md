@@ -9,8 +9,8 @@ Stav 28. 11. dopoledne. Popisuje, co aplikace dělá a pro koho, ne v čem je na
    - Pracovník vytáhne podnos z vozíku a projede s ním stanicí: čtečka přečte čárový kód na lístečku a kamera nasnímá talíř. Pak podnos položí na stůl a zbytky seškrábne do koše.
    - **Lísteček stanice jen přečte**, jako pokladna čte zboží. Kvůli čtení se nic neodlepuje ani nepřepisuje.
    - **Co s lístečkem potom** (ověřit u FNUSA, jak ho sundávají dnes):
-     - *Návrh na teď:* po přečtení ho pracovník strhne do malého koše na papír na stanici. Ten koš stojí mimo váhu, takže papír nezkreslí gramy.
-     - *Lepší:* rozpustné etikety pro jídelny, které se v myčce samy rozpustí bez lepidla. Kuchyně jen vymění roli v tiskárně.
+     - *Rozhodnuto:* lísteček je **samorozpouštěcí** (etiketa pro jídelny). Po přečtení zůstane na podnosu a v myčce se sám rozpustí, nikdo nic neodlepuje. Kuchyně jen vymění roli v tiskárně.
+     - *Záloha:* když rozpustné etikety nepůjdou, pracovník lísteček strhne do koše na papír mimo váhu.
      - *Do budoucna:* trvalý kód na podnosu (natištěný QR nebo čip). Při výdeji se spojí s objednávkou a papír úplně odpadne.
    - Kód nese jen identifikátor objednávky. S pacientem ho spojí až server nemocnice, ven nejde.
    - Když kód nejde přečíst (zmačkaný, mokrý, odlepený), stanice pípne a pracovník ho naskenuje ruční čtečkou. Když lísteček chybí úplně, záznam jde do „nepřiřazeno“.
