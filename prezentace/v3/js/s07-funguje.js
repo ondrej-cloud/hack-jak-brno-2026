@@ -66,7 +66,7 @@
 
   /* média: video z měření místo fotky, záznam aplikace jen když je */
   const foto = s.querySelector('.p7-foto'), video = s.querySelector('.p7-video');
-  if (MEDIA.video) { video.src = MEDIA.video; video.hidden = false; foto.hidden = true; s.querySelector('.p7-cip-text').textContent = 'Video · měření · 28. 11. 2026'; }
+  if (MEDIA.video) { video.src = MEDIA.video; video.hidden = false; foto.hidden = true; s.querySelector('.p7-cip-text').textContent = 'Video · měření · FNUSA'; }
   const telefon = s.querySelector('.p7-telefon'), zaznam = s.querySelector('.p7-zaznam');
   if (MEDIA.zaznam) { zaznam.src = MEDIA.zaznam; telefon.hidden = false; }
 

@@ -11,7 +11,7 @@
 #s-funguje .p7-foto, #s-funguje .p7-video, #s-funguje .p7-zaznam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #s-funguje .p7-cip {
   position: absolute; left: 18px; bottom: 18px; z-index: 2; padding: 7px 14px 8px; border-radius: 10px;
-  font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--inkoust);
+  font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--inkoust); white-space: nowrap;
   background: color-mix(in srgb, var(--bila) 90%, transparent);
 }
 /* záznam aplikace: telefon přes pravý dolní roh fotky (jen když je záznam) */
