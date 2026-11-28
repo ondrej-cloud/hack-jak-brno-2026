@@ -1058,7 +1058,8 @@ def main():
             mp4 = os.path.join(MEDIA, NAZEV + '.mp4')
             _ffmpeg_video(adr, mp4, crf=20)
             posl = os.path.join(adr, 'f_%04d.jpg' % f1)
-            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', posl, '-q:v', '2', os.path.join(MEDIA, NAZEV + '.jpg')], check=True)
+            # poslední snímek jako .jpg (kvalita ~90) a náhled 960 × 540
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', posl, '-q:v', '3', os.path.join(MEDIA, NAZEV + '.jpg')], check=True)
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', posl, '-vf', 'scale=960:540', '-q:v', '3',
                             os.path.join(TU, 'nahled-4.jpg')], check=True)
         else:

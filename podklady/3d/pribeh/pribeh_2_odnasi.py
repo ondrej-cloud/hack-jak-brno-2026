@@ -4,7 +4,7 @@ Dosyta · příběh · klip 2: pribeh-2-odnasi (slajd 1 -> 2), 6 s.
 
 Po obědě na JIP: sestra (hliněná figurína v bílém) přijde ke stolku u lůžka, vezme podnos NEDOJEDENÝ
 (pečeně celá, brambory napůl: ps.obed stav 'po_obede'), otočí se od pacienta a se dvěma kroky ho nese k nám.
-Zastaví se a podívá se na talíř. Kamera z celku pomalu dojede na talíř v jejích rukou a na konci 1 s stojí
+Zastaví se s podnosem před sebou. Kamera z celku pomalu dojede na talíř v jejích rukou a na konci 1 s stojí
 na záběru, kde je zbytek dobře čitelný. Levá třetina (x < 640) je klidná bílá stěna.
 
 Spouštění (z kořene repa, vždy přes frontu GPU):
@@ -93,30 +93,6 @@ def pridej_drzeni(s, jm, f0, snimek, prolnuti=10):
     return st
 
 
-# ---------------------------------------------------------------- hlava sestry: pohled na talíř
-def pohled_na_talir(s, f_od, f_do, uhel=18.0):
-    """Sestra skloní hlavu k talíři: vazba Copy Rotation na kosti HLAVA (přičte se k akci), vliv 0 -> 1."""
-    rig = s['rig']
-    pb = rig.pose.bones.get('HLAVA')
-    if pb is None:
-        return None
-    e = bpy.data.objects.new(s['nazev'] + '_hlava_sklon', None)
-    e.empty_display_size = 0.05
-    rig.users_collection[0].objects.link(e)
-    e.rotation_mode = 'XYZ'
-    e.rotation_euler = (math.radians(uhel), 0, 0)
-    c = pb.constraints.new('COPY_ROTATION')
-    c.name = 'sklon'
-    c.target = e
-    c.mix_mode = 'AFTER'
-    c.owner_space = 'LOCAL'
-    c.target_space = 'LOCAL'
-    for f in range(int(f_od) - 1, int(f_do) + 2):
-        c.influence = ps.faze(f, f_od, f_do)
-        c.keyframe_insert('influence', frame=f)
-    return c
-
-
 # ---------------------------------------------------------------- pacient: pohled na sestru
 def pacient_hlava(p, f0, f1, k_sestre, zpet, uhel=-16.0, kyv=2.0, otoc=3.0, perioda=210.0):
     """Jemný pohyb hlavy (jako ps.pacient_pohyb) + otočení k sestře (z<0 = k +x) a zase zpět, klíč každý 2. snímek."""
@@ -172,7 +148,6 @@ def postav(a, vzorky, procenta):
              nese=lambda f: ps.faze(f, f_chyt, f_chyt + 15),       # zvedne ze stolku
              ruce=lambda f: ps.faze(f, f_chyt - 12, f_chyt - 1),   # ruce dosednou na boky podnosu
              polozeny=ps.mat_podnosu(*ps.PODNOS_STOLEK))
-    pohled_na_talir(s, f_konec - 14, f_konec + 10, uhel=16.0)
     # pacient: jemný pohyb hlavy, když sestra přijde, podívá se na ni, když odchází, vrátí pohled k oknu
     pacient_hlava(p, 1, N, k_sestre=(f_stop - 14, f_stop + 12), zpet=(ot0 + 6, ot1 + 24))
     sc = bpy.context.scene

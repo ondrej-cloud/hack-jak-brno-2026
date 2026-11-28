@@ -4,10 +4,16 @@ Dosyta · příběh, klip 1 „pribeh-1-prinasi“ (slajd 1, 6,0 s).
 
 Pokoj na JIP z Ondrova světa (svet.py se jen importuje přes pribeh_spolecne, nemění se). Sestra (hliněná figurína
 v bílém) přinese pacientovi podnos s obědem (polévka, vepřová pečeně, brambory, kapusta, lísteček s čárovým kódem,
-bez víka) a položí ho na stolek u lůžka. Pacient polosedí v lůžku, jen pootočí hlavu k jídlu. Kamera stojí za hlavou
-lůžka vlevo, dívá se k oknům a ke dveřím. Sestra jde od dveří (vzadu uprostřed) k divákovi, celý děj je vpravo,
-levá třetina obrazu (x < 640) zůstává klidná a světlá (okno, stěna, podlaha). Kamera pomalu najíždí na podnos
-a pacienta, posledních 0,8 s stojí.
+bez víka) a položí ho na stolek u lůžka. Pacient polosedí v lůžku a pootočí hlavu k jídlu, sestra se po položení
+podívá na pacienta.
+
+Kamera stojí vlevo před nohama lůžka (u okna) a dívá se přes lůžko k pravé stěně. Sestra jde od dveří, které má
+za sebou, podél lůžka ke stolku. Kamera ji pomalu sleduje, otáčí se a najíždí na podnos a pacienta (ease in/out),
+posledních 0,8 s stojí. Levá třetina obrazu (x < 640) zůstává klidná a světlá (bílá stěna, na začátku zavřené dveře,
+na konci rozostřené čelo lůžka dole). Děj je vpravo.
+
+Děj (30 fps, 180 snímků): 1–34 sestra nese podnos ke stolku (1.0 m/s), 31–99 pokládá (pustí 64, ruce dole 99),
+pacient otáčí hlavu k podnosu 20–68, sestra se dívá na pacienta 72–104, kamera stojí od 156 do 180.
 
 Spuštění (vždy přes frontu GPU, z kořene repa):
   node ../nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
@@ -54,7 +60,7 @@ F_KAMERA_STOP = N - 24   # kamera dojede a posledních 0,8 s stojí
 # kamera: (poloha, cíl, ohnisko mm) na začátku a na konci jízdy
 KAMERA_START = ((-1.05, 1.75, 1.62), (1.40, 0.00, 1.06), 25.5)
 KAMERA_KONEC = ((-0.66, 1.30, 1.70), (1.02, -0.36, 1.08), 32.0)
-CLONA = 5.6              # jemná hloubka ostrosti (zaostřeno na podnos)
+CLONA = 4.5              # jemná hloubka ostrosti (zaostřeno na podnos, čelo lůžka vpředu měkce rozostřené)
 
 
 def hladce(t):
@@ -173,10 +179,11 @@ def hlava_pacienta(p, f_stop, f1):
     for f in range(1, int(f1) + 1):
         t = (f - 1) / 30.0
         w = ps.faze(f, f_stop - 14, f_stop + 34)          # otočení k podnosu, pomalé ease in/out
-        kyv = math.radians(1.2) * math.sin(t * 1.9)
+        klid = 1 - ps.faze(f, f1 - 36, f1 - 6)            # na konci dech doznívá, poslední snímky stojí úplně
+        kyv = math.radians(1.2) * math.sin(t * 1.9) * klid
         krk.rotation_euler = (r0.x + kyv + math.radians(14.0) * w,              # +x = sklopí hlavu k podnosu
                               r0.y,
-                              r0.z + math.radians(1.5) * math.sin(t * 0.8) - math.radians(32.0) * w)  # -z = k +x
+                              r0.z + math.radians(1.5) * math.sin(t * 0.8) * klid - math.radians(32.0) * w)  # -z = k +x
         krk.keyframe_insert('rotation_euler', frame=f)
 
 
@@ -234,13 +241,16 @@ def ffmpeg_video(adr, mp4, crf):
 def uloz_jpg(zdroj, cil, kvalita=90):
     """Kopie snímku jako JPEG s danou kvalitou (Blender Image.save; bez barevné správy, je to už sRGB snímek)."""
     img = bpy.data.images.load(zdroj)
-    img.filepath_raw = cil
-    img.file_format = 'JPEG'
     try:
-        img.save(filepath=cil, quality=kvalita)
-    except TypeError:
-        img.save()
-    bpy.data.images.remove(img)
+        _ = img.pixels[0]            # načte obrazová data (jinak by save hledal data v cílovém souboru)
+        img.file_format = 'JPEG'
+        try:
+            img.save(filepath=cil, quality=kvalita)
+        except TypeError:            # starší Blender bez parametrů: aspoň uložit do cíle
+            img.filepath_raw = cil
+            img.save()
+    finally:
+        bpy.data.images.remove(img)
     print('[klip1] jpg', cil, os.path.getsize(cil) // 1024, 'kB')
 
 

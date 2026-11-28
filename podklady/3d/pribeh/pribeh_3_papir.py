@@ -48,9 +48,9 @@ DELKA = 210                      # 7,0 s při 30 fps
 # kousek za vozíkem, před sebou má bílou skříňku (svet.skrinka), na ní podnos po obědě a hromádku karet.
 CHODBA = Vector(svet.MISTA['Chodba_vozik'][1])
 SESTRA_CHODBA = (0.45, 2.30, 90.0)        # x, y v chodbě, natočení (90 = dívá se do +x, ke stěně se skříňkou)
-SKRINKA = dict(loc=(0.0, -0.495), rotz=180.0, sirka=1.0, vyska=0.92)   # dvířka k sestře, záda u stěny
-PODNOS = dict(loc=(-0.26, -0.50, 0.92), rotz=0.0)          # podnos po obědě vpravo, talíř blíž k hromádce
-HROMADKA = dict(loc=(0.075, -0.55, 0.92), rotz=183.0, pocet=11)   # karty čelem k sestře (klip nahoře = od ní)
+SKRINKA = dict(loc=(-0.05, -0.495), rotz=180.0, sirka=1.4, vyska=0.92)   # dvířka k sestře, záda u stěny
+PODNOS = dict(loc=(-0.43, -0.50, 0.92), rotz=-90.0)        # podnos po obědě vpravo, talíř dál od sestry
+HROMADKA = dict(loc=(-0.10, -0.50, 0.92), rotz=183.0, pocet=11)   # za deskami (při psaní schovaná), čelem k sestře
 KARTA_W, KARTA_H, KARTA_T = 0.205, 0.27, 0.0006            # papírová karta (stejně velká jako papír v deskách)
 KARTA_V_DESKACH = Vector((0.0, -0.004, 0.0035 + KARTA_T / 2))  # střed karty v místních souřadnicích objektu DESKY
 SPICKA_PERA = Vector((0.0, -0.065, 0.0))                   # špička pera v místních souřadnicích objektu PERO
@@ -559,11 +559,11 @@ def kamera(sv, F_K0, F_K1):
     cd.sensor_width = 36
     cd.dof.use_dof = True
     nahoru = W().to_3x3() @ Vector((0, -1, 0))          # nahoru v obraze = od sestry pryč
-    # přes levé rameno sestry: hlava a rameno mimo záběr vpravo, desky vpravo od středu, ruka s tužkou zprava
-    A_loc, A_cil, A_lens = Vector((0.45, 0.15, 1.85)), Vector((0.10, -0.30, 1.12)), 58.0
-    A2_loc = Vector((0.43, 0.11, 1.82))                 # pomalý nájezd během kreslení
+    # zleva od sestry, mimo její obrys: hlava a rameno mimo záběr, desky vpravo od středu, ruka s tužkou zprava
+    A_loc, A_cil, A_lens = Vector((0.62, 0.05, 1.80)), Vector((0.076, -0.31, 1.10)), 58.0
+    A2_loc = Vector((0.59, 0.02, 1.77))                 # pomalý nájezd během kreslení
     # konec: shora zleva na hromádku na skříňce, podnos vpravo, vlevo klidná bílá skříňka a stěna
-    B_loc, B_cil, B_lens = Vector((0.40, -0.10, 1.60)), Vector((0.0, -0.56, 0.92)), 46.0
+    B_loc, B_cil, B_lens = Vector((0.34, -0.06, 1.66)), Vector((-0.06, -0.49, 0.92)), 40.0
     karta_stred = Vector((0.03, -0.31, 1.14))
     hromadka = Vector((HROMADKA['loc'][0], HROMADKA['loc'][1], 0.925))
     f_jizda0 = F_K0 - 6
