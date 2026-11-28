@@ -1,0 +1,59 @@
+/* Snímek 2 · Nikdo si toho nevšimne (Dan). Barvy jen z 00-tema.css, písmo a dílky jen z 00-sazba.css.
+   Obraz: 3D klipy media/s02-prepis (sesterna, sestra přepisuje kartu ½ do počítače) → media/s02-dny (stejný pokoj,
+   dny se střídají, karta pořád ½, talíř den po dni plnější). Studená bílá (.chladne) = dnešní stav: karta, přepis, zápis.
+   Teplé světlo nese jen render (talíř pod lampičkou). */
+
+/* polohy dílků: proměnné ze sazby, v závorce hodnoty z komentářů 00-sazba.css (pojistka, dokud tam nejsou definované) */
+#s-nikdo-si-nevsimne .sz-nadpis { position: absolute; left: var(--sz-x, 150px); top: var(--sz-nadpis-y, 84px); white-space: nowrap; }
+#s-nikdo-si-nevsimne .sz-pod { left: var(--sz-x, 150px); top: var(--sz-pod-y, 186px); }
+#s-nikdo-si-nevsimne .sz-zdroj { left: var(--sz-x, 150px); right: var(--sz-x, 150px); bottom: var(--sz-zdroj-dole, 34px); }
+
+/* obraz přes celý snímek: klip, pod ním poslední snímek jako statická záloha */
+#s-nikdo-si-nevsimne .s2-obraz { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--stranka); }
+#s-nikdo-si-nevsimne .s2-obraz video,
+#s-nikdo-si-nevsimne .s2-obraz img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block; }
+#s-nikdo-si-nevsimne .s2-konec { opacity: 0; transition: opacity 500ms var(--plynule); }
+#s-nikdo-si-nevsimne .s2-video { opacity: 1; transition: opacity 500ms var(--plynule); }
+#s-nikdo-si-nevsimne .s2-prepis { transition-duration: 400ms; }       /* přepis se rozplyne do pokoje */
+#s-nikdo-si-nevsimne.s2-po-prepisu .s2-prepis { opacity: 0; }
+#s-nikdo-si-nevsimne.s2-konecny .s2-konec { opacity: 1; }
+#s-nikdo-si-nevsimne.s2-konecny .s2-video { opacity: 0; }
+
+/* šero vlevo pod texty (žádné rámečky) a filmové pruhy nahoře a dole */
+#s-nikdo-si-nevsimne .s2-clona {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--stranka) 72%, transparent) 0%,
+                                     color-mix(in srgb, var(--stranka) 40%, transparent) 30%, transparent 50%);
+}
+#s-nikdo-si-nevsimne .s2-pruh { position: absolute; left: 0; width: 1920px; height: 72px; background: var(--stranka); pointer-events: none; }
+#s-nikdo-si-nevsimne .s2-pruh-horni { top: 0; }
+#s-nikdo-si-nevsimne .s2-pruh-dolni { bottom: 0; }
+
+/* řetěz obrázek → přepis → systém: dnešní stav, studená bílá; články naskočí podle řeči */
+#s-nikdo-si-nevsimne .s2-retez { white-space: nowrap; }
+#s-nikdo-si-nevsimne .s2-retez > span { opacity: 0; transition: opacity 600ms var(--ven); }
+#s-nikdo-si-nevsimne .s2-retez .s2-sipka { color: var(--text3); }
+#s-nikdo-si-nevsimne .s2-retez > span.ukaz { opacity: 1; }
+
+/* obří číslo vlevo dole, nad pruhem se zdrojem */
+#s-nikdo-si-nevsimne .s2-cislo {
+  position: absolute; left: var(--sz-x, 150px); top: 474px; margin: 0;
+  opacity: 0; transform: translateY(16px); transition: opacity 900ms var(--ven), transform 900ms var(--ven);
+}
+#s-nikdo-si-nevsimne .s2-cislo.ukaz { opacity: 1; transform: none; }
+
+/* zdroj vlevo dole (naskočí s číslem), štítek renderu vpravo dole */
+#s-nikdo-si-nevsimne .s2-zdroj { right: auto; opacity: 0; transition: opacity 700ms var(--ven); }
+#s-nikdo-si-nevsimne .s2-zdroj.ukaz { opacity: 1; }
+#s-nikdo-si-nevsimne .s2-model { left: auto; text-align: right; }
+
+/* konečný stav hned (návrat zpět, adresa #2, tisk, omezený pohyb) */
+#s-nikdo-si-nevsimne.s2-hned *, #s-nikdo-si-nevsimne.s2-hned *::before { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #s-nikdo-si-nevsimne .s2-retez > span, #s-nikdo-si-nevsimne .s2-cislo, #s-nikdo-si-nevsimne .s2-zdroj { transition: none; }
+}
+@media print {
+  #s-nikdo-si-nevsimne .s2-retez > span, #s-nikdo-si-nevsimne .s2-cislo, #s-nikdo-si-nevsimne .s2-zdroj { opacity: 1 !important; transform: none !important; }
+  #s-nikdo-si-nevsimne .s2-konec { opacity: 1 !important; }
+  #s-nikdo-si-nevsimne .s2-video { opacity: 0 !important; }
+}
