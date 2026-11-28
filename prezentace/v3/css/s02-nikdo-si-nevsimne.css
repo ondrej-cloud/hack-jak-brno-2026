@@ -65,3 +65,9 @@
 #s-nikdo.ni-papir .ni-video:not(.ni-video2) { opacity: 0 !important; }
 #s-nikdo.ni-ztlum .ni-video.nacteno { opacity: 0.12; }
 @media print { #s-nikdo .ni-video { display: none; } }
+
+/* předtištěný arch: tenká tištěná kolečka, předchozí jídla vybarvená tužkou, dnešní kolečko zvýrazněné */
+#s-nikdo .ni-tisk { fill: none; stroke: #b9b0a2; stroke-width: 1.6; }
+#s-nikdo .ni-vybarveno { fill: var(--tuzka); opacity: 0.32; }
+#s-nikdo .ni-dnes { stroke-width: 3; }
+#s-nikdo .ni-srafy path { stroke-width: 2.6; }

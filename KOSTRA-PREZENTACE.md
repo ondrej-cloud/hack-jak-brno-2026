@@ -29,9 +29,9 @@ Produkt se jmenuje **Dosyta**. Dojezeno je náš předchozí projekt (školní j
 Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prezentace/v3/README.md`). Řeč patří do `<script type="application/json" class="poznamky-data">` na konci sekce slajdu. ▸ = stisk klikátka.
 
 ### 1 · 0:00–0:20 · Představte si (Dan)
-**Obraz:** 3D pokoj na JIP z pohledu pacienta. Přijde oběd, maso zůstane, sestra podnos odnese a do karty zakreslí půlku talíře.
+**Obraz:** 3D pokoj na JIP z pohledu pacienta. Přijde oběd, maso zůstane, sestra podnos odnese a v kolečku na archu vybarví půlku talíře.
 **Na plátně:** **½** a vedle **28 % bílkovin**. Zdroj: oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin (72 %).
-**Řeč:** „Představte si, že ležíte na interně. Přinesou vám oběd, sníte brambory, maso necháte. Sestra podnos odnese a do karty zakreslí půlku. ▸ Jenže bílkovin jste snědli jen 28 procent.“
+**Řeč:** „Představte si, že ležíte na interně. Přinesou vám oběd, sníte brambory, maso necháte. Sestra podnos odnese a v kolečku na archu vybarví půlku. ▸ Jenže bílkovin jste snědli jen 28 procent.“
 
 ### 2 · 0:20–0:38 · Nikdo si toho nevšimne (Dan)
 **Obraz:** dny se střídají, karta pořád ukazuje ½, na talíři zůstává víc. Někdo obrázek čte a přepisuje do počítače.

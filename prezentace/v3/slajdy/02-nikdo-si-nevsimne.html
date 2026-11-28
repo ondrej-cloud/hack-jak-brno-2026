@@ -8,26 +8,19 @@
   <video class="ni-video ni-video2 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-3-papir.mp4" aria-hidden="true"></video>
   <h1 class="sz-nadpis ni-nadpis">Nikdo si toho nevšimne.</h1>
 
-  <!-- 2.1 karta sestry (bez jmen, jen šedé řádky) -->
-  <svg class="ni-karta" data-krok="2" viewBox="0 0 420 540" width="420" height="540" aria-label="Karta sestry: talíř, vyšrafovaná půlka">
+  <!-- 2.2 předtištěný arch sestry: 20 koleček (talířů) na A4, u každého jídla se jen vybarví, kolik snědl; dnes půlka (bez jmen, jen šedé řádky) -->
+  <svg class="ni-karta" data-krok="2" viewBox="0 0 420 540" width="420" height="540" aria-label="Předtištěný arch sestry s koly talířů, dnešní oběd vybarvený napůl">
     <defs>
       <filter id="ni-stin" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1e1a16" flood-opacity="0.1"/></filter>
-      <clipPath id="ni-pulka"><path d="M210 170A130 130 0 0 0 210 430Z"/></clipPath>
+      <clipPath id="ni-pulka"><path d="M175 270A30 30 0 0 1 175 330Z"/></clipPath>
     </defs>
-    <rect x="10" y="10" width="400" height="520" rx="12" class="ni-papir" filter="url(#ni-stin)"/>
-    <rect x="42" y="46" width="190" height="14" rx="7" class="ni-radek"/><rect x="42" y="74" width="120" height="12" rx="6" class="ni-radek"/>
-    <path d="M42 112H378" class="ni-linka"/>
-    <g class="ni-srafy" clip-path="url(#ni-pulka)">
-      <path pathLength="1" d="M60 230L200 90"/><path pathLength="1" d="M60 262L232 90"/><path pathLength="1" d="M60 294L264 90"/>
-      <path pathLength="1" d="M60 326L296 90"/><path pathLength="1" d="M60 358L328 90"/><path pathLength="1" d="M60 390L360 90"/>
-      <path pathLength="1" d="M60 422L392 90"/><path pathLength="1" d="M60 454L424 90"/><path pathLength="1" d="M70 476L456 90"/>
-      <path pathLength="1" d="M102 476L488 90"/><path pathLength="1" d="M134 476L520 90"/>
-    </g>
-    <circle cx="210" cy="300" r="130" class="ni-tuzka ni-talir"/>
-    <circle cx="211.5" cy="298.5" r="131" class="ni-tuzka ni-talir-2"/>
-    <circle cx="210" cy="300" r="96" class="ni-tuzka ni-stred"/>
-    <path d="M210 166V434" class="ni-tuzka ni-rysa"/>
-    <text x="210" y="488" class="ni-obed">oběd</text>
+    <rect x="10" y="10" width="400" height="520" rx="10" class="ni-papir" filter="url(#ni-stin)"/>
+    <rect x="40" y="40" width="170" height="13" rx="6.5" class="ni-radek"/><rect x="40" y="64" width="110" height="11" rx="5.5" class="ni-radek"/>
+    <rect x="63" y="98" width="44" height="9" rx="4.5" class="ni-radek"/><rect x="153" y="98" width="44" height="9" rx="4.5" class="ni-radek"/><rect x="243" y="98" width="44" height="9" rx="4.5" class="ni-radek"/><rect x="333" y="98" width="44" height="9" rx="4.5" class="ni-radek"/>
+    <circle cx="85" cy="150" r="30" class="ni-tisk"/><circle cx="175" cy="150" r="30" class="ni-tisk"/><circle cx="265" cy="150" r="30" class="ni-tisk"/><circle cx="355" cy="150" r="30" class="ni-tisk"/><circle cx="85" cy="225" r="30" class="ni-tisk"/><circle cx="175" cy="225" r="30" class="ni-tisk"/><circle cx="265" cy="225" r="30" class="ni-tisk"/><circle cx="355" cy="225" r="30" class="ni-tisk"/><circle cx="85" cy="300" r="30" class="ni-tisk"/><circle cx="175" cy="300" r="30" class="ni-tisk"/><circle cx="265" cy="300" r="30" class="ni-tisk"/><circle cx="355" cy="300" r="30" class="ni-tisk"/><circle cx="85" cy="375" r="30" class="ni-tisk"/><circle cx="175" cy="375" r="30" class="ni-tisk"/><circle cx="265" cy="375" r="30" class="ni-tisk"/><circle cx="355" cy="375" r="30" class="ni-tisk"/><circle cx="85" cy="450" r="30" class="ni-tisk"/><circle cx="175" cy="450" r="30" class="ni-tisk"/><circle cx="265" cy="450" r="30" class="ni-tisk"/><circle cx="355" cy="450" r="30" class="ni-tisk"/>
+    <g class="ni-minule"><circle cx="85" cy="150" r="30" class="ni-vybarveno"/><path d="M175 150L175 120A30 30 0 1 1 145.0 150.0Z" class="ni-vybarveno"/><path d="M265 150L265 120A30 30 0 0 1 265.0 180.0Z" class="ni-vybarveno"/><circle cx="355" cy="150" r="30" class="ni-vybarveno"/><path d="M85 225L85 195A30 30 0 0 1 115.0 225.0Z" class="ni-vybarveno"/><path d="M175 225L175 195A30 30 0 1 1 145.0 225.0Z" class="ni-vybarveno"/><circle cx="265" cy="225" r="30" class="ni-vybarveno"/><path d="M355 225L355 195A30 30 0 0 1 355.0 255.0Z" class="ni-vybarveno"/><path d="M85 300L85 270A30 30 0 1 1 55.0 300.0Z" class="ni-vybarveno"/></g>
+    <g class="ni-srafy" clip-path="url(#ni-pulka)"><path pathLength="1" d="M133 299.5L217 215.5"/><path pathLength="1" d="M133 308.0L217 224.0"/><path pathLength="1" d="M133 316.5L217 232.5"/><path pathLength="1" d="M133 325.0L217 241.0"/><path pathLength="1" d="M133 333.5L217 249.5"/><path pathLength="1" d="M133 342.0L217 258.0"/><path pathLength="1" d="M133 350.5L217 266.5"/><path pathLength="1" d="M133 359.0L217 275.0"/><path pathLength="1" d="M133 367.5L217 283.5"/><path pathLength="1" d="M133 376.0L217 292.0"/><path pathLength="1" d="M133 384.5L217 300.5"/></g>
+    <circle cx="175" cy="300" r="30" class="ni-tuzka ni-dnes"/>
   </svg>
 
   <!-- 2.2 řetěz: obrázek → přepis → systém, každý článek rozmazanější -->
