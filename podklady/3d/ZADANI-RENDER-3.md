@@ -40,7 +40,25 @@ Tým chce na slajdech 5–7 opravdový WOW efekt. Slajd 5 je teď kreslený (dva
 - **Kompozice posledního snímku:** podnosy v pásu y zhruba 300–800, celé v obraze, nahoře místo na nadpis (y < 260), vpravo dole trochu klidného stolu na lísteček.
 - **`s05-tyden.json`:** pro poslední snímek u každého dne `{"den": "po", "okraj": [cx, cy, rx, ry]}` (elipsa vnějšího okraje talíře), pole pěti dnů zleva doprava.
 
-## R9 · dva talíře pro kartu chutí (slajd 6) · priorita 3 · hotovo do 20:50, jinak vynech
+## R7c · příchod: kamera sjede na dnešní podnos (slajd 5) · priorita 2, hned po R7b · hotovo do 20:45
+Tým chce realistický pohlcující pohyb. Slajd 5 začne tímhle klipem, končí přesně na R7a, pak 5.1 kruhy na talíři, pak R7b odjezd na pět dní. Celý slajd 5 bude jeden plynulý pohyb kamery.
+- **Scéna:** stejná jako R7a (stolek, podnos, talíř stav 06, polévka, dezert, příbor, lísteček), stejné světlo.
+- **Pohyb (3,0 s, 90 snímků, 30 fps):**
+  - začátek šikmo nízko nad stolkem, asi 35° nad deskou, zleva zepředu, jako by se pacient díval na svůj podnos,
+  - kamera plynule vystoupá a otočí se až do přesné polohy kamery R7a,
+  - plynulý rozjezd i dojezd, posledních 0,4 s stojí.
+  - Kamera nikdy nesmí projít objektem.
+- **Realismus:**
+  - Cycles s odšuměním,
+  - motion blur kamery,
+  - hloubka ostrosti se zaostřením na talíř: na začátku měkké pozadí, v cíli všechno ostré jako na R7a,
+  - měkké denní světlo z okna, kontaktní stíny.
+- **Kompozice:** po celou dobu ať je levých 45 % obrazu klidný stolek, je tam nadpis a čísla.
+- **Výstup:**
+  - `prezentace/v3/media/s05-prichod.mp4`: 1920 × 1080, H.264 yuv420p, `+faststart`, bez zvuku, nejvýš 5 MB,
+  - **poslední snímek musí být stejný jako `s05-dnes.jpg`** (stejná kamera, ať navazuje bez skoku; ověř rozdílem obrázků).
+
+## R9 · dva talíře pro kartu chutí (slajd 6) · priorita 3 · až po R7c, jinak vynech
 Stejná kamera a světlo jako `s06-talir` (shora, průhledné pozadí, 1200 × 1200, nejvýš 400 kB):
 - `s06-veprove.png`: vepřová pečeně se šťávou, brambory a kapusta. Brambory a kapusta snědené, **maso zůstalo celé**.
 - `s06-palacinky.png`: dvě srolované palačinky s ovocným tvarohem (tvaroh, kousky jahod nebo meruněk), plná porce.
