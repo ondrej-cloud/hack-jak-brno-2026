@@ -25,9 +25,9 @@
    v podklady/3d/svet/svet.py (konec pohybu kamery); když bude video jinak, stačí přepsat --x a --y. */
 #s-jak .jak-stitky { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 #s-jak .jak-stitek { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; margin: 0; --l: 64px; }
-#s-jak .jak-st-kamera { --x: 838px; --y: 349px; --l: 70px; }
-#s-jak .jak-st-vaha { --x: 984px; --y: 541px; --l: 92px; }
-#s-jak .jak-st-iris { --x: 1065px; --y: 483px; --l: 120px; }
+#s-jak .jak-st-kamera { --x: 772px; --y: 254px; --l: 70px; }
+#s-jak .jak-st-vaha { --x: 1434px; --y: 523px; --l: 92px; }
+#s-jak .jak-st-iris { --x: 722px; --y: 261px; --l: 170px; }
 #s-jak .jak-stitek::after {                                           /* bod na věci */
   content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--bila); box-shadow: inset 0 0 0 2.5px var(--inkoust), 0 1px 3px rgba(30, 26, 22, 0.25);
