@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Dosyta · příběh, klip 1 „pribeh-1-prinasi“ (slajd 1, 6,4 s).
+Dosyta · příběh, klip 1 „pribeh-1-prinasi“ (slajd 1, 6,0 s).
 
 Pokoj na JIP z Ondrova světa (svet.py se jen importuje přes pribeh_spolecne, nemění se). Sestra (hliněná figurína
 v bílém) přinese pacientovi podnos s obědem (polévka, vepřová pečeně, brambory, kapusta, lísteček s čárovým kódem,
@@ -14,6 +14,8 @@ Spuštění (vždy přes frontu GPU, z kořene repa):
        -P podklady/3d/pribeh/pribeh_1_prinasi.py -- --nahled      # poslední snímek -> podklady/3d/pribeh/nahled-1.jpg
   ... -- --animatik     # celý klip 960 x 540, málo vzorků -> vyroba/3d/pribeh/klip1/animatik.mp4
   ... -- --final        # celý klip 1920 x 1080 -> prezentace/v3/media/pribeh-1-prinasi.mp4 + .jpg + nahled-1.jpg
+  ... -- --rozsah 1-60 (pak 61-120, 121-180): finál po dílech, ať fronta GPU mezi nimi pustí ostatní;
+      díl s posledním snímkem klip rovnou složí, jinak -- --sloz (jen ffmpeg, bez renderu)
 Další volby: --jen-snimky 1,60,192 (jen tyto snímky do vyroba/3d/pribeh/klip1/snimky), --vzorky N, --procenta P,
 --engine CYCLES, --vystup ADRESAR (pracovní snímky), --blend (uloží scénu do vyroba/3d/pribeh/klip1/klip1.blend).
 """
@@ -39,17 +41,19 @@ NAHLED = os.path.join(TU, 'nahled-1.jpg')
 MEDIA = ps.MEDIA
 
 FPS = 30
-SEKUNDY = 6.4
-N = int(round(SEKUNDY * FPS))            # 192 snímků
+SEKUNDY = 6.0
+N = int(round(SEKUNDY * FPS))            # 180 snímků
 
 # ---------------------------------------------------------------- děj v čase (snímky scény, 1 = začátek klipu)
-F_CHUZE = -14            # sestra vyšla od dveří už před začátkem klipu, na 1. snímku jde plnou rychlostí
+F_CHUZE = -36            # sestra vyšla od dveří už před začátkem klipu, na 1. snímku jde plnou rychlostí
 CESTA = [(2.02, 1.34), (1.77, 0.52), (1.56, -0.15), ps.SESTRA_U_STOLKU[:2]]
+MERITKO_CHUZE = 1.25     # plný podnos nese opatrně: akce i dráha 1.25x pomaleji (1.0 m/s, chodidla neklouzají)
+MERITKO_POKLADANI = 1.15  # pokládání o kus klidnější
 F_KAMERA_STOP = N - 24   # kamera dojede a posledních 0,8 s stojí
 
 # kamera: (poloha, cíl, ohnisko mm) na začátku a na konci jízdy
-KAMERA_START = ((-1.05, 1.75, 1.62), (1.72, 0.48, 1.05), 26.0)
-KAMERA_KONEC = ((-0.80, 1.40, 1.64), (1.22, -0.45, 0.99), 29.5)
+KAMERA_START = ((-1.05, 1.75, 1.62), (1.40, 0.00, 1.06), 25.5)
+KAMERA_KONEC = ((-0.66, 1.30, 1.70), (1.02, -0.36, 1.08), 32.0)
 CLONA = 5.6              # jemná hloubka ostrosti (zaostřeno na podnos)
 
 
@@ -71,25 +75,93 @@ def postav(a, vzorky):
     sv = ps.postav_jip_pribeh(engine=a.engine, vzorky=vzorky, procenta=a.procenta or 100)
     M, kol = sv['M'], sv['kol']
     p = ps.pacient(kol, M, 'PACIENT')
+    uhlad_prikryvku(p)
     s = ps.sestra(kol, M)
     o = ps.obed(kol, None, M, 'plny', seed=1, nazev='podnos_obed_plny')
-    v = ps.rychlost_chuze(s, 'nese_podnos')
+    v = ps.rychlost_chuze(s, 'nese_podnos') / MERITKO_CHUZE
     d = ps.Drah(CESTA, f0=F_CHUZE, rychlost=v, rotz_konec=ps.SESTRA_U_STOLKU[2])
     f_stop = int(round(d.f1))
     f_poklada = f_stop - 3
-    f_pusti = f_poklada + 29              # poklada_vozik pouští podnos na 30. snímku akce
+    f_pusti = f_poklada + int(round(29 * MERITKO_POKLADANI))   # poklada_vozik pouští podnos na 30. snímku akce
     ps.akce(s, [('nese_podnos', F_CHUZE, f_stop + 2), ('poklada_vozik', f_poklada)])
+    zpomal_akce(s, {'nese_podnos': MERITKO_CHUZE, 'poklada_vozik': MERITKO_POKLADANI}, F_CHUZE, f_stop + 2)
     ps.zapec(s, F_CHUZE, N, poloha=d.poloha, podnos=o,
-             nese=lambda f: 1 - ps.faze(f, f_pusti - 16, f_pusti),       # podnos dosedne na stolek
-             ruce=lambda f: 1 - ps.faze(f, f_pusti + 1, f_pusti + 9),    # ruce se pustí
+             nese=lambda f: 1 - ps.faze(f, f_pusti - 18, f_pusti),       # podnos dosedne na stolek
+             ruce=lambda f: 1 - ps.faze(f, f_pusti + 1, f_pusti + 11),   # ruce se pustí
              polozeny=ps.mat_podnosu(*ps.PODNOS_STOLEK))
     hlava_pacienta(p, f_stop, N)
+    pohled_sestry(s, kol, ps.OCI_PACIENTA + Vector((0.0, 0.05, 0.02)), f_pusti + 8, f_pusti + 40)
     nastav_kameru()
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, N
     print('[klip1] sestra dojde %d, pokládá od %d, pustí %d, ruce dole %d, kamera stojí od %d, konec %d'
-          % (f_stop, f_poklada, f_pusti, f_poklada + 59, F_KAMERA_STOP, N))
+          % (f_stop, f_poklada, f_pusti, f_poklada + int(round(59 * MERITKO_POKLADANI)), F_KAMERA_STOP, N))
     return dict(sv=sv, M=M, kol=kol, p=p, s=s, o=o, d=d, f_stop=f_stop, f_pusti=f_pusti)
+
+
+def zpomal_akce(s, meritka, f0_cyklu, f1_cyklu):
+    """Zpomalí pásy NLA z ps.akce (scale). Cyklický pás nese_podnos dostane repeat tak, aby končil na f1_cyklu."""
+    for tr in s['rig'].animation_data.nla_tracks:
+        for st in tr.strips:
+            jm = tr.name.split('_', 1)[1]
+            k = meritka.get(jm)
+            if not k:
+                continue
+            a0, a1, cyklus = ps.AKCE[jm]
+            st.scale = k
+            if cyklus:
+                st.repeat = max(0.1, (f1_cyklu - f0_cyklu + 1) / float((a1 - a0) * k))
+            print('[klip1] pás %s %.0f..%.0f (scale %.2f)' % (tr.name, st.frame_start, st.frame_end, k))
+
+
+def uhlad_prikryvku(p, c=0.955, sila=0.65, k=0.008):
+    """Knihovní přikrývka má u nohou dva vysoké špičaté hrboly (pod ní nejsou žádné nohy, jen tvar přikrývky).
+    Nad výškou holení c je hladce stlačíme (zůstanou dva nízké oblé hrbolky), jen v pásu nohou y -0.12 … 0.46."""
+    ob = p.get('prikryvka')
+    if ob is None:
+        return
+    bpy.context.view_layer.update()
+    mw = ob.matrix_world
+    inv = mw.inverted()
+    for v in ob.data.vertices:
+        w = mw @ v.co
+        okno = ps.faze(w.y, -0.12, 0.0) * (1 - ps.faze(w.y, 0.36, 0.46))
+        if okno <= 0:
+            continue
+        x = (w.z - c) / k
+        e = k * (math.log1p(math.exp(x)) if x < 30 else x)     # hladké max(0, z - c)
+        w.z -= sila * okno * e
+        v.co = inv @ w
+    ob.data.update()
+
+
+def pohled_sestry(s, kol, bod, f_od, f_do, sila=0.75):
+    """Po položení se sestra podívá na pacienta: Damped Track na kosti HLAVA k bodu u očí pacienta, vliv hladce 0 -> sila.
+    Osa kosti, která míří dopředu (obličej), se zjistí z pózy, takže nezávisí na tom, jak je kostra postavená."""
+    rig = s['rig']
+    pb = rig.pose.bones.get('HLAVA')
+    if pb is None:
+        return
+    e = bpy.data.objects.new(s['nazev'] + '_pohled', None)
+    e.empty_display_size = 0.05
+    kol.objects.link(e)
+    e.location = bod
+    sc = bpy.context.scene
+    sc.frame_set(int(f_od))
+    bpy.context.view_layer.update()
+    m = (rig.matrix_world @ pb.matrix).to_3x3().normalized()
+    vpred = (rig.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()   # figurína se dívá do -y
+    osy = {'TRACK_X': m.col[0], 'TRACK_NEGATIVE_X': -m.col[0], 'TRACK_Y': m.col[1], 'TRACK_NEGATIVE_Y': -m.col[1],
+           'TRACK_Z': m.col[2], 'TRACK_NEGATIVE_Z': -m.col[2]}
+    osa = max(osy, key=lambda k: osy[k].normalized().dot(vpred))
+    c = pb.constraints.new('DAMPED_TRACK')
+    c.name = 'pohled'
+    c.target = e
+    c.track_axis = osa
+    for f in range(int(f_od) - 2, N + 1):
+        c.influence = sila * ps.faze(f, f_od, f_do)
+        c.keyframe_insert('influence', frame=f)
+    print('[klip1] pohled sestry osa %s (shoda %.2f), %d -> %d' % (osa, osy[osa].normalized().dot(vpred), f_od, f_do))
 
 
 def hlava_pacienta(p, f_stop, f1):
@@ -102,9 +174,9 @@ def hlava_pacienta(p, f_stop, f1):
         t = (f - 1) / 30.0
         w = ps.faze(f, f_stop - 14, f_stop + 34)          # otočení k podnosu, pomalé ease in/out
         kyv = math.radians(1.2) * math.sin(t * 1.9)
-        krk.rotation_euler = (r0.x + kyv + math.radians(9.0) * w,
+        krk.rotation_euler = (r0.x + kyv + math.radians(14.0) * w,              # +x = sklopí hlavu k podnosu
                               r0.y,
-                              r0.z + math.radians(1.5) * math.sin(t * 0.8) - math.radians(20.0) * w)
+                              r0.z + math.radians(1.5) * math.sin(t * 0.8) - math.radians(32.0) * w)  # -z = k +x
         krk.keyframe_insert('rotation_euler', frame=f)
 
 
@@ -130,7 +202,7 @@ def nastav_kameru():
     return cam
 
 
-def render_snimky(adr, snimky=None):
+def render_snimky(adr, snimky=None, smazat=True):
     sc = bpy.context.scene
     os.makedirs(adr, exist_ok=True)
     t0 = time.time()
@@ -140,9 +212,10 @@ def render_snimky(adr, snimky=None):
             sc.render.filepath = os.path.join(adr, 'f_%04d.jpg' % f)
             bpy.ops.render.render(write_still=True)
     else:
-        for x in os.listdir(adr):
-            if x.startswith('f_') and x.endswith('.jpg'):
-                os.remove(os.path.join(adr, x))
+        if smazat:
+            for x in os.listdir(adr):
+                if x.startswith('f_') and x.endswith('.jpg'):
+                    os.remove(os.path.join(adr, x))
         sc.render.filepath = os.path.join(adr, 'f_####')
         bpy.ops.render.render(animation=True)
     print('[klip1] snímky do %s za %.1f s' % (adr, time.time() - t0))
@@ -152,23 +225,58 @@ def ffmpeg_video(adr, mp4, crf):
     ff = shutil.which('ffmpeg')
     os.makedirs(os.path.dirname(mp4), exist_ok=True)
     subprocess.run([ff, '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(adr, 'f_%04d.jpg'),
-                    '-vf', 'scale=out_range=tv,format=yuv420p', '-color_range', 'tv', '-c:v', 'libx264',
-                    '-preset', 'slow', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', mp4],
-                   check=True)
+                    '-frames:v', str(N), '-vf', 'scale=out_range=tv,format=yuv420p', '-color_range', 'tv',
+                    '-c:v', 'libx264', '-preset', 'slow', '-crf', str(crf), '-pix_fmt', 'yuv420p',
+                    '-movflags', '+faststart', '-an', mp4], check=True)
     print('[klip1] video %s %d kB' % (mp4, os.path.getsize(mp4) // 1024))
+
+
+def uloz_jpg(zdroj, cil, kvalita=90):
+    """Kopie snímku jako JPEG s danou kvalitou (Blender Image.save; bez barevné správy, je to už sRGB snímek)."""
+    img = bpy.data.images.load(zdroj)
+    img.filepath_raw = cil
+    img.file_format = 'JPEG'
+    try:
+        img.save(filepath=cil, quality=kvalita)
+    except TypeError:
+        img.save()
+    bpy.data.images.remove(img)
+    print('[klip1] jpg', cil, os.path.getsize(cil) // 1024, 'kB')
+
+
+def sloz_final(adr):
+    """Z hotových snímků final/f_0001..f_N složí MEDIA/pribeh-1-prinasi.mp4, poslední snímek .jpg (q 90) a náhled."""
+    chybi = [f for f in range(1, N + 1) if not os.path.exists(os.path.join(adr, 'f_%04d.jpg' % f))]
+    if chybi:
+        print('[klip1] chybí snímky', chybi[:10], '… celkem', len(chybi))
+        return False
+    ffmpeg_video(adr, os.path.join(MEDIA, NAZEV + '.mp4'), 20)
+    posl = os.path.join(adr, 'f_%04d.jpg' % N)
+    uloz_jpg(posl, os.path.join(MEDIA, NAZEV + '.jpg'), 90)
+    ps.zmensi(posl, NAHLED, 960, 540, 90)
+    print('[klip1] náhled', NAHLED)
+    return True
+
+
+def _volba(jm):
+    return sys.argv[sys.argv.index(jm) + 1] if jm in sys.argv and sys.argv.index(jm) + 1 < len(sys.argv) else ''
 
 
 def main():
     a = ps.argumenty()
     sc = bpy.context.scene
-    if a.final:
+    rozsah = _volba('--rozsah')       # např. 1-60: jen část finálu (fronta GPU se mezi díly uvolní pro ostatní)
+    if '--sloz' in sys.argv:          # jen složit video z hotových snímků (bez GPU)
+        sloz_final(a.vystup or os.path.join(PRACE, 'final'))
+        return
+    if a.final or rozsah:
         vzorky, procenta = a.vzorky or 64, a.procenta or 100
     elif a.animatik:
         vzorky, procenta = a.vzorky or 12, a.procenta or 50
     else:
         vzorky, procenta = a.vzorky or 48, a.procenta or 100
     a.procenta = procenta
-    st = postav(a, vzorky)
+    postav(a, vzorky)
     os.makedirs(PRACE, exist_ok=True)
     if '--blend' in sys.argv:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PRACE, 'klip1.blend'))
@@ -180,22 +288,24 @@ def main():
         render_snimky(adr)
         ffmpeg_video(adr, os.path.join(PRACE, 'animatik.mp4'), 23)
         return
-    if a.final:
+    if a.final or rozsah:
         adr = a.vystup or os.path.join(PRACE, 'final')
-        render_snimky(adr)
-        mp4 = os.path.join(MEDIA, NAZEV + '.mp4')
-        ffmpeg_video(adr, mp4, 20)
-        posl = os.path.join(adr, 'f_%04d.jpg' % N)
-        ff = shutil.which('ffmpeg')
-        subprocess.run([ff, '-y', '-loglevel', 'error', '-i', posl, '-q:v', '2', os.path.join(MEDIA, NAZEV + '.jpg')], check=True)
-        subprocess.run([ff, '-y', '-loglevel', 'error', '-i', posl, '-vf', 'scale=960:540', '-q:v', '3', NAHLED], check=True)
+        sc.render.image_settings.quality = 95
+        if rozsah:
+            f0, f1 = [int(x) for x in rozsah.split('-')]
+            sc.frame_start, sc.frame_end = max(1, f0), min(N, f1)
+            render_snimky(adr, smazat=False)
+            if sc.frame_end == N:
+                sloz_final(adr)
+        else:
+            render_snimky(adr)
+            sloz_final(adr)
         return
     # --nahled (výchozí): poslední snímek v plném rozlišení, zmenšený na 960 x 540
     cesta = os.path.join(PRACE, 'posledni-snimek.jpg')
     sc.render.image_settings.quality = 95
     ps.render_still(cesta, f=N)
-    ff = shutil.which('ffmpeg')
-    subprocess.run([ff, '-y', '-loglevel', 'error', '-i', cesta, '-vf', 'scale=960:540', '-q:v', '3', NAHLED], check=True)
+    ps.zmensi(cesta, NAHLED, 960, 540, 90)
     print('[klip1] náhled', NAHLED)
 
 

@@ -8,8 +8,9 @@ upravená na rychlé pracovní místo pro jednu figurínu:
   koš na podlahové váze stojí před stanicí po pravé ruce figuríny, displej váhy na sloupku vedle koše.
 Figurína SESTRA_RIG z figuriny.blend (přes pribeh_spolecne.sestra, v bílém) bere tři podnosy bez vík za sebou:
   vytáhne podnos z vozíku → projede s ním bránou (čtečka zeleně blikne, kamera obtáhne talíř čárkovanou linkou)
-  → vezme talíř, otočí se ke koši a zbytky vysype → displej váhy dováží gramy (108, pak další podnosy)
-  → talíř vrátí, podnos odstrčí na stůl. Cyklus 2,85 s na podnos. Lísteček zůstává na podnosu (rozpustí se v myčce).
+  → vezme talíř, otočí se ke koši a zbytky vysype → displej váhy dováží gramy (108, pak další podnosy, váha se
+  mezi podnosy vynuluje) → talíř vrátí a jde pro další podnos. Další podnos při průjezdu bránou dotlačí ty předchozí
+  na stůl (vlak podnosů). Cyklus 2,85 s na podnos. Lísteček zůstává na podnosu (rozpustí se v myčce).
 
 Spuštění (vždy přes frontu GPU):
   node nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
@@ -60,7 +61,7 @@ X_VOZIK = -1.62                               # střed podnosu ve vozíku
 X_VEN = -1.04                                 # podnos celý venku z vozíku (zadní hrana za otvorem vozíku)
 X_E = -0.98                                   # vjezd do brány (už ve výšce desky)
 X_D = -0.30                                   # místo, kde figurína bere talíř (podnos přes konec stanice a začátek stolu)
-FRONTA = (0.17, 0.64)                         # podnosy odstrčené na stůl (vlak podnosů)
+DELKA_PODNOSU = 0.47                          # vlak podnosů na desce: další podnos dotlačí předchozí o délku podnosu
 KOS_DNO = 0.13                                # kam dopadnou zbytky v koši (nad obsahem)
 
 
@@ -90,8 +91,8 @@ F_ZPET = (1.98, 2.20)        # talíř zpět na podnos
 F_PUST = (2.20, 2.28)
 F_NAVRAT = (2.28, 2.85)      # ruce a tělo k dalšímu podnosu ve vozíku
 F_ODPAD = (1.70, 1.92)       # zbytky padají do koše
-F_VAHA = (1.80, 2.25)        # displej dováží
-F_USTALENO = 2.30
+F_VAHA = (1.90, 2.35)        # displej dováží (od dopadu zbytků)
+F_USTALENO = 2.40
 F_TARA = 1.36                # při zvednutí dalšího talíře se váha vynuluje
 
 
@@ -115,6 +116,8 @@ def argumenty():
     p.add_argument('--animatik', action='store_true')
     p.add_argument('--final', action='store_true')
     p.add_argument('--kontrola', action='store_true')
+    p.add_argument('--detail', action='store_true', help='ladění: kamera zblízka na figurínu')
+    p.add_argument('--rozmazani', type=float, default=-1.0, help='závěrka rozmazání pohybu (0 = vypnuto; finál výchozí 0.35)')
     p.add_argument('--jen-snimky', default='')
     p.add_argument('--vystup', default='')
     p.add_argument('--procenta', type=int, default=0)
@@ -170,7 +173,7 @@ def postav_linku(kol, rodic, M):
     svet.kvadr('ctecka_telo', (0.09, 0.08, 0.045), (0, 0, 0), M['plast_sedy'], kol, ct, zkoseni=0.01)
     svet.kvadr('ctecka_okenko', (0.06, 0.045, 0.004), (0, 0, -0.0235), M['sklo_cerne'], kol, ct)
     svet.kvadr('ctecka_led', (0.05, 0.004, 0.008), (0, -0.041, 0.008), M['led_vyp'], kol, ct)
-    L['led'] = svet.kvadr('ctecka_led_zap', (0.054, 0.006, 0.011), (0, -0.041, 0.008), M['led_jemna'], kol, ct)
+    L['led'] = svet.kvadr('ctecka_led_zap', (0.066, 0.006, 0.014), (0, -0.041, 0.008), M['led_jemna'], kol, ct)
     L['led'].scale = (0, 0, 0)
     L['kamera'] = kam
     L['ctecka'] = ct
@@ -388,7 +391,7 @@ def m_tela(t):
 
 
 # --- kroky: chodidla stojí na zemi, krok se udělá, když tělo uteče
-CHODIDLO = {'L': Vector((-0.105, 0.0, 0.0)), 'R': Vector((0.105, 0.0, 0.0))}
+CHODIDLO = {'L': Vector((-0.115, 0.0, 0.0)), 'R': Vector((0.115, 0.0, 0.0))}
 KROK_T = 0.26
 _KROKY = {}
 
@@ -424,7 +427,7 @@ def _simuluj_kroky():
                 continue
             cil, ycil = _chtene(st, t)
             chyba = (cil - k['pos']).length + 0.004 * abs(ycil - k['yaw'])
-            if (cil - k['pos']).length > 0.05 or abs(ycil - k['yaw']) > 14:
+            if (cil - k['pos']).length > 0.07 or abs(ycil - k['yaw']) > 18:
                 kandidati.append((chyba, st))
         if kandidati:
             kandidati.sort(reverse=True)
@@ -435,7 +438,7 @@ def _simuluj_kroky():
             _KROKY[st].append(k['krok'])
         t += dt
     for st in ('L', 'R'):
-        print('[klip4] kroky %s: %d' % (st, len(_KROKY[st])))
+        print('[klip4] kroky %s: %d  %s' % (st, len(_KROKY[st]), ' '.join('%.2f-%.2f' % (k['t0'], k['t1']) for k in _KROKY[st])))
 
 
 def chodidlo(st, t):
@@ -488,7 +491,7 @@ def podnos_m(k, t):
     pos, na_desce = _podnos_vlastni(k, t)
     if na_desce and k + 1 < len(PODNOSY) and _podnos_vlastni(k + 1, t)[1]:
         dalsi = podnos_m(k + 1, t).to_translation()
-        pos.x = max(pos.x, dalsi.x + 0.47)
+        pos.x = max(pos.x, dalsi.x + DELKA_PODNOSU)
     return _mp(pos, 0.0)
 
 
@@ -565,7 +568,6 @@ def _talir_v_case(k, t):
 KLID = {'L': Vector((-0.21, 0.03, 0.80)), 'R': Vector((0.21, 0.03, 0.80))}
 UCHOP_KONEC = {'L': Vector((0.212, -0.11, 0.03)), 'R': Vector((0.212, 0.11, 0.03))}     # +x konec podnosu (ve vozíku)
 UCHOP_HRANA = {'L': Vector((-0.13, -0.163, 0.03)), 'R': Vector((0.13, -0.163, 0.03))}   # přední hrana podnosu
-UCHOP_ZADNI = Vector((-0.229, -0.06, 0.03))                                             # -x konec podnosu (odstrčení levou)
 
 
 def _cyklus(t):
@@ -629,26 +631,22 @@ def pohled(t):
 
 
 # ---------------------------------------------------------------- kamera
-KAMERA_KLICE = [
-    dict(t=0.0, x=2.05, y=-2.25, z=1.78, cx=-0.62, cy=0.10, cz=0.86, lens=27.0),
-    dict(t=T_KONEC - 0.8, x=2.30, y=-2.85, z=1.95, cx=-0.78, cy=0.08, cz=0.84, lens=24.5, drz=True),
-    dict(t=T_KONEC, x=2.30, y=-2.85, z=1.95, cx=-0.78, cy=0.08, cz=0.84, lens=24.5, drz=True),
-]
-_KAM = {}
+# kamera pomalu obkrouží linku zepředu zprava (azimut kolem cíle, 0° = +x linky), posledních 0,8 s stojí
+KAM_CIL = (Vector((-1.08, 0.06, 0.66)), Vector((-1.14, 0.05, 0.58)))
+KAM_UHEL = (-31.0, -44.0)
+KAM_R = (3.95, 4.25)
+KAM_Z = (1.82, 1.95)
+KAM_LENS = (28.0, 27.0)
+KAM_KLID = 0.8
 
 
 def kamera(t):
-    if not _KAM:
-        for kan in ('x', 'y', 'z', 'cx', 'cy', 'cz', 'lens'):
-            _KAM[kan] = svet.hermite(KAMERA_KLICE, kan)
-    w = faze(t, 0.0, T_KONEC - 0.8)
-    v = {}
-    for kan in ('x', 'y', 'z', 'cx', 'cy', 'cz', 'lens'):
-        a, b = KAMERA_KLICE[0][kan], KAMERA_KLICE[1][kan]
-        v[kan] = lerp(a, b, w)
-    loc = Vector((v['x'], v['y'], v['z']))
-    cil = Vector((v['cx'], v['cy'], v['cz']))
-    return loc, cil, v['lens']
+    w = faze(t, 0.0, T_KONEC - KAM_KLID)
+    cil = KAM_CIL[0].lerp(KAM_CIL[1], w)
+    a = math.radians(lerp(KAM_UHEL[0], KAM_UHEL[1], w))
+    r = lerp(KAM_R[0], KAM_R[1], w)
+    loc = Vector((cil.x + r * math.cos(a), cil.y + r * math.sin(a), lerp(KAM_Z[0], KAM_Z[1], w)))
+    return loc, cil, lerp(KAM_LENS[0], KAM_LENS[1], w)
 
 
 # ---------------------------------------------------------------- nastavení stavu v čase t
@@ -791,7 +789,7 @@ def poz_figuriny(t, f=None):
     _klic_ob(rig, f, 'location', 'rotation_euler')
     Mi = Mrig.inverted()
     Mlin = Matrix.Translation(L_KOREN)                               # linka → svět
-    # nohy: kotníky z kroků
+    # nohy: kotníky z kroků, koleno míří po směru svého chodidla (pól kolena se natáčí s chodidlem)
     zdvih_max = 0.0
     for st, bn in (('L', 'L'), ('R', 'R')):
         pos, fyaw, zd = chodidlo(st, t)
@@ -805,12 +803,19 @@ def poz_figuriny(t, f=None):
         pb['IK_NOHA.' + bn].location = l
         pb['IK_NOHA.' + bn].rotation_quaternion = q
         _klic_ob(pb['IK_NOHA.' + bn], f, 'location', 'rotation_quaternion')
-    # pánev: lehce pokrčená kolena, při kroku níž, posun nad stojnou nohu
+        prest = _rest('POLE_KOLENO.' + bn)
+        kycel = _rest('STEHNO.' + bn).to_translation()
+        dpol = prest.to_translation() - kycel
+        pol = kycel + _rz(0.7 * (fyaw - yaw)).to_3x3() @ dpol
+        bas = prest.inverted() @ (Matrix.Translation(pol) @ prest.to_3x3().to_4x4())
+        pb['POLE_KOLENO.' + bn].location = bas.to_translation()
+        _klic_ob(pb['POLE_KOLENO.' + bn], f, 'location')
+    # pánev: skoro propnutá kolena, při kroku trochu níž, posun nad stojnou nohu
     pL, _, zL = chodidlo('L', t)
     pR, _, zR = chodidlo('R', t)
     stred_noh = Mi @ (Mlin @ ((pL + pR) / 2))
     vahy = Vector((stred_noh.x * 0.35, 0, 0))
-    sniz = 0.028 + 0.022 * max(zL, zR) + 0.03 * lean
+    sniz = 0.010 + 0.018 * max(zL, zR) + 0.02 * lean
     pan_loc = Vector((vahy.x, -sniz, 0.02 * lean))      # lokální osy pánve: x = do strany, y = nahoru, z = dopředu
     q0 = _rot_lok('PANEV', (1, 0, 0), LEAN_MAX[0] * lean)
     q1 = _rot_lok('PATER', (1, 0, 0), LEAN_MAX[1] * lean)
@@ -887,10 +892,21 @@ def poz_figuriny(t, f=None):
 # ---------------------------------------------------------------- render
 def nastav_render(a, vzorky, procenta):
     ps.nastav_render(a.engine, vzorky, '1920x1080', procenta)
+    sc = bpy.context.scene
+    if getattr(a, 'rozmazani', 0) > 0:
+        # jemné rozmazání pohybu, ať rychlé ruce a podnosy nejsou trhané (jen finál)
+        try:
+            sc.render.use_motion_blur = True
+            sc.render.motion_blur_shutter = a.rozmazani
+            sc.eevee.motion_blur_steps = 1
+        except Exception as e:
+            print('[klip4] rozmazání pohybu nejde:', e)
 
 
 def kamera_klic(t, f=None):
     loc, cil, lens = kamera(t)
+    if S.get('detail'):
+        loc, cil, lens = Vector((-1.9, -2.6, 1.25)), Vector((-0.62, -0.55, 0.85)), 30.0
     cam = svet.kamera_obj()
     cd = cam.data
     cd.sensor_width = 36
@@ -907,6 +923,32 @@ def kamera_klic(t, f=None):
     return cam
 
 
+def _krivky(ob):
+    ad = ob.animation_data
+    if not ad or not ad.action:
+        return []
+    fcs = []
+    try:
+        fcs = list(ad.action.fcurves)
+    except Exception:
+        fcs = []
+    if not fcs:
+        try:
+            for lay in ad.action.layers:
+                for st in lay.strips:
+                    for cb in st.channelbags:
+                        fcs += list(cb.fcurves)
+        except Exception:
+            pass
+    return fcs
+
+
+def _konstantni(ob):
+    for fc in _krivky(ob):
+        for kp in fc.keyframe_points:
+            kp.interpolation = 'CONSTANT'
+
+
 def zapec(f0, f1):
     sc = bpy.context.scene
     t0 = time.time()
@@ -915,6 +957,11 @@ def zapec(f0, f1):
         stav(t, f)
         kamera_klic(t, f)
     sc.frame_start, sc.frame_end = f0, f1
+    # číslice, tečka ustálení a kontrolka se přepínají skokem (i v mezisnímcích rozmazání pohybu)
+    L = S['L']
+    skokove = [L['led'], L['ustaleno']] + [ob for d in L['segmenty'] for ob in d.values()]
+    for ob in skokove:
+        _konstantni(ob)
     print('[klip4] zapečeno %d snímků za %.1f s' % (f1 - f0 + 1, time.time() - t0))
     if DOSAH_VAROVANI:
         print('[klip4] ruka nedosáhne (t, strana, m):', DOSAH_VAROVANI[:40])
@@ -924,6 +971,13 @@ def kontrola():
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+    for k, d in enumerate(PODNOSY):
+        c = c_k(k)
+        print('[klip4] podnos %d (%s): vytahuje %.2f, brána %.2f–%.2f, čtečka %.2f, kamera %.2f, talíř nad košem %.2f, '
+              'zbytky dopadnou %.2f, displej %d g %.2f, ustáleno %.2f, talíř zpět %.2f' % (
+                  k + 1, d['nazev'], c + F_VEN[0], c + F_PRUCHOD[0], c + F_PRUCHOD[1], _cas_x(k, ST_X - 0.185 + 0.03),
+                  _cas_x(k, ST_X - TALIR.x), c + F_NAD_KOS[1], c + F_ODPAD[1], d['gramy'], c + F_VAHA[1], c + F_USTALENO,
+                  c + F_ZPET[1]))
     for f in (1, 60, 120, 180, N_SNIMKU):
         sc.frame_set(f)
         bpy.context.view_layer.update()
@@ -953,7 +1007,10 @@ def main():
     a = argumenty()
     t0 = time.time()
     postav_scenu(a)
+    S['detail'] = a.detail
     sc = bpy.context.scene
+    if a.rozmazani < 0:
+        a.rozmazani = 0.35 if a.final else 0.0
     if a.final:
         vz, pr = (a.vzorky or 48), (a.procenta or 100)
     elif a.animatik:

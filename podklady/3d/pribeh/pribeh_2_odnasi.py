@@ -40,8 +40,10 @@ MEDIA_JPG = os.path.join(ps.MEDIA, NAZEV + '.jpg')
 
 # ---------------------------------------------------------------- časování (snímky, 30 fps)
 N = 180                     # 6.0 s
-F_CHUZE0 = -30              # příchod začal už před klipem, v 1. snímku sestra jde (plná rychlost)
+F_CHUZE0 = -33              # příchod začal už před klipem, v 1. snímku sestra jde (plná rychlost)
 KAM_OD, KAM_DO = 14, 150    # jízda kamery (ease in/out), pak 1 s stojí
+KAM_STRED = (0.35, 1.75, 1.66)   # mezibod oblouku kamery (nad nohama lůžka)
+SLEDOVANI = 0.8             # jak moc cíl kamery sleduje skutečný pohyb talíře (0 = vůbec, 1 = plně)
 TALIR_V_PODNOSU = Vector((0.065, -0.004, 0.03))   # střed jídla na talíři v souřadnicích podnosu
 
 # příchod: stejná trasa jako v klipu 1 (od dveří kolem nohou lůžka ke stolku)
@@ -115,6 +117,22 @@ def pohled_na_talir(s, f_od, f_do, uhel=18.0):
     return c
 
 
+# ---------------------------------------------------------------- pacient: pohled na sestru
+def pacient_hlava(p, f0, f1, k_sestre, zpet, uhel=-16.0, kyv=2.0, otoc=3.0, perioda=210.0):
+    """Jemný pohyb hlavy (jako ps.pacient_pohyb) + otočení k sestře (z<0 = k +x) a zase zpět, klíč každý 2. snímek."""
+    krk = p['krk']
+    if krk is None:
+        return
+    r0 = Vector(krk.get('rot0', (0, 0, 0)))
+    for f in list(range(int(f0), int(f1) + 1, 2)) + [int(f1)]:
+        t = (f - f0) / perioda * 2 * math.pi
+        k = ps.faze(f, *k_sestre) - ps.faze(f, *zpet)
+        krk.rotation_euler = (r0.x + math.radians(kyv) * math.sin(t * 0.7) * 0.6 + math.radians(-3.0) * k,
+                              r0.y,
+                              r0.z + math.radians(otoc) * math.sin(t) + math.radians(uhel) * k)
+        krk.keyframe_insert('rotation_euler', frame=f)
+
+
 # ---------------------------------------------------------------- stavba a děj
 def postav(a, vzorky, procenta):
     sv = ps.postav_jip_pribeh(engine=a.engine, vzorky=vzorky, procenta=procenta)
@@ -132,21 +150,31 @@ def postav(a, vzorky, procenta):
     F_BERE = f_stop - 3
     f_chyt = F_BERE + 29
     # 3) otočí se od pacienta a udělá dva kroky s podnosem (nese_podnos), zastaví se
-    d2 = ps.Drah(CESTA_ODCHOD, f0=F_BERE + 50, rychlost=v_nese, rozjezd=12, dojezd=18,
-                 rotz_zacatek=ps.SESTRA_U_STOLKU[2], rotz_konec=180.0)
+    d2 = ps.Drah(CESTA_ODCHOD, f0=F_BERE + 50, rychlost=v_nese, rozjezd=12, dojezd=18, rotz_konec=180.0)
     f_konec = int(round(d2.f1))
     ps.akce(s, [('chuze', F_CHUZE0, f_stop + 2), ('bere_vozik', F_BERE), ('nese_podnos', int(d2.f0), f_konec + 2)])
     pridej_drzeni(s, 'bere_vozik', f_konec - 12, 60, prolnuti=12)   # dojde a stojí v nesoucí poloze
+    # otočka od pacienta: pomalejší než ve výchozí Drah (~0.9 s), začne chvilku před prvním krokem
+    ot0, ot1 = d2.f0 - 6, d2.f0 + 21
 
     def poloha(f):
-        return d1.poloha(f) if f < d2.f0 else d2.poloha(f)
+        if f < ot0:
+            return d1.poloha(f)
+        x, y, rz = d2.poloha(f)
+        rz0 = ps.SESTRA_U_STOLKU[2]
+        while rz - rz0 > 180:
+            rz -= 360
+        while rz - rz0 < -180:
+            rz += 360
+        return x, y, rz0 + (rz - rz0) * ps.faze(f, ot0, ot1)
 
     ps.zapec(s, 1, N, poloha=poloha, podnos=po,
              nese=lambda f: ps.faze(f, f_chyt, f_chyt + 15),       # zvedne ze stolku
              ruce=lambda f: ps.faze(f, f_chyt - 12, f_chyt - 1),   # ruce dosednou na boky podnosu
              polozeny=ps.mat_podnosu(*ps.PODNOS_STOLEK))
     pohled_na_talir(s, f_konec - 14, f_konec + 10, uhel=16.0)
-    ps.pacient_pohyb(p, 1, N, kyv=2.5, otoc=4.0, perioda=200.0)
+    # pacient: jemný pohyb hlavy, když sestra přijde, podívá se na ni, když odchází, vrátí pohled k oknu
+    pacient_hlava(p, 1, N, k_sestre=(f_stop - 14, f_stop + 12), zpet=(ot0 + 6, ot1 + 24))
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, N
     print('[klip2] příchod do %d, bere od %d (chytí %d), odchod %d-%d, konec %d' % (f_stop, F_BERE, f_chyt, int(d2.f0),
@@ -165,11 +193,27 @@ def poloha_talire(scena):
     return body
 
 
+def vyhlad(body, sigma=8.0):
+    """Gaussovsky vyhlazená dráha bodu (snímky 1..N, na krajích se drží krajní poloha)."""
+    r = int(3 * sigma)
+    vah = [math.exp(-0.5 * (k / sigma) ** 2) for k in range(-r, r + 1)]
+    suma = sum(vah)
+    out = {}
+    for f in body:
+        s = Vector((0, 0, 0))
+        for k, w in zip(range(-r, r + 1), vah):
+            s += body[min(max(f + k, 1), N)] * w
+        out[f] = s / suma
+    return out
+
+
 def nastav_kameru(scena, kam1=None):
-    """Klíč kamery na každý snímek: z celku (KAM0) pomalý ease in/out na talíř v rukou (KAM1), pak stojí."""
+    """Klíč kamery na každý snímek: z celku (KAM0) pomalý ease in/out na talíř v rukou (KAM1), pak stojí.
+    Cíl kamery sleduje vyhlazenou dráhu talíře (odchylku od přímého přechodu), takže podnos nikdy neuteče k okraji."""
     kam1 = kam1 or KAM1
     body = poloha_talire(scena)
-    konec = body[N]
+    hlad = vyhlad(body, 8.0)
+    zac, konec = body[1], body[N]
     C1 = konec + kam1['posun']
     T1 = konec + kam1['cil_posun']
     cam = svet.kamera_obj()
@@ -179,20 +223,21 @@ def nastav_kameru(scena, kam1=None):
     cam.animation_data_clear()
     cd.animation_data_clear()
     # mezibod oblouku: kamera jde přes nohy lůžka, ne skrz sestru
-    stred = Vector((0.35, 1.75, 1.62))
+    stred = Vector(KAM_STRED)
     for f in range(1, N + 1):
         w = ps.faze(f, KAM_OD, KAM_DO)
-        # kvadratický Bézier poloha, cíl lineárně (oba se stejnou hladkou fází)
+        # kvadratický Bézier poloha (hladká fáze ease in/out)
         loc = (1 - w) ** 2 * KAM0['loc'] + 2 * (1 - w) * w * stred + w * w * C1
         wc = ps.faze(f, KAM_OD, KAM_DO - 6)
-        cil = KAM0['cil'].lerp(T1, wc)
+        # cíl: přímý přechod + odchylka skutečného talíře od přímého přechodu jeho polohy
+        cil = KAM0['cil'].lerp(T1, wc) + (hlad[f] - zac.lerp(konec, wc)) * SLEDOVANI
         svet.umisti_kameru(cam, loc, cil)
         cam.keyframe_insert('location', frame=f)
         cam.keyframe_insert('rotation_quaternion', frame=f)
         cd.lens = KAM0['lens'] + (kam1['lens'] - KAM0['lens']) * w
         cd.keyframe_insert('lens', frame=f)
         # ostří na talíř (na začátku na stolek s podnosem), clona se otvírá s nájezdem
-        cd.dof.focus_distance = (body[f] - loc).length
+        cd.dof.focus_distance = (hlad[f] - loc).length
         cd.dof.keyframe_insert('focus_distance', frame=f)
         cd.dof.aperture_fstop = KAM0['fstop'] + (kam1['fstop'] - KAM0['fstop']) * w
         cd.dof.keyframe_insert('aperture_fstop', frame=f)

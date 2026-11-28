@@ -4,21 +4,25 @@ Dosyta · příběh, klip 5 „data“ (slajd 4→8). Hack jak Brno 2026, výzva
 
 Navazuje na stanici v jídelně ze společného světa (podklady/3d/svet/svet.py se jen importuje, nemění se).
 Děj (časy v s, celé 7,6 s, 30 fps):
-  0,0–0,4  stanice v jídelně: podnos pod 3D kamerou, talíř se zbytky (pečeně celá, brambory napůl) v čárkovaném
-           obrysu, displej váhy ukazuje 108 a tečku ustálení. Kamera se pomalu rozjíždí dozadu doprava.
-  0,35–1,1 ze talíře se zvedne bílý snímek (kotouč velký jako talíř) až pod 3D kameru, čárky obrysu zmizí.
-  1,1–2,4  snímek se odpoutá od kamery, zploští se do tenké bílé karty („fotka“) a doletí nahoru do prostoru;
-           na kartě se nakreslí obrys talíře a tenké obrysy masa a brambor v barvách jídla.
-  0,9–2,5  z displeje váhy se vysune tmavý dílek s číslem a doletí vedle fotky.
+  0,0–0,35 stanice v jídelně: podnos pod 3D kamerou, talíř se zbytky (pečeně celá, brambory napůl) v zeleném
+           čárkovaném obrysu, displej váhy ukazuje 108 a tečku ustálení. Figurína tu není (jako ve stanice-detail).
+  0,35–1,1 z talíře se zvedne bílý snímek (kotouč velký jako talíř) i s čárkovaným obrysem až pod 3D kameru,
+           tam čárky zmizí.
+  1,1–2,4  snímek se odpoutá od kamery, zploští se do tenké bílé karty („fotka“) a doletí do prostoru před linkou;
+           na kartě se nakreslí obrys talíře, rámeček (podnos) a tenké obrysy masa a brambor v barvách jídla.
+  0,9–2,5  z displeje váhy se vysune tmavý dílek s číslem 108 a doletí vedle fotky.
   2,4–3,7  z obrysů na fotce vyletí dílky masa (8) a brambor (4), proletí kolem dílku displeje, zvětší se podle
-           gramů (maso 72 g = 8 dílků, brambory 36 g = 4 dílky) a složí se v jeden blok dat.
-  3,8–4,95 blok odletí do InterSystems IRIS: čistý bílý válec v rohu jídelny u průchodu do sesterny, bez loga.
-           Blok dosedne do horní prohlubně válce a zůstane vidět.
-  4,95–5,9 z IRIS vede tenká linka (bylinka) na tablet na pultu sesterny.
-  5,7–6,6  displej tabletu se o kousek rozjasní a objeví se přehled pacienta: kruh a tři pruhy v bylince a rajčeti.
-  6,8–7,6  kamera stojí. Na posledním snímku je vidět foto, displej, blok, IRIS a tablet zvlášť.
-Kamera: z pohledu na stanici (zepředu zprava) pomalu couvá doprava do sesterny, levá třetina zůstává klidná
-(levá stěna a okno jídelny).
+           gramů (maso 72 g = 8 dílků, brambory 36 g = 4 dílky) a složí se v jeden blok dat 3 × 2 × 2.
+  3,8–4,95 blok odletí do InterSystems IRIS: čistý bílý válec (symbol databáze, dvě jemné drážky, bez loga)
+           v rohu jídelny u průchodu do sesterny. Blok dosedne do horní prohlubně válce a zůstane vidět.
+  4,95–5,9 z IRIS vede tenká linka (bylinka) obloukem na tablet na pultu sesterny.
+  5,7–6,6  displej tabletu se o kousek rozjasní a objeví se přehled pacienta bez textu: kruh (28 % bylinka, zbytek
+           rajče), tři pruhy po složkách (polévka, maso, brambory) a pět teček dnů.
+  6,8–7,6  všechno stojí. Na posledním snímku je vidět foto, displej, blok, IRIS a tablet zvlášť.
+Kamera: začíná v průchodu sesterny těsněji na stanici (44 mm), plynule couvá a oddaluje se na 24 mm,
+odhalí IRIS v rohu a pult sesterny s tabletem. Levá třetina obrazu = levá stěna, okno a dlažba jídelny.
+Místo: jídelna ze svet.postav_jidelnu beze změny, jen pravá stěna je nahrazená širokým průchodem
+do sesterny (podhled, pilíř u okna, šedá litá podlaha jako na JIP, pult, skříňka, okno se žaluziemi).
 
 Spuštění (vždy přes frontu GPU), z libovolného adresáře:
   node C:/hackathon-research/hack-jak-brno-2026/nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P C:/hackathon-research/hack-jak-brno-2026/repo-dan/podklady/3d/pribeh/pribeh_5_data.py -- --nahled
@@ -104,6 +108,8 @@ def argumenty():
     p.add_argument('--blend', default='')
     p.add_argument('--engine', default='EEVEE', choices=['EEVEE', 'CYCLES'])
     p.add_argument('--prace', default=PRACE)
+    p.add_argument('--media', default=MEDIA, help='kam --final uloží .mp4, .jpg a .json (zkouška mimo repo)')
+    p.add_argument('--nahled-cil', default=os.path.join(TU, 'nahled-5.jpg'))
     return p.parse_args(argv)
 
 
@@ -435,11 +441,12 @@ def postav_data(kol, rodic, M):
     obrysy = []
     kruh = [Vector((0.124 * math.cos(2 * math.pi * i / 120), 0.124 * math.sin(2 * math.pi * i / 120), zf)) for i in range(120)]
     obrysy.append(krivka('foto_talir', kruh, 0.0024, M['obrys_talir'], kol, fg, uzavrit=True))
-    m = obrys_sjednoceni(MASO_ELIPSY, MASO_STRED, okraj=0.006)
-    m = [Vector((p.x * kk, p.y * kk, zf)) for p in m]
+    # obrysy složek jako segmentace z 3D kamery; na fotce mírně od sebe, ať se čáry nekříží
+    m = obrys_sjednoceni(MASO_ELIPSY, MASO_STRED, okraj=0.004)
+    m = [Vector(((p.x + 0.008) * kk, (p.y - 0.008) * kk, zf)) for p in m]
     obrysy.append(krivka('foto_maso', m, 0.0036, M['obrys_maso'], kol, fg, uzavrit=True))
-    b = obrys_sjednoceni(BRAMBORY_ELIPSY, BRAMBORY_STRED, okraj=0.006)
-    b = [Vector((p.x * kk, p.y * kk, zf)) for p in b]
+    b = obrys_sjednoceni(BRAMBORY_ELIPSY, BRAMBORY_STRED, okraj=0.004)
+    b = [Vector(((p.x - 0.014) * kk, (p.y + 0.012) * kk, zf)) for p in b]
     obrysy.append(krivka('foto_brambory', b, 0.0036, M['obrys_brambory'], kol, fg, uzavrit=True))
     # rámeček karty (podnos FNUSA = data a struktura)
     a, e = 0.136, 5.5
@@ -492,7 +499,7 @@ def materialy_klipu(M):
     M['blok_brambory'] = material('blok_brambory', '#e2b33c', 0.62, lesk=0.3)
     M['iris'] = material('iris', '#fbfaf6', 0.38, lesk=0.45)
     M['iris_drazka'] = material('iris_drazka', '#d6d2ca', 0.6)
-    M['tab_obrazovka'] = material('tab_obrazovka', '#eef0ec', 0.5, emise=0.08)
+    M['tab_obrazovka'] = material('tab_obrazovka', '#e6e8e4', 0.5, emise=0.3)   # síla záře se animuje 0 → 0,3
     M['tab_bylinka'] = material('tab_bylinka', '#2f7a4c', 0.5, emise=0.22)
     M['tab_rajce'] = material('tab_rajce', '#d4512b', 0.5, emise=0.22)
 
@@ -594,10 +601,11 @@ def stav(t, B, f=None):
     # blok: natočení čelem ke kameře, mírně pootočený, ať jsou vidět dvě stěny
     smer = (kl - B['blok_b'])
     smer.z = 0
-    q_blok_b = (smer.normalized()).to_track_quat('-Y', 'Z') @ Quaternion((0, 0, 1), math.radians(-28))
+    # kladné pootočení ukáže boční stěnu masa (dva sloupce), brambory jen čelem: poměr 2 : 1 zůstane čitelný
+    q_blok_b = (smer.normalized()).to_track_quat('-Y', 'Z') @ Quaternion((0, 0, 1), math.radians(14))
     smer_a = (kl - B['blok_a'])
     smer_a.z = 0
-    q_blok_a = (smer_a.normalized()).to_track_quat('-Y', 'Z') @ Quaternion((0, 0, 1), math.radians(-24)) @ \
+    q_blok_a = (smer_a.normalized()).to_track_quat('-Y', 'Z') @ Quaternion((0, 0, 1), math.radians(22)) @ \
         Quaternion((1, 0, 0), math.radians(10))
     mid_b = (B['blok_a'] + B['blok_b']) / 2 + Vector((0, 0, 0.42))
     pb = bezier2(B['blok_a'], mid_b, B['blok_b'], u_b)
@@ -643,7 +651,7 @@ def stav(t, B, f=None):
     # --- tablet: rozjasnění a přehled
     a0, a1 = T_TABLET
     bs = next(n for n in D['M']['tab_obrazovka'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    bs.inputs['Emission Strength'].default_value = 0.08 + 0.2 * faze(t, a0 - 0.1, a0 + 0.3)
+    bs.inputs['Emission Strength'].default_value = 0.0 + 0.3 * faze(t, a0 - 0.1, a0 + 0.3)
     if f is not None:
         bs.inputs['Emission Strength'].keyframe_insert('default_value', frame=f)
     for i, ob in enumerate(D['tab_tvary']):
@@ -747,8 +755,21 @@ def render_snimek(cesta, kvalita=90):
 
 
 def zmensi(zdroj, cil, w=960, h=540, kvalita=90):
-    ff = ffmpeg()
-    subprocess.run([ff, '-y', '-loglevel', 'error', '-i', zdroj, '-vf', 'scale=%d:%d:flags=lanczos' % (w, h), '-q:v', '2', cil], check=True)
+    """Zmenšená kopie snímku jako JPEG v dané kvalitě (přes Blender, ať kvalita sedí přesně)."""
+    uloz_jpeg(zdroj, cil, kvalita, (w, h))
+
+
+def uloz_jpeg(zdroj, cil, kvalita=90, rozmer=None):
+    """Stejně jako svet.render_foto ukládá náhledy: načíst, případně zmenšit, uložit jako JPEG (bez převodu barev)."""
+    img = bpy.data.images.load(zdroj)
+    img.scale(*(rozmer or tuple(img.size)))        # načte obrazová data (bez toho save hlásí, že obrázek nemá data)
+    img.filepath_raw = cil
+    img.file_format = 'JPEG'
+    try:
+        img.save(quality=kvalita)
+    except TypeError:
+        img.save()
+    bpy.data.images.remove(img)
 
 
 def main():
@@ -776,13 +797,13 @@ def main():
             stav(tt, B)
             bpy.context.view_layer.update()
             cesta = os.path.join(args.prace, '%s.jpg' % jm)
-            render_snimek(cesta, 92)
+            render_snimek(cesta, 90)
             if jm == 'nahled':
                 pz = pozice_json(B)
                 with open(os.path.join(args.prace, 'pribeh-5-data-nahled.json'), 'w') as fj:
                     json.dump(pz, fj)
                 print('[klip5] body', pz)
-                cil = os.path.join(TU, 'nahled-5.jpg')
+                cil = args.nahled_cil
                 if sc.render.resolution_percentage != 50:
                     zmensi(cesta, cil)
                 else:
@@ -791,7 +812,8 @@ def main():
         return
     if args.animatik or args.final:
         final = args.final
-        render_nastaveni(args, args.vzorky or (32 if final else 6), args.procenta or (100 if final else 50))
+        # finál 64 vzorků EEVEE (≈2–3 s na snímek 1920 × 1080 na RTX 4050, 228 snímků ≈ 10 min), animatik 6
+        render_nastaveni(args, args.vzorky or (64 if final else 6), args.procenta or (100 if final else 50))
         t0 = time.time()
         for f in range(1, N + 1):
             stav((f - 1) / FPS, B, f)
@@ -811,7 +833,8 @@ def main():
             return
         filtr = ['-vf', 'scale=out_range=tv,format=yuv420p', '-color_range', 'tv']
         if final:
-            video = os.path.join(MEDIA, NAZEV + '.mp4')
+            os.makedirs(args.media, exist_ok=True)
+            video = os.path.join(args.media, NAZEV + '.mp4')
             crf = '20'
         else:
             video = os.path.join(args.prace, 'animatik.mp4')
@@ -824,11 +847,11 @@ def main():
         sc.frame_set(N)
         pz = pozice_json(B)
         if final:
-            subprocess.run([ff, '-y', '-loglevel', 'error', '-i', posledni, '-q:v', '2', os.path.join(MEDIA, NAZEV + '.jpg')], check=True)
-            with open(os.path.join(MEDIA, NAZEV + '.json'), 'w') as fj:
+            uloz_jpeg(posledni, os.path.join(args.media, NAZEV + '.jpg'), 90)
+            with open(os.path.join(args.media, NAZEV + '.json'), 'w') as fj:
                 json.dump(pz, fj)
-            zmensi(posledni, os.path.join(TU, 'nahled-5.jpg'))
-            print('[klip5] hotovo', os.path.join(MEDIA, NAZEV + '.*'), pz)
+            zmensi(posledni, args.nahled_cil)
+            print('[klip5] hotovo', os.path.join(args.media, NAZEV + '.*'), pz)
         else:
             with open(os.path.join(args.prace, 'pribeh-5-data-animatik.json'), 'w') as fj:
                 json.dump(pz, fj)

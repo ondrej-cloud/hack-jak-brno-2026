@@ -39,6 +39,7 @@ import argparse
 from types import SimpleNamespace
 from mathutils import Vector, Matrix, Euler, noise
 
+sys.dont_write_bytecode = True     # import svet nesmí zakládat __pycache__ ve složce světa
 TU = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(TU, '..', '..', '..'))
 SVET3D = os.path.join(REPO, 'podklady', '3d', 'svet')
@@ -60,9 +61,8 @@ MYCKA_ROT = -90.0
 TUNEL_DELKA = 1.6
 TUNEL_Y = 0.43                      # polovina hloubky tělesa
 OTVOR_Y, OTVOR_Z0, OTVOR_Z1 = 0.33, 0.80, 1.32
-PAS_Z = 0.86                        # horní hrana tyčí pásu = spodek podnosu
+PAS_Z = 0.86                        # horní plocha pryžových pásů = spodek podnosu
 PAS_X0 = -1.45                      # začátek pásu (za ním vstupní stůl), mimo záběr
-ROZTEC = 0.045                      # rozteč tyčí pásu
 X_RAMPA = -0.28                     # sprchová rampa (linie dopadu vody)
 Z_TRYSKA = 1.205
 Z_RAMPA = 1.23
@@ -413,13 +413,6 @@ def materialy_mycky(M):
 
 
 # ---------------------------------------------------------------- stavba myčky
-def _valec_y(nazev, x, z, r, delka, mat, kol, rodic, seg=10):
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=delka,
-                          matrix=Matrix.Translation((x, 0, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-    return bm
-
-
 def postav_mycku(kol, r, M):
     nerez, mat = M['mycka_nerez'], M['mycka_nerez_mat']
     kv = svet.kvadr
@@ -478,14 +471,12 @@ def postav_mycku(kol, r, M):
         kv('mycka_pas_nosnik', (dl, 0.03, 0.05), (xc, s * 0.14, PAS_Z - 0.037), mat, kol, r, zkoseni=0.004)
         kv('mycka_pas_bocnice', (dl, 0.02, 0.09), (xc, s * 0.34, PAS_Z - 0.03), nerez, kol, r, zkoseni=0.006)
         svet.trubka('mycka_pas_noha', (PAS_X0 + 0.06, s * 0.31, 0.0), (PAS_X0 + 0.06, s * 0.31, 0.76), 0.02, mat, kol, r)
-        valec_ = svet.valec('mycka_pas_buben', 0.03, 0.06, (PAS_X0 + 0.01, s * 0.14 - 0.03, PAS_Z - 0.03), mat, kol, r,
-                            rot=(-90, 0, 0), seg=24)
+        svet.valec('mycka_pas_buben', 0.03, 0.06, (PAS_X0 + 0.01, s * 0.14 - 0.03, PAS_Z - 0.03), mat, kol, r,
+                   rot=(-90, 0, 0), seg=24)
     kv('mycka_pas_celo', (0.05, 0.7, 0.07), (PAS_X0 - 0.03, 0, PAS_Z - 0.045), nerez, kol, r, zkoseni=0.012)
     kv('mycka_pas_vana', (dl, 0.66, 0.012), (xc, 0, 0.79), mat, kol, r)
     for s in (-1, 1):
         kv('mycka_pas_vana_lem', (dl, 0.012, 0.05), (xc, s * 0.33, 0.81), mat, kol, r)
-    S['tyce'] = None
-    S['prsty'] = None
     # --- vstupní stůl na špinavé nádobí (vlevo, klidná plocha)
     svet.nerez_stul('mycka_stul', kol, r, (PAS_X0 - 0.66, 0, 0), 0, M, delka=1.2, hloubka=0.76, vyska=0.885)
 
@@ -619,11 +610,12 @@ def postav_rozpad(kol, M):
     koule = _koule('mycka_bublina', 2)
     bubliny = []
     for i in range(150):
-        zbytek = i < 18                       # hrstka bublinek zůstane až do konce a označí místo, kde lísteček byl
-        k = 0.8 if zbytek else 1.15
-        u, v = rnd.uniform(-k, k), rnd.uniform(-k, k)
+        zbytek = i < 16                       # hrstka bublinek zůstane až do konce v těsném shluku, kde lísteček byl
+        k = 0.45 if zbytek else 1.15
+        u, v = rnd.gauss(0.0, k * 0.6), rnd.gauss(0.0, k * 0.6)
+        u, v = max(-k, min(k, u)), max(-k, min(k, v))
         xl, yl = listek_do_podnosu(u * LISTEK_A, v * LISTEK_B)
-        rr = (0.0008 + rnd.random() * 0.0014) if zbytek else (0.0008 + rnd.random() ** 1.4 * 0.0032)
+        rr = (0.0011 + rnd.random() * 0.0014) if zbytek else (0.0008 + rnd.random() ** 1.4 * 0.0032)
         tb = t_mokro(xl) + 0.12 + rnd.uniform(0.0, 0.85 if not zbytek else 0.6)
         ob = _objekt('mycka_bublina', koule, M['pena'], kol, g)
         bubliny.append(dict(ob=ob, x=xl, y=yl, r=rr, tb=tb, zivot=1e9 if zbytek else rnd.uniform(0.25, 1.0),
@@ -710,7 +702,6 @@ def _stav_vody(t, xt):
         if t < T_VODA[0]:
             ob.hide_render = True
             continue
-        d_top = Z_TRYSKA - z_top
         co = [0.0] * (len(me.vertices) * 3)
         zbyva = False
         for c in range(NC_VEJIR + 1):
@@ -777,9 +768,10 @@ def _stav_listku(t):
     me = ob.data
     co, mok, roz = [], [], []
     hotovo = True
-    for (vx, vy), sm in zip(S['listek_zaklad'], S['listek_sum']):
-        xl, _ = listek_do_podnosu(vx, vy)
-        tau = t - t_mokro(xl)
+    if 'listek_tw' not in S:      # kdy na který vrchol dopadne voda (nezávisí na čase snímku)
+        S['listek_tw'] = [t_mokro(listek_do_podnosu(vx, vy)[0]) for vx, vy in S['listek_zaklad']]
+    for (vx, vy), sm, tw in zip(S['listek_zaklad'], S['listek_sum'], S['listek_tw']):
+        tau = t - tw
         if tau <= 0:
             co.extend((vx, vy, 0.0))
             mok.append(0.0)
