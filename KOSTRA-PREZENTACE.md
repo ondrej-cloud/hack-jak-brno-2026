@@ -70,8 +70,8 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 
 ### 9 · 2:34–2:46 · Škálovatelnost (Ondra)
 **Obraz:** z jedné jídelny FNUSA se kamera vzdálí na mapu: další nemocnice, domovy pro seniory, školní jídelny. V každé se rozsvítí stejná stanice.
-**Na plátně:** **1 stanice = 1 jídelna** · **~600 porcí pro pacienty denně jen ve FNUSA** (fnusa.cz, 2025) · tři ikony: nemocnice (výstup ve FHIR, nasazení v další nemocnici bez psaní propojení na míru), domovy pro seniory, školní jídelny (náš projekt Dojezeno, pilot od prosince).
-**Řeč:** „A škáluje se to snadno. Jedna stanice obslouží celou jídelnu, výstup ve standardu FHIR přečte každá nemocnice a stejný princip už nasazujeme ve školních jídelnách.“
+**Na plátně:** **1 stanice = celá nemocnice** (jedna centrální jídelna pro celou FNUSA) · **~600 porcí pro pacienty denně jen ve FNUSA** (fnusa.cz, 2025) · tři ikony: nemocnice (výstup ve FHIR, nasazení v další nemocnici bez psaní propojení na míru), domovy pro seniory, školní jídelny (náš projekt Dojezeno, pilot od prosince).
+**Řeč:** „A škáluje se to snadno. Jedna stanice obslouží celou nemocnici, výstup ve standardu FHIR přečte každá nemocnice a stejný princip už nasazujeme ve školních jídelnách.“
 
 ### 10 · 2:46–3:00 · Snědl půlku? Teď to víme. (Ondra)
 **Obraz:** prázdný talíř, kruh kolem něj se zavře a vznikne nápis Dosyta, vedle prázdná karta.
