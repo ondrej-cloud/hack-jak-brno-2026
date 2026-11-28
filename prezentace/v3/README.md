@@ -4,7 +4,7 @@ Stav 28. 11. odpoledne. **Starou v2 ani první verzi neberte v úvahu, nic z nic
 
 - **Obsah:** `KOSTRA-PREZENTACE.md` v kořeni repa, oddíl „Slajdy a co říkáme“. Texty, čísla a řeč jsou povinné.
 - **Rozdělení:** Dan 1–4, Honza 5–7, Ondra 8–10 a záložní slajdy.
-- **Styl:** jako Světlo na míru. Předloha `podklady/styl/svetlo-uvodni-film.jpg` a https://svetlo-na-miru.vercel.app (slajdy 1 a 2). Podrobně `VIZUALY.md`.
+- **Styl:** vlastní styl Dosyty z jídla a zbytků (níže a ve `VIZUALY.md`). Od Světla na míru jen úroveň zpracování, ne barvy ani animace.
 
 ## Jak to funguje
 Kostra je převzatá ze Světla na míru. Každý slajd jsou tři vlastní soubory, takže se nikdo nikomu neplete do práce:
@@ -25,19 +25,24 @@ Otevři `prezentace/v3/index.html` v Chromu. Šipky a mezerník = další, F = c
 Do gitu patří i složený `index.html`, ať to běží na Vercelu. Náhledy `nahled-*.html` necommitovat.
 
 ## Vzhled (povinné, ať to vypadá jako jedna prezentace)
-- **Barvy jen z `css/00-tema.css`:**
-  - pozadí `--stranka`, text `--text`, druhotný `--text3`,
-  - **teplé světlo** `--svetlo`, `--svetlo-jadro`, `--akcent` = skutečnost, změřeno, Dosyta,
-  - **studená bílá** `--plan` = dnešní stav (karta sestry, odhad od oka).
-  - Třetí barva žádná.
-- **Dílky z `css/00-sazba.css`:**
-  - `.sz-nad` (štítek verzálkami), `.sz-nadpis` (nadpis 76 px), `.sz-pod` (věta 40 px),
-  - `.sz-cislo` (200 px, s `.sz-obri` 360 px, jednotka v `<small>`), `.sz-popis`,
-  - `.sz-zdroj` (zdroj dole 20 px), `.sz-stitek`.
-  - Levý okraj 150 px.
-- **Tma a světlo:** hlavní obraz tvoří svítící body nebo Danovy rendery v šeru. Pomalé, plynulé pohyby, jeden krok nejvýš 2–3 s, na nic se nečeká.
-- **3D jen od Dana**, žádné fotky z internetu ani obrázky z generátorů. Vymyšlená data se štítkem UKÁZKOVÁ DATA, rendery se štítkem MODEL · ilustrace principu.
-- **Nepoužívat** `data-prechod="prujezd"` (kreslí ho skript Světla, který tu není).
+- **Kvalita jako Světlo na míru, ale barvy a pohyb vlastní, z jídla.** Barvy, písmo ani animace Světla nepřebírat.
+- **Barvy jen z `prezentace/v3/css/00-tema.css`** (nové názvy):
+  - `--porcelan` pozadí jako talíř, `--bila` karty a talíře, `--inkoust` text, `--inkoust-2` popisky,
+  - `--rajce` zbytky, nesnězené, problém,
+  - `--bylinka` snězeno, změřeno, Dosyta,
+  - `--tuzka` dnešní stav (tužka sestry, odhad od oka),
+  - `--podnos` modrošedá podnosů FNUSA (struktura, data, nemocnice),
+  - `--maslo` jedno zvýraznění na slajdu.
+  - Žádné zářící stíny, jen jemný stín `--stin-j`.
+- **Písmo:** nadpisy a velká čísla kulatě (`--pismo-nadpis`, na Macu SF Pro Rounded), text systémově. Dílky `.sz-nad`, `.sz-nadpis`, `.sz-pod`, `.sz-cislo`, `.sz-popis`, `.sz-zdroj` z `00-sazba.css`.
+- **Změřená čísla jako displej kuchyňské váhy:** třída `.lcd` (tmavý displej, číslo se „dováží“ a naskočí STABILNÍ), viz komentář v `00-tema.css`.
+- **Motivy:** porcelánové talíře shora, modrošedý podnos FNUSA, kousky jídla (maso, brambory, hrášek, mrkev), drobky, kbelík na váze, karta sestry s tužkou nakreslenou „½“, lístečky napíchnuté na bodci jako v kuchyni.
+- **Pohyb:**
+  - slajdy přijíždějí zprava jako podnos po pásu (už nastavené),
+  - jídlo mizí po soustech, drobky padají do kbelíku, displej váhy dováží,
+  - lísteček se vytiskne a napíchne.
+  - Krok nejvýš 2–3 s, na nic se nečeká.
+- **3D a rendery jen od Dana**, žádné fotky z internetu ani obrázky z generátorů. Vymyšlená data se štítkem UKÁZKOVÁ DATA.
 
 ## Postup
 1. Stáhni `main`, pracuj ve své větvi (`dan`, `honza`) jen ve svých souborech.
