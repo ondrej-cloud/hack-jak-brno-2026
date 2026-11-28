@@ -1,6 +1,6 @@
 /* 09 · Škálovatelnost (Ondra). Vše na stisk (data-kroky="3"), animace jen jako reakce na stisk:
-   9.1 displej dováží 0 → ~600 a STABILNÍ (podnosy a stanici řeší CSS) · 9.2 kabely a systémy (CSS) ·
-   9.3 talířky na mapě vlnou od Brna: FNUSA Brno s popiskem, nemocnice (velký se zeleným okrajem), domovy (střední), školy (malý), asi 2,7 s.
+   9.1 displej dováží 0 → ~600 a STABILNÍ · 9.2 tablet s aplikací a pruh FHIR (jen data-krok) ·
+   9.3 talířky na mapě (menší panel vpravo nahoře) vlnou od Brna: FNUSA Brno s popiskem, nemocnice (velký se zeleným okrajem), domovy (střední), školy (malý), asi 2,7 s.
    Polohy měst podle zeměpisných souřadnic, školy náhodně kolem měst, ale jen uvnitř obrysu; rozmístění je ilustrační.
    Skok, cesta zpět, tisk a omezený pohyb: rovnou konečný stav daného kroku. */
 (function () {

@@ -1,92 +1,73 @@
-<!-- 08 · Jak to děláme (Ondra). Datová cesta jednoho podnosu na porcelánovém pozadí (video stanice je už na slajdu 4).
-     Vše na stisk (data-kroky="4"):
-     8.0 nadpis · 8.1 3D kamera: talíř shora (media/s08-talir.jpg z aplikace), obrysy složek se dokreslí, „maso · zbylo 40 %“, „brambory · zbylo 18 %“ ·
-     8.2 váha: displej dováží 108 g a STABILNÍ, pak se obojí spojí do řádků (60 g × 1,2 = 72 g, 30 g × 1,2 = 36 g), čísla přiletí z fotky a z displeje ·
-     8.3 InterSystems IRIS: záznam podnosu odjede do IRIS k dřívějším podnosům, z IRIS tenká linka FHIR k lékaři a terapeutovi, lísteček se jménem u IRIS ·
-     8.4 soukromí: všechno se stáhne doleva za čárkovanou hranici NEMOCNICE, ven projede jen kruhový výřez talíře, obří věta.
-     Pohyb: CSS přechody na .je a data-k, lety čísel a záznamu v js/s08-jak.js (jen jako reakce na stisk). -->
+<!-- 08 · Jak to děláme (Ondra). Jedna scéna, každý stisk ji přestaví (CSS podle data-k v css/s08-jak.css, data-kroky="4"):
+     8.0 obří podnos shora jako hero vpravo, vlevo nadpis · 8.1 obrysy masa a brambor a velké štítky zbytků ·
+     8.2 zleva dole najede Honzova váha (media/s07-vaha.png), displej dováží 108 g; mezi podnosem a váhou obří řádky spojení ·
+     8.3 obojí se stáhne doleva, řádky se složí do záznamu na stoh dřívějších podnosů (InterSystems IRIS), přes FHIR najede tablet
+         se skutečnou obrazovkou aplikace (media/app-pacient.png) · 8.4 vše se ztlumí a stáhne za hranici NEMOCNICE, ven vyjede jen
+         kruhový výřez talíře, obří věta. Hero podnosu a tablet jsou rendery ze společného 3D světa (media/hero-podnos.png, media/hero-tablet.png, polohy v .json). -->
 <section class="slajd" id="s-jak" data-nazev="Jak to děláme" data-kroky="4">
   <p class="sz-nad">Jak to děláme</p>
-  <h1 class="sz-nadpis jak-nadpis bez-posunu" data-jen-krok="0,1,2,3">Kamera, váha, paměť.</h1>
-  <div class="jak-veta" data-krok="4">
+  <h1 class="sz-nadpis jak-nadpis">Kamera,<br>váha,<br>paměť.</h1>
+  <div class="jak-veta bez-vstupu">
     <p class="jak-v1">Ven jde jen talíř.</p>
     <p class="jak-v2">Pacienta zná jen nemocnice.</p>
   </div>
 
-  <div class="jak-diagram">
-    <!-- 8.1 3D kamera: fotka řekne co -->
-    <div class="jak-kamera" data-krok="1">
-      <div class="jak-talir">
-        <img src="media/s08-talir.jpg" alt="Talíř shora: maso a brambory" width="400" height="400" decoding="async">
-        <svg viewBox="0 0 900 900" width="400" height="400" aria-hidden="true">
-          <defs>
-            <mask id="jak-m-maso" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="900"><path class="jak-odhal" pathLength="1" d="M322 400C310 290 440 196 605 196C720 198 790 320 790 455C792 540 705 580 560 580C420 586 330 512 322 400Z"/></mask>
-            <mask id="jak-m-bramb" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="900"><path class="jak-odhal jak-odhal-2" pathLength="1" d="M148 585C140 515 240 492 320 505C380 515 370 580 395 610C440 660 420 760 325 760C255 764 228 715 205 672C160 650 150 620 148 585Z"/></mask>
-          </defs>
-          <path class="jak-obrys" mask="url(#jak-m-maso)" d="M322 400C310 290 440 196 605 196C720 198 790 320 790 455C792 540 705 580 560 580C420 586 330 512 322 400Z"/>
-          <path class="jak-obrys" mask="url(#jak-m-bramb)" d="M148 585C140 515 240 492 320 505C380 515 370 580 395 610C440 660 420 760 325 760C255 764 228 715 205 672C160 650 150 620 148 585Z"/>
-          <ellipse class="jak-kontura" cx="560" cy="390" rx="140" ry="92" transform="rotate(-15 560 390)"/>
-          <ellipse class="jak-kontura" cx="262" cy="590" rx="52" ry="40"/>
-        </svg>
-      </div>
+  <div class="jak-svet bez-vstupu">
+    <!-- hero: talíř (podnos) shora, obrysy a štítky zbytků -->
+    <div class="jak-hero">
+      <img class="jak-hero-img" src="media/hero-podnos.png" alt="Podnos FNUSA shora se zbytky: maso, brambory, lísteček" width="1300" height="867" decoding="async">
+      <svg class="jak-obrysy" viewBox="0 0 2400 1600" width="1300" height="867" aria-hidden="true">
+        <defs>
+          <mask id="jak-m-maso" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="1600"><path class="jak-odhal" pathLength="1" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/></mask>
+          <mask id="jak-m-bramb" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="1600"><path class="jak-odhal jak-odhal-2" pathLength="1" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/></mask>
+        </defs>
+        <path class="jak-obrys" mask="url(#jak-m-maso)" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/>
+        <path class="jak-obrys" mask="url(#jak-m-bramb)" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/>
+      </svg>
       <p class="jak-stitek jak-st-maso">maso · zbylo 40&nbsp;%</p>
       <p class="jak-stitek jak-st-bramb">brambory · zbylo 18&nbsp;%</p>
-      <p class="jak-popis jak-pop-a"><b>3D kamera</b><span>fotka řekne co</span></p>
+      <p class="jak-rika jak-rika-foto">fotka řekne co</p>
     </div>
 
-    <!-- 8.2 váha: váha řekne kolik -->
-    <div class="jak-vaha" data-krok="2">
-      <div class="lcd jak-lcd" aria-label="Displej váhy 108 g"><span class="lcd-cislo" data-duch="888">108</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
-      <p class="jak-popis jak-pop-b"><b>Váha</b><span>váha řekne kolik</span></p>
+    <!-- váha ESW s kbelíkem (render od Honzy), čísla v jejím displeji -->
+    <div class="jak-vaha">
+      <img src="media/s07-vaha.png" alt="Kuchyňská váha s kbelíkem na zbytky" width="1000" height="750" decoding="async">
+      <div class="jak-displej" aria-label="Displej váhy 108 g"><span class="jak-stav">STABILNÍ</span><span class="jak-lcd-cislo">108</span><span class="jak-lcd-g">g</span></div>
+      <p class="jak-rika jak-rika-vaha">váha řekne kolik</p>
     </div>
-    <div class="jak-radky" data-krok="2">
+
+    <!-- InterSystems IRIS: stoh dřívějších zvážených podnosů -->
+    <div class="jak-stoh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="jak-iris-nazev"><b>InterSystems IRIS</b><span>každý zvážený podnos zpřesní další odhad</span></p>
+
+    <!-- obří řádky spojení; v kroku 3 se složí do záznamu na stoh -->
+    <div class="jak-radky">
+      <p class="jak-radky-hlava">PODNOS 23</p>
       <div class="jak-radek"><span class="jr-co">maso</span><span class="jr-foto">60&nbsp;g</span><span class="jr-krat">×&nbsp;1,2</span><span class="jr-rovno">=</span><span class="jr-vysl">72&nbsp;g</span></div>
       <div class="jak-radek"><span class="jr-co">brambory</span><span class="jr-foto">30&nbsp;g</span><span class="jr-krat">×&nbsp;1,2</span><span class="jr-rovno">=</span><span class="jr-vysl">36&nbsp;g</span></div>
       <p class="jak-vysvetleni">1,2 = 108 g z váhy ÷ 90 g podle fotky</p>
     </div>
 
-    <!-- 8.3 InterSystems IRIS: paměť zvážených podnosů, FHIR k lékaři a terapeutovi -->
-    <div class="jak-iris" data-krok="3">
-      <svg class="jak-iris-svg" viewBox="1060 250 720 420" width="720" height="420" aria-hidden="true">
-        <g class="jak-predchozi">
-          <rect x="1215" y="222" width="160" height="104" rx="10"/><rect x="1200" y="236" width="160" height="104" rx="10"/>
-          <rect x="1185" y="250" width="160" height="104" rx="10"/><rect x="1170" y="264" width="160" height="104" rx="10"/>
-        </g>
-        <g class="jak-zaznam">
-          <rect x="1155" y="278" width="160" height="104" rx="10"/>
-          <text x="1171" y="306" class="jz-hlava">PODNOS 23</text>
-          <text x="1171" y="332" class="jz-radek">maso 72 g</text>
-          <text x="1171" y="356" class="jz-radek">brambory 36 g</text>
-        </g>
-        <path class="jak-valec" d="M1150 420V600A100 26 0 0 0 1350 600V420"/>
-        <ellipse class="jak-valec-vrch" cx="1250" cy="420" rx="100" ry="26"/>
-        <path class="jak-valec-pas" d="M1150 480A100 26 0 0 0 1350 480M1150 540A100 26 0 0 0 1350 540"/>
-        <path class="jak-fhir-cara" pathLength="1" d="M1350 510H1450C1500 510 1510 434 1566 434M1450 510C1500 510 1510 582 1566 582"/>
-        <g class="jak-listecek" transform="translate(1078 548) rotate(-6)">
-          <rect width="96" height="62" rx="6"/>
-          <path class="jl-kod" d="M12 12v26M17 12v26M23 12v26M27 12v26M33 12v26M38 12v26"/>
-          <rect x="48" y="14" width="36" height="8" rx="4" class="jl-jmeno"/><rect x="48" y="28" width="26" height="8" rx="4" class="jl-jmeno"/>
-        </g>
-      </svg>
-      <p class="jak-maly jak-listecek-popis">lísteček · jméno</p>
-      <p class="jak-fhir">FHIR</p>
-      <p class="jak-cil jak-cil-lekar">lékař</p>
-      <p class="jak-cil jak-cil-terapeut">terapeut</p>
-      <p class="jak-popis jak-pop-c"><b>InterSystems IRIS</b><span>každý zvážený podnos<br>zpřesní další odhad</span></p>
+    <!-- FHIR a tablet se skutečnou obrazovkou aplikace -->
+    <div class="jak-fhir" aria-hidden="true"><i></i><span>FHIR</span></div>
+    <div class="jak-tablet">
+      <img class="jak-tablet-img" src="media/hero-tablet.png" alt="" width="1000" height="750" decoding="async">
+      <img class="jak-tablet-displej" src="media/app-pacient.png" alt="Aplikace Dosyta: pacient, co mu chybí a co mu dát" width="1180" height="820" decoding="async">
+      <p class="jak-rika jak-rika-tablet">lékař a terapeut vidí, co pacientovi chybí</p>
     </div>
   </div>
 
-  <!-- 8.4 soukromí: hranice NEMOCNICE | VEN a výřez talíře venku -->
-  <div class="jak-hranice" data-krok="4" aria-hidden="true">
+  <!-- 8.4 hranice a výřez talíře venku -->
+  <div class="jak-hranice bez-vstupu" aria-hidden="true">
     <i></i>
     <p class="jak-zona jak-zona-nem">Nemocnice</p>
     <p class="jak-zona jak-zona-ven">Ven</p>
   </div>
-  <div class="jak-vyrez" data-krok="4">
-    <div class="jak-vyrez-kruh"><img src="media/s08-talir.jpg" alt="Kruhový výřez talíře" width="280" height="280" decoding="async"></div>
-    <p class="jak-maly">jen výřez talíře<br>bez lístečku a jména</p>
+  <div class="jak-vyrez bez-vstupu">
+    <div class="jak-vyrez-kruh" role="img" aria-label="Kruhový výřez talíře"></div>
+    <p class="jak-rika">jen výřez talíře, bez lístečku a jména</p>
   </div>
 
-  <p class="sz-zdroj">MODEL · ilustrace principu, čísla ilustrační (příklad 108 g). 3D kamera (LiDAR) je navržená do stanice.</p>
+  <p class="sz-zdroj">MODEL · ilustrace principu, čísla ilustrační (příklad 108 g). 3D kamera (LiDAR) je navržená do stanice. Obrazovka: aplikace Dosyta, ukázková data.</p>
   <script type="application/json" class="poznamky-data">["2:12–2:34 · Ondra", "Technicky:", "[mezerník] 3D kamera změří objem,", "[mezerník] váha gramy", "[mezerník] a každý zvážený podnos si pamatuje InterSystems IRIS, takže se odhad zpřesňuje.", "[mezerník] Ven jde jen anonymní výřez talíře. S pacientem ho spojí až nemocnice uvnitř, podle kódu z lístečku."]</script>
 </section>
