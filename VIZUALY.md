@@ -31,19 +31,21 @@ Na každém slajdu je jedno velké číslo nebo jeden velký obraz. Text jen ten
 Rendery z Blenderu: panorama pro slajd 4 (viz níž) a prázdný talíř shora pro slajd 9. Na slajd 1 stačí přidat kruh nad stávající render.
 
 ## Slajd 4: cesta podnosu (Dan)
-Porota musí na vlastní oči vidět, jak to funguje. Celý slajd je jeden dlouhý porcelánový diorama ve stejném stylu jako podnos: kuchyně → pokoj → vozík se stanicí → koš na váze. Kamera po něm na stisk přejíždí zleva doprava.
+Porota musí na vlastní oči vidět, jak to funguje. Celý slajd je jeden dlouhý porcelánový diorama ve stejném stylu jako podnos: kuchyně → pokoj → vozík → jídelna s kamerou a kbelíkem na váze. Kamera po něm na stisk přejíždí zleva doprava.
 
 **Jak to vyrobit, aby to bylo spolehlivé:** jeden široký render z Blenderu (panorama asi 5760 × 1080, tedy tři obrazovky vedle sebe), prohlížeč po něm jen posouvá (CSS translate). Přes render jsou SVG vrstvy: záblesk kamery, štítky, displej váhy, čísla. Žádné video, které by mohlo utéct řeči.
 
 **Postavy:** porcelánové figurky bez obličeje, jednoduché jako figurky ze hry (tělo, hlava, ruce). Sestra a pacient na lůžku. Nic realistického, ať to sedí ke stylu MODEL · ILUSTRACE PRINCIPU.
 
+Předlohy z oddělení FNUSA (fotil Ondra 28. 11.): `podklady/fotky-oddeleni/` (podnos po jídle s lístečkem „d3“, nerezový vozík s přikrytými podnosy).
+
 | Zastávka | Co je vidět | Na kterou část řeči |
 |---|---|---|
-| 1 | Tabletový pás v kuchyni, nad ním kamera, záblesk, podnos s plným talířem | „Kuchyně vyfotí podnos už na tabletovém pásu.“ |
-| 2 (stisk) | Pokoj: pacient podává sestře podnos, maso zůstalo. Sestra nic nepíše, karta zůstane prázdná. Jde k vozíku, podnos projede pod kamerou stanice, záblesk, kód na štítku se rozsvítí | „Sestra ho pak od pacienta jen odnese: projede stanicí, kamera vyfotí zbytky…“ |
-| 3 (stisk) | Zbytky spadnou do koše na váze, displej naběhne na **108 g**. Pak se 108 g rozdělí na dva pruhy: **maso 72 g · brambory 36 g**. Vedle rozložené složky s hodnotami z receptury (to, co je na slajdu 4 dnes) | „…My ale z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit…“ |
+| 1 | Tabletový pás v kuchyni, nad ním kamera, záblesk, podnos s plným talířem | „Kuchyně vyfotí podnos na tabletovém pásu.“ |
+| 2 (stisk) | Pokoj: pacient podává sestře podnos, maso zůstalo. Sestra ho přikryje víkem, nalepí lísteček s kódem a zasune do vozíku. Nic nepíše | „Sestra ho po jídle přikryje a nalepí lísteček jako dnes.“ |
+| 3 (stisk) | Jídelna: podnos se vytáhne z vozíku a pod kamerou se odkryje víko, záblesk, kód na lístku se rozsvítí. Zbytky padnou do kbelíku na váze, displej naběhne na **108 g** a rozdělí se na pruhy **maso 72 g · brambory 36 g**. Vedle rozložené složky s hodnotami z receptury | „V jídelně ho odkryjí pod kamerou a zbytky vysypou do koše na váze… Váha zváží zbytky a fotka řekne, jak je rozdělit…“ |
 
-Slajd 4 tak bude mít 3 kroky místo 2, celkem 13 stisků. Až to bude hotové, přidej do řeči v `index.html` (a v kostře) značku ▸ před „Sestra ho pak od pacienta jen odnese“. Seznam kroků 1–4 vlevo zmizí, místo něj u každé zastávky jen krátký štítek (Výdej, Vracení, Koš na váze).
+Slajd 4 tak bude mít 3 kroky místo 2, celkem 13 stisků (stávající stisk před „My ale z jídelníčku víme“ odpadne, rozložené složky přijdou se zastávkou 3). Až to bude hotové, přidej do řeči v `index.html` (a v kostře) značku ▸ před „Sestra ho po jídle přikryje“ a před „V jídelně ho odkryjí“. Seznam kroků 1–4 vlevo zmizí, místo něj u každé zastávky jen krátký štítek (Výdej, Vracení, Koš na váze).
 
 **Když figurky nebudou do 18:00 hotové:** stejná panorama bez postav, jen podnos, který putuje (pás → vozík → stanice → koš). Funguje to i tak.
 
