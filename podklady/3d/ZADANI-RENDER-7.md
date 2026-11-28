@@ -84,3 +84,8 @@ Platí jen tam, kde kamera není daná dřívějším renderem.
 
 ## Hotovo
 <!-- render PC: sem jeden řádek na každou hotovou skupinu -->
+- **Časy (GTX 1660 SUPER):** EEVEE s raytracingem, 64 vzorků, 1920 × 1080: 3,4–4,5 s na snímek (R7b 3,4 s, kuchyně 4,5 s). Cycles stilly 25–45 s. Odhad: skupina 2 (klipy 2–5, 913 snímků) asi 60–75 min, záloha klip 1 (180) asi 15 min, skupina 3 (720 snímků) asi 50–60 min.
+- **Skupina 1 hotová** (commit `2bb6c16`), výstupy v `podklady/3d/teply/media/` pod stejnými názvy jako v `prezentace/v3/media/` (výměnu dělá koordinátor):
+  - slajd 5 v EEVEE: R7a, R7b, R7c; JSON beze změny, R7b začíná a R7c končí na R7a,
+  - slajd 6: R10 (Cycles, vrstvy bez stínu okna, ať jdou posouvat), kuchyně R5 (EEVEE, se zrnem), talíře 00–11 a servírování 00–07 (Cycles),
+  - slajd 7: R11 (Cycles).

@@ -27,6 +27,7 @@ ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden', 'prichod', 
 ap.add_argument('--vrstvy', default='stul,vepr,vejce,palacinky')
 ap.add_argument('--vzhled', default='', choices=['', 'teply'], help='teply = teplý odpolední vzhled (teply_vzhled.py)')
 ap.add_argument('--expozice-teply', type=float, default=0.0)
+ap.add_argument('--engine', default='CYCLES', choices=['CYCLES', 'EEVEE'], help='engine pro --vzhled teply')
 ap.add_argument('--vzorky', type=int, default=0)
 ap.add_argument('--procenta', type=int, default=100)
 ap.add_argument('--jen-snimky', default='')
@@ -331,7 +332,7 @@ def prichod(sc, cam, pa):
     if A.jen_snimky:
         return
     # konec stojí přesně v kameře R7a: zdrojový render s05-dnes (stejná scéna a kamera), jinak ho vyrenderuj znovu
-    zdroj = os.path.join(tempfile.gettempdir(), 'hero-s05-dnes.png')
+    zdroj = os.path.join(tempfile.gettempdir(), 'hero-s05-dnes%s.png' % ('-teply' if A.vzhled else ''))
     if not os.path.exists(zdroj):
         sc.frame_set(SNIMKU)
         sc.render.use_motion_blur = False
@@ -348,16 +349,20 @@ def prichod(sc, cam, pa):
     print('[hero] s05-prichod.mp4  %d kB, snímky v %s' % (os.path.getsize(os.path.join(A.vystup, 's05-prichod.mp4')) // 1000, adr))
 
 
-def teply_hero(cil, sirka, vzdal=1.5):
+def teply_hero(cil, sirka, vzdal=1.5, rada_oken=False, okno=True):
     """Teplý odpolední vzhled (kolo 6): slunce zleva zezadu 30° nad obzorem, přes neviditelné okno vrhne na
-    dubový stůl měkký pruh světla se stínem příčky; slabá modravá obloha do stínů."""
+    dubový stůl měkký pruh světla se stínem příčky; slabá modravá obloha do stínů. rada_oken: řada oken po 1,1 m
+    (slajd 5: v R7b svítí na všech pět podnosů, okno nad pátkem je stejné jako v R7a a R7c)."""
     if A.vzhled != 'teply':
         return False
     import teply_vzhled as TV
     smer = TV.aplikuj('stul', slunce=(-40.0, 30.0), sila=10.0, uhel=2.0, obloha=0.5, okna=0, ostatni=0, zaluzie=0,
-                      steny='krem', podlaha='terrazzo', vzorky=A.vzorky or 256, expozice=A.expozice_teply,
+                      steny='krem', podlaha='terrazzo', engine=A.engine,
+                      vzorky=A.vzorky or (256 if A.engine == 'CYCLES' else 128), expozice=A.expozice_teply,
                       procenta=A.procenta)
-    TV.okno_gobo(cil, smer, vzdal=vzdal, sirka=sirka, z0=0.4, z1=1.6)
+    if okno:   # R10 a R11 bez okna: vrstvy se v HTML posouvají a lapač stínů by chytil i stín okna
+        TV.okno_gobo(cil, smer, vzdal=vzdal, sirka=sirka, z0=0.4, z1=1.6,
+                     okna_x=[k * 1.1 for k in range(-4, 3)] if rada_oken else (0.0,))
     return True
 
 
@@ -460,8 +465,8 @@ def slajd6():
         json.dump(data, f)
     chci = A.vrstvy.split(',')
     s = sc.render.image_settings
+    teply_hero(Vector((0.0, 0.0, 0.0)), 0.95, vzdal=1.7, okno=('cele' in chci))   # vrstvy bez okna
     if 'cele' in chci:   # test vzhledu: oba podnosy (vepřové a vejce) na stole v jednom obrázku
-        teply_hero(Vector((0.0, 0.0, 0.0)), 0.95, vzdal=1.7)
         kol['palacinky'].hide_render = True
         png = os.path.join(tempfile.gettempdir(), 'hero-s06-cele.png')
         sc.render.filepath = png
@@ -672,6 +677,7 @@ def slajd7():
     os.makedirs(A.vystup, exist_ok=True)
     with open(os.path.join(A.vystup, 's07-stul.json'), 'w', encoding='utf-8') as f:
         json.dump(data, f)
+    teply_hero(na_rovinu(cam, 960, 560, 0.0), 0.95, vzdal=1.7, okno=False)   # fotka (původní pixely) bez stínu okna
     png = os.path.join(tempfile.gettempdir(), 'hero-s07-stul.png')
     sc.render.filepath = png
     t = time.time()
@@ -700,11 +706,11 @@ def main():
     cam.data.dof.focus_distance = (cam.location - (pa + Vector((0, 0, 0.02)))).length
     print('[hero] scéna %.1f s' % (time.time() - t0))
     os.makedirs(A.vystup, exist_ok=True)
+    teply_hero(pa, 0.6, rada_oken=True)          # slajd 5: stejné světlo pro R7a, R7b i R7c
     if A.uloha == 'prichod':
         prichod(sc, cam, pa)
         return
     if A.uloha == 'dnes':
-        teply_hero(pa + TALIR_V_PODNOSU * 0, 0.6)
         png = os.path.join(tempfile.gettempdir(), 'hero-s05-dnes%s.png' % ('-teply' if A.vzhled else ''))
         sc.render.filepath = png
         t = time.time()

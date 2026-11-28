@@ -1,11 +1,11 @@
-"""Testovací snímky teplého vzhledu (kolo 6) pro scény z Ondrova světa a Danových klipů:
+"""TestovacÃ­ snÃ­mky teplÃ©ho vzhledu (kolo 6) pro scÃ©ny z Ondrova svÄ›ta a DanovÃ½ch klipÅ¯:
 
-  T1  test-1-jip-podnos.jpg       pokoj JIP, oběd (pečeně, brambory, kapusta, polévka) na stolku u lůžka, pohled pacienta
-  T2  test-2-jidelna-stanice.jpg  jídelna se stanicí jako začátek Danova klipu 4, bez figuríny
+  T1  test-1-jip-podnos.jpg       pokoj JIP, obÄ›d (peÄenÄ›, brambory, kapusta, polÃ©vka) na stolku u lÅ¯Å¾ka, pohled pacienta
+  T2  test-2-jidelna-stanice.jpg  jÃ­delna se stanicÃ­ jako zaÄÃ¡tek Danova klipu 4, bez figurÃ­ny
 
   "D:\\Tools\\blender-4.5.15\\blender.exe" -b --factory-startup -P podklady\\3d\\teply_testy.py -- --test 1
-Scény se staví z kódu (svet.py a pribeh_*.py se jen importují), vzhled dělá teply_vzhled.py.
-T3–T5 renderují hero_podnos.py a klip_kuchyne.py s volbou --vzhled teply.
+ScÃ©ny se stavÃ­ z kÃ³du (svet.py a pribeh_*.py se jen importujÃ­), vzhled dÄ›lÃ¡ teply_vzhled.py.
+T3â€“T5 renderujÃ­ hero_podnos.py a klip_kuchyne.py s volbou --vzhled teply.
 """
 import bpy, sys, os, math, argparse, tempfile, shutil, subprocess
 from types import SimpleNamespace
@@ -24,9 +24,10 @@ ap.add_argument('--procenta', type=int, default=100)
 ap.add_argument('--vzorky', type=int, default=256)
 ap.add_argument('--expozice', type=float, default=None)
 ap.add_argument('--vystup', default=os.path.join(TADY, 'teply'))
-ap.add_argument('--paprsky', action='store_true', help='ladění: co stojí mezi body scény a sluncem, bez renderu')
-ap.add_argument('--slunce', type=float, default=None, help='síla slunce (přebije výchozí)')
-ap.add_argument('--jen-slunce', action='store_true', help='ladění: vypne oblohu a ostatní světla')
+ap.add_argument('--paprsky', action='store_true', help='ladÄ›nÃ­: co stojÃ­ mezi body scÃ©ny a sluncem, bez renderu')
+ap.add_argument('--slunce', type=float, default=None, help='sÃ­la slunce (pÅ™ebije vÃ½chozÃ­)')
+ap.add_argument('--jen-slunce', action='store_true', help='ladÄ›nÃ­: vypne oblohu a ostatnÃ­ svÄ›tla')
+ap.add_argument('--engine', default='CYCLES', choices=['CYCLES', 'EEVEE'])
 A = ap.parse_args(argv)
 
 
@@ -36,7 +37,7 @@ def paprsky(body):
     print('[teply] paprsek: slunce rot', tuple(round(math.degrees(x), 1) for x in sun.rotation_euler),
           'kolekce', [c.name for c in sun.users_collection])
     smer = -(sun.matrix_world.to_3x3() @ Vector((0, 0, -1)))
-    print('[teply] paprsek: směr ke slunci', tuple(round(x, 3) for x in smer))
+    print('[teply] paprsek: smÄ›r ke slunci', tuple(round(x, 3) for x in smer))
     dg = bpy.context.evaluated_depsgraph_get()
     for nm, p in body:
         hit, loc, nor, idx, ob, mx = bpy.context.scene.ray_cast(dg, Vector(p) + smer * 0.01, smer)
@@ -65,7 +66,7 @@ def render(nazev):
 
 
 def t1():
-    """Pokoj JIP: oběd na stolku u lůžka, pohled pacienta z lůžka k oknům, slunce oknem na podnos."""
+    """Pokoj JIP: obÄ›d na stolku u lÅ¯Å¾ka, pohled pacienta z lÅ¯Å¾ka k oknÅ¯m, slunce oknem na podnos."""
     import pribeh_spolecne as ps
     import svet
     d = ps.postav_jip_pribeh()
@@ -78,13 +79,13 @@ def t1():
     cam.data.dof.aperture_fstop = 4.0
     cam.data.dof.focus_distance = (Vector(z['loc']) - Vector((0.82, -0.45, 1.0))).length
     svet.umisti_kameru(cam, z['loc'], z['cil'])
-    # okna jsou v zadní stěně (y = 3, horní hrana 2,6 m), podnos 3,45 m od ní ve výšce 0,98 m: slunce výš než ~20°
-    # by na něj přes rám a lištu žaluzií nedopadlo, proto nízké odpolední slunce a žaluzie vytažené do půlky
+    # okna jsou v zadnÃ­ stÄ›nÄ› (y = 3, hornÃ­ hrana 2,6 m), podnos 3,45 m od nÃ­ ve vÃ½Å¡ce 0,98 m: slunce vÃ½Å¡ neÅ¾ ~20Â°
+    # by na nÄ›j pÅ™es rÃ¡m a liÅ¡tu Å¾aluziÃ­ nedopadlo, proto nÃ­zkÃ© odpolednÃ­ slunce a Å¾aluzie vytaÅ¾enÃ© do pÅ¯lky
     bpy.context.view_layer.update()
     TV.zaluzie_vytahnout(1.95)
-    # při výšce 20° dopadá na vodorovnou desku jen sin 20° ≈ 0,34 síly slunce, proto silnější slunce
+    # pÅ™i vÃ½Å¡ce 20Â° dopadÃ¡ na vodorovnou desku jen sin 20Â° â‰ˆ 0,34 sÃ­ly slunce, proto silnÄ›jÅ¡Ã­ slunce
     TV.aplikuj('jip', slunce=(8.0, 20.0), sila=A.slunce or 18.0, uhel=2.5, obloha=0.5, okna=0.06, ostatni=0.04,
-               steny='salvej', podlaha='linoleum', zaluzie=0.65, vzorky=A.vzorky,
+               steny='salvej', podlaha='linoleum', zaluzie=0.65, engine=A.engine, vzorky=A.vzorky,
                expozice=A.expozice if A.expozice is not None else 0.25, procenta=A.procenta)
     if A.jen_slunce:
         for ob in bpy.data.objects:
@@ -95,19 +96,19 @@ def t1():
             if n.type == 'BACKGROUND':
                 n.inputs['Strength'].default_value = 0.0
     if A.paprsky:
-        paprsky([('nad jídlem', (0.82, -0.45, 1.12)), ('okraj podnosu', (0.70, -0.25, 1.0)), ('okraj podnosu 2', (0.95, -0.62, 1.0)),
+        paprsky([('nad jÃ­dlem', (0.82, -0.45, 1.12)), ('okraj podnosu', (0.70, -0.25, 1.0)), ('okraj podnosu 2', (0.95, -0.62, 1.0)),
                  ('stolek', (1.15, -0.30, 0.99)), ('podlaha vlevo', (-1.2, 0.2, 0.01))])
         return
     render('test-1-jip-podnos')
 
 
 def deka(kol, M=None):
-    """Modrá deka přes nohy pacienta a okraj lůžka (bez figuríny): látka přes matraci se dvěma hřbety nohou."""
+    """ModrÃ¡ deka pÅ™es nohy pacienta a okraj lÅ¯Å¾ka (bez figurÃ­ny): lÃ¡tka pÅ™es matraci se dvÄ›ma hÅ™bety nohou."""
     import bmesh
     from mathutils import noise
     bm = bmesh.new()
     nx, ny = 40, 46
-    x0, x1, y0, y1 = 0.0, 1.10, -0.95, 0.56            # lůžko x 0,05…1,05, nohy u y 0,51
+    x0, x1, y0, y1 = 0.0, 1.10, -0.95, 0.56            # lÅ¯Å¾ko x 0,05â€¦1,05, nohy u y 0,51
     rady = []
     for j in range(ny + 1):
         y = y0 + (y1 - y0) * j / ny
@@ -115,10 +116,10 @@ def deka(kol, M=None):
         for i in range(nx + 1):
             x = x0 + (x1 - x0) * i / nx
             z = 0.80
-            for xn in (0.42, 0.68):                       # hřbety nohou pod dekou, u chodidel trochu výš
+            for xn in (0.42, 0.68):                       # hÅ™bety nohou pod dekou, u chodidel trochu vÃ½Å¡
                 vys = 0.05 + 0.02 * max(0.0, (y - 0.2) / 0.3)
                 z += vys * math.exp(-((x - xn) / 0.11) ** 2) * min(1.0, (y - y0) / 0.25) * min(1.0, (y1 - y) / 0.08)
-            if x < 0.06 or x > 1.04:                      # převis přes okraj lůžka
+            if x < 0.06 or x > 1.04:                      # pÅ™evis pÅ™es okraj lÅ¯Å¾ka
                 z = 0.80 - min(0.25, (0.06 - x if x < 0.06 else x - 1.04) * 6)
             z += 0.006 * noise.noise(Vector((x * 9, y * 9, 0.3)))
             rada.append(bm.verts.new((x, y, z)))
@@ -144,12 +145,12 @@ def deka(kol, M=None):
     return ob
 
 
-CIL_KOTVA = Vector((-0.05, 2.0, 0.66))   # stejná poloha kamery jako začátek svet-uvod, pohled sklopený na stolek
+CIL_KOTVA = Vector((-0.05, 2.0, 0.66))   # stejnÃ¡ poloha kamery jako zaÄÃ¡tek svet-uvod, pohled sklopenÃ½ na stolek
 
 
 def jip_uvod(varianta):
-    """Kotevní snímky AI úvodu: kamera přesně jako začátek Ondrova svet-uvod (anim_uvod(0)), ostrá; dole deka přes
-    nohy. varianta 'podnos' = celý oběd na stolku, 'prazdny' = stolek prázdný. Jinak naprosto stejné."""
+    """KotevnÃ­ snÃ­mky AI Ãºvodu: kamera pÅ™esnÄ› jako zaÄÃ¡tek Ondrova svet-uvod (anim_uvod(0)), ostrÃ¡; dole deka pÅ™es
+    nohy. varianta 'podnos' = celÃ½ obÄ›d na stolku, 'prazdny' = stolek prÃ¡zdnÃ½. Jinak naprosto stejnÃ©."""
     import pribeh_spolecne as ps
     import svet
     d = ps.postav_jip_pribeh()
@@ -163,22 +164,22 @@ def jip_uvod(varianta):
     cam.data.dof.use_dof = True
     cam.data.dof.aperture_fstop = 5.6
     cam.data.dof.focus_distance = 1.6
-    # Přesná kamera začátku svet-uvod míří na okna a stolek s podnosem je pod spodním okrajem záběru.
-    # Kotevní dvojice proto drží stejnou polohu a objektiv, jen je sklopená, ať je vidět podnos a deka přes nohy.
+    # PÅ™esnÃ¡ kamera zaÄÃ¡tku svet-uvod mÃ­Å™Ã­ na okna a stolek s podnosem je pod spodnÃ­m okrajem zÃ¡bÄ›ru.
+    # KotevnÃ­ dvojice proto drÅ¾Ã­ stejnou polohu a objektiv, jen je sklopenÃ¡, aÅ¥ je vidÄ›t podnos a deka pÅ™es nohy.
     cil = st['cil'] if varianta == 'presne' else CIL_KOTVA
     svet.umisti_kameru(cam, st['loc'], cil)
     bpy.context.view_layer.update()
     TV.zaluzie_vytahnout(1.95)
     TV.aplikuj('jip', slunce=(8.0, 20.0), sila=A.slunce or 18.0, uhel=2.5, obloha=0.5, okna=0.06, ostatni=0.04,
-               steny='salvej', podlaha='linoleum', zaluzie=0.65, vzorky=A.vzorky,
+               steny='salvej', podlaha='linoleum', zaluzie=0.65, engine=A.engine, vzorky=A.vzorky,
                expozice=A.expozice if A.expozice is not None else 0.25, procenta=A.procenta)
     render({'podnos': 'test-1-jip-podnos', 'prazdny': 'test-1a-jip-prazdny', 'presne': 'test-1-kamera-uvod-presne'}[varianta])
 
 
 def t2(konec=False):
-    """Jídelna se stanicí z Danova klipu 4, bez figuríny, vždy kamerou ze snímku 1.
-    konec=False: stav ze začátku klipu (snímek 1), konec=True: stav z konce (snímek 270: podnos pod 3D kamerou,
-    zbytky v koši na váze, displej 108)."""
+    """JÃ­delna se stanicÃ­ z Danova klipu 4, bez figurÃ­ny, vÅ¾dy kamerou ze snÃ­mku 1.
+    konec=False: stav ze zaÄÃ¡tku klipu (snÃ­mek 1), konec=True: stav z konce (snÃ­mek 270: podnos pod 3D kamerou,
+    zbytky v koÅ¡i na vÃ¡ze, displej 108)."""
     import pribeh_4_stanice as P4
     P4.postav_scenu(SimpleNamespace(final=False, vzorky=64, procenta=100))
     P4.S['detail'] = False
@@ -188,20 +189,20 @@ def t2(konec=False):
     cam = bpy.context.scene.camera
     cam.animation_data_clear()
     cam.data.animation_data_clear()
-    P4.kamera_klic(0.0)                       # kamera ze začátku klipu, bez klíčů
+    P4.kamera_klic(0.0)                       # kamera ze zaÄÃ¡tku klipu, bez klÃ­ÄÅ¯
     bpy.context.view_layer.update()
     skryte = 0
     for ob in bpy.data.objects:
         if ob.name.upper().startswith('SESTRA') or ob.name.startswith('sestra'):
             ob.hide_render = True
             skryte += 1
-    print('[teply] skryté objekty figuríny:', skryte)
+    print('[teply] skrytÃ© objekty figurÃ­ny:', skryte)
     kol = bpy.data.collections.get('Jidelna_stanice') or bpy.context.scene.collection
     TV.rostlina(kol, Vector((-0.98, 2.74, 0.0)), vyska=0.7, sem=5)
     bpy.context.view_layer.update()
     TV.zaluzie_vytahnout(1.95)
     TV.aplikuj('jidelna', slunce=(-32.0, 30.0), sila=A.slunce or 14.0, uhel=2.5, obloha=0.5, okna=0.06, ostatni=0.06,
-               steny='krem', podlaha='terrazzo', zaluzie=0.65, vzorky=A.vzorky,
+               steny='krem', podlaha='terrazzo', zaluzie=0.65, engine=A.engine, vzorky=A.vzorky,
                expozice=A.expozice if A.expozice is not None else 0.3, procenta=A.procenta)
     render('test-2b-stanice-konec' if konec else 'test-2-jidelna-stanice')
 

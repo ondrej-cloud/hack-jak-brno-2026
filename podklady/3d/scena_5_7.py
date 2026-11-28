@@ -39,7 +39,33 @@ ap.add_argument('--vzorky', type=int, default=0)
 ap.add_argument('--expozice', type=float, default=None)
 ap.add_argument('--ven', default=None)
 ap.add_argument('--look', default='Medium High Contrast')
+ap.add_argument('--vzhled', default='', choices=['', 'teply'], help='teply = teplý odpolední vzhled (teply_vzhled.py)')
 A = ap.parse_args(argv)
+sys.dont_write_bytecode = True
+
+
+def teply_talir():
+    """Teplý vzhled pro výřezy talíře (kolo 6): materiály z teply_vzhled, klíčové světlo teplé ~4300 K ze stejného
+    místa jako dosud (stín zůstane měkký a uvnitř obrázku), modravá výplň z oblohy, AgX Punchy."""
+    if A.vzhled != 'teply':
+        return
+    sys.path.insert(0, TADY)
+    import teply_vzhled as TV
+    TV.materialy()
+    L = bpy.data.objects['Svetlo'].data
+    L.color = TV.K_SLUNCE
+    L.energy *= 1.3                      # teplá barva má menší jas, vyrovnat
+    bg = bpy.context.scene.world.node_tree.nodes['Background']
+    bg.inputs['Color'].default_value = TV.K_OBLOHA + (1.0,)
+    bg.inputs['Strength'].default_value = 0.5
+    sc = bpy.context.scene
+    for lk in ('AgX - Punchy', 'Punchy'):
+        try:
+            sc.view_settings.look = lk
+            break
+        except TypeError:
+            pass
+    print('[teply] talíř: look', sc.view_settings.look)
 
 LCD_HEX = '#1f2b31'
 
@@ -751,6 +777,7 @@ def render_r1(ven_cesty, snimky, polovina, vzorky, expozice):
     sc, _, _ = scena_r1(polovina, vzorky, expozice)
     prvky, stopy, podil, sirka = pripravit_jidlo()
     M = materialy_jidla()
+    teply_talir()
     rozl = 0.0014 if not polovina else 0.0018
     for n in snimky:
         postav_jidlo(prvky, stopy, M, n, rozl)
@@ -817,6 +844,7 @@ def render_r6(ven, vzorky, expozice, snimky=None):
     sc, _, _ = scena_r1(False, vzorky, expozice)
     prvky, _, _, _ = pripravit_jidlo()
     M = materialy_jidla()
+    teply_talir()
     for n, zde in enumerate(stavy_servirovani(prvky)):
         if snimky is not None and n not in snimky:
             continue
