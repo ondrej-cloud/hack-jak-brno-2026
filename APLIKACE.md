@@ -4,9 +4,9 @@ Stav 28. 11. dopoledne. Popisuje, co aplikace dělá a pro koho, ne v čem je na
 
 ## Jak vzniká číslo (kamera a váha)
 1. **Výdej:** kuchyně vyfotí plný podnos na tabletovém pásu. Z jídelníčku víme, co na podnosu je, kolik gramů každé složky se naložilo a kolik má energie a bílkovin.
-2. **Vracení:** sestra podnos po jídle přikryje a zasune do vozíku. Lísteček s identifikátorem je na něm už od výdeje. Vozík se vrací do jídelny.
+2. **Vracení:** sestra podnos po jídle zasune do vozíku, bez víka. Lísteček s identifikátorem na něm leží už od výdeje. Vozík se vrací do jídelny.
    - **V jídelně jde podnos po lince:** vozík s naskládanými podnosy → stanice (čtečka v desce a 3D kamera nad ní) → pracovní stůl → koš na zemi na podlahové váze.
-   - Pracovník vytáhne podnos z vozíku a projede s ním stanicí: čtečka přečte čárový kód na lístečku, víko jde stranou a kamera nasnímá odkrytý talíř. Pak podnos položí na stůl a zbytky seškrábne do koše.
+   - Pracovník vytáhne podnos z vozíku a projede s ním stanicí: čtečka přečte čárový kód na lístečku a kamera nasnímá talíř. Pak podnos položí na stůl a zbytky seškrábne do koše.
    - **Lísteček stanice jen přečte**, jako pokladna čte zboží. Kvůli čtení se nic neodlepuje ani nepřepisuje.
    - **Co s lístečkem potom** (ověřit u FNUSA, jak ho sundávají dnes):
      - *Návrh na teď:* po přečtení ho pracovník strhne do malého koše na papír na stanici. Ten koš stojí mimo váhu, takže papír nezkreslí gramy.
