@@ -1,44 +1,44 @@
-<section class="slajd" id="s-chut" data-nazev="Víme, co vám chutná" data-kroky="0">
-  <h1 class="sz-nadpis">Víme, co vám chutná</h1>
+<!-- 06 · Víme, co vám chutná (Honza). Vše na stisk (data-kroky="4"), nic podle času:
+     6.0 nadpis, karta z aplikace (z talířů za týden nechává vepřové ✗, sní vejce a tvaroh ✓) a vpravo plný talíř shora ·
+     6.1 návrh z jídelníčku FNUSA · 6.2 → rozhoduje terapeut · 6.3 kuchyně: talíř se po soustech dojí, až zbude třetina
+     (3D render media/s06-talir-00…11.png, dokud není, kreslí talíř js/s06-chut.js) · 6.4 talíř ustoupí, přes něj obří ⅓ jídla se vrací. -->
+<section class="slajd" id="s-chut" data-nazev="Víme, co vám chutná" data-kroky="4">
+  <h1 class="sz-nadpis p6-nadpis">Víme, co vám chutná</h1>
 
-  <!-- profil pacienta z talířů za týden na tabletu -->
-  <div class="p6-tablet bez-vstupu" aria-label="Profil pacienta, ukázková data">
-    <div class="p6-displej">
-      <div class="p6-hlava">
-        <span class="p6-titulek">Z&nbsp;talířů za týden</span>
-        <span class="p6-ukazka">Ukázková data</span>
-      </div>
-      <p class="p6-radek"><span class="p6-co">Nechává:</span> vepřové
-        <svg class="p6-ikona p6-ne" viewBox="0 0 40 40" role="img" aria-label="ne"><path d="M10 10L30 30M30 10L10 30"/></svg></p>
-      <p class="p6-radek"><span class="p6-co">Sní:</span> vejce, tvaroh
-        <svg class="p6-ikona p6-ano" viewBox="0 0 40 40" role="img" aria-label="ano"><path d="M8 21L16 29L32 11"/></svg></p>
-
-      <!-- návrh přijde na „aplikace z jídelníčku navrhne jídlo“, terapeut na „Rozhoduje terapeut.“ -->
-      <div class="p6-navrh pozde" data-cas="5500">
-        <p class="p6-navrh-nad">Návrh z&nbsp;jídelníčku FNUSA</p>
-        <p class="p6-navrh-jidlo"><span>palačinky s&nbsp;ovocným tvarohem</span></p>
-        <p class="p6-navrh-pod">≈ stejně bílkovin jako vepřová pečeně</p>
-        <p class="p6-terapeut pozde" data-cas="10500">→ rozhoduje terapeut</p>
-      </div>
+  <!-- karta z aplikace: profil pacienta z talířů za týden, návrh jídla, terapeut -->
+  <div class="p6-karta" aria-label="Profil pacienta z aplikace, ukázková data">
+    <div class="p6-hlava">
+      <span class="p6-titulek">Z&nbsp;talířů za týden</span>
+      <span class="p6-ukazka">Ukázková data</span>
     </div>
+    <p class="p6-radek p6-r1"><span class="p6-co">Nechává:</span> vepřové
+      <svg class="p6-ikona p6-ne" viewBox="0 0 40 40" role="img" aria-label="ne"><path d="M11 11L29 29M29 11L11 29"/></svg></p>
+    <p class="p6-radek p6-r2"><span class="p6-co">Sní:</span> vejce, tvaroh
+      <svg class="p6-ikona p6-ano" viewBox="0 0 40 40" role="img" aria-label="ano"><path d="M8 21L16 29L32 11"/></svg></p>
+
+    <div class="p6-navrh" data-krok="1">
+      <p class="p6-navrh-nad">Návrh z&nbsp;jídelníčku FNUSA</p>
+      <p class="p6-navrh-jidlo"><span>palačinky s&nbsp;ovocným tvarohem</span></p>
+      <p class="p6-navrh-pod">≈ stejně bílkovin jako vepřová pečeně</p>
+    </div>
+    <p class="p6-terapeut" data-krok="2">→ rozhoduje terapeut</p>
   </div>
 
-  <!-- třetina jídla se vrací: talíř, ze kterého jídlo mizí po soustech, až zbude třetina (výseče kreslí js/s06-chut.js;
-       až budou rendery media/s06-talir-00…11.png, přehraje je místo výsečí) -->
-  <div class="p6-talir-obal pozde bez-vstupu" data-cas="12500">
-    <svg class="p6-talir" viewBox="0 0 400 400" aria-hidden="true">
+  <!-- talíř: od začátku plný, na 6.3 se dojí po soustech, na 6.4 ustoupí a přes něj přijde ⅓ -->
+  <div class="p6-talir-obal" aria-hidden="true">
+    <svg class="p6-talir" viewBox="0 0 400 400">
       <circle class="p6-okraj" cx="200" cy="200" r="190"/>
       <circle class="p6-dno" cx="200" cy="200" r="146"/>
       <g class="p6-jidlo"></g>
       <g class="p6-drobky"></g>
     </svg>
   </div>
-  <div class="p6-tretina pozde bez-vstupu" data-cas="15000">
-    <p class="sz-cislo sz-obri">⅓</p>
-    <p class="sz-popis">jídla se vrací</p>
+  <div class="p6-tretina" data-krok="4">
+    <p class="sz-cislo">⅓</p>
+    <p class="p6-tretina-popis">jídla se vrací</p>
   </div>
 
-  <p class="sz-zdroj">⅓: zadání výzvy (studie z&nbsp;Itálie a&nbsp;Libanonu), Favaretto et al., Nutrients 2026 (31&nbsp;%) · návrh: jídelníček FNUSA 23.–29.&nbsp;11. · profil: ukázková data</p>
+  <p class="sz-zdroj">⅓: zadání výzvy (studie z&nbsp;Itálie a&nbsp;Libanonu), Favaretto et al., Nutrients 2026 (31&nbsp;%) · návrh: jídelníček FNUSA 23.–29.&nbsp;11. · talíř: 3D model</p>
 
-  <script type="application/json" class="poznamky-data">["1:30–1:52 · Honza", "Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní, a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá. Rozhoduje terapeut. A kuchyně vidí, co se vrací. V nemocnicích je to zhruba třetina jídla.", "[návrh jídla přijde sám asi po 5,5 s, „rozhoduje terapeut“ po 10,5 s; talíř se začne dojídat po 12,5 s na „A kuchyně vidí, co se vrací“, ⅓ po 15 s]", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
+  <script type="application/json" class="poznamky-data">["1:30–1:52 · Honza", "Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní,", "[mezerník] a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá.", "[mezerník] Rozhoduje terapeut.", "[mezerník] A kuchyně vidí, co se vrací.", "[mezerník] V nemocnicích je to zhruba třetina jídla.", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
 </section>
