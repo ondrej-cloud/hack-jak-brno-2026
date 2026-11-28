@@ -84,6 +84,9 @@ Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku 
 16. **Co přesně dostane lékař?** Průměrný příjem za týden v procentech cíle. To je přesně otázka screeningu NRS 2002 (příjem za poslední týden v pásmech 50–75, 25–50 a 0–25 % potřeby) a jedno z kritérií diagnózy podvýživy podle GLIM (nejvýš 50 % potřeby déle než týden). Rozhoduje dál lékař, my dodáváme změřené číslo místo odhadu.
 17. **Co když pacient dostává sipping nebo sondu?** Sečteme všechny tři cesty proti dennímu cíli, jak to chce zadání: talíř z fotek, sipping z kódu lahvičky, sondu z pumpy. *(Jen pokud to stihneme ukázat, jinak říct jako další krok.)*
 18. **Co si necháváte za data?** Za každý podnos: čas, kód, dieta, procento snědeného u každé složky, energie, bílkoviny, sacharidy, tuky. Fotky jídla jen na kontrolu přesnosti, jak dlouho, rozhodne nemocnice.
+19. **Sestry to přece zapisují, co je nového?** Zapisují celý podnos po polovinách nebo čtvrtinách. V Padově to sedělo s váhou v 61 %, typická chyba byla kolem 160 g na podnos a „snědl všechno“ často neplatilo. Hlavně ale nikdo ten zápis nepřevede na energii a bílkoviny proti cíli, a to po nás chce zadání. A „½“ neřekne, že pacient nechal maso.
+20. **Proč by přesnější čísla něco změnila?** Rozhoduje se podle hranic: pod 75 % cíle se výživa posiluje. Nejhorší chyba je, když pacient vypadá v pořádku, a zápis přitom příjem nadhodnocuje. Upřímně: EFFORT dokazuje, že pomáhá nutriční podpora, ne že pomáhá lepší měření. Že díky nám přijde podpora dřív, musí ukázat pilot. Proto ho navrhujeme.
+21. **Šetří to sestře čas?** Vyfotit podnos trvá podobně jako napsat „½“. Ušetří se zápis, přepočet a přepisování do dokumentace. Kolik přesně, změříme v sobotu (čas na podnos), do té doby neslibovat.
 
 ## Co musí být hotové
 - **Dnes do půlnoci:** zapsat výzvu 01 a podepsat licenční smlouvu na data (bez ní data nedostanete).
@@ -108,3 +111,6 @@ Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku 
 - NRS 2002: příjem za poslední týden 50–75 % potřeby = 1 bod, 25–50 % = 2 body (v původní tabulce 25–60 %), 0–25 % = 3 body. Při skóre pod 3 se screening opakuje každý týden. Kondrup et al., Clin Nutr 2003.
 - GLIM: příjem nejvýš 50 % potřeby déle než týden, nebo jakékoli snížení déle než 2 týdny. Je to jedno z etiologických kritérií, k diagnóze je potřeba ještě fenotypové (úbytek váhy, BMI, svaly). Cederholm et al., Clin Nutr 2019, potvrzeno v aktualizaci 2025.
 - FHIR NutritionIntake: zdroj v R5 (zatím trial use), umí snědené položky v procentech i součty živin. InterSystems FHIR Server podporuje R5.
+- Padova podrobně (Favaretto et al., Nutrients 2026, 362 podnosů): zápis sester na škále 0 / ½ / celé sedí s váhou v 60,8 %, chyba RMSE asi 160 g na podnos, jen 28 % odhadů do ±10 %, „snědl všechno“ často nadhodnocuje. Jejich AI se 4 pevnými kamerami: chyba asi 40 g, ale jen na 23 podnosech a systematicky podhodnocuje. Autoři sami píšou, že převahu AI nad zápisem sester zatím prokázat nelze. Hůř to šlo u kaší, pyré a polévek.
+- Skotsko (Bartkowiak et al., 2015, 27 pacientů, malá studie): třetina jídel v záznamech chyběla, večeře skoro vždy. Záznamy podhodnotily energii o 200–400 kcal za den. Všechny porce správně jen v 17–20 % záznamů.
+- ESPEN (doporučení 55, nemocniční výživa): u pacientů v riziku podvýživy hodnotit příjem každý den.
