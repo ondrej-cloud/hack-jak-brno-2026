@@ -1,5 +1,7 @@
 # Dosyta – Hack jak Brno 2026 (navazuje na náš projekt Dojezeno z Hack Prague)
 
+**Duševní vlastnictví:** co je předem existující (Dojezeno, kostra ze Světla na míru) a co vzniklo tady, je v `DUSEVNI-VLASTNICTVI.md`.
+
 Výzva 01 „Kolik toho pacient snědl“ (FNUSA). Finále v neděli 29. 11.: 3 minuty prezentace + 4 minuty otázek.
 
 ## Co tu je
