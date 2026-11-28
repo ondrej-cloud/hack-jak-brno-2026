@@ -154,7 +154,8 @@ input:disabled { background: var(--ovladac); color: var(--text-2); }
 .stitek3d.dole::before { top: auto; bottom: calc(100% + var(--vodic, 22px) - 6px); transform: translate(-50%, 2px); }
 .scena-nahradni { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; color: var(--text-2); padding: 24px; }
 .scena-nahradni b { color: var(--text); font-size: 22px; }
-.scena-ovladani { position: absolute; left: 20px; bottom: 18px; display: flex; align-items: center; gap: 14px; }
+.scena-ovladani { position: absolute; left: 20px; bottom: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.scena-ovladani .tlacitko.druhotne { background: rgba(255, 255, 255, 0.9); }
 .scena-napoveda { font-size: 14px; color: var(--text-2); }
 .tok { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .tok li { display: grid; gap: 2px; }
@@ -331,6 +332,79 @@ input:disabled { background: var(--ovladac); color: var(--text-2); }
 .r-sipka { color: var(--seda); }
 .r-sipka svg { width: 18px; height: 18px; display: block; }
 
+/* recepty: smíšené jídlo rozdělené na suroviny */
+.recept-hlava { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 0 2px; }
+.recept-hlava b { font-size: 17px; }
+.recept-hlava span { font-size: 14px; color: var(--text-2); }
+.skupina > li.recept-hlava + li { border-top: 0; }
+.slozka.surovina .slozka-nazev { font-size: 19px; }
+.foto-popisek { position: absolute; left: 10px; bottom: 10px; font-size: 13px; font-weight: 600; background: rgba(255, 255, 255, 0.92); padding: 4px 9px; border-radius: 7px; }
+.foto img.foto-3d { object-fit: contain; background: #d2dce6; }
+
+/* ================================================================ spojení fotky a váhy (celá obrazovka) */
+body.bez-posunu { overflow: hidden; }
+.spojeni { position: fixed; inset: 0; z-index: 45; background: var(--pozadi); display: flex; flex-direction: column; opacity: 0; transform: scale(0.985); transition: opacity 320ms var(--ven), transform 420ms var(--ven); overflow-y: auto; }
+.spojeni.otevreno { opacity: 1; transform: none; }
+.sp-lista { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px max(28px, env(safe-area-inset-left)); max-width: 1240px; width: 100%; margin: 0 auto; }
+.sp-lista .tlacitko svg { width: 18px; height: 18px; }
+.sp-lista .jen-sirsi { margin-left: -2px; }
+.sp-kroky { list-style: none; margin: 0; padding: 0; display: flex; gap: 22px; font-size: 15px; font-weight: 600; color: var(--seda); counter-reset: f; }
+.sp-kroky li::before { counter-increment: f; content: counter(f) " "; }
+.sp-kroky li.hotovo { color: var(--text-2); }
+.sp-kroky li[aria-current="step"] { color: var(--zelena); }
+.sp-obsah { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 8px max(28px, env(safe-area-inset-left)) 40px; display: flex; flex-direction: column; }
+.sp-titulek { font-size: 52px; letter-spacing: -0.03em; line-height: 1.05; margin: 8px 0 26px; }
+.sp-plocha { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "foto vaha" "spoj spoj"; gap: 28px 48px; align-content: start; }
+.sp-foto-obal { grid-area: foto; display: grid; justify-items: center; gap: 10px; }
+.sp-foto-obal > .sp-pod { font-size: 15px; }
+.sp-foto { position: relative; margin: 0; width: 100%; max-width: 520px; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: #d2dce6; transition: max-width 500ms var(--ven); }
+.sp-foto img { width: 100%; height: 100%; object-fit: cover; }
+.sp-obrysy { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sp-obrysy ellipse { fill: none; stroke: var(--rajce); stroke-width: 0.6; stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; }
+.sp-plocha[data-faze] .sp-obrysy ellipse { animation: obtah 900ms var(--ven) 250ms forwards; }
+.sp-plocha[data-faze] .sp-obrysy ellipse:nth-child(2) { animation-delay: 550ms; }
+@keyframes obtah { to { stroke-dashoffset: 0; } }
+.sp-stitek { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; background: var(--plocha); font-size: 19px; font-weight: 600; padding: 6px 12px; border-radius: 10px; opacity: 0; animation: objevit 400ms var(--ven) 900ms forwards; }
+.sp-stitek b { color: var(--rajce-text); }
+.sp-stitek:nth-of-type(2) { animation-delay: 1150ms; }
+@keyframes objevit { from { opacity: 0; transform: translate(-50%, -80%); } to { opacity: 1; transform: translate(-50%, -100%); } }
+.sp-stitek.dole { transform: translate(-30%, 0); animation-name: objevitDole; }
+@keyframes objevitDole { from { opacity: 0; transform: translate(-30%, -20%); } to { opacity: 1; transform: translate(-30%, 0); } }
+.sp-vaha { grid-area: vaha; align-self: center; display: grid; gap: 10px; opacity: 0; transform: translateX(24px); transition: opacity 450ms var(--ven), transform 450ms var(--ven); }
+.sp-lcd { min-height: 210px; }
+.sp-lcd .lcd-cislo { font-size: 120px; }
+.sp-lcd .lcd-jednotka { font-size: 40px; }
+.sp-pod { font-size: 17px; color: var(--text-2); }
+.sp-spoj { grid-area: spoj; display: none; }
+.sp-radky { list-style: none; margin: 0 0 12px; padding: 0 22px; background: var(--plocha); border-radius: 18px; }
+.sp-radky li { display: grid; grid-template-columns: minmax(120px, 1fr) auto auto auto; align-items: center; gap: 18px; padding: 14px 0; font-size: 22px; }
+.sp-radky li + li { border-top: 0.5px solid var(--oddelovac); }
+.sp-nazev { font-weight: 600; }
+.sp-cip { font-family: var(--pismo-cisla); font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums; text-align: right; min-width: 110px; }
+.sp-z-fotky { color: var(--tuzka); }
+.sp-vysl { color: var(--rajce); }
+.sp-krat { font-size: 20px; color: var(--text-2); }
+.sp-soucet .sp-cip { font-size: 24px; color: var(--text-2); }
+.sp-soucet .sp-vaha-cip { color: var(--text); }
+.sp-vysledek { display: none; grid-column: 1 / -1; max-width: 860px; }
+.sp-velke { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 10px; }
+.sp-velke .obri { font-size: 104px; }
+.sp-velke .jednotka { margin-right: 26px; }
+.sp-cislo { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.sp-vysl-radky { list-style: none; margin: 24px 0 28px; padding: 0 22px; background: var(--plocha); border-radius: 18px; }
+.sp-vysl-radky li { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto 64px; align-items: center; gap: 16px; padding: 14px 0; font-size: 18px; }
+.sp-vysl-radky li + li { border-top: 0.5px solid var(--oddelovac); }
+.sp-vysl-radky b { text-align: right; font-size: 20px; color: var(--zelena); font-variant-numeric: tabular-nums; }
+.sp-snedl { font-size: 15px; color: var(--text-2); white-space: nowrap; }
+.sp-plocha[data-faze="1"] .sp-vaha, .sp-plocha[data-faze="2"] .sp-vaha { opacity: 1; transform: none; }
+.sp-plocha[data-faze="2"] .sp-spoj { display: block; animation: objevitBlok 450ms var(--ven) both; }
+.sp-plocha[data-faze="2"] .sp-foto { max-width: 330px; }
+.sp-plocha[data-faze="2"] .sp-lcd { min-height: 150px; }
+.sp-plocha[data-faze="2"] .sp-lcd .lcd-cislo { font-size: 88px; }
+.sp-plocha[data-faze="3"] .sp-foto, .sp-plocha[data-faze="3"] .sp-vaha, .sp-plocha[data-faze="3"] .sp-spoj { display: none; }
+.sp-plocha[data-faze="3"] .sp-vysledek { display: block; animation: objevitBlok 450ms var(--ven) both; }
+@keyframes objevitBlok { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
 /* ---------------------------------------------------------------- FHIR dialog */
 dialog { width: min(760px, calc(100vw - 32px)); max-height: min(86vh, 900px); border: 0; padding: 0; border-radius: 20px; background: var(--plocha); color: var(--text); }
 dialog[open] { display: flex; flex-direction: column; animation: prijezd 240ms var(--ven) both; }
@@ -390,6 +464,27 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
   .r-kdo b { font-size: 19px; }
   .r-cislo { font-size: 34px; }
   .dialog-pata .tlacitka { width: 100%; }
+  .sp-lista { padding: 10px 14px; }
+  .sp-kroky { display: none; }
+  .jen-sirsi { display: none; }
+
+  .sp-obsah { padding: 4px 18px 32px; }
+  .sp-titulek { font-size: 32px; margin-bottom: 18px; }
+  .sp-plocha { grid-template-columns: 1fr; grid-template-areas: "foto" "vaha" "spoj"; gap: 20px; }
+  .sp-foto { max-width: 100%; }
+  .sp-plocha[data-faze="2"] .sp-foto { max-width: 70%; }
+  .sp-stitek { font-size: 15px; padding: 4px 8px; }
+  .sp-lcd { min-height: 150px; }
+  .sp-lcd .lcd-cislo, .sp-plocha[data-faze="2"] .sp-lcd .lcd-cislo { font-size: 72px; }
+  .sp-radky { padding: 0 14px; }
+  .sp-radky li { grid-template-columns: 1fr auto auto auto; gap: 10px; font-size: 18px; }
+  .sp-cip { font-size: 22px; min-width: 64px; }
+  .sp-velke .obri { font-size: 64px; }
+  .sp-vysl-radky { padding: 0 14px; }
+  .sp-vysl-radky li { grid-template-columns: 1fr auto; gap: 6px 10px; }
+  .sp-vysl-radky .pruh { grid-column: 1 / -1; grid-row: 2; }
+  .sp-snedl { grid-column: 1 / -1; grid-row: 3; }
+  .sp-vysl-radky b { grid-row: 1; grid-column: 2; }
   .dialog-pata .tlacitko { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -9,33 +9,37 @@
   const S = (id, nazev, typ, g, kcal, b, chut) => ({ id, nazev, typ, nalozeno_g: g, kcal, bilkoviny_g: b, chut: chut || [] });
 
   /* ---------- jídla ve stanici (výběr při snímání) ---------- */
+  /* smíšená jídla jsou rozložená podle receptury na suroviny (recept = název jídla); podíly surovin jsou UKÁZKOVÁ DATA */
+  const R = (recept, ...slozky) => slozky.map(sl => ({ ...sl, recept }));
   const JIDLA = [
-    {
-      id: 'rizoto', kdy: 'obed', nazev: 'Rizoto se sýrem', dieta: '3',
-      puvod: 'Měření 28. 11. Gramy porce z jídelníčku (dieta 3: 450 g, sýr 30 g). Energie a bílkoviny: UKÁZKOVÁ DATA.',
-      ukazkova_data: true,
-      slozky: [
-        S('rizoto', 'Rizoto s masem a zeleninou', 'hlavni', 450, 560, 27, ['rýže']),
-        S('syr', 'Sýr (posyp)', 'mlecne', 30, 105, 8, ['sýr']),
-      ],
-    },
     {
       id: 'pecene', kdy: 'obed', nazev: 'Vepřová pečeně, brambory, kapusta, polévka', dieta: '3',
       puvod: 'Energie a bílkoviny: jídelníček kuchyně FNUSA, oběd 23. 11. Gramy porce: odhad (UKÁZKOVÁ DATA).',
       ukazkova_data: false,
       slozky: [
-        S('polevka', 'Polévka', 'polevka', 200, 65, 5, ['polévka']),
-        S('maso', 'Vepřová pečeně', 'maso', 150, 390, 28, ['vepřové']),
-        S('brambory', 'Brambory', 'priloha', 170, 122, 4, ['brambory']),
-        S('kapusta', 'Dušená kapusta', 'zelenina', 150, 118, 2, ['zelenina']),
+        { ...S('polevka', 'Polévka', 'polevka', 200, 65, 5, ['polévka']), kratce: 'polévka' },
+        { ...S('maso', 'Vepřová pečeně', 'maso', 150, 390, 28, ['vepřové']), kratce: 'maso' },
+        { ...S('brambory', 'Brambory', 'priloha', 170, 122, 4, ['brambory']), kratce: 'brambory' },
+        { ...S('kapusta', 'Dušená kapusta', 'zelenina', 150, 118, 2, ['zelenina']), kratce: 'kapusta' },
       ],
     },
     {
+      id: 'rizoto', kdy: 'obed', nazev: 'Rizoto se sýrem', dieta: '3',
+      puvod: 'Měření 28. 11. Porce z jídelníčku (dieta 3: 450 g, sýr 30 g). Suroviny, energie a bílkoviny: UKÁZKOVÁ DATA.',
+      ukazkova_data: true,
+      slozky: R('Rizoto s kuřecím masem a zeleninou',
+        S('ryze', 'Rýže', 'priloha', 250, 300, 6, ['rýže']),
+        S('kure', 'Kuřecí maso', 'maso', 90, 150, 19, ['kuřecí']),
+        S('zelenina', 'Zelenina', 'zelenina', 110, 110, 2, ['zelenina']),
+        S('syr', 'Sýr', 'mlecne', 30, 105, 8, ['sýr'])),
+    },
+    {
       id: 'frikase', kdy: 'obed', nazev: 'Kuřecí frikasé se špeclemi', dieta: '3',
-      puvod: 'Měření 28. 11. Gramy porce z jídelníčku (250 g + 250 g). Energie a bílkoviny: UKÁZKOVÁ DATA.',
+      puvod: 'Měření 28. 11. Porce z jídelníčku (250 g + 250 g). Suroviny, energie a bílkoviny: UKÁZKOVÁ DATA.',
       ukazkova_data: true,
       slozky: [
-        S('frikase', 'Kuřecí frikasé se zeleninou', 'maso', 250, 290, 26, ['kuřecí']),
+        ...R('Kuřecí frikasé', S('kure', 'Kuřecí maso', 'maso', 110, 180, 22, ['kuřecí']),
+          S('omacka', 'Omáčka se zeleninou', 'zelenina', 140, 110, 4, ['zelenina'])),
         S('specle', 'Špecle', 'priloha', 250, 400, 12, ['těstoviny']),
       ],
     },
@@ -46,9 +50,12 @@
       slozky: [S('polevka', 'Polévka', 'polevka', 200, 65, 5, ['polévka'])],
     },
   ];
+  const jidlo = id => JIDLA.find(j => j.id === id);
 
   /* ---------- ukázkové fotky z měření 28. 11. ---------- */
   const UKAZKY = [
+    { id: 'model3d', soubor: 'ukazky/talir-3d.jpg', jidlo: 'pecene', vaha_g: 108, popis: 'Ukázka z 3D modelu',
+      zdroj: 'ukázka z 3D modelu, váha 108 g jako v příkladu z APLIKACE.md', model3d: true },
     { id: '104437', soubor: 'ukazky/104437.jpg', jidlo: 'rizoto', vaha_g: 230, popis: 'Rizoto po jídle',
       pred: 'ukazky/104304.jpg', zdroj: 'váha 1 068 g − talíř 838 g' },
     { id: '103359', soubor: 'ukazky/103359.jpg', jidlo: 'frikase', vaha_g: 494, popis: 'Frikasé, nedotčené',
@@ -81,7 +88,7 @@
         S('syr', 'Hermelín', 'mlecne', 100, 300, 20, ['sýr']), S('pecivo', 'Špaldový chléb s máslem', 'pecivo', 120, 380, 8, ['pečivo'])] } },
 
     { snidane: { nazev: 'Chléb, vejce, bílá káva', slozky: [chleb(), vejce(), kava()] },
-      obed: { nazev: 'Vepřová pečeně, brambory, kapusta, polévka', puvod: 'FNUSA 23. 11.', slozky: JIDLA[1].slozky.map(s => ({ ...s })) },
+      obed: { nazev: 'Vepřová pečeně, brambory, kapusta, polévka', puvod: 'FNUSA 23. 11.', slozky: jidlo('pecene').slozky.map(s => ({ ...s })) },
       svacina: { nazev: 'Jablko', slozky: [jablko()] },
       vecere: { nazev: 'Pomazánka z nivy, finský chléb, švestky', slozky: [
         S('pomazanka', 'Pomazánka z nivy', 'pomazanka', 80, 220, 12, ['sýr', 'pomazánka']),
@@ -109,8 +116,9 @@
         polevka('Bujon s nudlemi', 60, 3), S('maso', 'Uzené maso', 'maso', 100, 280, 20, ['vepřové', 'uzenina']),
         S('priloha', 'Cizrnová kaše', 'priloha', 200, 280, 14, ['luštěniny']), S('pecivo', 'Chléb', 'pecivo', 50, 120, 4, ['pečivo'])] },
       svacina: { nazev: 'Jogurt', slozky: [jogurt()] },
-      vecere: { nazev: 'Zapečené brambory s masem a špenátem', slozky: [
-        S('hlavni', 'Zapečené brambory s masem a špenátem', 'hlavni', 350, 480, 24, ['brambory'])] } },
+      vecere: { nazev: 'Zapečené brambory s masem a špenátem', slozky: R('Zapečené brambory s masem a špenátem',
+        S('brambory', 'Brambory', 'priloha', 200, 200, 5, ['brambory']), S('maso', 'Vepřové maso', 'maso', 80, 180, 16, ['vepřové']),
+        S('spenat', 'Špenát', 'zelenina', 70, 100, 3, ['zelenina'])) } },
 
     { snidane: { nazev: 'Chléb, eidam, bílá káva', slozky: [chleb(), eidam(), kava()] },
       obed: { nazev: 'Kuřecí plátek přírodní, rýže s kukuřicí, čalamáda', slozky: [
@@ -118,11 +126,12 @@
         S('priloha', 'Rýže s kukuřicí', 'priloha', 200, 260, 5, ['rýže']), S('zelenina', 'Čalamáda', 'zelenina', 80, 40, 1, ['zelenina'])] },
       svacina: { nazev: 'Banán', slozky: [S('ovoce', 'Banán', 'ovoce', 120, 110, 1, ['ovoce'])] },
       vecere: { nazev: 'Bramborový guláš s uzeninou, grahamový rohlík', slozky: [
-        S('hlavni', 'Bramborový guláš s uzeninou', 'hlavni', 350, 420, 14, ['brambory', 'uzenina']),
+        ...R('Bramborový guláš s uzeninou', S('brambory', 'Brambory', 'priloha', 200, 150, 4, ['brambory']),
+          S('uzenina', 'Uzenina', 'maso', 60, 190, 8, ['uzenina']), S('omacka', 'Gulášová omáčka', 'zelenina', 90, 80, 2, ['zelenina'])),
         S('pecivo', 'Grahamový rohlík', 'pecivo', 60, 160, 6, ['pečivo'])] } },
 
     { snidane: { nazev: 'Rohlíky, tvarohová pomazánka, kakao', slozky: [rohliky(), tvaroh(), kakao()] },
-      obed: { nazev: 'Rizoto se sýrem', slozky: JIDLA[0].slozky.map(s => ({ ...s })) },
+      obed: { nazev: 'Rizoto se sýrem', slozky: jidlo('rizoto').slozky.map(s => ({ ...s })) },
       svacina: { nazev: 'Jogurt', slozky: [jogurt()] },
       vecere: { nazev: 'Švédská pomazánka, chléb, banán', slozky: [
         S('pomazanka', 'Švédská pomazánka', 'pomazanka', 80, 200, 12, ['ryba', 'pomazánka']),
@@ -133,12 +142,26 @@
      Stejné hodnoty, jaké Claude vrátil v testu na těchto fotkách (podklady/test-api/vysledky.json).
      Používá je ukázkový režim bez serveru (statický web) i server bez klíče. */
   const UKAZKOVE_ODHADY = {
-    '104437': { podily: { rizoto: 0.40, syr: 0.65 }, jistoty: { rizoto: 'stredni', syr: 'stredni' },
-      poznamka: 'Sýr je rozteklý do rizota, jeho díl je méně jistý.' },
-    '103359': { podily: { frikase: 0.97, specle: 0.98 }, jistoty: { frikase: 'vysoka', specle: 'vysoka' },
+    /* 3D talíř: z fotky zbylo 60 g masa (40 % ze 150 g) a 30 g brambor (30 ze 170 g), polévka a kapusta snědené */
+    'model3d': { podily: { polevka: 0, maso: 0.4, brambory: 30 / 170, kapusta: 0 },
+      jistoty: { polevka: 'stredni', maso: 'vysoka', brambory: 'vysoka', kapusta: 'stredni' },
+      poznamka: 'Ukázka z 3D modelu: na talíři zbyly plátky masa a půlky brambor, polévka a kapusta jsou snědené.' },
+    /* rizoto: zbyly hlavně kousky masa, rýže je víc snědená (podíly po surovinách) */
+    '104437': { podily: { ryze: 0.36, kure: 0.55, zelenina: 0.42, syr: 0.65 },
+      jistoty: { ryze: 'stredni', kure: 'stredni', zelenina: 'stredni', syr: 'nizka' },
+      poznamka: 'Zbyly hlavně kousky masa, rýže je víc snědená. Sýr je rozteklý, jeho díl je méně jistý.' },
+    '103359': { podily: { kure: 0.97, omacka: 0.97, specle: 0.98 }, jistoty: { kure: 'vysoka', omacka: 'vysoka', specle: 'vysoka' },
       poznamka: 'Talíř vypadá nedotčeně.' },
     '103310': { podily: { polevka: 0.97 }, jistoty: { polevka: 'stredni' },
       poznamka: 'Polévka podle hladiny v misce, skoro plná.' },
+  };
+
+  /* ---------- spojení fotky a váhy (vysvětlení po 3D ukázce): příklad z APLIKACE.md ----------
+     Oběd 23. 11., fotka z 3D modelu: z fotky čekáme 60 g masa a 30 g brambor (90 g), váha ukáže 108 g → 72 g a 36 g.
+     oblasti = kde na fotce leží maso a brambory (v procentech obrázku), podle stavby zbytků ve stanice3d.js. */
+  const SPOJENI = {
+    jidlo: 'pecene', ukazka: 'model3d', vaha_g: 108, foto: 'ukazky/talir-3d.jpg', pacient: '4127',
+    oblasti: { maso: { x: 61, y: 43, rx: 24, ry: 18 }, brambory: { x: 32, y: 69, rx: 16, ry: 13, dole: true } },
   };
 
   /* ---------- nabídka pro návrh jídelníčku (názvy z jídelníčků FNUSA, hodnoty UKÁZKOVÁ DATA) ----------
@@ -216,5 +239,5 @@
       profil: [{ od: 0, zaklad: 0.97 }] },
   ];
 
-  window.DOSYTA_DATA = { JIDLA, UKAZKY, UKAZKOVE_ODHADY, JIDELNICEK, NABIDKA, PACIENTI, SIPPING, ODDELENI: 'Interna · oddělení B' };
+  window.DOSYTA_DATA = { JIDLA, UKAZKY, UKAZKOVE_ODHADY, SPOJENI, JIDELNICEK, NABIDKA, PACIENTI, SIPPING, ODDELENI: 'Interna · oddělení B' };
 })();

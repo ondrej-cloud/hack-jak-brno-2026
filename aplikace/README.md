@@ -36,7 +36,9 @@ Do Clauda jde jen fotka jídla a složky z jídelníčku. Kód z lístečku a ú
   - FHIR R5 NutritionIntake,
   - rozhraní.
 - `data.js`: jídla ve stanici, ukázkové fotky a jejich odhady, jídelník na 7 dní, nabídka jídel FNUSA pro návrh a ukázkoví pacienti. Všechno jsou UKÁZKOVÁ DATA kromě oběda 23. 11. a fotek s vážením.
-- `stanice3d.js`: 3D linka v jídelně z `modely/stanice.glb` (export z `podklady/3d/svet/svet.py`). Přehrát (asi 8 s): podnos z vozíku → projede stanicí (sken, čtečka blikne, lísteček do koše, víko na hromádku) → položí se na stůl → stěrka seškrábne zbytky do koše na váze → displej 0 → 108 g. Na telefonu čísla u věcí a legenda.
+- `stanice3d.js`: 3D linka v jídelně z `modely/stanice.glb` (export z `podklady/3d/svet/svet.py`). Podnosy bez víka, práci dělá hliněná postava. Přehrát (asi 11 s): z vozíku → stanice (sken, lísteček do koše) → stůl → seškrábnout do koše na váze → displej 108 g → spojení fotky a váhy na celou obrazovku (fotka → váha → spojení → výsledek, „Uložit k pacientovi“). Na telefonu čísla u věcí a legenda.
+- `ukazky/talir-3d.jpg`: talíř se zbytky shora, vyrenderovaný z 3D scény (stejný talíř jako v animaci). Znovu se vyrobí v konzoli prohlížeče na kroku Stanice: `window.DosytaVyfotTalir()` vrátí obrázek jako data URL.
+- Smíšená jídla (rizoto, frikasé, guláš) jsou v `data.js` rozložená podle receptury na suroviny (`recept`). Podíl, který zbyl, se odhaduje po surovinách a bílkoviny se počítají ze surovin. Rozpis surovin jsou ukázková data.
 - `vendor/three-0.160.0/`: three.js (MIT, licence v `LICENSE`).
 - `fonts/DSEG7Classic-Bold.woff2`: sedmisegmentové písmo jen pro displej váhy (OFL, `DSEG-LICENSE.txt`).
 - `ukazky/`: fotky z měření 28. 11.

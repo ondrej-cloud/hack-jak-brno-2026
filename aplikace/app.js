@@ -606,7 +606,9 @@
   function vykresliJidlo() {
     const j = jidloPodleId(stav.jidloId);
     $('#jidlo-souhrn').textContent = `naloženo ${kc(soucet(j.slozky, 'nalozeno_g'))} g · ${kc(soucet(j.slozky, 'kcal'))} kcal · ${kc(soucet(j.slozky, 'bilkoviny_g'))} g bílkovin`;
-    $('#jidlo-puvod').textContent = j.ukazkova_data ? 'Energie a bílkoviny: ukázková data' : 'Energie a bílkoviny: jídelníček FNUSA 23. 11.';
+    const recepty = [...new Set(j.slozky.filter(s => s.recept).map(s => s.recept))];
+    $('#jidlo-puvod').textContent = (j.ukazkova_data ? 'Energie a bílkoviny: ukázková data' : 'Energie a bílkoviny: jídelníček FNUSA 23. 11.') +
+      (recepty.length ? ` · ${recepty.join(', ')}: rozděleno podle receptury` : '');
   }
 
   function vykresliFoto() {
@@ -619,7 +621,8 @@
       return;
     }
     el.className = 'foto';
-    el.innerHTML = `<img src="${h(f.src)}" alt="Talíř po jídle${f.popis ? ': ' + h(f.popis) : ''}">
+    el.innerHTML = `<img src="${h(f.src)}" alt="Talíř po jídle${f.popis ? ': ' + h(f.popis) : ''}" class="${f.model3d ? 'foto-3d' : ''}">
+      ${f.model3d ? '<span class="foto-popisek">ukázka z 3D modelu</span>' : ''}
       <button type="button" class="foto-zrusit" id="zrusit-foto" aria-label="Odebrat fotku">${IKONY.krizek}</button>`;
   }
 
@@ -695,13 +698,13 @@
     try {
       const img = await nactiObrazek(u.soubor);
       const dataUrl = naJpeg(img, 1568, 0.88);
-      stav.foto = { b64: dataUrl.split(',')[1], src: u.soubor, nahled: u.soubor, ukazka: u.id, pred: u.pred || null, popis: u.popis };
+      stav.foto = { b64: dataUrl.split(',')[1], src: u.soubor, nahled: u.soubor, ukazka: u.id, pred: u.pred || null, popis: u.popis, model3d: !!u.model3d };
       if (stav.jidloId !== u.jidlo) { stav.jidloId = u.jidlo; $('#vyber-jidla').value = u.jidlo; vykresliJidlo(); }
       stav.bezVahy = false;
       $('#bez-vahy').checked = false;
       $('#vstup-vaha').disabled = false;
       vykresliFoto();
-      nastavVahu(u.vaha_g, `Z měření 28. 11.: ${u.zdroj}.`);
+      nastavVahu(u.vaha_g, u.model3d ? `Ukázka z 3D modelu: váha ${u.vaha_g} g jako v příkladu (60 + 30 g z fotky).` : `Z měření 28. 11.: ${u.zdroj}.`);
       zpetNaVstup();
     } catch (e) {
       ukazHlasku('Ukázkovou fotku se nepodařilo načíst.');
@@ -735,7 +738,7 @@
       const odp = await fetch('api/analyza', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ovladac.signal,
         body: JSON.stringify({ jidlo: jidlo.nazev, obrazek: stav.foto.b64, ukazka: stav.foto.ukazka, vaha_g: stav.bezVahy ? null : stav.vaha,
-          slozky: jidlo.slozky.map(s => ({ id: s.id, nazev: s.nazev, nalozeno_g: s.nalozeno_g, kcal: s.kcal, bilkoviny_g: s.bilkoviny_g })) }),
+          slozky: jidlo.slozky.map(s => ({ id: s.id, nazev: s.nazev, nalozeno_g: s.nalozeno_g, kcal: s.kcal, bilkoviny_g: s.bilkoviny_g, recept: s.recept || undefined })) }),
       });
       const typ = odp.headers.get('content-type') || '';
       if (!typ.includes('application/json')) throw new ServerNeni();   /* statický hosting: 404 nebo přesměrování */
@@ -836,11 +839,17 @@
       : v.ukazka_obecna ? 'Ukázkový režim: vlastní fotku bez klíče nevyhodnotíme, díly jsou obecný odhad.'
         : 'Ukázkový režim: odhad z fotky je předpočítaný, přepočet s váhou proběhl teď.';
 
+    const jidloVysl = jidloPodleId(stav.jidloId);
+    const receptSlozky = id => (jidloVysl.slozky.find(x => x.id === id) || {}).recept;
+    let posledniRecept = null;
     const slozky = v.slozky.map(sl => {
+      const recept = receptSlozky(sl.id);
+      const hlava = recept && recept !== posledniRecept ? `<li class="recept-hlava"><b>${h(recept)}</b><span>rozděleno podle receptury · ukázková data</span></li>` : '';
+      posledniRecept = recept || null;
       const otevreno = stav.otevreneCtvrtiny.has(sl.id);
       const ctvrtiny = [[0, 'nic'], [0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, 'vše']].map(([hodnota, popis]) =>
         `<button type="button" class="ctvrtina${Math.abs(sl.podil_zbylo_foto - hodnota) < 0.01 ? ' vybrana' : ''}" data-ctvrtina="${hodnota}" data-slozka="${h(sl.id)}">${popis}</button>`).join('');
-      return `<li class="slozka">
+      return `${hlava}<li class="slozka${recept ? ' surovina' : ''}">
         <div class="slozka-radek"><span class="slozka-nazev">${h(sl.nazev)}</span><span class="slozka-proc">${proc(sl.podil_snedeno)}<small> %</small></span></div>
         ${pruh(sl.podil_snedeno, sl.nazev + ': ')}
         <div class="slozka-radek drobne"><span>snědeno ${kc(sl.snedeno_g)} g z ${kc(sl.nalozeno_g)} g${sl.jistota === 'nizka' ? ' · nejisté' : sl.jistota === 'rucne' ? ' · opraveno ručně' : ''}</span>
@@ -894,8 +903,10 @@
   function ulozKPacientovi(kod) {
     const p = pacientPodleId(kod);
     if (!p || !stav.vysledek) { ukazShoduKodu(); return; }
-    const j = jidloPodleId(stav.jidloId);
-    const v = stav.vysledek;
+    ulozVysledek(p, jidloPodleId(stav.jidloId), stav.vysledek, stav.foto.ukazka ? stav.foto.src : stav.foto.nahled, stav.foto.pred);
+  }
+
+  function ulozVysledek(p, j, v, foto, pred) {
     const zaznam = {
       pacient: p.id, den: OKNO[6].iso, kdy: j.kdy, jidlo_id: j.id, nazev: j.nazev,
       slozky: v.slozky.map(s => {
@@ -905,7 +916,7 @@
           kcal_snedeno: s.kcal_snedeno, bilkoviny_snedeno_g: s.bilkoviny_snedeno_g, jistota: s.jistota };
       }),
       vaha_g: v.souhrn.vaha_g, rezim: v.rezim, kontrola: (v.kontrola || []).length > 0,
-      foto: stav.foto.ukazka ? stav.foto.src : stav.foto.nahled, pred: stav.foto.pred, cas: isoCas(new Date()),
+      foto, pred: pred || null, cas: isoCas(new Date()),
     };
     stav.zaznamy = stav.zaznamy.filter(z => !(z.pacient === p.id && z.den === zaznam.den && z.kdy === zaznam.kdy));
     stav.zaznamy.push(zaznam);
@@ -1226,12 +1237,175 @@
     });
   }
 
+
+  /* ================================================================ spojení fotky a váhy na celou obrazovku (po 3D ukázce) */
+  const SP_TITULKY = ['Fotka řekne, co zbylo.', 'Váha řekne, kolik.', 'Dohromady: přesně po složkách.', 'Výsledek pro pacienta.'];
+  const sp = { faze: -1, casovac: null, vysledek: null, otevreno: false, predtim: null };
+
+  function spVysledek() {
+    const j = jidloPodleId(D.SPOJENI.jidlo);
+    return { j, v: ukazkovaAnalyza(j, D.SPOJENI.ukazka, D.SPOJENI.vaha_g) };
+  }
+
+  function otevriSpojeni() {
+    const el = $('#spojeni');
+    const { j, v } = spVysledek();
+    sp.vysledek = { j, v };
+    const sZbytky = v.slozky.filter(s => s.cekano_g > 0.5);
+    const kratce = s => (j.slozky.find(x => x.id === s.id) || {}).kratce || s.nazev.toLowerCase();
+    const zlomek = s => `${proc(s.podil_zbylo_foto)} %`;
+    const obl = D.SPOJENI.oblasti;
+    const obrysy = sZbytky.map(s => obl[s.id] ? `<ellipse cx="${obl[s.id].x}" cy="${obl[s.id].y}" rx="${obl[s.id].rx}" ry="${obl[s.id].ry}" pathLength="100"/>` : '').join('');
+    const stitky = sZbytky.map(s => obl[s.id] ? `<span class="sp-stitek${obl[s.id].dole ? ' dole' : ''}" data-id="${h(s.id)}" style="left:${obl[s.id].x}%;top:${obl[s.id].dole ? obl[s.id].y + obl[s.id].ry + 2 : obl[s.id].y - obl[s.id].ry - 2}%">${h(kratce(s))} · zbylo <b data-zdroj="${h(s.id)}">${zlomek(s)}</b></span>` : '').join('');
+    const cekano = soucet(sZbytky, 'cekano_g');
+    const radky = sZbytky.map(s => `<li><span class="sp-nazev">${h(kratce(s))}</span>
+        <span class="sp-cip sp-z-fotky" data-cil="${h(s.id)}">${kc(s.cekano_g)} g</span>
+        <span class="sp-krat">× ${cislo(v.souhrn.faktor, 1)}</span>
+        <span class="sp-cip sp-vysl">${kc(s.zbylo_g)} g</span></li>`).join('');
+    const vysl = v.slozky.map(s => `<li><span class="sp-nazev">${h(kratce(s))}</span>${pruh(s.podil_snedeno, s.nazev + ': ')}
+        <span class="sp-snedl">snědl ${kc(s.snedeno_g)} g z ${kc(s.nalozeno_g)} g</span><b>${proc(s.podil_snedeno)} %</b></li>`).join('');
+    const p = pacientPodleId(D.SPOJENI.pacient);
+    $('#sp-plocha').innerHTML = `
+      <div class="sp-foto-obal">
+        <figure class="sp-foto">
+          <img src="${h(D.SPOJENI.foto)}" alt="Talíř se zbytky shora (ukázka z 3D modelu)">
+          <svg class="sp-obrysy" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${obrysy}</svg>
+          ${stitky}
+        </figure>
+        <p class="sp-pod">fotka shora · ukázka z 3D modelu</p>
+      </div>
+      <div class="sp-vaha">
+        <div class="lcd sp-lcd"><span class="lcd-stav">NULA</span><span class="lcd-cislo" data-zdroj="vaha">0</span><span class="lcd-jednotka">g</span></div>
+        <p class="sp-pod">koš na zbytky na váze</p>
+      </div>
+      <div class="sp-spoj">
+        <ul class="sp-radky">${radky}
+          <li class="sp-soucet"><span class="sp-nazev">celkem</span><span class="sp-cip">${kc(cekano)} g</span><span class="sp-krat">→</span><span class="sp-cip sp-vaha-cip">${kc(v.souhrn.vaha_g)} g</span></li>
+        </ul>
+        <p class="sp-pod">Z fotky čekáme ${sZbytky.map(s => `${kc(s.cekano_g)} g`).join(' + ')} = ${kc(cekano)} g. Váha ukázala ${kc(v.souhrn.vaha_g)} g, každá složka tedy × ${cislo(v.souhrn.faktor, 1)}.</p>
+      </div>
+      <div class="sp-vysledek">
+        <p class="sp-velke"><span class="sp-cislo"><span class="obri zelene">${kc(v.souhrn.kcal_snedeno)}</span><span class="jednotka">kcal</span></span>
+          <span class="sp-cislo"><span class="obri zelene">${kc(v.souhrn.bilkoviny_snedeno_g)}</span><span class="jednotka">g bílkovin</span></span>
+          <span class="sp-cislo jednotka">snědl</span></p>
+        <p class="sp-pod">${h(j.nazev)} · z ${kc(v.souhrn.kcal)} kcal a ${kc(v.souhrn.bilkoviny_g)} g bílkovin. Energie a bílkoviny: jídelníček FNUSA 23. 11.</p>
+        <ul class="sp-vysl-radky">${vysl}</ul>
+        <button type="button" class="tlacitko hlavni velke" data-sp="ulozit">Uložit k pacientovi ${IKONY.vpred}</button>
+        <p class="sp-pod">${p ? `${h(p.jmeno)}, lísteček ${h(p.id)} · oběd dnes` : ''}</p>
+      </div>`;
+    sp.predtim = document.activeElement;
+    el.hidden = false;
+    sp.otevreno = true;
+    document.body.classList.add('bez-posunu');
+    requestAnimationFrame(() => el.classList.add('otevreno'));
+    nastavFazi(0);
+    $('[data-sp="dalsi"]', el).focus({ preventScroll: true });
+  }
+
+  function zavriSpojeni() {
+    if (!sp.otevreno) return;
+    clearTimeout(sp.casovac);
+    const el = $('#spojeni');
+    el.classList.remove('otevreno');
+    sp.otevreno = false;
+    document.body.classList.remove('bez-posunu');
+    setTimeout(() => { if (!sp.otevreno) el.hidden = true; }, snizenyPohyb() ? 0 : 320);
+    if (sp.predtim && sp.predtim.focus) sp.predtim.focus({ preventScroll: true });
+  }
+
+  function nastavFazi(f) {
+    const el = $('#spojeni'), plocha = $('#sp-plocha');
+    clearTimeout(sp.casovac);
+    const predtim = sp.faze;
+    sp.faze = f;
+    plocha.dataset.faze = String(f);
+    $('#sp-titulek').textContent = SP_TITULKY[f];
+    $$('.sp-kroky li', el).forEach((li, i) => { li.classList.toggle('hotovo', i < f); if (i === f) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+    $('[data-sp="dalsi"]', el).hidden = f >= 3;
+    if (f === 1) spVazit();
+    if (f === 2 && predtim < 2) spPrelij();
+    if (f < 3) sp.casovac = setTimeout(() => nastavFazi(f + 1), snizenyPohyb() ? 4000 : 2600);
+    if (f === 3) { const b = $('[data-sp="ulozit"]', el); if (b) b.focus({ preventScroll: true }); }
+  }
+
+  function spVazit() {
+    const lcd = $('.sp-lcd'), cisloEl = $('.lcd-cislo', lcd), stavEl = $('.lcd-stav', lcd);
+    const cil = D.SPOJENI.vaha_g, start = performance.now(), delka = snizenyPohyb() ? 0 : 1100;
+    lcd.classList.remove('stabilni');
+    stavEl.textContent = 'VÁŽÍ';
+    const krok = ted => {
+      if (!sp.otevreno) return;
+      const t = delka ? Math.min(1, (ted - start) / delka) : 1;
+      cisloEl.textContent = String(Math.max(0, Math.round(cil * (1 - Math.pow(1 - t, 3)) + Math.sin(t * Math.PI * 3) * (1 - t) * 8)));
+      if (t < 1) return requestAnimationFrame(krok);
+      cisloEl.textContent = String(cil);
+      setTimeout(() => { lcd.classList.add('stabilni'); stavEl.textContent = 'STABILNÍ'; }, delka ? 250 : 0);
+    };
+    requestAnimationFrame(krok);
+  }
+
+  /* čísla se přelijí z fotky a z váhy do řádků po složkách */
+  function spPrelij() {
+    if (snizenyPohyb()) return;
+    const plocha = $('#sp-plocha');
+    requestAnimationFrame(() => {
+      $$('.sp-z-fotky', plocha).forEach((cip, i) => {
+        const zdroj = $(`[data-zdroj="${cip.dataset.cil}"]`, plocha);
+        if (!zdroj) return;
+        const a = zdroj.getBoundingClientRect(), b = cip.getBoundingClientRect();
+        cip.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }],
+          { duration: 700, delay: 120 * i, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
+      });
+      const vaha = $('[data-zdroj="vaha"]', plocha), cil = $('.sp-vaha-cip', plocha);
+      if (vaha && cil) {
+        const a = vaha.getBoundingClientRect(), b = cil.getBoundingClientRect();
+        cil.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }],
+          { duration: 700, delay: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
+      }
+      $$('.sp-vysl', plocha).forEach((c, i) => c.animate([{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'none' }],
+        { duration: 450, delay: 750 + 120 * i, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
+    });
+  }
+
+  function spUlozit() {
+    const p = pacientPodleId(D.SPOJENI.pacient);
+    if (!p || !sp.vysledek) return;
+    ulozVysledek(p, sp.vysledek.j, sp.vysledek.v, D.SPOJENI.foto, null);
+    zavriSpojeni();
+  }
+
+  function napojSpojeni() {
+    const el = $('#spojeni');
+    window.addEventListener('dosyta:spojeni', otevriSpojeni);
+    window.addEventListener('dosyta:spojeni-zavrit', zavriSpojeni);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-sp]');
+      if (b && b.dataset.sp === 'zpet') return zavriSpojeni();
+      if (b && b.dataset.sp === 'ulozit') return spUlozit();
+      if (b && b.dataset.sp === 'dalsi') return nastavFazi(Math.min(3, sp.faze + 1));
+      if (e.target.closest('button, a, input')) return;
+      if (sp.faze < 3) nastavFazi(sp.faze + 1);
+    });
+    document.addEventListener('keydown', e => {
+      if (!sp.otevreno) return;
+      if (e.key === 'Escape') { e.preventDefault(); return zavriSpojeni(); }
+      const naTlacitku = e.target instanceof Element && e.target.closest('[data-sp="ulozit"], [data-sp="zpet"]');
+      if ((e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') && !naTlacitku) {
+        e.preventDefault();
+        if (sp.faze < 3) nastavFazi(sp.faze + 1);
+      }
+      if (e.key === 'ArrowLeft' && sp.faze > 0) { e.preventDefault(); nastavFazi(sp.faze - 1); }
+    });
+    window.addEventListener('hashchange', () => { if (sp.otevreno && !location.hash.startsWith('#/stanice')) zavriSpojeni(); });
+  }
+
   function init() {
     naplnJidla();
     vykresliFoto();
     vazit(null);
     vykresliSnimani();
     napojUdalosti();
+    napojSpojeni();
     trasa();
     zjistiRezim();
   }

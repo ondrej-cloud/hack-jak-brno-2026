@@ -49,6 +49,7 @@
         </div>
         <div class="scena-ovladani">
           <button type="button" class="tlacitko hlavni" id="prehrat" disabled>Přehrát</button>
+          <button type="button" class="tlacitko druhotne" id="ukaz-spojeni">Fotka + váha</button>
           <span class="scena-napoveda">Otáčej myší nebo prstem</span>
         </div>
       </div>
@@ -144,6 +145,19 @@
       </div>
     </div>
   </dialog>
+
+  <!-- Spojení fotky a váhy na celou obrazovku (po 3D ukázce): fotka → váha → spojení → výsledek -->
+  <div class="spojeni" id="spojeni" role="dialog" aria-modal="true" aria-labelledby="sp-titulek" hidden>
+    <div class="sp-lista">
+      <button type="button" class="tlacitko text" data-sp="zpet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Zpět<span class="jen-sirsi">na stanici</span></button>
+      <ol class="sp-kroky" aria-label="Fáze"><li>Fotka</li><li>Váha</li><li>Spojení</li><li>Výsledek</li></ol>
+      <button type="button" class="tlacitko text sp-dalsi" data-sp="dalsi">Další<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="sp-obsah">
+      <h2 class="sp-titulek" id="sp-titulek" aria-live="polite"></h2>
+      <div class="sp-plocha" id="sp-plocha" data-faze="0"></div>
+    </div>
+  </div>
 
   <div class="hlaska" id="hlaska" role="status" aria-live="polite" hidden></div>
 

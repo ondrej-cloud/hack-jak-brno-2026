@@ -181,9 +181,13 @@ def spocitej(slozky, podily, vaha_g, jistoty=None):
 # Předpočítané odhady z fotky pro ukázkové fotky z měření 28. 11. (díl porce, který zbyl).
 # Hodnoty odpovídají tomu, co Claude na stejných fotkách vrátil v testu (podklady/test-api/vysledky.json).
 UKAZKOVE_ODHADY = {
-    '104437': {'podily': {'rizoto': 0.40, 'syr': 0.65}, 'jistoty': {'rizoto': 'stredni', 'syr': 'stredni'},
-               'poznamka': 'Sýr je rozteklý do rizota, jeho díl je méně jistý.'},
-    '103359': {'podily': {'frikase': 0.97, 'specle': 0.98}, 'jistoty': {'frikase': 'vysoka', 'specle': 'vysoka'},
+    'model3d': {'podily': {'polevka': 0.0, 'maso': 0.4, 'brambory': 30 / 170, 'kapusta': 0.0},
+                'jistoty': {'polevka': 'stredni', 'maso': 'vysoka', 'brambory': 'vysoka', 'kapusta': 'stredni'},
+                'poznamka': 'Ukázka z 3D modelu: na talíři zbyly plátky masa a půlky brambor, polévka a kapusta jsou snědené.'},
+    '104437': {'podily': {'ryze': 0.36, 'kure': 0.55, 'zelenina': 0.42, 'syr': 0.65},
+               'jistoty': {'ryze': 'stredni', 'kure': 'stredni', 'zelenina': 'stredni', 'syr': 'nizka'},
+               'poznamka': 'Zbyly hlavně kousky masa, rýže je víc snědená. Sýr je rozteklý, jeho díl je méně jistý.'},
+    '103359': {'podily': {'kure': 0.97, 'omacka': 0.97, 'specle': 0.98}, 'jistoty': {'kure': 'vysoka', 'omacka': 'vysoka', 'specle': 'vysoka'},
                'poznamka': 'Talíř vypadá nedotčeně.'},
     '103310': {'podily': {'polevka': 0.97}, 'jistoty': {'polevka': 'stredni'},
                'poznamka': 'Polévka podle hladiny v misce, skoro plná.'},
@@ -209,6 +213,8 @@ Jídlo: {jidlo}
 {seznam}
 
 U každé složky odhadni, jaký díl naložené porce na talíři zbyl. podil_zbylo: 0 = snědeno všechno, 1 = nedotčeno, 0.5 = zbyla polovina.
+Smíšené jídlo (třeba rizoto nebo guláš) je rozepsané na suroviny podle receptury. Odhadni podíl zvlášť pro každou surovinu:
+když pacient vybral jen něco (zbyly kousky masa, rýže je snědená), podíly se liší; když jedl rovnoměrně, dej všem surovinám stejný podíl.
 Do zbytek_g dej odhad gramů zbytku té složky. Do jistota dej, jak si jsi jistý: nizka třeba u kaší, polévek a omáček, nebo když je jídlo zakryté.
 Předměty, které nejsou jídlo (ubrousek, obal, příbor, víčko), nepočítej. Když je něco takového na talíři, nebo je jídlo schované,
 napiš to jednou krátkou českou větou do poznamka. Jinak dej do poznamka prázdný řetězec.
@@ -251,7 +257,14 @@ def zeptej_se_clauda(klic, obrazek_b64, media_type, jidlo, slozky):
                            'aplikace/.venv/bin/pip install anthropic', 500)
     client = anthropic.Anthropic(api_key=klic, timeout=120.0, max_retries=2)
     ids = [s['id'] for s in slozky]
-    seznam = '\n'.join(f'- id "{s["id"]}": {s["nazev"]}, naloženo {_g(s["nalozeno_g"])} g' for s in slozky)
+    radky, posledni = [], None
+    for s in slozky:
+        if s.get('recept') and s['recept'] != posledni:
+            radky.append(f'{s["recept"]} (smíšené jídlo, suroviny podle receptury):')
+        posledni = s.get('recept')
+        odsazeni = '  ' if s.get('recept') else ''
+        radky.append(f'{odsazeni}- id "{s["id"]}": {s["nazev"]}, naloženo {_g(s["nalozeno_g"])} g')
+    seznam = '\n'.join(radky)
     parametry = dict(
         model=MODEL,
         max_tokens=16000,
@@ -360,8 +373,12 @@ def over_slozky(slozky):
         nazev = s.get('nazev')
         if not isinstance(nazev, str) or not 1 <= len(nazev.strip()) <= 80:
             raise ChybaAnalyzy('Složka jídla nemá název.', 400)
+        recept = s.get('recept')
+        if recept is not None and (not isinstance(recept, str) or len(recept) > 80):
+            raise ChybaAnalyzy('Recept složky má špatný tvar.', 400)
         vysledek.append({
             'id': sid,
+            'recept': recept.strip() if recept else None,
             'nazev': nazev.strip(),
             'nalozeno_g': _cislo(s.get('nalozeno_g'), 'naloženo g', 1, 3000),
             'kcal': _cislo(s.get('kcal'), 'kcal', 0, 5000),
