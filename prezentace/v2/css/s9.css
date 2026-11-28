@@ -2,8 +2,8 @@
    Čistá typografie na prázdném pozadí. Tento soubor popisuje KONEČNÝ stav (bez JS, v tisku,
    po skoku na konec). Příchod textu a rozsvícení dělá js/s9.js přes ctx.animuj (WAAPI, fill backwards).
 
-   Sazba na účaří (plátno 1920×1080):
-     ř. 1 nadpisu 400 · ř. 2 nadpisu 559 · pilot 712 (60 px, vlna 2) · tým (štítek 32 px, jména, kontakt) dosedá na 984
+   Sazba na účaří (plátno 1920×1080; DAN-s9 28. 11.: text vlevo, vpravo model podnosu s kruhem a nápisem Dojezeno):
+     ř. 1 nadpisu 350 · ř. 2 nadpisu 464 (112 px) · pilot 620 (52 px) · tým (štítek 32 px, jména, kontakt) dosedá na 984
    Každý řádek má `text-box: trim-both cap alphabetic`: spodní hrana boxu JE účaří a horní hrana
    je výška verzálek. `bottom` tak určuje účaří přesně, bez odhadu metrik písma.
    Levé hrany stojí na x = 128; s9.js je posune (margin-left) o boční mezeru prvního písmene (--s9-dx),
@@ -42,12 +42,13 @@
   font-optical-sizing: auto;
 }
 
-/* Nadpis: 156 px, 700, −0,035 em, řádkování 1,02 (bible kap. 4) */
+/* Nadpis: 112 px (--t-h1; DAN-s9 28. 11.: vpravo stojí model podnosu, dřív 156 px přes celou šíři), 700, −0,035 em,
+   řádkování 1,02 (bible kap. 4). Ř. 1 končí asi na x 1122, kruh kolem talíře začíná na x ≈ 1271 (mezera ≥ 140 px). */
 .s9 .s9-r {
-  font-size: var(--s9-px, 156px); font-weight: 700; line-height: 1.02; letter-spacing: -.035em;
+  font-size: var(--s9-px, var(--t-h1, 112px)); font-weight: 700; line-height: 1.02; letter-spacing: -.035em;
 }
-.s9 .s9-r1 { bottom: 680px; color: var(--s9-barva-r1); --s9-dx: -8.45px; }  /* účaří 400; „P“ */
-.s9 .s9-r2 { bottom: 521px; color: var(--s9-barva-r2); --s9-dx: -3.81px; }  /* účaří 559; „A“ + optický přesah */
+.s9 .s9-r1 { bottom: 730px; color: var(--s9-barva-r1); --s9-dx: -6.07px; }  /* účaří 350; „P“ */
+.s9 .s9-r2 { bottom: 616px; color: var(--s9-barva-r2); --s9-dx: -2.74px; }  /* účaří 464; „A“ + optický přesah */
 
 /* Rozsvícení (jen s9pohyb 'rec'): s9.js vloží pod text šedou kopii; zelený text se nad ní prolne.
    Konečný stav: kopie neviditelná, text v barvě řádku. */
@@ -64,11 +65,13 @@
    Účaří zůstává na 712: od účaří ř. 2 nadpisu k výšce verzálek pilotu je 109 px, tedy 2,4× mezera uvnitř nadpisu
    (46 px), takže pilot patří k nadpisu jako jeho žádost a tým dole zůstává podpisem. */
 .s9 .s9-pilot {
-  bottom: 368px;                                  /* účaří 712 */
-  font-size: var(--s9-px, 60px); font-weight: 500; line-height: 1.15; letter-spacing: -.01em;
+  bottom: 460px;                                  /* účaří 620 (DAN-s9: dřív 712 při nadpisu 156 px) */
+  font-size: var(--s9-px, var(--t-popis, 52px)); font-weight: 500; line-height: 1.15; letter-spacing: -.01em;
   color: var(--inkoust);
-  --s9-dx: -3.98px;                               /* „P“ (500/opsz 32: 136/2048 em × 60) */
+  --s9-dx: -3.45px;                               /* „P“ (500/opsz 32: 136/2048 em × 52) */
 }
+/* DAN-s9: pilot 52 px (dřív 60 px) končí na x ≈ 1178, kruh kolem talíře je v jeho výšce až od x ≈ 1282.
+   Delší znění (texty:'navrh') s9.js zmenší do 1 080 px (x ≤ 1208), aby nevjelo pod kruh. */
 /* --s9-px: s9.js zmenší pilot, který by přesáhl mřížku 1 664 px (návrh textu „Chceme pilot: … II. interní …“
    má v 60 px 1 675 px → 59 px; text týmu 1 212 px se nemění). */
 
@@ -92,7 +95,7 @@
 .s9 .s9-kontakt { color: var(--inkoust-2); font-size: var(--s9-px, 44px); }   /* --s9-px: zmenšení dlouhého kontaktu (s9.js) */
 .s9 .s9-jmeno { white-space: nowrap; }
 .s9 .s9-jmena.s9-mensi { font-size: 40px; line-height: 50px; margin-top: 25px; }
-.s9 .s9-jmena.s9-zalom { white-space: normal; max-width: 1664px; }
+.s9 .s9-jmena.s9-zalom { white-space: normal; max-width: 770px; }   /* DAN-s9: karta sestry začíná na x ≈ 930 */
 
 /* Kontakt: vyplněný se ukáže vždy; prázdný řetězec = tým kontakt nechce; null = chybí
    (jen v režimu zkouška jako X s odznakem DOPLNIT; dnešní snímek týmu kontakt nemá). */
@@ -119,10 +122,10 @@
 /* Pojistka pro prohlížeč bez text-box (Chrome < 133): stejné účaří z metrik Inter 4.1
    (ascent 0,96875 em, descent 0,2412 em; hhea, typo i win metriky jsou v písmu shodné). */
 @supports not (text-box: trim-both cap alphabetic) {
-  .s9 .s9-r1 { bottom: 657.19px; }
-  .s9 .s9-r2 { bottom: 498.19px; }
+  .s9 .s9-r1 { bottom: 713.62px; }                /* 112 px: účaří 0,146225 em = 16,38 px nad spodkem řádku */
+  .s9 .s9-r2 { bottom: 599.62px; }
   .s9 .s9-r-sedy { bottom: 0; }
-  .s9 .s9-pilot { bottom: 355.33px; }             /* 60 px, řádek 69 px: účaří 12,67 px nad spodkem řádku */
+  .s9 .s9-pilot { bottom: 449.02px; }             /* 52 px, řádek 59,8 px: účaří 10,98 px nad spodkem řádku */
   .s9 .s9-tymblok { bottom: 85px; }
   .s9 .s9-jmena { margin-top: 6.02px; }           /* štítek 32 px (výpočet z metrik 6,64, dorovnáno měřením o −0,62) */
   .s9 .s9-kontakt { margin-top: 0; }
@@ -132,9 +135,45 @@
 /* Návrh textu (texty:'navrh'): „II. interní“ s patkovým I (Inter cv08), aby se římská dvojka nečetla jako „ll“. */
 .s9 .s9-pilot[data-texty="navrh"] { font-feature-settings: "cv08"; }
 
-/* SESTRA-s9 (28. 11.): 3D klip s9-3d (odjezd od okna pokoje nad areál FNUSA) přes celé plátno pod textem.
-   Text je v DOM za videem, leží tedy nad ním. Konec klipu = ostrov areálu vpravo dole (x ≥ 975 pod y 760), text na čisté stránce.
-   Bez měkkých okrajů H.264: klip je přes celé plátno (jako s1-3d). */
-.s9 .klip[data-klip="s9-3d"],
-.s9 .klip[data-klip="s9-3d"] + .klip-konec { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-.s9 .klip.klip-h264[data-klip="s9-3d"] { -webkit-mask-image: none; mask-image: none; }
+/* DAN-s9 (28. 11. odpoledne, VIZUALY.md „Závěr“): porcelánový MODEL shora přes celé plátno pod textem
+   (render 3840 × 2160 s alfou a stínem, img/s9-podnos-prazdny-bez-karty.webp). Talíř: střed 1520 × 450, okraj r 240 px,
+   tmavá drážka kolem talíře r 242–256 px; podnos x 1248–1887, y 136–927; HTML karta x ≈ 930–1242, y ≈ 683–1013, pero na ní.
+   Konečný stav: kruh v drážce zavřený (zelený), uvnitř talíře nápis Dojezeno. Příchod dělá js/s9.js.
+   Kruh mluví stejným jazykem jako kruh 28 % na kartě s1: čistá linka 16 px s kulatými konci a tenká stopa celého kruhu. */
+.s9 .s9-model {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  pointer-events: none;
+  transform-origin: 1520px 450px;                 /* usazení modelu (s9.js) kolem středu talíře */
+}
+.s9 .s9-model-obraz,
+.s9 .s9-kruh { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.s9 .s9-kruh { overflow: visible; }
+.s9 .s9-kruh-stopa { fill: none; stroke: var(--linka); stroke-width: 4px; }
+.s9 .s9-kruh-tah {
+  fill: none; stroke: var(--reseni); stroke-width: 16px; stroke-linecap: round;
+}
+.s9 .s9-znacka {
+  font-family: var(--pismo); font-size: 68px; font-weight: 700; letter-spacing: -.02em;
+  font-kerning: normal;
+  fill: var(--reseni); text-anchor: middle;
+  transform-box: fill-box; transform-origin: center;
+}
+/* Měření tvrzení vyvrátilo (barvy 'bez'): ani kruh a značka nejsou zelené, zelená nestojí na vyvráceném tvrzení. */
+.s9[data-barvy="bez"] .s9-kruh-tah { stroke: var(--inkoust-2); }
+.s9[data-barvy="bez"] .s9-znacka { fill: var(--inkoust); }
+/* Karta sestry (s9.js → data-karta podle NASTAVENI.s9karta; bez JS platí 'html'):
+   'html'  = render bez karty + prázdná karta stejná jako na s1 (300 × 320, --na-fotce, rohy 6 px, --stin, −2°, linky hlavičky)
+   'model' = karta s perem v renderu (img/s9-podnos-prazdny.webp), HTML karta se skryje */
+.s9 .s9-model-s-kartou { display: none; }
+.s9[data-karta="model"] .s9-model-s-kartou { display: block; }
+.s9[data-karta="model"] .s9-model-bez-karty { display: none; }
+.s9 .s9-karta {
+  position: absolute; left: 936px; top: 688px; width: 300px; height: 320px; rotate: -2deg;
+  background: var(--na-fotce); border-radius: 6px; box-shadow: var(--stin);
+}
+.s9[data-karta="model"] .s9-karta { display: none; }
+.s9 .s9-karta-svg { position: absolute; left: 0; top: 0; width: 300px; height: 320px; overflow: visible; }
+.s9 .s9-karta-linka { fill: none; stroke: var(--linka); stroke-width: 7px; stroke-linecap: round; }
+.s9 .s9-karta-linka-tenka { stroke-width: 4px; }
+/* štítek MODEL vpravo dole pod podnosem (účaří 984 jako zdroje ostatních snímků) */
+.s9 .s9-model-stitek { position: absolute; right: var(--okraj-x, 128px); top: 955px; margin: 0; }

@@ -240,3 +240,32 @@
 /* varianta s8stopa: 'dira' = na místě výřezu zůstane díra v barvě pozadí (jen 'pas') */
 .s8[data-s8stopa="dira"].k1 .s8-dira { opacity: 1; }
 .s8[data-s8stopa="dira"].k1 .s8-rez { opacity: 0; }
+
+/* ================= obraz 'stanice' (výchozí, NASTAVENI.s8obraz; DAN-s8 28. 11. odpoledne, VIZUALY.md ř. 8) =================
+   Jen s rozvržením 'zed'. Místo fotky podnosu je v zóně NEMOCNICE 3D stanice v jídelně, stejná jako na snímku 4
+   (img/s8-stanice.webp, 3× rámu fotky 991 × 1101, průhledné pozadí; render vyroba/3d/svet/s8stanice/zaber_s8_jidelna.py
+   nad jidelna.blend). Mechanika fotky platí dál: linka řezu obtáhne
+   talíř (tady inkoustem, model je světlý), zbytek stanice se ztlumí kromě lístečku s kódem, výřez talíře přeletí do VEN.
+   Řádek nemocnice stojí na stránce pod modelem (x 128, y 806–920) jako u 'model', štítek MODEL na účaří 984.
+   Blok štítku, clona a štítek FOTO se nekreslí (na plátně není fotka). Kopie ve vrstvě letu je celý render (3×),
+   oříznutý na tvar výřezu, aby byl talíř v cíli ostrý. */
+.s8[data-s8obraz="stanice"] .s8-model-stitek { display: block; }
+.s8[data-s8obraz="stanice"] :is(.s8-clona, .s8-blok, .s8-svet) { display: none; }
+.s8[data-s8rozvrzeni][data-s8obraz="stanice"] :is(.s8-bod2, .s8-bod3) { top: 806px; color: var(--inkoust); }
+.s8[data-s8rozvrzeni][data-s8obraz="stanice"] .s8-druhy { color: var(--inkoust-2); }
+.s8[data-s8obraz="stanice"] .s8-rez { stroke: var(--inkoust); }
+.s8[data-s8obraz="stanice"] .s8-tlumena { filter: saturate(.2) brightness(.8); }   /* světlý model: o stupeň mírněji než fotka */
+.s8[data-s8obraz="stanice"] .s8-vyrez {
+  left: 0; top: 0; width: 991px; height: 1101px;
+  object-fit: fill; object-position: 0 0;
+  clip-path: var(--s8-tvar, none);
+}
+.s8 .s8-kuzel { fill: #fff; opacity: 0; filter: blur(5px); }
+.s8 .s8-zablesk { opacity: 0; }
+.s8 .s8-zablesk-zare { fill: #fff; filter: blur(14px); }
+.s8 .s8-zablesk-jadro { fill: #fff; }
+.s8 .s8-listek {
+  fill: none; stroke: var(--inkoust-2); stroke-width: 4; stroke-linejoin: round;
+  opacity: 0;
+}
+.s8.k1 .s8-listek { opacity: 1; }

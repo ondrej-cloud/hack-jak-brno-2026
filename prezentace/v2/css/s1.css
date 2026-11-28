@@ -79,7 +79,7 @@
    navíc .s1-film-bezi; dosavadní klip s1-uvod (stojí na plakátu) je pak schovaný, aby neprosvítal průhlednými místy filmu */
 .s1 .klip[data-klip="s1-3d"] { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 .s1:not(.s1-film-bezi) .klip[data-klip="s1-3d"] { visibility: hidden !important; }
-.s1.s1-uvod-bezi.s1-film-bezi .klip[data-klip="s1-3d"] { opacity: 1 !important; visibility: visible !important; }
+.s1.s1-uvod-bezi.s1-film-bezi:not(.s1-film-prolni) .klip[data-klip="s1-3d"] { opacity: 1 !important; visibility: visible !important; }
 .s1.s1-uvod-bezi.s1-film-bezi .klip[data-klip="s1-uvod"] { visibility: hidden !important; }
 .s1 .klip.klip-h264[data-klip="s1-3d"] { -webkit-mask-image: none; mask-image: none; }
 
@@ -180,6 +180,42 @@
 .s1.k1 .s1-pulka-tahy .s1-kapka { opacity: 1; }
 .s1 .s1-popis-pul { opacity: 0; }
 .s1.k1 .s1-popis-pul { opacity: 1; }
+
+/* ---------- příběh 'pokoj' (DAN-s1, 28. 11. odpoledne; výchozí, záloha NASTAVENI.s1pribeh:'podnos') ----------
+   Obraz: pokoj FNUSA ze světa úvodního filmu, sestra odnáší podnos, maso zůstalo (img/s1-pokoj-*.webp, 1 : 1 bez rámování).
+   Karta vlevo dole (přes čelo lůžka, mimo podnos a štítek MODEL): krok 1 talíř a vybarvená půlka fixou, krok 2 kruh 28 %.
+   Sloupec vpravo: ½ a 28 % vedle sebe (rozvržení 'sloupec'). Na renderu se nekreslí (½ ani kroužek). */
+.s1 .s1-karta { display: none; }
+.s1.s1-pokoj .s1-karta {
+  display: block; position: absolute; left: var(--s1-karta-x, 128px); top: var(--s1-karta-y, 598px);
+  width: 300px; height: 320px; rotate: -2deg;
+  background: var(--na-fotce); border-radius: 6px; box-shadow: var(--stin);
+  opacity: 0;                      /* karta přijde se stiskem kroku 1 (klidný k0 = jen pokoj a nadpis) */
+}
+.s1.s1-pokoj.k1 .s1-karta { opacity: 1; }
+.s1 .s1-karta-svg { position: absolute; left: 0; top: 0; width: 300px; height: 320px; overflow: visible; }
+.s1 .s1-karta-linka { fill: none; stroke: var(--linka); stroke-width: 7px; stroke-linecap: round; }
+.s1 .s1-karta-linka-tenka { stroke-width: 4px; }
+.s1 .s1-karta-tahy .s1-tah { stroke-width: 9px; }
+.s1.k1 .s1-karta-tahy .s1-tah { stroke-dashoffset: 0; }
+.s1.k1 .s1-karta-tahy .s1-kapka { opacity: 1; }
+/* kruh 28 % bílkovin kolem nakresleného talíře: čistá linka (měřené, ne od oka), stopa celého kruhu tence */
+.s1 .s1-karta-stopa { fill: none; stroke: var(--linka); stroke-width: 4px; opacity: 0; }
+.s1.k2 .s1-karta-stopa { opacity: 1; }
+.s1 .s1-karta-kruh { fill: none; stroke: var(--problem); stroke-width: 16px; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+.s1.k2 .s1-karta-kruh { stroke-dashoffset: 0; }
+.s1.s1-bez-kruhu .s1-karta-kruh, .s1.s1-bez-kruhu .s1-karta-stopa { display: none; }   /* texty 'navrh' (72 %) */
+.s1.s1-pokoj .s1-kruh, .s1.s1-pokoj .s1-prstenec, .s1.s1-pokoj .s1-pulka-obraz, .s1.s1-pokoj .s1-pulka-popis, .s1.s1-pokoj .s1-tlum { display: none; }
+/* render pokoje je na spad i nahoře a dole: na 16 : 10 vyplní pruhy (cover, jen o přesah větší), na 16 : 9 beze změny */
+.s1.s1-pokoj .s1-model img { top: calc(-1 * var(--presah-y, 0px)); height: calc(1080px + 2 * var(--presah-y, 0px)); object-fit: cover; object-position: 50% 50%; }
+/* okno na spad: pokoj končí měkčeji (okenní rám vpravo od sestry nesmí působit jako hrana) */
+.s1.s1-pokoj .s1-okno {
+  -webkit-mask-image: linear-gradient(to right, black calc(960px + var(--presah-x)), transparent calc(1068px + var(--presah-x)));
+          mask-image: linear-gradient(to right, black calc(960px + var(--presah-x)), transparent calc(1068px + var(--presah-x)));
+}
+/* konec úvodního filmu v příběhu 'pokoj': film se během 700 ms prolne do stillu (opacity řídí WAAPI, ne !important) */
+.s1.s1-uvod-bezi.s1-film-bezi.s1-film-prolni .klip[data-klip="s1-3d"] { opacity: 1; visibility: visible !important; }
+.s1.s1-film-prolni .s1-okno { visibility: visible !important; }
 
 /* tisk: konečný stav kroku 2 nastaví engine třídami k1 k2; tady jen pojistka */
 @media print {

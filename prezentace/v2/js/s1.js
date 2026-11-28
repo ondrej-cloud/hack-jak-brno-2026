@@ -34,6 +34,10 @@
   var NA_TALIRI = { vyska: 272, rot: -3, x: -0.515, y: -0.0144, popisX: 0.303, popisUc: 0.1207 };
   // ½ ve sloupci (varianta s1pulka:'sloupec'): vůči levému hornímu rohu .s1-pulka (box velikosti písma čísla).
   var PULKA_SLOUPEC = { x: -30, y: 12, vyska: 226, rot: -2 };
+  // Příběh 'pokoj' (DAN-s1, 28. 11. odpoledne; NASTAVENI.s1pribeh, výchozí 'pokoj', záloha 'podnos' = dnešní podoba):
+  // karta 300 × 320 (css/s1.css), sestra do ní fixou nakreslí talíř a vybarví pravou půlku (krok 1), kolem talíře
+  // pak kruh 28 % bílkovin od 12 hodin po směru hodinových ručiček (krok 2). Souřadnice karty, kruh = stopa v index.html.
+  var KARTA = { talir: { x: 150, y: 178, rx: 86, ry: 86, rot: 0 }, kruh: { x: 150, y: 178, r: 118, podil: 0.28 }, tah: 9 };
 
   // Zástupná ½ (vektorový tah s dynamikou ruky), dokud tým nenahraje skutečný tah do data/s1-pulka.js.
   // Souřadnice v boxu 210 × 240, tahy v pořadí psaní: 1, lomítko, 2. Segmenty = úseky mezi ostrými rohy.
@@ -72,7 +76,15 @@
     uvodStrihPo: 0.2,    // tvrdý střih na still 0,2 s po konci pohybu, tedy už v klidové části klipu (video = still)
     uvodTextPred: 0.2,   // štítek a nadpis začnou 0,2 s před koncem pohybu (podnos je na ≥ 96 % dráhy, vpravo od x 1000 nic), příchod 400 ms
     uvodTextMs: 400,
-    uvodDelka: 3.0       // záloha, když klip ještě nezná délku: 90 snímků (G8) → střih 2,7 s, text 2,3 s
+    uvodDelka: 3.0,      // záloha, když klip ještě nezná délku: 90 snímků (G8) → střih 2,7 s, text 2,3 s
+    // příběh 'pokoj': krok 1 talíř do karty (560 ms), vybarvení půlky (od 600 ms, 640 ms), ½ ve sloupci od 1240 ms;
+    // krok 2 maso do akcentu (0 ms), kruh 28 % kolem talíře (700 ms, 800 ms), číslo 28 % při „28 procent“
+    // (NASTAVENI.s1pokoj_cislo_ms, výchozí 2100 ms); film: v pokoji (před rozplynutím světa 13,3 s) se od 13,0 s
+    // během 700 ms prolne do stillu pokoje
+    karta: 0, kartaMs: 320, kresba: 200,          // karta přijde se stiskem kroku 1, fixa začne o 200 ms později
+    kartaTalirMs: 560, kartaPulka: 600, kartaPulkaMs: 720, pulkaSl: 1300,
+    kruh28: 700, kruh28Ms: 800, cisloPokoj: 2100,
+    filmStrih: 13.0, filmProlnutiMs: 700
   };
 
   // ---------------------------------------------------------------- ruka (zákon 2/3)
@@ -138,6 +150,23 @@
       body.push([m.x + x * c - y * sn, m.y + x * sn + y * c]);
     }
     return casujTah([body], trvani, 0);
+  }
+
+  // vybarvení půlky talíře v kartě: fixa jede cik-cak skoro svisle přes pravou půlku (15 tahů, rozestup ≈ půl šířky fixy),
+  // jako když sestra rychle vybarvuje; rychlost podle zákona 2/3 (v ostrých obratech zpomalí)
+  function pulkaKarty(m, trvani) {
+    var n = 15, body = [], seg = [];
+    for (var i = 0; i <= n; i++) {
+      var x = m.x + 6 + i * (m.rx - 14) / n, h = Math.sqrt(Math.max(0, m.rx * m.rx - (x - m.x) * (x - m.x))) * 0.88;
+      body.push([x, i % 2 ? m.y + h : m.y - h]);
+    }
+    for (i = 1; i < body.length; i++) seg.push([body[i - 1], body[i]]);
+    return casujTah(seg, trvani, 0);
+  }
+  // oblouk kruhu bílkovin: od 12 hodin po směru hodinových ručiček, podíl 0–1 (pathLength 1 v index.html)
+  function obloukKruhu(k) {
+    var a = 2 * Math.PI * Math.min(0.999, k.podil), x1 = k.x + k.r * Math.sin(a), y1 = k.y - k.r * Math.cos(a);
+    return 'M' + k.x.toFixed(1) + ' ' + (k.y - k.r).toFixed(1) + 'A' + k.r + ' ' + k.r + ' 0 ' + (k.podil > 0.5 ? 1 : 0) + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
   }
 
   function umisti(tahy, box, cil) {
@@ -292,9 +321,18 @@
     return isFinite(v) && v >= 0 && v <= 15000 ? Math.round(v) : CAS.cislo;
   }
   function sekce() { return document.querySelector('section.s1'); }
+  // příběh snímku: 'pokoj' (výchozí, i když klíč chybí) | 'podnos' (dnešní podoba: podnos zblízka, ½ na talíři); fotka = 'podnos'
+  function pribeh(N) { return N && (N.s1pribeh === 'podnos' || N.s1 === 'foto') ? 'podnos' : 'pokoj'; }
+  // čas čísla 28 % v příběhu 'pokoj' (ms od stisku kroku 2): NASTAVENI.s1pokoj_cislo_ms, jinak 2100 (při „28 procent“)
+  function casCislaPokoj(N) {
+    var v = N && N.s1pokoj_cislo_ms != null && N.s1pokoj_cislo_ms !== '' ? Number(N.s1pokoj_cislo_ms) : NaN;
+    return isFinite(v) && v >= 0 && v <= 15000 ? Math.round(v) : CAS.cisloPokoj;
+  }
   // ½ na talíři potřebuje volný bílý talíř: u modelu vždy, u fotky jen se sobotní fotkou s polohou ½ a popisu z umisťovače
   // (fotka z 23. 11. je plný podnos při výdeji, popis by na jídle nebyl čitelný → rozvržení z vlny 1)
+  // Příběh 'pokoj': ½ a 28 % vedle sebe ve sloupci (kreslí se do karty, ne na render).
   function rozvrzeni(N) {
+    if (pribeh(N) === 'pokoj') return 'sloupec';
     if (N.s1pulka === 'sloupec') return 'sloupec';
     if (N.s1 === 'foto') { var F = window.S1_FOTO; return F && F.src && F.pulka && F.popis ? 'na-talir' : 'sloupec'; }
     return 'na-talir';
@@ -305,9 +343,22 @@
     if (!sec) return;
     var obraz = N.s1 === 'foto' ? 'foto' : 'model';
     var F = window.S1_FOTO;
-    var klic = (F ? 'F' : '') + obraz + '|' + rozvrzeni(N) + '|' + (N.s1fixa || 'fixa') + '|' + (N.s1maso || '') + '|' + (N.s1tah || '') + '|' + (N.s1kruh || '') + '|' + (window.S1_PULKA ? 'nahravka' : 'synt');
+    var klic = (F ? 'F' : '') + obraz + '|' + rozvrzeni(N) + '|' + (N.s1fixa || 'fixa') + '|' + (N.s1maso || '') + '|' + (N.s1tah || '') + '|' + (N.s1kruh || '') + '|' + (window.S1_PULKA ? 'nahravka' : 'synt') + '|' + pribeh(N) + '|' + (N.texty || '');
     if (stav.postaveno === klic) return;
     sec.setAttribute('data-s1-obraz', obraz);
+    // příběh 'pokoj': render pokoje (src v index.html), karta; 'podnos': dnešní render podnosu zblízka z data-podnos
+    var pokoj = obraz === 'model' && pribeh(N) === 'pokoj';
+    stav.pokoj = pokoj;
+    sec.classList.toggle('s1-pokoj', pokoj);
+    // texty 'navrh' (72 % = podíl masa na bílkovinách oběda): kruh 28 % by s číslem nesouhlasil, karta je bez kruhu
+    sec.classList.toggle('s1-bez-kruhu', pokoj && N.texty === 'navrh');
+    Array.prototype.forEach.call(sec.querySelectorAll('.s1-model img'), function (img) {
+      if (!img.hasAttribute('data-pokoj')) { img.setAttribute('data-pokoj', img.getAttribute('src')); img.setAttribute('data-pokoj-alt', img.getAttribute('alt') || ''); }
+      var src = pokoj ? img.getAttribute('data-pokoj') : (img.getAttribute('data-podnos') || img.getAttribute('data-pokoj'));
+      if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+      var alt = pokoj ? img.getAttribute('data-pokoj-alt') : img.getAttribute('data-podnos-alt');
+      if (alt != null && img.getAttribute('alt') !== alt) img.setAttribute('alt', alt);
+    });
     // foto: SVG kresby jen přes oblast fotky (css/s1.css), uživatelské jednotky dál = px plátna (při přiblížení 1,025 nepřesáhne plátno)
     var svgK = sec.querySelector('.s1-kresba');
     if (svgK) svgK.setAttribute('viewBox', obraz === 'foto' ? '24 24 1020 1026' : '0 0 1920 1080');
@@ -320,13 +371,22 @@
     sec.classList.toggle('s1-maso-vzdy', stav.vzdy);
 
     // rámování renderu: obálku podnosu posadit do RAM_CIL (render v2 je už zarámovaný → 1 : 1)
-    var r = ramovani(obraz);
+    var r = pokoj ? { k: 1, dx: 0, dy: 0, nativni: true } : ramovani(obraz);   // render pokoje je zarámovaný v Blenderu (1 : 1)
     if (obraz === 'model' && !r.nativni) sec.style.setProperty('--s1-ram', 'translate(' + r.dx.toFixed(2) + 'px, ' + r.dy.toFixed(2) + 'px) scale(' + r.k.toFixed(4) + ')');
     else sec.style.removeProperty('--s1-ram');
     stav.ram = r;
 
+    // karta (příběh 'pokoj'): talíř a vybarvená půlka fixou, oblouk kruhu 28 %
+    var gKa = sec.querySelector('.s1-karta-tahy');
+    if (gKa) {
+      stav.plan.karta = pokoj ? nakresli(gKa, [elipsaRukou(KARTA.talir, CAS.kartaTalirMs),
+        pulkaKarty(KARTA.talir, CAS.kartaPulkaMs).map(function (p) { return [p[0], p[1], p[2] + CAS.kartaPulka]; })], KARTA.tah) : nakresli(gKa, [], KARTA.tah);
+    }
+    var krK = sec.querySelector('.s1-karta-kruh');
+    if (krK) krK.setAttribute('d', obloukKruhu(KARTA.kruh));
+
     // varianta B: odsazený prstenec podle obrysu masa z renderu (jen model; fotka nemá obrys, zůstane fixa)
-    var prstenec = N.s1kruh === 'prstenec' && obraz === 'model' && !!MODEL.obrys;
+    var prstenec = !pokoj && N.s1kruh === 'prstenec' && obraz === 'model' && !!MODEL.obrys;
     sec.classList.toggle('s1-kruh-prstenec', prstenec);
     if (prstenec) {
       var dP = cestaNaPlatno(r, MODEL.obrys);
@@ -409,7 +469,9 @@
     if (ctx && typeof ctx.vynor === 'function') return ctx.vynor(sel, { delay: delay, duration: CAS.cisloMs, easing: K.prichod });
     text(ctx, sel, delay);
   }
-  function konecUvodu() { var sec = sekce(); if (sec) { sec.classList.remove('s1-uvod-bezi'); sec.classList.remove('s1-film-bezi'); } }
+  function konecUvodu() { var sec = sekce(); if (sec) { sec.classList.remove('s1-uvod-bezi'); sec.classList.remove('s1-film-bezi'); sec.classList.remove('s1-film-prolni'); } }
+  // co přichází s nadpisem na konci úvodu (karta v příběhu 'pokoj' přijde až s krokem 1)
+  function selUvodu() { return '.s1 .s1-text > .stitek, .s1 .s1-text > h1'; }
   // SESTRA-s1 (28. 11.): úvodní film „Cesta podnosu ve FNUSA“ (klip s1-3d, 15 s, 3D svět) místo dosavadní jízdy s1-uvod.
   // NASTAVENI.s1film: 'ano' (výchozí, platí i když klíč v nastaveni.js chybí) | 'ne' (záloha: dosavadní jízda s1-uvod).
   function filmUvodu(N) { var f = N ? N.s1film : undefined; return f === undefined || f === null || f === true || f === 'ano'; }
@@ -430,7 +492,7 @@
     });
     if (!cekaji.length) return;
     cekaji.forEach(function (a) { try { a.cancel(); } catch (_) { /* nic */ } });
-    animuj(ctx, '.s1 .s1-text > .stitek, .s1 .s1-text > h1', { opacity: 0 }, { duration: CAS.uvodTextMs, delay: 0, easing: K.presun });
+    animuj(ctx, selUvodu(), { opacity: 0 }, { duration: CAS.uvodTextMs, delay: 0, easing: K.presun });
     if (ctx && ctx.log) ctx.log('úvod: záloha nebo dokončení, štítek a nadpis hned');
   }
   // Časy úvodní jízdy z délky klipu (kontrolor s1 04:47, bod 2): klip = pohyb + stání (CAS.uvodKlid nebo data-klid na <video>).
@@ -456,11 +518,14 @@
     podklady: { krok1_ms: 3900, krok2_ms: 9400, dalsi_ms: 18500 },
     casovaOsa: [
       { krok: 0, t_ms: 0, akce: 'jen s1uvod:"opona" po zrušení zatemnění nebo R: úvodní film „Cesta podnosu“ (klip s1-3d, 15 s, s1film:"ano"; štítek a nadpis 14,35 s, střih 14,75 s) nebo jízda kamery (klip s1-uvod, s1film:"ne"); časy z délky klipu: štítek a nadpis od konce pohybu − 0,2 s, střih na still konec pohybu + 0,2 s (90 snímků: 2,3 s a 2,7 s)' },
-      { krok: 1, t_ms: 0, akce: '½ fixou přímo na talíř (3 tahy podle nahrávky, ~1,1 s); u fotky přiblížení 1,000 → 1,025 za 14 s' },
-      { krok: 1, t_ms: 1170, akce: 'popis „talíře zapíše sestra“ na talíři' },
+      { krok: 0, t_ms: 0, akce: 'příběh "pokoj" (výchozí): film se od 13,0 s v pokoji prolne do stillu pokoje (700 ms), s nadpisem přijde karta' },
+      { krok: 1, t_ms: 0, akce: 'pokoj: do karty fixou talíř (560 ms) a vybarvená půlka (od 600 ms); podnos: ½ fixou přímo na talíř (3 tahy, ~1,1 s); u fotky přiblížení 1,000 → 1,025 za 14 s' },
+      { krok: 1, t_ms: CAS.pulkaSl, akce: 'pokoj: ½ fixou ve sloupci (~1,1 s), pak popis „talíře zapíše sestra“' },
+      { krok: 1, t_ms: 1170, akce: 'podnos: popis „talíře zapíše sestra“ na talíři' },
       { krok: 2, t_ms: CAS.akcent, akce: 'maso do akcentu (model) / ztlumení okolí (foto, model s1maso:vzdy)' },
-      { krok: 2, t_ms: CAS.kruh, akce: 'kroužek fixou kolem masa' },
-      { krok: 2, t_ms: casCisla(window.NASTAVENI), akce: '28 % (návrh: 72 %) se vynoří z účaří až po „tři čtvrtiny bílkovin“ (NASTAVENI.s1cislo_ms, výchozí 4800; 1800 = V2), popis +70 ms, zdroj +140 ms' }
+      { krok: 2, t_ms: CAS.kruh28, akce: 'pokoj: kolem nakresleného talíře kruh 28 % bílkovin (800 ms); podnos: kroužek fixou kolem masa (430 ms)' },
+      { krok: 2, t_ms: CAS.cisloPokoj, akce: 'pokoj: 28 % se vynoří z účaří při „28 procent“ (NASTAVENI.s1pokoj_cislo_ms, výchozí 2100), popis +70 ms, zdroj +140 ms' },
+      { krok: 2, t_ms: casCisla(window.NASTAVENI), akce: 'podnos: 28 % (návrh: 72 %) se vynoří z účaří až po „tři čtvrtiny bílkovin“ (NASTAVENI.s1cislo_ms, výchozí 4800; 1800 = V2), popis +70 ms, zdroj +140 ms' }
     ],
 
     pripravit: function (ctx) {
@@ -487,6 +552,14 @@
       // R2-s1.3: klip se nenačetl (webm ani mp4) → bez jízdy: statický k0, štítek a nadpis jsou vidět hned, opona se zvedne
       if (!st0 || st0.chyba) { if (ctx.log) ctx.log('úvod: klip ' + nazev + ' se nenačetl' + (st0 && st0.chyba ? ' (' + st0.chyba + ')' : '') + ', statický k0'); return false; }
       var T = casyUvodu(ovl);
+      // příběh 'pokoj': film skončí v pokoji (před rozplynutím světa do stránky 13,3 s) a prolne se do stillu pokoje
+      var prolni = !!stav.pokoj && nazev === 's1-3d';
+      if (prolni) {
+        T.strih = Math.min(T.delka - 1, CAS.filmStrih);
+        // štítek a nadpis až v půlce prolnutí: film je přes celé plátno, sazba nesmí ležet na rozjetém obraze
+        T.text = Math.max(0, Math.round((T.strih + 0.45) * 1000));
+        T.prolni = true;
+      }
       stav.uvod = T;
       if (ctx.log) ctx.log('úvod: klip ' + nazev + ' ' + T.delka.toFixed(2) + ' s' + (T.znama ? '' : ' (délka zatím neznámá, záloha)') + ', pohyb do ' + T.pohyb.toFixed(2) + ' s, text od ' + (T.text / 1000).toFixed(2) + ' s, střih ' + T.strih.toFixed(2) + ' s');
       // still schovat, klip ukázat hned (stojí na 1. snímku); štítek MODEL je vidět celou dobu
@@ -495,14 +568,23 @@
       ovl.hraj(0);
       // střih na still; okamzite = záloha enginu (chyba, pomalé video) nebo stisk → i štítek a nadpis hned (R2-s1.3)
       var konecJizdy = function (okamzite) { konecUvodu(); if (okamzite) textUvoduHned(ctx); };
-      if (T.znama) ovl.naCase(T.strih, konecJizdy);
+      if (prolni) {
+        // od střihu 700 ms průhlednost videa 1 → 0 (pod ním je still pokoje), posledních 200 ms drží 0, pak úklid tříd
+        ovl.naCase(T.strih, function (okamzite) {
+          if (okamzite) { konecJizdy(true); return; }
+          sec.classList.add('s1-film-prolni');
+          animuj(ctx, '.s1 .klip[data-klip="s1-3d"]', [{ opacity: 1 }, { opacity: 0, offset: 0.78 }, { opacity: 0 }],
+            { duration: CAS.filmProlnutiMs + 200, delay: 0, easing: 'linear' });
+        });
+        ovl.naCase(T.strih + CAS.filmProlnutiMs / 1000, konecJizdy);
+      } else if (T.znama) ovl.naCase(T.strih, konecJizdy);
       else {
         // délka ještě není (metadata dobíhají): střih podle skutečné délky z času videa, úklid na konci klipu nebo při stisku
         ovl.kazdySnimek(function (t) { var U = casyUvodu(ovl); if (U.znama && t + 1e-3 >= U.strih) konecUvodu(); });
         ovl.naCase(1e6, konecJizdy);
       }
       // štítek a nadpis: skryté během jízdy, od konce pohybu − 0,2 s tichý příchod (jen průhlednost, 400 ms)
-      stav.uvodText = animuj(ctx, '.s1 .s1-text > .stitek, .s1 .s1-text > h1', { opacity: 0 }, { duration: CAS.uvodTextMs, delay: T.text, easing: K.presun }) || null;
+      stav.uvodText = animuj(ctx, selUvodu(), { opacity: 0 }, { duration: CAS.uvodTextMs, delay: T.text, easing: K.presun }) || null;
       return true;
     },
 
@@ -510,6 +592,29 @@
       postav(ctx);
       var N = nastaveni(ctx), navrh = N.texty === 'navrh', foto = N.s1 === 'foto', vzdy = !foto && stav.vzdy;
       var naTalir = navrh || rozvrzeni(N) === 'na-talir';
+      if (stav.pokoj) {
+        // příběh 'pokoj': krok 1 talíř a půlka do karty, pak ½ ve sloupci a popis; krok 2 maso do akcentu, kruh 28 %, číslo
+        if (krok === 1) {
+          konecUvodu();
+          animuj(ctx, '.s1 .s1-karta', [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: CAS.kartaMs, delay: CAS.karta, easing: K.prichod });
+          prehrajTahy(ctx, '.s1 .s1-karta-tahy', stav.plan.karta, CAS.kresba);
+          if (!navrh) {
+            var ls = stav.plan.sloupec && stav.plan.sloupec[stav.plan.sloupec.length - 1];
+            prehrajTahy(ctx, '.s1 .s1-pulka-tahy', stav.plan.sloupec, CAS.pulkaSl);
+            text(ctx, '.s1 .s1-popis-pul', CAS.pulkaSl + (ls ? ls.start + ls.trvani : 1000) + CAS.popisPul);
+          }
+        }
+        if (krok === 2) {
+          animuj(ctx, '.s1 .s1-model-akcent', { opacity: 0 }, { duration: CAS.akcentMs, delay: CAS.akcent, easing: K.presun });
+          animuj(ctx, '.s1 .s1-karta-stopa', { opacity: 0 }, { duration: 300, delay: CAS.kruh28, easing: K.presun });
+          animuj(ctx, '.s1 .s1-karta-kruh', [{ strokeDashoffset: 1.01 }, { strokeDashoffset: 0 }], { duration: CAS.kruh28Ms, delay: CAS.kruh28, easing: K.kresba });
+          var korP = navrh ? '.s1 .s1-navrh' : '.s1 .s1-pct', tp = casCislaPokoj(N);
+          vynor(ctx, korP + ' .s1-cislo', tp);
+          text(ctx, korP + ' .s1-popis', tp + CAS.popisPo);
+          text(ctx, '.s1 .s1-zdroj', tp + CAS.zdrojPo);
+        }
+        return;
+      }
       if (krok === 1) {
         konecUvodu();
         if (foto) {

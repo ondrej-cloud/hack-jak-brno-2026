@@ -1,160 +1,132 @@
-/* s4 · „Dvě fotky. Žádné psaní.“ · tým TS4
-   Konečné stavy kroků jsou tady (.s4.k1, .s4.k2), pohyb dělá js/s4.js přes WAAPI (fill: backwards).
-   Souřadnice jsou v px plátna 1920×1080. Štítek a nadpis tečou podle zaklad.css (štítek y 112, účaří nadpisu 250 a 364),
-   kroky 480 / 602 / 724 / 846 (popis +50), řádek zdroje 984 (bible kap. 2).
-   Geometrii výřezu fotky (--s4-vx … --s4-s) a polohy popisků nastavuje s4.js podle data/kotvy-s4.js. */
+/* s4 · „Kamera a váha. Žádné psaní.“ · tým DAN-s4 (VIZUALY.md: kuchyně → pokoj → jídelna, 3 kroky)
+   Konečné stavy kroků jsou tady (.s4.k1–.k3), pohyb dělá js/s4.js přes WAAPI (fill: backwards).
+   Souřadnice v px plátna 1920×1080. Štítek a nadpis tečou podle zaklad.css (štítek y 112, účaří nadpisu 250 a 364),
+   kroky 480 / 602 / 724 / 846 (popis +50), spodní řádek 984. Výřezy fotek (--s4-vx1 … --s4-s2) nastavuje s4.js. */
 
 .s4 {
-  /* výchozí hodnoty (přepíše s4.js z kotev): výřez fotky 4 : 3 kolem podnosu a měřítko náhledu 144 px */
-  --s4-vx: 864px; --s4-vy: 222px; --s4-vw: 941px; --s4-vh: 706px; --s4-s: .153;
+  --s4-vx1: 864px; --s4-vy1: 222px; --s4-vw1: 941px; --s4-vh1: 706px; --s4-s1: .191;
+  --s4-vx2: 880px; --s4-vy2: 500px; --s4-vw2: 460px; --s4-vh2: 345px; --s4-s2: .391;
   font-variant-numeric: tabular-nums;
 }
 
-/* ── vrstvy ─────────────────────────────────────────── */
+/* ── vrstvy obrazu: still P0 (konec kuchyně) · klip kuchyně · klip pokoje · klip jídelny · závoj ── */
 .s4 .s4-scena, .s4 .s4-vrstva { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 .s4 .s4-scena { z-index: 0; isolation: isolate;
-  /* rendery mají u spodní hrany stopy stínu (alfa 1–8/255); na 16 : 10 by u hrany plátna vznikl schod tónu → posledních 40 px doztratit */
   -webkit-mask-image: linear-gradient(to bottom, var(--inkoust) calc(100% - 40px), transparent);
   mask-image: linear-gradient(to bottom, var(--inkoust) calc(100% - 40px), transparent); }
 .s4 .s4-vrstva { z-index: 1; overflow: visible; }
-.s4 .s4-model { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; user-select: none; transform-origin: 0 0; }
+.s4 .s4-model { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; user-select: none; z-index: 1; }
 .s4 .s4-model:not([src]) { visibility: hidden; }
-
-/* Pořadí vrstev zdola: P0 · klip b · P1 · P1 s duchy · klip c · P2. Nová vrstva vždy přichází NAD tou, která odchází,
-   a odcházející zůstane celou dobu plně vidět, dokud nová nedosedne (REZIE G2.1): ani pozdě dekódovaný 4K still
-   nemůže nechat scénu prázdnou. Normální míchání, žádné plus-lighter při předávce. */
-.s4 .s4-model[data-model="p0"] { z-index: 1; }
-.s4 .s4-scena .klip[data-klip="s4-b-zmizelo"], .s4 .s4-scena .klip[data-klip="s4-b-zmizelo"] + .klip-konec { z-index: 2; }
-.s4 .s4-model[data-model="p1"] { z-index: 3; }
-.s4 .s4-model[data-model="duchove"] { z-index: 4; }
-.s4 .s4-scena .klip[data-klip="s4-c-rozklad"], .s4 .s4-scena .klip[data-klip="s4-c-rozklad"] + .klip-konec { z-index: 5; }
-.s4 .s4-model[data-model="p2"] { z-index: 6; }
-/* V3 (klipy): přicházející still má během prolnutí neprůhledné pozadí v barvě plátna (s4.js, dokud pod ním je co vidět,
-   a CSS níže, dokud je pod ním vidět video). Prolnutí je pak čistý lineární přechod dvou hotových obrazů:
-   poloprůhledný stín se nezdvojí (neztmavne) a po skrytí videa nic neskočí. Statická vrstva pod právě odkrytým klipem
-   se schová ve stejném snímku (:has). Klip se skryje až po svém doběhnutí (engine), -konec.webp enginu je tu zbytečný. */
-.s4.s4-video .s4-model, .s4.s4-video .s4-scena .klip { mix-blend-mode: normal; }
-.s4.s4-video .s4-scena .klip-konec { display: none !important; }
-.s4 .s4-scena:has(.klip[data-klip="s4-b-zmizelo"].vide:not(.skryte)) .s4-model[data-model="p0"] { visibility: hidden; }
-.s4 .s4-scena:has(.klip[data-klip="s4-c-rozklad"].vide:not(.skryte)) .s4-model[data-model="duchove"] { visibility: hidden; }
-.s4.s4-video .s4-scena:has(.klip[data-klip="s4-b-zmizelo"].vide:not(.skryte)) .s4-model[data-model="p1"],
-.s4.s4-video .s4-scena:has(.klip[data-klip="s4-c-rozklad"].vide:not(.skryte)) .s4-model[data-model="p2"] { background-color: var(--pozadi); }
-/* 3D svět FNUSA (s4svet:'3d', s4.js třídy .s4-3d / .s4-3d-lozko): klip s4-3d (k1, kuchyně → still P0) a s4-3d-lozko
-   (k2, pokoj → P1, místo klipu b) leží nad P0 jako klip b; P0 je pod odkrytým klipem schovaný, klip končí přesně na stillu. */
-.s4 .s4-scena .klip[data-klip="s4-3d"], .s4 .s4-scena .klip[data-klip="s4-3d"] + .klip-konec,
-.s4 .s4-scena .klip[data-klip="s4-3d-lozko"], .s4 .s4-scena .klip[data-klip="s4-3d-lozko"] + .klip-konec { z-index: 2; }
-.s4 .s4-scena:has(.klip[data-klip="s4-3d"].vide:not(.skryte)) .s4-model[data-model="p0"],
-.s4 .s4-scena:has(.klip[data-klip="s4-3d-lozko"].vide:not(.skryte)) .s4-model[data-model="p0"] { visibility: hidden; }
-.s4.s4-video .s4-scena:has(.klip[data-klip="s4-3d-lozko"].vide:not(.skryte)) .s4-model[data-model="p1"] { background-color: var(--pozadi); }
-/* k1 s 3D: P0 schovaný už před prvním snímkem klipu s4-3d, dokud klip neskončí (engine .skryte: konec, záloha, stisk) */
-.s4.s4-3d-ceka .s4-scena:not(:has(.klip[data-klip="s4-3d"].skryte)) .s4-model[data-model="p0"] { visibility: hidden; }
-/* stilly kroku 2 drží v kroku 1 (po dosednutí vstupu) krytí 0,001: jsou vykreslené dřív, než přijde stisk ▸ */
-.s4.s4-pripraveno:not(.k2) .s4-model:not([data-model="p0"]) { opacity: .001; }
-/* V2 (jen obrázky, záloha): prolínání stavů se součtem průhledností 1 (plus-lighter), kvůli „zoomu“ dvou pohledů kamery */
-.s4:not(.s4-video) .s4-model { mix-blend-mode: plus-lighter; }
-
-/* krok 1 (a výchozí): podnos při výdeji */
+.s4 .s4-scena .klip:is([data-klip="s4-3d"], [data-klip="s4-kuchyne"]), .s4 .s4-scena .klip:is([data-klip="s4-3d"], [data-klip="s4-kuchyne"]) + .klip-konec { z-index: 2; }
+.s4 .s4-scena .klip[data-klip="s4-pokoj"], .s4 .s4-scena .klip[data-klip="s4-pokoj"] + .klip-konec { z-index: 3; }
+.s4 .s4-scena .klip[data-klip="s4-jidelna"], .s4 .s4-scena .klip[data-klip="s4-jidelna"] + .klip-konec { z-index: 4; }
+/* kuchyně končí přesně na stillu P0: konečný obrázek enginu je zbytečný (still je ostrý 4K) */
+.s4 .s4-scena .klip:is([data-klip="s4-3d"], [data-klip="s4-kuchyne"]) + .klip-konec { display: none !important; }
+/* krok 1 (a výchozí): still P0; pod hrajícím klipem kuchyně schovaný; s klipem schovaný už před 1. snímkem (s4-3d-ceka) */
 .s4 .s4-model[data-model="p0"] { opacity: 1; }
-/* krok 2: rozložené složky */
+.s4 .s4-scena:has(.klip:is([data-klip="s4-3d"], [data-klip="s4-kuchyne"]).vide:not(.skryte)) .s4-model[data-model="p0"] { visibility: hidden; }
+.s4.s4-3d-ceka .s4-scena:not(:has(.klip:is([data-klip="s4-3d"], [data-klip="s4-kuchyne"]).skryte)) .s4-model[data-model="p0"] { visibility: hidden; }
+/* krok 2 a 3: pokoj a jídelna jsou celé obrazy (vlevo rozplynuté do plátna); still kuchyně pod nimi nesmí prosvítat */
 .s4.k2 .s4-model[data-model="p0"] { opacity: 0; }
-.s4.k2 .s4-model[data-model="p2"] { opacity: 1; }
+.s4 .s4-scena:has(.klip[data-klip="s4-pokoj"].vide) .s4-model[data-model="p0"] { visibility: hidden; }
+/* závoj v barvě plátna přes jídelnu na konci kroku 3 (srovnání „½“ a gramů leží nad ním) */
+.s4 .s4-zavoj { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; opacity: 0;
+  background: linear-gradient(to right, transparent 840px, color-mix(in srgb, var(--pozadi) 72%, transparent) 980px); }
+.s4.k3 .s4-zavoj { opacity: 1; }
 
 /* ── typografie vlevo ───────────────────────────────── */
-.s4 .stitek, .s4 h1 { position: relative; z-index: 2; white-space: nowrap; }   /* tok ze zaklad.css: štítek y 112, h1 účaří 250 a 364 */
-.s4 h1 { width: 760px; margin-left: -4.5px; }   /* levá hrana inkoustu „D“ na hranu štítku (REZIE s4.7, změřeno +4,5 px) */
+.s4 .stitek, .s4 h1 { position: relative; z-index: 2; white-space: nowrap; }
+.s4 h1 { width: 760px; margin-left: -4.5px; }
 .s4 h1 .s4-radek { display: block; }
-/* optické zarovnání: „Ž“ má v Interu menší levý přesah než „D“, inkoust 2. řádku stál o 3 px vlevo (126 proti 129/130 px) */
 .s4 h1 .s4-zvyraz { margin-left: 3px; }
-/* „Žádné psaní.“ ztlumené v kroku 1 a na „Nic nepíšou.“ se rozsvítí: volba PLAN s4 bod 4 (s4zvyrazneni:'ano'), v repu je
-   nadpis s4 bez .tlumene (ta je jen na s1); 'ne' = celý nadpis plně od začátku. Animuje se jen průhlednost */
+/* „Žádné psaní.“ ztlumené v kroku 1, rozsvítí se v pokoji (sestra nic nekreslí), s4zvyrazneni:'ne' = plně od začátku */
 .s4.s4-zvyrazneni .s4-zvyraz { opacity: .6; }
 .s4.s4-zvyrazneni.k2 .s4-zvyraz { opacity: 1; }
 
-/* řádek o týmu: jen krok 1, dva řádky na místě budoucího kroku 1 (účaří 480 a 534, 44 px podle REZIE s4.5) */
+/* řádek o týmu: jen při vstupu, na místě budoucího kroku 1; pak pata dole */
 .s4 .s4-tym { position: absolute; left: 128px; top: 436.99px; margin: 0; font-size: 44px; font-weight: 500; line-height: 54px; color: var(--inkoust-2); white-space: nowrap; z-index: 2; }
 .s4 .s4-tym > span { display: block; }
 .s4 .s4-tym .s4-tym-tecka { display: none; }
-.s4.k2 .s4-tym { opacity: 0; }
+.s4.k1 .s4-tym { opacity: 0; }
 
-/* ── 4 kroky týmu ───────────────────────────────────── */
+/* ── 4 kroky: 1 a 2 v kuchyni, 3 a 4 v jídelně ── */
 .s4 .s4-kroky { list-style: none; margin: 0; padding: 0; }
 .s4 .s4-krok { position: absolute; left: 128px; width: 680px; opacity: 0; z-index: 2; }
-.s4 .s4-krok[data-krok="1"] { top: 436.14px; }   /* účaří názvu 480 */
-.s4 .s4-krok[data-krok="2"] { top: 558.14px; }   /* 602 */
-.s4 .s4-krok[data-krok="3"] { top: 680.14px; }   /* 724 */
-.s4 .s4-krok[data-krok="4"] { top: 802.14px; }   /* 846 */
-.s4.k2 .s4-krok { opacity: 1; }
+.s4 .s4-krok[data-krok="1"] { top: 436.14px; }
+.s4 .s4-krok[data-krok="2"] { top: 558.14px; }
+.s4 .s4-krok[data-krok="3"] { top: 680.14px; }
+.s4 .s4-krok[data-krok="4"] { top: 802.14px; }
+.s4.k1 .s4-krok[data-krok="1"], .s4.k1 .s4-krok[data-krok="2"] { opacity: 1; }
+.s4.k3 .s4-krok[data-krok="3"], .s4.k3 .s4-krok[data-krok="4"] { opacity: 1; }
 .s4 .s4-nazev-kroku { display: block; font-size: 48px; font-weight: 600; line-height: 52.8px; letter-spacing: -.01em; color: var(--inkoust); white-space: nowrap; }
-/* popis kroku 44 px (REZIE s4.5), účaří 54 px pod názvem */
 .s4 .s4-popis-kroku { display: block; margin-top: 2.05px; font-size: 44px; font-weight: 400; line-height: 54px; color: var(--inkoust-2); white-space: nowrap; }
-/* krok 4 je cíl týmu: v repu jediný popis bez .slabe (karta .krok.cil) → popis inkoustem, ostatní --inkoust-2 */
 .s4 .s4-krok[data-krok="4"] .s4-popis-kroku { color: var(--inkoust); }
-/* čísla visí v okraji, zarovnaná vpravo na x = 104, stejné účaří jako název */
 .s4 .s4-cislo { position: absolute; right: calc(100% + 24px); top: 0; font-size: 48px; font-weight: 500; line-height: 52.8px; color: var(--inkoust-2); font-variant-numeric: tabular-nums; }
 
-/* ── dvě fotky: karta letí z výřezu podnosu do slotu u kroku 2 a 3 ── */
-/* let po oblouku: vnější obal nese vodorovný posun, vnitřní svislý posun a měřítko (každá osa má jinou křivku) */
-.s4 .s4-foto { position: absolute; left: var(--s4-vx); top: var(--s4-vy); width: var(--s4-vw); height: var(--s4-vh); opacity: 0; z-index: 3; pointer-events: none; }
+/* ── dvě fotky: karta letí z výřezu podnosu do náhledu u kroku 2 (kuchyně) a 3 (jídelna) ── */
+.s4 .s4-foto { position: absolute; opacity: 0; z-index: 6; pointer-events: none; }
+.s4 .s4-foto[data-foto="1"] { left: var(--s4-vx1); top: var(--s4-vy1); width: var(--s4-vw1); height: var(--s4-vh1); }
+.s4 .s4-foto[data-foto="2"] { left: var(--s4-vx2); top: var(--s4-vy2); width: var(--s4-vw2); height: var(--s4-vh2); }
 .s4 .s4-foto-y { position: absolute; inset: 0; transform-origin: 0 0; }
-.s4.k2 .s4-foto { opacity: 1; }
-.s4.k2 .s4-foto[data-foto="1"] { translate: var(--s4-c1x) 0; }
-.s4.k2 .s4-foto[data-foto="2"] { translate: var(--s4-c2x) 0; }
-.s4.k2 .s4-foto[data-foto="1"] .s4-foto-y { translate: 0 var(--s4-c1y); scale: var(--s4-s); }
-.s4.k2 .s4-foto[data-foto="2"] .s4-foto-y { translate: 0 var(--s4-c2y); scale: var(--s4-s); }
-.s4 .s4-foto-okno { position: absolute; inset: 0; overflow: hidden; border-radius: calc(8px / var(--s4-s)); background: var(--pozadi); }
-.s4 .s4-foto-obr { position: absolute; left: calc(-1 * var(--s4-vx)); top: calc(-1 * var(--s4-vy)); width: 1920px; height: 1080px; max-width: none; }
+.s4.k1 .s4-foto[data-foto="1"], .s4.k3 .s4-foto[data-foto="2"] { opacity: 1; }
+.s4.k1 .s4-foto[data-foto="1"] { translate: var(--s4-c1x) 0; }
+.s4.k1 .s4-foto[data-foto="1"] .s4-foto-y { translate: 0 var(--s4-c1y); scale: var(--s4-s1); }
+.s4.k3 .s4-foto[data-foto="2"] { translate: var(--s4-c2x) 0; }
+.s4.k3 .s4-foto[data-foto="2"] .s4-foto-y { translate: 0 var(--s4-c2y); scale: var(--s4-s2); }
+.s4 .s4-foto-okno { position: absolute; inset: 0; overflow: hidden; background: var(--pozadi); }
+.s4 .s4-foto[data-foto="1"] .s4-foto-okno, .s4 .s4-foto[data-foto="1"] :is(.s4-foto-stin, .s4-foto-ram, .s4-foto-ram-maly) { border-radius: calc(8px / var(--s4-s1)); }
+.s4 .s4-foto[data-foto="2"] .s4-foto-okno, .s4 .s4-foto[data-foto="2"] :is(.s4-foto-stin, .s4-foto-ram, .s4-foto-ram-maly) { border-radius: calc(8px / var(--s4-s2)); }
+.s4 .s4-foto-obr { position: absolute; width: 1920px; height: 1080px; max-width: none; }
+.s4 .s4-foto[data-foto="1"] .s4-foto-obr { left: calc(-1 * var(--s4-vx1)); top: calc(-1 * var(--s4-vy1)); }
+.s4 .s4-foto[data-foto="2"] .s4-foto-obr { left: calc(-1 * var(--s4-vx2)); top: calc(-1 * var(--s4-vy2)); }
 .s4 .s4-foto-obr:not([src]) { visibility: hidden; }
-.s4 .s4-foto-stin, .s4 .s4-foto-ram, .s4 .s4-foto-ram-maly { position: absolute; inset: 0; border-radius: calc(8px / var(--s4-s)); opacity: 0; }
+.s4 .s4-foto-stin, .s4 .s4-foto-ram, .s4 .s4-foto-ram-maly { position: absolute; inset: 0; opacity: 0; }
 .s4 .s4-foto-stin { box-shadow: var(--stin); }
 .s4 .s4-foto-ram { border: 3px solid var(--inkoust-2); }
-.s4 .s4-foto-ram-maly { border: calc(2px / var(--s4-s)) solid var(--linka); }
-.s4.k2 .s4-foto-ram-maly { opacity: 1; }
+.s4 .s4-foto[data-foto="1"] .s4-foto-ram-maly { border: calc(2px / var(--s4-s1)) solid var(--linka); }
+.s4 .s4-foto[data-foto="2"] .s4-foto-ram-maly { border: calc(2px / var(--s4-s2)) solid var(--linka); }
+.s4.k1 .s4-foto[data-foto="1"] .s4-foto-ram-maly, .s4.k3 .s4-foto[data-foto="2"] .s4-foto-ram-maly { opacity: 1; }
 
-/* ── linka kolem kódu podnosu (jen během kroku 2) ───── */
-.s4 .s4-kod { fill: none; stroke: var(--inkoust); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0; }
+/* ── záblesk kamery (kuchyně k1, jídelna k3): jen pohyb, konečný stav 0 ── */
+.s4 .s4-blesk { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle 520px at var(--s4-blesk1, 1330px 560px), #FFFFFFF2 0, #FFFFFF99 34%, #FFFFFF00 100%); }
+.s4 .s4-blesk[data-blesk="3"] { background: radial-gradient(circle 420px at var(--s4-blesk3, 1080px 600px), #FFFFFFF2 0, #FFFFFF99 34%, #FFFFFF00 100%); }
 
-/* ── hledáček (varianta s4hledacek: true): 4 rohy kolem výřezu fotky, jen na okamžik ── */
-.s4 .s4-hledacek { opacity: 0; transform-box: view-box; transform-origin: var(--s4-hl-o, 1335px 575px); }
-.s4 .s4-roh { fill: none; stroke: var(--inkoust); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* ── lísteček v jídelně (k3): zelený obrys, jen během kroku ── */
+.s4 .s4-listecek { fill: none; stroke: var(--reseni); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0; }
+/* spojení fotky a váhy (k3): linky se sejdou u gramů, pak zmizí */
+.s4 .s4-spoj { fill: none; stroke: var(--reseni); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0; }
+/* 108 g: štítek nad kbelíkem, tenká linka k displeji váhy */
+.s4 .s4-vaha-vodic { fill: none; stroke: var(--inkoust-2); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0; }
+.s4 .s4-vaha-vodic { display: none; }
+.s4 .s4-vaha { position: absolute; left: var(--s4-vaha-x, 1640px); top: var(--s4-vaha-y, 650px); margin: 0; z-index: 6; opacity: 0;
+  transform: translate(-50%, calc(-100% - 20px)); transform-origin: 50% 100%;
+  padding: 6px 20px 8px; border-radius: 14px; background: var(--pozadi); box-shadow: var(--stin);
+  font-size: 56px; font-weight: 600; line-height: 64px; color: var(--inkoust); white-space: nowrap; }
+.s4.k3 .s4-vaha { opacity: 1; }
+.s4 .s4-vaha::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 22px; height: 22px; margin-left: -11px; background: var(--pozadi); transform: rotate(45deg); border-radius: 0 0 4px 0; }
 
-/* ── režim zkouška: výřez fotky, rohy kódu a kotvy (kontrola sesazení s renderem) ── */
+/* ── srovnání na konci kroku 3: vlevo nakreslený talíř „½“ (oranžová = dnes), vpravo gramy po složkách (zelená) ── */
+.s4 .s4-srovnani { position: absolute; left: 970px; top: 104px; width: 870px; height: 290px; z-index: 6; pointer-events: none; }
+.s4 .s4-pulka { position: absolute; left: 0; top: 4px; width: 264px; height: 264px; overflow: visible; opacity: 0; }
+.s4.k3 .s4-pulka { opacity: 1; }
+.s4 .s4-pulka-kruh, .s4 .s4-pulka-cara { fill: none; stroke: var(--problem); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.s4 .s4-pulka-pod { fill: var(--pozadi); }
+.s4 .s4-pulka-vypln { fill: var(--problem); opacity: .3; }
+.s4 .s4-pulka-text { fill: var(--problem); font-size: 84px; font-weight: 700; }
+.s4 .s4-gramy { position: absolute; left: 320px; top: 46px; margin: 0; }
+.s4 .s4-gram { display: block; opacity: 0; font-size: 80px; font-weight: 700; line-height: 96px; letter-spacing: -.01em; color: var(--reseni); white-space: nowrap; }
+.s4 .s4-gram-tecka { display: none; }
+.s4.k3 .s4-gram { opacity: 1; }
+
+/* ── stará varianta s rozkladem (TS4): v novém příběhu se nekreslí ── */
+.s4 .s4-voditka, .s4 .s4-slozka, .s4 .s4-hlavicka, .s4 .s4-zdroj, .s4 .s4-kod, .s4 .s4-hledacek { display: none !important; }
+
+/* ── režim zkouška ── */
 .s4 .s4-ladeni { display: none; }
 .s4:is(html[data-rezim="zkouska"] *) .s4-ladeni { display: inline; }
-.s4 .s4-ladeni-cara { fill: none; stroke: var(--zkouska); stroke-width: 1.5; stroke-dasharray: 6 5; }
-.s4 .s4-ladeni-krizek { fill: none; stroke: var(--zkouska); stroke-width: 2; }
-.s4 .s4-ladeni-text { fill: var(--zkouska); font-size: 18px; font-weight: 600; }
-.s4 .s4-ladeni-konec, .s4.k2 .s4-ladeni-start { display: none; }
-.s4.k2 .s4-ladeni-konec { display: inline; }
 
-/* ── popisky složek na rozloženém podnosu ───────────── */
-/* vodicí linka 3 px s kulatými konci, tečka Ø 9 px inkoustem na kotvě (kroužek v barvě plátna ji odsadí od renderu); REZIE s4.4, G7 */
-.s4 .s4-vodic { fill: none; stroke: var(--inkoust-2); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0; }
-.s4 .s4-tecka { fill: var(--inkoust); stroke: var(--pozadi); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.s4 .s4-slozka { position: absolute; left: 1552px; top: 0; opacity: 0; z-index: 2; white-space: nowrap; }
-.s4 .s4-slozka[data-slozka="maso"] { top: var(--s4-y-maso, 264px); }
-.s4 .s4-slozka[data-slozka="brambory"] { top: var(--s4-y-brambory, 385px); }
-.s4 .s4-slozka[data-slozka="kapusta"] { top: var(--s4-y-kapusta, 504px); }
-.s4 .s4-slozka[data-slozka="polevka"] { top: var(--s4-y-polevka, 635px); }
-.s4 .s4-nazev { display: inline-block; font-size: 48px; font-weight: 600; line-height: 52.8px; color: var(--inkoust); }
-.s4 .s4-hodnoty { display: block; font-size: 36px; font-weight: 500; line-height: 46px; color: var(--inkoust-2); font-variant-numeric: tabular-nums; }
-/* hlavička hodnot (jen návrh): nese poctivost „28 g“ u zbylého masa → ≥ 36 px (REZIE G1.4), verzálkami by se do sloupce
-   240 px nevešla; horní hrana písma na lince 112, jména v návrhu proto začínají níž (s4.js, G.hlavickaY) */
-.s4 .s4-hlavicka { position: absolute; left: 1552px; top: var(--s4-y-hlavicka, 100px); width: 240px; opacity: 0; z-index: 2; font-size: 36px; font-weight: 600; line-height: 43.2px; color: var(--inkoust-2); text-wrap: balance; }
-.s4.k2 .s4-vodic, .s4.k2 .s4-tecka, .s4.k2 .s4-slozka, .s4.k2 .s4-hlavicka { opacity: 1; }
-/* hodnoty receptury: jen návrh (texty:'navrh' nebo s4cisla:'navrh' → třída .s4-cisla na sekci) */
-.s4:not(.s4-cisla) .s4-hodnoty, .s4:not(.s4-cisla) .s4-hlavicka, .s4:not(.s4-cisla) .s4-zdroj { display: none !important; }
-.s4.s4-cisla .s4-hodnoty { display: block !important; }
-.s4.s4-cisla .s4-hlavicka, .s4.s4-cisla .s4-zdroj { display: block !important; }
-.s4.s4-cisla .s4-pata { display: none !important; }
-
-/* ── spodní řádek: vlevo tým (texty týmu) nebo zdroj (návrh), vpravo štítek světa ── */
-/* štítek světa: účaří zdroje, zarovnaný k levé hraně obrazu (rozhodnutí TSK-A 02:27); x z kotev (obálka podnosu a rozkladu) */
-.s4 .s4-pata, .s4 .s4-zdroj { position: absolute; left: 128px; right: auto; top: 962px; margin: 0; font-size: 24px; font-weight: 500; line-height: 28.8px; color: var(--inkoust-2); white-space: nowrap; opacity: 0; z-index: 2; }
-/* zdroj receptury (jen návrh) stojí v textovém sloupci: 2 řádky, poslední na účaří 984 */
-.s4 .s4-zdroj { top: calc(962px - 28.8px); width: calc(var(--s4-svet-x, 880px) - 128px - 40px); white-space: normal; text-wrap: balance; }
-.s4.k2 .s4-pata, .s4.k2 .s4-zdroj { opacity: 1; }
-.s4 .s4-svet { position: absolute; left: var(--s4-svet-x, 880px); right: auto; top: 962px; margin: 0; white-space: nowrap; z-index: 2; }
-/* s4stitek:'vpravo' (výchozí ve vlně 2): v KONEC v2 sahá přední roh podnosu do y ≈ 951, štítek zarovnaný k levé hraně obrazu
-   by stál ~13 px pod ním. Zarovnaný k pravému okraji (x 1792) má nad sebou ≥ 60 px v obou krocích; spodní řádek je pak
-   vlevo tým, vpravo štítek. 'vlevo' = stav V1 (levá hrana obrazu). */
-.s4.s4-stitek-vpravo .s4-svet { left: auto; right: 128px; }
+/* ── spodní řádek: vlevo tým, vpravo štítek světa ── */
+.s4 .s4-pata { position: absolute; left: 128px; right: auto; top: 962px; margin: 0; font-size: 24px; font-weight: 500; line-height: 28.8px; color: var(--inkoust-2); white-space: nowrap; opacity: 0; z-index: 2; }
+.s4.k1 .s4-pata { opacity: 1; }
+.s4 .s4-svet { position: absolute; left: auto; right: 128px; top: 962px; margin: 0; white-space: nowrap; z-index: 7; }

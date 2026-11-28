@@ -1,26 +1,30 @@
-/* Snímek 2 · „Nepřesné. Navíc. Nezměřené.“ · tým TS2
+/* Snímek 2 · „Nepřesné. Navíc. Nezměřené.“ · tým TS2, obrázky nad sloupci DAN-s2 (28. 11. odpoledne)
    Konečný stav je v css/s2.css. Tady jsou jen příchody (WAAPI přes ctx.animuj, fill: backwards),
    takže stisk během animace, šipka zpět, tisk i prefers-reduced-motion ukážou rovnou konečný stav.
-   Bez počítadla a bez rozsvěcování slov podle řeči (opravy po kritice, PLAN 1.2 #4): po 2,34 s obraz stojí.
+   Bez počítadla a bez rozsvěcování slov podle řeči (opravy po kritice, PLAN 1.2 #4): po ≈ 2,9 s obraz stojí.
    Varianty (data/nastaveni.js nebo ?klíč=hodnota v URL):
      s2nula    'inkoust' (výchozí, jediné barevné číslo je 61 %) | 'problem' (0 oranžově jako dnes)
      s2linky   'ano' (výchozí, tenké linky pod slovy nadpisu = záhlaví sloupců) | 'ne'
      s2cislice 'proporcni' (výchozí, „61“ bez díry kolem jedničky) | 'tabulkove' (doslova bible kap. 4)
      s2barva   'cislo' (výchozí podle bible, 61 % v barvě problému) | 'pruh' (61 % inkoustem, oranžových je jen chybějících 39 %)
+               (ve 3D je 61 % vždy inkoustem: nad ním je 39 oranžových talířů a oranžové číslo by se četlo jako ony)
      s2vynor   'vse' (výchozí od REZIE2 R2-A3: 61 %, „Ručně“ / „Nikde“ i 0 se vynoří ze stejného účaří, tři odpovědi
                jednou vlnou 300 / 440 / 580 ms) | 'cisla' (stav V2, Režie G6: vynoří se jen 61 % a 0, „Ručně“ přichází jako text)
      s2pruh    'popis' (výchozí od REZIE2 R2-s2.2: pruh 500 px končí s popisem 1, 66 px před „Ručně“) |
-               'sloupec' (stav V2: pruh přes celý sloupec 533 px, 33 px před „Ručně“)
-     s2svet    '3d' (výchozí, platí i bez klíče v nastaveni.js) | 'typo' (záloha: stav před 3D, bez klipu, původní časy)
-   3D (SESTRA-s2, 28. 11.): klip s2-3d (3,0 s, 72 snímků, jednou, POD textem) se spustí s krokem: sesterna FNUSA, sestra
-   od oka zapisuje do karty, vedle vozík s vrácenými podnosy. Svět je jen pod pásem nadpisu, f40–66 se rozplyne do stránky
-   a zůstane vlys tří vrácených podnosů (zbylé maso) vpravo dole pod sloupcem „0 vah“. Celá vlna sloupců se posune
-   o POSUN_3D = 2 300 ms (SHOTLIST s2: vlna od 2,6 s) a řádek zdroje přijde s ní (do té doby leží pod ním svět).
-   Konečný stav = poslední snímek klipu (engine .klip-konec). */
+               'sloupec' (stav V2: pruh přes celý sloupec 533 px, 33 px před „Ručně“)  (pruh je jen v 'typo')
+     s2svet    '3d' (výchozí, platí i bez klíče v nastaveni.js) | 'typo' (záloha: typografický snímek s pruhem, bez obrázků)
+   3D (DAN-s2, 28. 11. odpoledne, VIZUALY.md): nad každým sloupcem obrázek v pásu y 336–572, čísla a popisy pod ním.
+     61 %   mřížka 100 nakreslených talířů (SVG, staví pripravit): talíře se nakreslí vlnou 0,3–1,1 s, pak 39 z nich
+            zoranžoví (1,45–2,2 s) = zápis nesedí s váhou. Počet 61 je z kostry (Favaretto 2026), 39 = 100 − 61.
+     Ručně  hromádka karet s kreslenými talíři (still img/s2-karty.webp) přijde s „Ručně“ (440 ms).
+     ?      klip s2-vozik (2,33 s od 300 ms, vozík stavitele DAN-vozik): přikrytý podnos zajede do vozíku a dvířka se zavřou; „?“ se vynoří, až se
+            dvířka zavírají (2 150 ms). Konečný stav = poslední snímek klipu (engine .klip-konec). */
 (function () {
   'use strict';
-  var KLIP = 's2-3d';
-  var POSUN_3D = 2300;                                     /* vlna 300 → 2 600 ms, klip trvá 3 000 ms */
+  var KLIP = 's2-vozik';
+  var SEDI = 61;                                           /* % zápisů, které sedí s váhou (kostra, Favaretto 2026) */
+  var KLIP_MS = 300;                                       /* klip vozíku od 300 ms (po prolnutí s1 → s2), trvá 2 330 ms */
+  var NULA_3D_MS = 2150;                                   /* „?“ se vynoří, když se dvířka zavírají */
   function rezim(ctx) {
     var n = (ctx && ctx.nastaveni) || window.NASTAVENI || {};
     if (!document.querySelector('.s2 video.klip[data-klip="' + KLIP + '"]')) return 'typo';   /* fragment bez klipu = záloha */
@@ -58,8 +62,41 @@
     { krok: 1, t_ms: 990,  akce: 'sedi61',   sel: '.s2 .s2-sedi',    kf: KRESBA, ms: 600, krivka: 'kresba' },
     { krok: 1, t_ms: 1740, akce: 'chybi39',  sel: '.s2 .s2-chybi',   kf: KRESBA, ms: 600, krivka: 'kresba' }
   ];
-  /* v režimu 3D navíc řádek zdroje (v 'typo' stojí od vstupu): přijde s pruhem, jako text */
-  var ZDROJ_3D = { krok: 1, t_ms: 840, akce: 'zdroj', sel: '.s2 .zdroj', kf: TEXT, ms: 520, krivka: 'prichod' };
+  /* 3D: pruh se nekreslí (nahradila ho mřížka), „?“ (a „Nikde“) přijde až se zavírajícími se dvířky */
+  var JEN_TYPO = { stopa: 1, sedi61: 1, chybi39: 1 };
+  var CAS_3D = { nula: NULA_3D_MS, nikde: NULA_3D_MS };
+
+  /* mřížka 10 × 10 nakreslených talířů (viewBox 236 × 236, buňka 23,6): kroužek a výseč „snědeno“ jako na kartě,
+     po řádcích; prvních SEDI inkoustem, zbytek .s2-t-chybi (oranžově v CSS). Podíly výsečí se opakují (od oka po čtvrtinách). */
+  var PODILY = [1, 0.5, 0.75, 0.5, 0.25, 1, 0.5, 0, 0.75, 1, 0.5, 0.25, 0.75, 0.5, 1, 0.5, 0.75];
+  function postavMrizku(s) {
+    var svg = s.querySelector('.s2-mrizka');
+    if (!svg || svg.childNodes.length) return;
+    var NS = 'http://www.w3.org/2000/svg', B = 23.6, R = 8.4, RV = 5.8;
+    for (var i = 0; i < 100; i++) {
+      var cx = B / 2 + (i % 10) * B, cy = B / 2 + Math.floor(i / 10) * B;
+      var f = PODILY[(i * 7 + Math.floor(i / 10)) % PODILY.length];
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 's2-t' + (i >= SEDI ? ' s2-t-chybi' : ''));
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', cx.toFixed(2)); c.setAttribute('cy', cy.toFixed(2)); c.setAttribute('r', String(R));
+      g.appendChild(c);
+      if (f > 0) {
+        var p = document.createElementNS(NS, 'path'), d, x = cx.toFixed(2);
+        if (f >= 1) {
+          d = 'M' + x + ' ' + (cy - RV).toFixed(2) + 'A' + RV + ' ' + RV + ' 0 1 1 ' + x + ' ' + (cy + RV).toFixed(2) +
+              'A' + RV + ' ' + RV + ' 0 1 1 ' + x + ' ' + (cy - RV).toFixed(2) + 'Z';
+        } else {
+          var a = f * 2 * Math.PI;
+          d = 'M' + x + ' ' + cy.toFixed(2) + 'L' + x + ' ' + (cy - RV).toFixed(2) + 'A' + RV + ' ' + RV + ' 0 ' + (f > 0.5 ? 1 : 0) + ' 1 ' +
+              (cx + RV * Math.sin(a)).toFixed(2) + ' ' + (cy - RV * Math.cos(a)).toFixed(2) + 'Z';
+        }
+        p.setAttribute('d', d);
+        g.appendChild(p);
+      }
+      svg.appendChild(g);
+    }
+  }
 
   var VYCHOZI = { s2nula: 'inkoust', s2linky: 'ano', s2cislice: 'proporcni', s2barva: 'cislo', s2vynor: 'vse', s2pruh: 'popis' };
 
@@ -112,6 +149,7 @@
         s.setAttribute('data-' + k, v);
       });
       s.classList.toggle('s2-3d', rezim(ctx) === '3d');
+      postavMrizku(s);
       citat(s, ctx);
     },
 
@@ -123,14 +161,26 @@
       var vse = s && s.getAttribute('data-s2vynor') === 'vse';
       var svet = rezim(ctx) === '3d';
       if (s) s.classList.toggle('s2-3d', svet);
-      if (svet && ctx.video) ctx.video(KLIP).hraj(0);
-      var posun = svet ? POSUN_3D : 0;
-      (svet ? OSA.concat([ZDROJ_3D]) : OSA).forEach(function (a) {
+      OSA.forEach(function (a) {
+        if (svet && JEN_TYPO[a.akce]) return;
         var sel = a.sel, kfa = a.kf, ms = a.ms;
         if (vse && a.vse) { sel = a.sel + ' .s2-vynor'; kfa = VYNOR; ms = 700; }   /* varianta s2vynor = 'vse' */
         var kf = typeof kfa === 'string' ? (K[kfa] || ZALOHA_K[kfa]) : kfa;
-        ctx.animuj(sel, kf, { delay: a.t_ms + posun, duration: ms, easing: K[a.krivka] || ZALOHA_K[a.krivka] });
+        var t = svet && CAS_3D[a.akce] != null ? CAS_3D[a.akce] : a.t_ms;
+        ctx.animuj(sel, kf, { delay: t, duration: ms, easing: K[a.krivka] || ZALOHA_K[a.krivka] });
       });
+      if (!svet || !s) return;
+      /* 61 %: talíře se nakreslí po řádcích, pak 39 z nich zoranžoví (z barvy inkoustu do barvy v CSS) */
+      var inkoust = '';
+      try { inkoust = getComputedStyle(s).getPropertyValue('--inkoust').trim(); } catch (_) { /* nic */ }
+      var prichod = K.prichod || ZALOHA_K.prichod;
+      ctx.animuj('.s2 .s2-t', { opacity: 0, transform: 'scale(.35)' }, { delay: 300, duration: 380, stagger: 7, easing: prichod });
+      if (inkoust) ctx.animuj('.s2 .s2-t-chybi', { color: inkoust }, { delay: 1450, duration: 420, stagger: 8, easing: 'linear' });
+      /* Ručně: hromádka karet přijde se slovem */
+      ctx.animuj('.s2 .s2-karty', K[TEXT] || ZALOHA_K[TEXT], { delay: 440, duration: 600, easing: prichod });
+      /* ?: vozík se prolne a hned hraje (podnos zajede 0,1–1,3 s, dvířka se zavírají 1,6–2,33 s klipu) */
+      ctx.animuj('.s2 .s2-obr3', { opacity: 0 }, { delay: KLIP_MS, duration: 240, easing: 'linear' });
+      if (ctx.video) ctx.video(KLIP).hraj(KLIP_MS);
     },
 
     /* Konečný stav platí v CSS. Animace dokončí engine (finish), tady není co přepisovat. */
