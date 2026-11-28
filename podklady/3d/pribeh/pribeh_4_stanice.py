@@ -21,7 +21,9 @@ Spuštění (vždy přes frontu GPU):
 Volby: --nahled (poslední snímek 960×540 → podklady/3d/pribeh/nahled-4.jpg), --animatik (celý klip 960×540,
   málo vzorků → vyroba/3d/pribeh/klip4/animatik.mp4), --final (1920×1080 → prezentace/v3/media/pribeh-4-stanice.mp4/.jpg),
   --jen-snimky 1,90,180 (jen vybrané snímky do PRACE), --vzorky N, --procenta N, --engine EEVEE|CYCLES,
-  --blend SOUBOR (uloží scénu), --kontrola (vypíše polohy v obraze a dosahy rukou, nerenderuje).
+  --blend SOUBOR (uloží scénu), --kontrola (vypíše časy dějů, polohy v obraze, dosahy rukou a nejmenší vůli
+  hlavy od brány; nerenderuje), --vystup ADRESÁŘ (kam jdou snímky animatiku nebo finálu).
+Finál: 9,0 s (270 snímků), EEVEE jako svet.py, 64 vzorků (--vzorky 64), rozmazání pohybu 0,35; kamera stojí od 8,2 s.
 """
 import bpy
 import math
@@ -66,6 +68,7 @@ X_E = -0.98                                   # vjezd do brány (už ve výšce 
 X_D = -0.30                                   # místo, kde figurína bere talíř (podnos přes konec stanice a začátek stolu)
 DELKA_PODNOSU = 0.47                          # vlak podnosů na desce: další podnos dotlačí předchozí o délku podnosu
 KOS_DNO = 0.13                                # kam dopadnou zbytky v koši (nad obsahem)
+HALENA_VYHLAZENI = False                      # Corrective Smooth na haleně (vypnuto, viz postav_scenu)
 HALENA_POSUN = 0.004                          # posun haleny po normálách za Corrective Smooth (m)
 
 
@@ -279,8 +282,10 @@ def postav_scenu(a):
     # pohyblivé podnosy, figurína
     L['podnosy'] = [_podnos(kol, lk, M, d) for d in PODNOSY]
     s = ps.sestra(kol, M, loc=(0, 0), rotz=0, nazev='sestra_stanice')
-    # halena se v podpaží netrhá: vyhlazení deformace za Armature (jen v tomhle klipu)
-    for ob in s['site']:
+    # vyhlazení deformace haleny za Armature (proti „ploutvi“ v podpaží). VYPNUTO: zkouška ve finálu 1920 × 1080
+    # ukázala, že Corrective Smooth (i jen v podpaží nebo mírný) dělá na ramenou a hrudi drobné tečky (vypadá to jako
+    # špína na haleně) a posun po normálách je ještě zhorší. Viz vyroba/3d/pribeh/klip4/oprava/kontrola/varianty.jpg.
+    for ob in (s['site'] if HALENA_VYHLAZENI else []):
         if ob.name.startswith(('SESTRA_HALENA', 'SESTRA_KAPSA')):
             try:
                 cs = ob.modifiers.new('vyhlazeni_deformace', 'CORRECTIVE_SMOOTH')
@@ -1035,6 +1040,41 @@ def kontrola():
             pr = world_to_camera_view(sc, cam, L_KOREN + b)
             out[jm] = (int(pr.x * 1920), int((1 - pr.y) * 1080))
         print('[klip4] snímek %d:' % f, out)
+    _kontrola_hlavy()
+
+
+def _kontrola_hlavy():
+    """Nejmenší vůle hlavy figuríny (vrcholy SESTRA_TELO a SESTRA_VLASY nad 1,35 m) od brány, čtečky a kamery
+    po celém klipu. Má vyjít aspoň 3 cm (po úpravě konzolové brány 4,5 cm)."""
+    from mathutils.bvhtree import BVHTree
+    sc = bpy.context.scene
+
+    def sit(ob, dg):
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        v = [ev.matrix_world @ x.co for x in me.vertices]
+        p = [tuple(pl.vertices) for pl in me.polygons]
+        ev.to_mesh_clear()
+        return v, p
+    sc.frame_set(1)
+    dg = bpy.context.evaluated_depsgraph_get()
+    brana = {ob.name: BVHTree.FromPolygons(*sit(ob, dg)) for ob in bpy.data.objects
+             if ob.type == 'MESH' and ob.name.startswith(('brana_', 'ctecka_', 'kamera_'))}
+    nej = (9.0, 0, '')
+    for f in range(1, N_SNIMKU + 1):
+        sc.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        hl = []
+        for jm in ('SESTRA_TELO', 'SESTRA_VLASY'):
+            ob = bpy.data.objects.get(jm)
+            if ob:
+                hl += [x for x in sit(ob, dg)[0] if x.z > 1.35]
+        for jm, b in brana.items():
+            for x in hl[::3]:
+                r = b.find_nearest(x)
+                if r[0] is not None and r[3] < nej[0]:
+                    nej = (r[3], f, jm)
+    print('[klip4] nejmenší vůle hlavy od brány %.3f m (snímek %d, %s)' % nej)
 
 
 def _ffmpeg_video(adr, mp4, crf=20, sirka=None):
@@ -1044,6 +1084,8 @@ def _ffmpeg_video(adr, mp4, crf=20, sirka=None):
         vf = 'scale=%d:-2:out_range=tv,format=yuv420p' % sirka
     subprocess.run([ff, '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(adr, 'f_%04d.jpg'),
                     '-vf', vf, '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', str(crf),
+                    # jeden GOP na celý klip: bez klíčového snímku uvnitř stojícího konce (jinak cukne kvalita v 8,3 s)
+                    '-g', '300', '-sc_threshold', '0',
                     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', mp4], check=True)
     print('[klip4] video %s  %d kB' % (mp4, os.path.getsize(mp4) // 1024))
 

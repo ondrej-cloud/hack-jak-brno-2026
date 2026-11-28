@@ -62,7 +62,8 @@ MERITKO_CHUZE = 1.25     # plný podnos nese opatrně: akce i dráha 1.25x pomal
 MERITKO_POKLADANI = 1.15  # pokládání o kus klidnější
 NESE_VYS = 0.07          # při chůzi nese podnos o 7 cm výš (dno ~1.07 m), u stolku ho plynule spustí na desku
 RUKA_DOLU = 0.01         # zápěstí na podnosu o 1 cm níž než ps.RUKA_NA_PODNOSU (ruce drží okraj)
-HALENA_REZIM = 'obe'     # Corrective Smooth na zubaté švy haleny: obe (halena i kůže) | halena | bez (--halena …)
+HALENA_REZIM = 'bez'     # zubaté švy haleny: stačí ořez rubu (bez). Corrective Smooth (obe | halena) dělal na
+                         # ramenou tmavé tečky, srovnání vyroba/3d/pribeh/klip1/snimky2/srovnani_ramena.png
 F_KAMERA_STOP = N - 24   # kamera dojede a posledních 0,8 s stojí
 
 # kamera: (poloha, cíl, ohnisko mm) na začátku a na konci jízdy. Konec je výš a blíž (jemný jeřábový nájezd), aby se

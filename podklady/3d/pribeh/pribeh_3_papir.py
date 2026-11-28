@@ -353,7 +353,7 @@ def unavene_svetlo():
                 n.inputs['Color'].default_value = svet.lin('#c9d8ea')     # okolní světlo studenější
             else:
                 n.inputs['Color'].default_value = svet.lin('#eaf1f8')
-    bpy.context.scene.view_settings.exposure = -0.05
+    bpy.context.scene.view_settings.exposure = 0.05
 
 
 def uklid_vozik(koren):
@@ -747,7 +747,7 @@ def animuj(sv):
     return dict(plan=plan, F_K0=F_K0, F_K1=F_K1, F_PUST=F_PUST)
 
 
-SLEDUJ = 0.35        # jak moc kamera při nesení sleduje roh karty v palčáku (0 = vůbec, 1 = cíl přímo na rohu)
+SLEDUJ = 0.55        # jak moc kamera při nesení sleduje roh karty v palčáku (0 = vůbec, 1 = cíl přímo na rohu)
 
 
 def kamera(sv, F_K0, F_K1, rohy):
