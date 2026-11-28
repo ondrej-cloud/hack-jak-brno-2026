@@ -14,7 +14,7 @@ Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 6. **Detaily:** soukromí, provoz, cena.
 
 ## Pravidla pro prezentaci
-- Mluvený text má 329 slov, to je asi 2 min 32 s, a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
+- Mluvený text má 334 slov, to je asi 2 min 34 s, a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
 - Nadpisy slajdů jsou krátké věty, které obstojí i bez řečníka.
 - Na každém slajdu jedna myšlenka a jedno velké číslo nebo fotka.
 - Ukázka nejvýš 45 s, vždy mít záložní video.
@@ -33,12 +33,12 @@ Platí prezentace `prezentace/v2/` (stav 28. 11. dopoledne). ▸ = stisk klikát
 
 ### 3 · 0:34–0:55 · „Nepřesný zápis = pozdní pomoc.“
 **Na plátně:** karta ukazuje víc, než snědl → podpora přijde pozdě → **2×** vyšší riziko úmrtí do 30 dnů při ¼ porce. Pod tím **10 % → 7 %** úmrtnost do 30 dnů, když se nutriční podpora nasadí včas.
-**Řeč:** „Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než snědli, zachytíme to pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A včasná nutriční podpora snížila ve švýcarské studii úmrtnost z deseti na sedm procent.“
+**Řeč:** „Když karta ukazuje víc, než pacient snědl, zachytíme to pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A včasná nutriční podpora snížila ve švýcarské studii úmrtnost z deseti na sedm procent.“
 *(2× je souvislost z průřezové studie, ne příčina. Neříkat, že aplikace zachraňuje životy.)*
 
 ### 4 · 0:55–1:22 · „Kamera a váha. Žádné psaní.“
-**Na plátně:** 1 Kód na štítku (spojí podnos s pacientem) · 2 Fotka při výdeji (kamera v kuchyni) · 3 Fotka při vracení (podnos projede stanicí) · 4 Koš na váze (zváží, co se vrátilo). Po stisku se podnos rozloží na složky s hodnotami z receptury: maso 390 kcal · 28 g, brambory 122 kcal · 4 g, kapusta 118 kcal · 2 g, polévka 65 kcal · 5 g. Dole: Tým Dojezeno · 1. místo Hack Prague 2026.
-**Řeč:** „Kuchyně vyfotí podnos už na tabletovém pásu. Při vracení projede stanicí: kamera vyfotí zbytky a ty se vysypou do koše na váze. Váha řekne kolik, kamera řekne čeho. Z fotky samotné se podle zdejší kliniky správně odhadne jen asi třicet procent. ▸ My ale z jídelníčku víme, co na talíři je.“
+**Na plátně:** 1 Kód na štítku (spojí podnos s pacientem) · 2 Fotka při výdeji (kamera v kuchyni) · 3 Fotka při vracení (podnos projede stanicí) · 4 Koš na váze (zváží a rozdělí podle fotky). Po stisku se podnos rozloží na složky s hodnotami z receptury: maso 390 kcal · 28 g, brambory 122 kcal · 4 g, kapusta 118 kcal · 2 g, polévka 65 kcal · 5 g. Dole: Tým Dojezeno · 1. místo Hack Prague 2026.
+**Řeč:** „Kuchyně vyfotí podnos už na tabletovém pásu. Při vracení projede stanicí, kamera vyfotí zbytky a ty se vysypou do koše na váze. Z fotky samotné se podle zdejší kliniky správně odhadne jen asi třicet procent. ▸ My ale z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit, třeba tři čtvrtiny masa a čtvrtinu brambor.“
 *(Hack Prague zůstává jen na plátně, v řeči šetříme čas. Číslo 30 % řekl MUDr. Prosecký Ondrovi 28. 11. a zaznělo i v jeho úvodní řeči.)*
 
 ### 5 · 1:22–1:54 · Ukázka „Za X s po složkách.“
@@ -90,6 +90,8 @@ Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku 
 23. **Jak spojíte podnos s pacientem?** Kódem na štítku podnosu. Štítek kuchyně tiskne už dnes (jídlo, datum, oddělení, dieta), přidá se na něj kód. Druhá cesta je identifikační náramek, ten má každý pacient FNUSA a podle zadání nese kód. Spojení s pacientem dělá server nemocnice, ven jde jen výřez talíře.
 24. **Proč ne druhá kamera z boku kvůli hloubce talíře?** Hloubku řeší váha pod košem: zváží, kolik se vrátilo. Kamera jen rozdělí zbytek na složky. V Padově měli čtyři kamery a chybu asi 40 g na podnos, víc kamer tedy samo nestačí. Kdyby bylo potřeba víc, vezmeme jednu hloubkovou kameru místo dvou obyčejných.
 25. **Kde přesně stanice stojí?** Tam, kde se podnosy sbírají: u vozíku na oddělení, nebo v kuchyni, kam se vozíky s podnosy vracejí. *(Zeptat se dnes kuchyně, kde se zbytky vysypávají.)*
+26. **Jak přesně spojíte váhu s fotkou?** Z jídelníčku a fotky při výdeji víme, kolik gramů každé složky se naložilo. Z fotky po jídle odhadneme, jaký díl z každé složky zbyl, a z toho čekané gramy zbytků. Váha pak řekne, kolik zbytků opravdu je, a čekané gramy všech složek tím poměrem přepočítáme. Příklad: čekali jsme 60 g masa a 30 g brambor, tedy 90 g, váha ukáže 108 g, takže maso 72 g a brambory 36 g. Dělí se podle hmotnosti, ne podle plochy na fotce, protože čtvrtina talíře masa váží jinak než čtvrtina brambor. Snědeno = naloženo − zbylo, a z receptury energie a bílkoviny.
+27. **Co ubrousky, obaly a příbory?** Do koše nepatří, stanice má na ně vedle vlastní místo. Váha se před každým podnosem vynuluje, takže se počítá jen rozdíl za jeden podnos. Polévka se vylije do stejného koše a zváží se taky. Váha musí mít krok pár gramů, velká skladová váha s krokem 20 g by nestačila.
 
 ## Co musí být hotové
 - **Dnes do půlnoci:** zapsat výzvu 01 a podepsat licenční smlouvu na data (bez ní data nedostanete).
