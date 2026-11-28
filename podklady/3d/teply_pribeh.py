@@ -24,7 +24,7 @@ NAZVY = {'1': 'pribeh-1-prinasi', '2': 'pribeh-2-odnasi', '3': 'pribeh-3-papir',
          '5': 'pribeh-5-data'}
 # vzhled podle místa: (slunce (azimut, elevace), síla, okna, ostatní, stěny, podlaha, žaluzie vytáhnout nad, expozice)
 MISTO = {
-    'jip': dict(slunce=(8.0, 20.0), sila=18.0, okna=0.06, ostatni=0.04, steny='salvej', podlaha='linoleum', vytahnout=1.95, expozice=0.25),
+    'jip': dict(slunce=(8.0, 20.0), sila=18.0, okna=0.06, ostatni=0.04, steny='salvej', podlaha='linoleum', vytahnout=1.95, expozice=0.45),
     'chodba': dict(slunce=(15.0, 30.0), sila=12.0, okna=0.08, ostatni=0.22, steny='krem', podlaha='linoleum', vytahnout=1.95, expozice=0.3),
     'jidelna': dict(slunce=(-32.0, 30.0), sila=14.0, okna=0.06, ostatni=0.06, steny='krem', podlaha='terrazzo', vytahnout=1.95, expozice=0.3),
 }
