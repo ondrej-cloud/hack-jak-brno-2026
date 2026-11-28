@@ -23,6 +23,23 @@
   zmerKartu();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(zmerKartu);
 
+  /* talíře v kartě (render R9): když jsou v media/, vepřové s nesnědeným masem přijde k řádku „Nechává“ a palačinky k návrhu */
+  function nahled(soubor, trida, kam, horni) {
+    const im = new Image();
+    im.onload = () => {
+      im.className = 'p6-nahled ' + trida; im.alt = '';
+      if (horni !== undefined) im.style.top = horni + 'px';
+      kam.appendChild(im);
+      s.classList.add('p6-ma-nahledy');
+      zmerKartu();
+      const navrh = karta.querySelector('.p6-navrh'), palac = karta.querySelector('.p6-nahled-palac');
+      if (palac) palac.style.top = (navrh.offsetTop - 6) + 'px';
+    };
+    im.src = soubor;
+  }
+  nahled('media/s06-veprove.png', 'p6-nahled-vepr', karta);
+  nahled('media/s06-palacinky.png', 'p6-nahled-palac', karta.querySelector('.p6-navrh'), 0);
+
   /* náhradní kresba: 9 výsečí po 40° od 12 hodin po směru; 0–2 = zbylá třetina, 3–8 se snědí */
   const NS = 'http://www.w3.org/2000/svg';
   const g = s.querySelector('.p6-jidlo'), dr = s.querySelector('.p6-drobky');
