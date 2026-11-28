@@ -1,0 +1,338 @@
+/* Snímek 6 · „Proti váze.“ · tým TS6 (vlna 2, změny podle kontrola/rezie/REZIE.md s6.1–s6.6, G1, G6, G7)
+   Konečné stavy kroků jsou tady v CSS: základ = konec kroku 1, .s6.k2 = konec kroku 2.
+   js/s6.js k nim jen „přijíždí“ animacemi WAAPI (fill: backwards) a z dat staví graf a polohy.
+   Svět SKUTEČNOST (fotka) a DATA (čísla, graf). Žádný render, žádná váha z Blenderu (bible kap. 10, S6).
+   Barvy jen tokeny. Barvy řad řídí data: section[data-s6-vysledek] (opravy po kritice: musí fungovat,
+   i když vyhraje odhad od oka). Mřížka bible kap. 2: okraj 128, sloupec + žlab 141,33, účaří h1 250, zdroj 984.
+   Rozvržení: data-s6="s-fotkou" jen když fotka opravdu je; bez fotky (MERENI.foto = null, chybějící soubor,
+   nebo NASTAVENI.s6 = 'bez-fotky') platí data-s6="bez-fotky": nadpis vlevo, žádná prázdná plocha místo fotky. */
+
+.s6 {
+  /* barvy řad: výchozí podle role, data je přepíšou níž */
+  --s6-c-nase: var(--reseni);
+  --s6-c-oko: var(--problem);
+  /* linky nesoucí strukturu (G7): token TSK-A, do té doby stejná hodnota tady */
+  --s6-linka-struktura: var(--linka-struktura, color-mix(in srgb, var(--inkoust-2) 35%, transparent));
+
+  /* rozvržení (px plátna) */
+  --s6-x-hlava: 552px;            /* 4. sloupec */
+  --s6-posun-hlavy: 516px;        /* krok 1: hlava stojí na x = 1068 vedle fotky na spad */
+  --s6-x-blok1: 552px;            /* 4. sloupec */
+  --s6-x-blok2: 1258.667px;       /* 9. sloupec */
+  --s6-w-blok1: 674px;
+  --s6-w-blok2: 533.333px;
+  /* svislý rytmus z účaří (Inter 4.1: účaří = horní hrana + velikost × ((řádkování − 1,2109) / 2 + 0,96875)):
+     jméno 48 px účaří 327, číslo 240 px účaří 531, popis 52 px účaří 612
+     (číslice 240 px sahají 178 px nad účaří, „g“ 22 px pod; mezi jménem a číslicemi 26 px, pod „g“ k popisu 30 px) */
+  --s6-cislo: 240px;              /* obě čísla stejně velká (opravy po kritice, REZIE s6.3) */
+  --s6-top-jmeno: 285.56px;       /* 48 px, řádkování 1 → účaří 327 */
+  --s6-top-cislo: 323.81px;       /* 240 px, řádkování 1 → účaří 531 */
+  --s6-top-popis: 564px;          /* 52 px, řádkování 1,15 → účaří 612 (změřeno) */
+  /* mezera číslo → „g“ ≈ 0,09 em čísla (REZIE s6.3, pohyb B1); měřeno v inkoustu ve 2× */
+  --s6-mezera-g: .0665em;         /* em jednotky (0,42 em čísla): „8 g“ = 21,6 px */
+
+  /* dlaždice v kroku 2: 360 × 400 na (128, 112) při 16 : 9. s6.js dopočítá měřítko z přesahu na spad. */
+  --s6-m: .370370;
+}
+
+/* barvy podle výsledku měření (s6barvy = 'data', výchozí):
+   vyhraje Dojezeno → zelená (výsledek Dojezena) a oranžová (větší chyba, co se ztrácí);
+   vyhraje odhad od oka → oranžová patří větší chybě, tedy Dojezenu, a odhad od oka zůstane neutrální;
+   remíza i bez dat (do soboty) → obě řady stejně neutrální: dokud nic nevyšlo, nikdo nemá barvu vítěze.
+   Tvar (tečka / kroužek) a přímý popisek nesou řadu vždy. */
+.s6[data-s6-barvy="data"][data-s6-vysledek="oko"] { --s6-c-nase: var(--problem); --s6-c-oko: var(--inkoust); }
+.s6[data-s6-barvy="data"][data-s6-vysledek="remiza"],
+.s6[data-s6-barvy="data"][data-s6-vysledek="nic"] { --s6-c-nase: var(--inkoust); --s6-c-oko: var(--inkoust); }
+
+/* ---------------------------------------------------------------------------------------------
+   Fotka (svět SKUTEČNOST). Obal .spad je okno, které sahá do pruhů; v kroku 2 se celé zmenší do dlaždice.
+   ------------------------------------------------------------------------------------------- */
+.s6 .s6-foto {
+  z-index: 2;
+  transform-origin: 0 0;
+  border-radius: 0;
+  background: var(--pozadi);
+}
+.s6 .s6-foto-obr {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: max(100%, calc((1080px + 2 * var(--presah-y)) * .9));
+  aspect-ratio: 9 / 10;
+  transform: translateY(-50%);
+}
+.s6 .s6-foto-img {
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+/* zástupná fotka z 23. 11. má v souboru zakulacené bílé rohy vpravo: jen ořez (zvětšení 5 %), žádná retuš */
+.s6[data-s6-foto="zastupna"] .s6-foto-img { transform: scale(1.05); transform-origin: 0 50%; }
+/* štítek podnosu: zakrytý plným blokem, nikdy vymazaný (bible kap. 1.2). Poloha ze zlomků MERENI.foto_stitek.
+   Nápis 36 px (G1.4: text nesoucí význam ≥ 36 px; na s7 stejně) */
+.s6 .s6-stitek-blok {
+  display: none;
+  position: absolute;
+  align-items: center; justify-content: center;
+  border-radius: 8px;
+  background: var(--inkoust);
+  color: var(--pozadi);
+  font-size: 36px; font-weight: 600; letter-spacing: .02em;
+}
+.s6[data-s6-stitek="ano"] .s6-stitek-blok { display: flex; }
+/* v dlaždici by nápis měl 13 px: zmizí s prvním pohybem kroku 2, blok přes štítek zůstává */
+.s6.k2 .s6-stitek-text { opacity: 0; }
+/* obrys displeje váhy (nepovinný, MERENI.foto_displej): přijde až po 3 s klidné fotky (bible kap. 1.3) */
+.s6 .s6-displej {
+  display: none;
+  position: absolute;
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px var(--inkoust), 0 0 0 6px var(--pozadi);
+  opacity: 0;
+}
+.s6[data-s6-displej="ano"] .s6-displej { display: block; }
+.s6.s6-displej-zapnut .s6-displej { opacity: 1; }
+
+/* krok 2: dlaždice vlevo nahoře; rohy 8 px po zmenšení (bible kap. 1: rohy 8 px, bez stínu, bez filtru) */
+.s6.k2 .s6-foto {
+  transform: translate(calc(128px + var(--presah-x)), calc(112px + var(--presah-y))) scale(var(--s6-m));
+  border-radius: calc((1080px + 2 * var(--presah-y)) * .02);
+  overflow: hidden;
+}
+.s6.k2 .s6-displej { opacity: 0; }
+
+/* štítek světa (G1.2: 28 px z tokenu .stitek-svet): v kroku 1 čip na fotce vlevo dole na účaří 984
+   (pravidlo TSK-A 02:27: x ≥ 128, účaří zdroje), v kroku 2 popisek pod dlaždicí (3 řádky v šířce dlaždice) */
+.s6 .s6-svet { position: absolute; z-index: 3; }
+.s6 .s6-svet-zastupna { display: none; }
+.s6[data-s6-foto="zastupna"] .s6-svet-mereni { display: none; }
+.s6[data-s6-foto="zastupna"] .s6-svet-zastupna { display: inline; }
+.s6 .s6-svet-cip {
+  left: 128px;
+  top: 955px;                     /* pravidlo TSK-A: čip s účařím textu na 984 */
+  color: var(--inkoust);
+}
+/* displej váhy nebo štítek dole na fotce (s6.js, cipPoloha): čip nahoru vlevo k horní hraně štítku snímku */
+.s6[data-s6-cip="nahore"] .s6-svet-cip { top: var(--okraj-h, 112px); }
+.s6 .s6-svet-popisek {
+  left: 128px;
+  top: calc(528px - .2077em);     /* horní hrana verzálek 16 px pod dlaždicí (řádkování 32 px) */
+  line-height: 32px;              /* verzálky bez dotahů: hustší sazba, ať je pod popiskem místo pro osu grafu */
+  white-space: normal;
+  opacity: 0;
+}
+.s6.k2 .s6-svet-cip { opacity: 0; }
+.s6.k2 .s6-svet-popisek { opacity: 1; }
+
+/* místo pro sobotní fotku: jen v režimu zkouška a jen když fotka chybí (v prezentaci se nic nevykreslí) */
+.s6 .s6-doplnit-foto { display: none; }
+html[data-rezim="zkouska"] .s6 .s6-doplnit-foto[data-doplnit] {
+  display: block;
+  position: absolute; right: 128px; top: 112px; z-index: 5;
+  width: 620px; height: 132px;
+  border-radius: 10px;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Hlava: štítek y = 112, účaří h1 y = 250. Krok 1 vpravo vedle fotky (x = 1068), krok 2 na x = 552.
+   Posun patří obalu, vstupní animace textu vnitřku (transformace se nepřepisují).
+   ------------------------------------------------------------------------------------------- */
+.s6 .s6-hlava {
+  position: absolute;
+  left: var(--s6-x-hlava);
+  top: var(--okraj-h);
+  width: 724px;                   /* = 1792 − 1068: v kroku 1 nesmí rámeček přesáhnout pravý okraj */
+  z-index: 4;
+  transform: translateX(var(--s6-posun-hlavy));
+}
+/* levá hrana inkoustu „P“ na hranu štítku (REZIE s6.5, pohyb B2: dnes +4,5 px) */
+.s6 .s6-hlava h1 { white-space: nowrap; margin-left: -4.5px; }
+.s6.k2 .s6-hlava { transform: none; }
+
+/* ---------------------------------------------------------------------------------------------
+   Čísla: dvě stejně velká (240 px), společné účaří 531. Jméno (48 px) nad číslem, popis (52 px) pod ním.
+   Vynoření z účaří (G6): ctx.vynor obalí obsah .s6-cislo ořezem u spodku inkoustu, číslo i jednotka vyjedou spolu.
+   ------------------------------------------------------------------------------------------- */
+.s6 .s6-cisla { position: absolute; left: 0; top: 0; width: 1920px; height: 0; z-index: 4; }
+.s6 .s6-blok { position: absolute; top: 0; opacity: 0; }
+.s6.k2 .s6-blok { opacity: 1; }
+.s6 .s6-blok-nase { left: var(--s6-x-blok1); width: var(--s6-w-blok1); }
+.s6 .s6-blok-oko { left: var(--s6-x-blok2); width: var(--s6-w-blok2); }
+.s6 .s6-jmeno {
+  position: absolute; left: 0; top: var(--s6-top-jmeno);
+  display: flex; align-items: center; gap: 16px;
+  font-size: var(--t-slozka); font-weight: 600; line-height: 1;
+  white-space: nowrap;
+}
+.s6 .s6-blok-nase .s6-jmeno { color: var(--s6-c-nase); }
+.s6 .s6-blok-oko .s6-jmeno { color: var(--s6-c-oko); }
+.s6 .s6-znacka { width: 20px; height: 20px; flex: none; overflow: visible; }
+.s6 .s6-blok-nase .s6-znacka circle { fill: var(--s6-c-nase); }
+.s6 .s6-blok-oko .s6-znacka circle { fill: none; stroke: var(--s6-c-oko); stroke-width: 4px; }
+.s6 .s6-cislo {
+  --s6-x-cislo: -.0333em;          /* levá hrana inkoustu první číslice na hranu štítku (dorovná data-s6-zacatek) */
+  position: absolute; left: var(--s6-x-cislo); top: var(--s6-top-cislo);
+  font-size: var(--s6-cislo);
+  line-height: 1;
+  font-variant-numeric: proportional-nums;   /* nic se nepočítá, takže bez tabulkové díry kolem „1“ */
+}
+.s6 .s6-blok-nase .s6-cislo { color: var(--s6-c-nase); }
+.s6 .s6-blok-oko .s6-cislo { color: var(--s6-c-oko); }
+.s6 .s6-cislo .x { font-size: .86em; line-height: .96; vertical-align: .02em; }
+.s6 .s6-cislo .jednotka { margin-left: var(--s6-mezera-g); }
+/* optické vyrovnání podle první číslice (inkoust, Inter 700 při 240 px): „1“ a „7“ mají menší levý přesah */
+.s6 .s6-blok[data-s6-zacatek="1"] .s6-cislo { --s6-x-cislo: -.0167em; }
+.s6 .s6-blok[data-s6-zacatek="4"] .s6-cislo,
+.s6 .s6-blok[data-s6-zacatek="5"] .s6-cislo { --s6-x-cislo: -.025em; }
+.s6 .s6-blok[data-s6-zacatek="7"] .s6-cislo { --s6-x-cislo: -.0208em; }
+.s6 .s6-blok[data-s6-zacatek="0"] .s6-cislo,
+.s6 .s6-blok[data-s6-zacatek="6"] .s6-cislo,
+.s6 .s6-blok[data-s6-zacatek="8"] .s6-cislo,
+.s6 .s6-blok[data-s6-zacatek="9"] .s6-cislo { --s6-x-cislo: -.0292em; }
+.s6 .s6-blok[data-s6-zacatek="x"] .s6-cislo { --s6-x-cislo: 0em; }
+/* optické vyrovnání jednotky podle poslední číslice (změřeno v inkoustu ve 2×, nejmenší vodorovná mezera v pásu
+   x-výšky „g“): základ dává „8 g“ 21,6 px = 0,09 em čísla; kulaté a otevřené tvary vpravo dole („0“, „9“, „6“, „5“)
+   se přisunou, rovný dřík „1“ trochu, „7“ výrazně (pod vodorovnou čáru „7“), jen mezera, žádný text */
+.s6 .s6-blok[data-s6-konec="0"] .jednotka { margin-left: calc(var(--s6-mezera-g) - .084em); }
+.s6 .s6-blok[data-s6-konec="1"] .jednotka { margin-left: calc(var(--s6-mezera-g) - .021em); }
+.s6 .s6-blok[data-s6-konec="5"] .jednotka { margin-left: calc(var(--s6-mezera-g) - .025em); }
+.s6 .s6-blok[data-s6-konec="6"] .jednotka { margin-left: calc(var(--s6-mezera-g) - .02em); }
+.s6 .s6-blok[data-s6-konec="7"] .jednotka { margin-left: calc(var(--s6-mezera-g) - .36em); }
+.s6 .s6-blok[data-s6-konec="9"] .jednotka { margin-left: calc(var(--s6-mezera-g) - .065em); }
+.s6 .s6-blok[data-s6-konec="x"] .jednotka { margin-left: calc(var(--s6-mezera-g) - .06em); }   /* rámeček X nemá boční přesah ani prostrkání */
+.s6 .s6-popis {
+  position: absolute; left: 0; top: var(--s6-top-popis);
+  white-space: nowrap;
+  color: var(--inkoust);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Graf (SVG v souřadnicích plátna). Pořadí vrstev: mřížka < nula < spojky < tečky < kroužky.
+   ------------------------------------------------------------------------------------------- */
+.s6 .s6-graf {
+  position: absolute; left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  overflow: visible;
+  z-index: 1;
+  pointer-events: none;
+}
+.s6 .s6-graf text { font-family: var(--pismo); font-variant-numeric: tabular-nums; }
+/* mřížka ±D g nese strukturu: --linka-struktura (G7, ≈ 2,2 : 1), 2 px */
+.s6 .s6-g-mrizka line { stroke: var(--s6-linka-struktura); stroke-width: 2px; }
+/* čára „váha“: 3 px --inkoust, kulaté konce, bez tečky (G7) */
+.s6 .s6-g-nula { fill: var(--inkoust); transform-box: fill-box; transform-origin: 0 50%; }
+.s6 .s6-g-nula-svisla { transform-origin: 50% 0; }
+/* popisky osy 48 px (REZIE s6.4): hodnoty 500 --inkoust-2, směry 400 --inkoust-2, „váha“ 600 --inkoust */
+.s6 .s6-g-osa { font-size: var(--t-slozka); font-weight: 500; fill: var(--inkoust-2); }
+.s6 .s6-g-osa .s6-g-vaha { font-weight: 600; fill: var(--inkoust); }
+.s6 .s6-g-osa .s6-g-smer { font-weight: 400; }
+.s6 .s6-g-osa .s6-g-hodnota { font-variant-numeric: proportional-nums; }   /* 3 řádky ve 'navrh': užší míra vedle slova */
+.s6 .s6-g-sipka { stroke: var(--inkoust-2); stroke-width: 3px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.s6 .s6-g-spojka { fill: var(--inkoust-2); transform-box: fill-box; }
+.s6 .s6-g-spojka.s6-od-dola { transform-origin: 50% 100%; }   /* roste od tečky nahoru */
+.s6 .s6-g-spojka.s6-od-hora { transform-origin: 50% 0; }      /* roste od tečky dolů */
+.s6 .s6-g-spojka.s6-od-leva { transform-origin: 0 50%; }
+.s6 .s6-g-spojka.s6-od-prava { transform-origin: 100% 50%; }
+.s6 .s6-g-tecka { fill: var(--s6-c-nase); transform-box: fill-box; transform-origin: 50% 50%; }
+.s6 .s6-g-kruh { fill: none; stroke: var(--s6-c-oko); transform-box: fill-box; transform-origin: 50% 50%; }
+.s6 .s6-g-primo { font-size: var(--t-slozka); font-weight: 600; }
+.s6 .s6-g-primo-nase { fill: var(--s6-c-nase); }
+.s6 .s6-g-primo-oko { fill: var(--s6-c-oko); }
+/* varianta s6spojka = 'ano' (stav vlny 1): pruh za sloupcem podnosu z fotky a tenká linka z dlaždice */
+.s6 .s6-g-foto-pruh { fill: var(--linka); opacity: .38; }
+.s6 .s6-g-foto-cara { fill: none; stroke: var(--inkoust-2); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+
+/* viditelnost po krocích: osa v kroku 2 (bez fotky už v kroku 1), data v kroku 2,
+   odhad od oka v kroku 2, ve variantě s6oko = 'stisk' až v kroku 3 */
+.s6 .s6-g-krok2,
+.s6 .s6-g-tecky, .s6 .s6-g-spojky, .s6 .s6-g-kruhy, .s6 .s6-g-primo-obal { opacity: 0; }
+.s6.k2 .s6-g-krok2,
+.s6.k2 .s6-g-tecky, .s6.k2 .s6-g-spojky, .s6.k2 .s6-g-kruhy, .s6.k2 .s6-g-primo-obal { opacity: 1; }
+.s6[data-s6="bez-fotky"].k1 .s6-g-osa-krok { opacity: 1; }
+.s6[data-s6oko="stisk"]:not(.k3) .s6-g-spojky,
+.s6[data-s6oko="stisk"]:not(.k3) .s6-g-kruhy,
+.s6[data-s6oko="stisk"]:not(.k3) .s6-g-primo-oko,
+.s6[data-s6oko="stisk"]:not(.k3) .s6-blok-oko { opacity: 0; }
+
+/* ---------------------------------------------------------------------------------------------
+   Zdroj: 32 px (REZIE s6.1: nese n), účaří posledního řádku 984 (ve variantě texty 'navrh' 2 řádky nahoru).
+   Přijde v kroku 2. Kontrolní panel jen v režimu zkouška.
+   ------------------------------------------------------------------------------------------- */
+.s6 .s6-zdroj {
+  top: auto;
+  bottom: 87.6px;                 /* 32 px, řádkování 1,2: účaří posledního řádku změřeno 984,0 */
+  font-size: 32px;
+  color: var(--inkoust-2);
+  text-wrap: balance;             /* 'navrh' (2 řádky): vyrovnané řádky, žádný krátký konec */
+  opacity: 0;
+}
+.s6.k2 .s6-zdroj { opacity: 1; }
+
+.s6 .s6-kontrola { display: none; }
+html[data-rezim="zkouska"] .s6 .s6-kontrola:not(:empty) {
+  display: block;
+  position: absolute; right: 24px; bottom: 20px; z-index: 50;
+  max-width: 760px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--poznamky-pozadi); color: var(--poznamky-text);
+  font-size: 18px; font-weight: 500; line-height: 1.35;
+}
+html[data-rezim="zkouska"] .s6 .s6-kontrola b { color: var(--panel-chyba); font-weight: 700; }
+html[data-rezim="zkouska"] .s6 .s6-tabulka {
+  margin-top: 8px; border-collapse: collapse;
+  font-size: 15px; font-variant-numeric: tabular-nums;
+  display: block; columns: 2 300px; max-height: 560px;
+}
+html[data-rezim="zkouska"] .s6 .s6-tabulka thead { display: block; opacity: .7; }
+html[data-rezim="zkouska"] .s6 .s6-tabulka th { width: 46px; text-align: right; font-weight: 600; }
+html[data-rezim="zkouska"] .s6 .s6-tabulka th:first-child { width: 34px; text-align: left; }
+html[data-rezim="zkouska"] .s6 .s6-tabulka tbody { display: block; }
+html[data-rezim="zkouska"] .s6 .s6-tabulka tr { display: flex; gap: 10px; break-inside: avoid; }
+html[data-rezim="zkouska"] .s6 .s6-tabulka td { width: 46px; text-align: right; }
+html[data-rezim="zkouska"] .s6 .s6-tabulka td:first-child { width: 34px; text-align: left; opacity: .8; }
+
+/* ---------------------------------------------------------------------------------------------
+   Varianta s6cisla = 'vitez': číslo s větší chybou se zmenší na 128 px (společné účaří 531 zůstává),
+   jeho jméno sjede nad něj. Rozhoduje výsledek z dat, při remíze zůstanou stejná.
+   ------------------------------------------------------------------------------------------- */
+.s6[data-s6cisla="vitez"][data-s6-vysledek="nase"] .s6-blok-oko,
+.s6[data-s6cisla="vitez"][data-s6-vysledek="oko"] .s6-blok-nase {
+  --s6-cislo: 128px;
+  --s6-top-cislo: 420.5px;        /* účaří 531 − 128 × 0,8633 */
+  --s6-top-jmeno: 364.6px;        /* účaří jména 406: 32 px nad horní hranou číslic */
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Varianta s6fotka = 'tecka': fotka se v kroku 2 smrskne přímo do své tečky (cíl --s6-tecka-tr počítá s6.js),
+   hlava přejede z x = 1068 na x = 128, rozvržení čísel jako bez fotky.
+   ------------------------------------------------------------------------------------------- */
+.s6[data-s6fotka="tecka"] {
+  --s6-x-hlava: 128px; --s6-posun-hlavy: 940px;
+  --s6-x-blok1: 128px; --s6-x-blok2: 976px; --s6-w-blok1: 816px; --s6-w-blok2: 816px;
+}
+.s6[data-s6fotka="tecka"].k2 .s6-foto { transform: var(--s6-tecka-tr); opacity: 0; }
+.s6[data-s6fotka="tecka"] .s6-svet-popisek { display: none; }
+
+/* ---------------------------------------------------------------------------------------------
+   Bez fotky (do soboty automaticky, nebo s6 = 'bez-fotky'): bez dlaždice, hlava od začátku na x = 128,
+   čísla v 1. a 7. sloupci. S daty: krok 1 = nadpis a čára „váha“ se jménem, krok 2 = čísla, měřítko ±D,
+   směry a graf (vlna 3, kontrolor s6 nález 7). Bez dat viz další oddíl.
+   ------------------------------------------------------------------------------------------- */
+.s6[data-s6="bez-fotky"] .s6-foto,
+.s6[data-s6="bez-fotky"] .s6-svet { display: none; }
+.s6[data-s6="bez-fotky"] .s6-hlava { left: var(--okraj-x); transform: none; }
+.s6[data-s6="bez-fotky"] { --s6-x-blok1: 128px; --s6-x-blok2: 976px; --s6-w-blok1: 816px; --s6-w-blok2: 816px; }
+
+/* ---------------------------------------------------------------------------------------------
+   Bez dat (n = 0, stav do soboty; vedoucí 05:09): v prezentaci jen to, co dává smysl. Prázdný graf (osa bez teček)
+   se v prezentaci nekreslí, ukazuje ho jen režim zkouška (Z) jako místo pro graf. Bez fotky stojí už v kroku 1
+   nadpis a dvě velká X jako záměrné místo pro čísla, krok 2 přidá řádek zdroje (js/s6.js, prazdny).
+   V prezentaci řada čísel sjede do středu mezi nadpis a zdroj (--s6-prazdny-posun), v Z zůstává nad místem grafu.
+   ------------------------------------------------------------------------------------------- */
+.s6 { --s6-prazdny-posun: 0px; }
+html:not([data-rezim="zkouska"]) .s6[data-s6-n="0"] .s6-graf { display: none; }
+html:not([data-rezim="zkouska"]) .s6[data-s6="bez-fotky"][data-s6-n="0"] { --s6-prazdny-posun: 96px; }
+.s6[data-s6="bez-fotky"][data-s6-n="0"] .s6-cisla { top: var(--s6-prazdny-posun); }
+.s6[data-s6="bez-fotky"][data-s6-n="0"].k1 .s6-blok { opacity: 1; }

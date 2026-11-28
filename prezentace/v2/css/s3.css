@@ -1,0 +1,190 @@
+/* Snímek 3 · „Nepřesný zápis = pozdní pomoc.“ · tým TS3
+   Konečný stav je tady v CSS. s3.js k němu jen „přijíždí“ animacemi WAAPI (ctx.animuj, fill: backwards).
+   Svět DATA: jen typografie a jedna 2D linka. Jediná barva je 2× (--problem), studie je neutrální (--studie).
+
+   Mřížka (bible kap. 2, 12 sloupců po 109,33 px, žlab 32 px):
+     uzel 1 = sloupce 1–3 (x 128), uzel 2 = sloupce 4–6 (x 552), 2× = sloupec 7 (x 976),
+     popis a zdroj 2× = sloupec 9 (x 1258,67), studie: čísla x 128, popis a zdroj x 552.
+   Svislé linky: všechny tři uzly stojí na společném účaří 578 (poslední řádek titulků, účaří 2×, poslední řádek popisu 2×).
+     Horní řádek popisu 2× dosedá na výšku „2“. Linka řetězu 3 px leží pod účařím (y 607–610).
+     Text pod linkou (vysvětlení 44 px i zdroj 2× 28 px) začíná výškou verzálek y 640; vysvětlení účaří 672 a 727,
+     zdroj 2× má 3 řádky (ve 28 px se na 2 řádky do x 1792 nevejde) a jeho poslední řádek „průřezová data)“ sedí na 727.
+     Předěl studie y 776–778, čísla studie: výška verzálek 824, účaří 894; popis studie 44 px stojí na účaří 894
+     (ve 44 + 28 px by se popis a zdroj do výšky čísel 96 px vešly jen s mezerou 7 px), zdroj studie 28 px visí pod ním, účaří 936.
+   Vlna 2 (režie 03:40, REZIE.md s3 1–4): zdroje 24 → 28 px, šedé řádky 40 → 44 px (i popis studie, G1.3 / kap. 3),
+     číslice „1“ a „2“ 28 → 32 px, čárkovaný úsek 6/14 a hrot 26 px před „2“, 2× se vynoří z účaří (G6).
+   Horní hrany rámečků jsou spočítané z účaří podle Chromu 157 a Inter 4.1 (zaokrouhlený ascent a descent,
+   půl prokladu dolů). test-s3.cjs v kontrola/ts3/ hlídá všechna účaří a hrany na ±1 px.
+   Záporné posuny „optický okraj“ srovnávají levý okraj kresby písmen na hranu sloupce (změřeno ze snímku). */
+
+.s3 {
+  --s3-x1: 128px;
+  --s3-x2: 552px;
+  --s3-x3: 976px;
+  --s3-uc: 578px;
+  --s3-ztlumeni: .4;
+}
+
+/* ---------- nadpis: rámeček zůstává jako na ostatních snímcích (top 152, účaří 250), kvůli sdílenému přechodu ---------- */
+.s3 .s3-nadpis { text-indent: -5px; }      /* optický okraj „N“ při 112 px; 1 554 px < 1 664 px, zůstane na 1 řádku */
+
+/* ---------- vrstvy ---------- */
+.s3 .s3-obsah,
+.s3 .s3-retez,
+.s3 .s3-studie { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.s3 .s3-r { display: block; }
+.s3 .s3-skryte {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.s3 p, .s3 h2 { margin: 0; }
+
+/* ---------- linka řetězu: tečka, plná linka, čárkovaná linka do 2×, dva hroty ---------- */
+.s3 .s3-tecka {
+  position: absolute; left: 128px; top: 603.5px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--inkoust-2);
+}
+/* okno odkrývá kresbu zleva doprava: okno jede z −824 px na 0, kresba uvnitř proti němu, takže stojí.
+   Hrot do 2× končí na x 948 (+1,5 px tah), tedy 26 px před kresbou „2“ (x 976): souvislost, ne příčina. */
+.s3 .s3-okno {
+  position: absolute; left: 128px; top: 588.5px;
+  width: 824px; height: 40px;
+  overflow: hidden;
+}
+.s3 .s3-kresba { width: 824px; height: 40px; }
+.s3 .s3-linka { display: block; overflow: visible; }
+.s3 .s3-linka path {
+  fill: none;
+  stroke: var(--inkoust-2);
+  stroke-width: 3px;
+}
+.s3 .s3-plna { stroke-linecap: butt; }
+/* vzor 6/14 (režie s3.3): z 15 m čitelně „přerušovaná“, krytí inkoustem 30 % proti 53 % u 10/8,7.
+   Posun .5 = plná končí na x 866,5, pak 4 mezery a 4 čárky; poslední čárka vbíhá do špičky hrotu. */
+.s3 .s3-carkovana { stroke-linecap: butt; stroke-dasharray: 6 14; stroke-dashoffset: .5; }
+.s3 .s3-hrot { stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- uzly 1 a 2: pořadí, titulek nad linkou, vysvětlení pod linkou ---------- */
+.s3 .s3-poradi {
+  position: absolute; top: 437px;                           /* účaří 464 jako ve 28 px, odstup od titulku zůstává */
+  font-size: 32px; font-weight: 600; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--inkoust-2);
+  white-space: nowrap;
+}
+.s3 .s3-poradi1 { left: calc(var(--s3-x1) - 2px); }
+.s3 .s3-poradi2 { left: calc(var(--s3-x2) - 2px); }
+
+.s3 .s3-titul {
+  position: absolute; top: 477.8px;
+  font-size: 48px; font-weight: 600; line-height: 1.15;
+  letter-spacing: -.01em;
+  color: var(--inkoust);
+  white-space: nowrap;
+}
+.s3 .s3-titul1 { left: calc(var(--s3-x1) - 2px); }
+.s3 .s3-titul2 { left: calc(var(--s3-x2) - 2px); }
+
+.s3 .s3-detail {
+  position: absolute; top: 629px;                           /* výška verzálek 640, účaří 672 a 727 */
+  font-size: 44px; font-weight: 400; line-height: 1.25;
+  color: var(--inkoust-2);
+  white-space: nowrap;
+}
+.s3 .s3-detail1 { left: calc(var(--s3-x1) - 2px); }
+.s3 .s3-detail2 { left: calc(var(--s3-x2) - 2px); }
+
+/* ---------- 2× a jeho popis: číslo a tři řádky stojí na stejném účaří, horní řádek na výšce verzálek „2“ ---------- */
+.s3 .s3-dvakrat {
+  position: absolute; left: calc(var(--s3-x3) - 8px); top: 383px;
+  font-size: 240px; font-weight: 700; line-height: .9;
+  letter-spacing: -.05em;
+  color: var(--problem);
+  white-space: nowrap;
+}
+/* vynoření z účaří (režie G6): obal ořízne vše pod účařím (578 + 2 px na vyhlazení), číslo vyjede zevnitř
+   translateY(105 %) → 0 za 700 ms bez průhlednosti. Ořez je statický, animuje se jen translate. */
+.s3 .s3-dvakrat { clip-path: inset(-32px -40px 19px -32px); }
+.s3 .s3-vynor { display: inline-block; }
+.s3 .s3-krat {
+  position: relative; top: -.06em;
+  font-size: .72em; font-weight: 700; letter-spacing: 0;
+  font-feature-settings: "case";
+  margin-left: .01em;
+}
+.s3 .s3-popis2x {
+  position: absolute; left: 1258.67px; top: 389.2px;          /* sloupec 9 */
+  font-size: 52px; font-weight: 500; line-height: 68.4px;
+  letter-spacing: -.01em;
+  color: var(--inkoust);
+  white-space: nowrap;
+}
+.s3 .s3-zlomek { font-size: 1.15em; line-height: 0; }
+.s3 .s3-zdroj2x {
+  position: absolute; left: 1257.67px; top: 634.5px;          /* pod popisem 2×, sloupec 9; účaří 660,5 / 693,75 / 727 */
+  font-size: 28px; font-weight: 500; line-height: 33.25px;
+  color: var(--inkoust-2);
+  white-space: nowrap;
+}
+.s3 .s3-zavorka { margin-left: -.333em; }                  /* závorka visí do okraje, „n“ stojí pod „H“ */
+
+/* ---------- studie EFFORT: pod předělem, neutrálně, bez linky k řetězu ---------- */
+.s3 .s3-predel {
+  position: absolute; left: var(--s3-x1); top: 776px;
+  width: 1664px; height: 2px;
+  background: var(--linka);
+}
+.s3 .s3-e {
+  position: absolute; left: calc(var(--s3-x1) - 1px); top: 816px;
+  display: flex; align-items: baseline;
+  font-size: 96px; font-weight: 700; line-height: .9;
+  letter-spacing: -.05em;
+  color: var(--studie);
+  white-space: nowrap;
+}
+.s3 .s3-e10, .s3 .s3-e7 { display: inline-block; }
+.s3 .s3-jedn { font-size: .42em; font-weight: 600; letter-spacing: 0; color: var(--inkoust-2); }
+.s3 .s3-e-sipka {
+  display: inline-block; align-self: flex-start;
+  width: 96px; height: 40px;
+  margin: 23px 14px 0 18px;           /* osa šipky y 859 = střed výšky verzálek čísel */
+  overflow: hidden;
+}
+.s3 .s3-e-kresba { display: block; width: 96px; height: 40px; }   /* blok: translate na řádkový span nepůsobí */
+.s3 .s3-e-sipka svg { display: block; overflow: visible; }
+.s3 .s3-e-sipka path { fill: none; stroke: var(--studie); stroke-width: 4px; }
+.s3 .s3-e-drik { stroke-linecap: butt; }
+.s3 .s3-e-hrot { stroke-linecap: round; stroke-linejoin: round; }
+
+.s3 .s3-e-popis {
+  position: absolute; left: calc(var(--s3-x2) - 2px); top: 851px;     /* stojí na účaří čísel 894 („společné účaří“ jako řetěz) */
+  font-size: 44px; font-weight: 400; line-height: 1.25;
+  color: var(--inkoust);
+  white-space: nowrap;
+}
+.s3 .s3-zdroj-e {
+  position: absolute; left: calc(var(--s3-x2) - 1px); top: 910px;     /* visí pod popisem, účaří 936 */
+  font-size: 28px; font-weight: 500; line-height: 1.2;
+  color: var(--inkoust-2);
+  white-space: nowrap;
+}
+
+/* ---------- stavy kroků (spec skládání kap. 5.2) ----------
+   bez třídy k1 = začátek snímku: jen štítek a nadpis.
+   s3kroky 1 (výchozí, PLAN s3 A): k1 = řetěz i studie plně.
+   s3kroky 2 (PLAN s3 B):           k1 = řetěz, k2 = studie a řetěz ztlumený na 40 %.
+   s3studie 'cas' (REZIE2 R2-s3.2): k1 = studie a řetěz ztlumený na 40 % (konečný stav po s3studie_ms;
+     do té doby drží řetěz plně animace ztlumení s fill: backwards). Atribut nastaví s3.js v pripravit(). */
+.s3 .s3-retez,
+.s3 .s3-studie { opacity: 0; }
+.s3.k1 .s3-retez { opacity: 1; }
+.s3[data-s3kroky="1"].k1 .s3-studie,
+.s3.k2 .s3-studie { opacity: 1; }
+.s3[data-s3kroky="2"].k2 .s3-retez,
+.s3[data-s3kroky="1"][data-s3studie="cas"].k1 .s3-retez { opacity: var(--s3-ztlumeni); }
+
+/* tisk a PDF: řetěz vždy plně, ztlumení je jen režie promítání */
+@media print {
+  .s3.k1 .s3-retez { opacity: 1 !important; }
+}

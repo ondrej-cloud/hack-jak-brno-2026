@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nahrávač ½ (snímek 1)</title>
+<style>
+  /* Nástroj týmu (není součást prezentace). Barvy jako v prezentaci (zaklad.css). */
+  @font-face { font-family: "Inter Prez"; src: url("../../prezentace/v2/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --pozadi: #EDEDF0; --inkoust: #1D1D1F; --inkoust-2: #48484A; --linka: #C7C7CC; --problem: #C8581A; --ok: #156A37; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--pozadi); color: var(--inkoust); font-family: "Inter Prez", system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: auto 380px; gap: 32px; padding: 28px 32px; min-height: 100vh; align-items: start; }
+  h1 { font-size: 28px; letter-spacing: -.02em; margin-bottom: 6px; }
+  p { font-size: 15px; line-height: 1.45; color: var(--inkoust-2); max-width: 60ch; }
+  .plocha { position: relative; width: 630px; height: 720px; background: #fff; border-radius: 14px; touch-action: none; cursor: crosshair; margin-top: 16px; }
+  .plocha svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vodítko { fill: none; stroke: var(--linka); stroke-width: 2; stroke-dasharray: 8 8; }
+  .tah { fill: none; stroke: var(--problem); stroke-linecap: round; stroke-linejoin: round; stroke-width: 48; mix-blend-mode: multiply; opacity: .94; }
+  .panel { position: sticky; top: 28px; display: grid; gap: 14px; }
+  button { font: inherit; font-size: 16px; font-weight: 600; padding: 12px 16px; border-radius: 10px; border: 0; background: var(--inkoust); color: #fff; cursor: pointer; }
+  button.druhe { background: #fff; color: var(--inkoust); box-shadow: inset 0 0 0 2px var(--linka); }
+  button:disabled { opacity: .4; cursor: default; }
+  .stav { font-size: 15px; line-height: 1.5; padding: 12px 14px; border-radius: 10px; background: #fff; }
+  .stav b.ok { color: var(--ok); } .stav b.ne { color: var(--problem); }
+  ol { font-size: 14px; line-height: 1.5; color: var(--inkoust-2); padding-left: 18px; display: grid; gap: 4px; }
+  .pokusy { display: grid; gap: 6px; max-height: 300px; overflow: auto; }
+  .pokusy button { text-align: left; font-weight: 500; font-size: 14px; }
+</style>
+<!-- současný obsah datového souboru (S1_FOTO se při uložení zachová) -->
+<script src="../../prezentace/v2/data/s1-pulka.js"></script>
+</head>
+<body>
+<main>
+  <h1>Nahrávač ručně psané ½ (snímek 1)</h1>
+  <p>Napiš ½ rychle a sebejistě, jako sestra mezi dvěma pacienty: nejdřív <b>1</b> s praporkem, pak <b>lomítko</b> shora dolů, pak <b>2</b>. Tři tahy, celkem asi 0,9–1,3 s. Velikost podle čárkovaného rámečku. Nejlíp perem nebo prstem na dotykové obrazovce, myš stačí.</p>
+  <div class="plocha" id="plocha">
+    <svg id="svg" viewBox="0 0 630 720"><rect class="vodítko" x="0" y="0" width="630" height="720" rx="14"/><g id="tahy"></g></svg>
+  </div>
+</main>
+<aside class="panel">
+  <div class="stav" id="stav">Zatím nic. Napiš ½ do bílé plochy.</div>
+  <button id="prehrat" disabled>Přehrát skutečnou rychlostí</button>
+  <button id="ulozit" disabled>Uložit s1-pulka.js</button>
+  <button id="znovu" class="druhe">Smazat a psát znovu</button>
+  <ol>
+    <li>Udělej 10–15 pokusů. Každý se uloží do seznamu níž (jen v tomto prohlížeči).</li>
+    <li>Vyber ten nejpřirozenější a dej „Uložit s1-pulka.js“.</li>
+    <li>Stažený soubor zkopíruj do <code>prezentace/v2/data/s1-pulka.js</code> (přepiš ten s <code>null</code>).</li>
+    <li>Otevři prezentaci, ▸ na snímku 1 přehraje tvůj tah. Nic se nerenderuje.</li>
+  </ol>
+  <div class="pokusy" id="pokusy"></div>
+</aside>
+<script>
+(function () {
+  'use strict';
+  // Plocha 630 × 720 = box ½ 210 × 240 ve 3× zvětšení. Ukládá se v jednotkách boxu (÷ 3).
+  var MER = 3, NS = 'http://www.w3.org/2000/svg';
+  var plocha = document.getElementById('plocha'), g = document.getElementById('tahy');
+  var stavEl = document.getElementById('stav');
+  var tahy = [], aktualni = null, t0 = null, pokusy = [];
+  try { pokusy = JSON.parse(localStorage.getItem('s1-pulka-pokusy') || '[]'); } catch (e) { pokusy = []; }
+
+  function bod(e) {
+    var r = plocha.getBoundingClientRect();
+    return [(e.clientX - r.left) * 630 / r.width, (e.clientY - r.top) * 720 / r.height, e.timeStamp];
+  }
+  function d(body) { return 'M' + body.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }
+  function prekresli() {
+    while (g.firstChild) g.removeChild(g.firstChild);
+    tahy.concat(aktualni ? [aktualni] : []).forEach(function (b) {
+      if (b.length < 1) return;
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'tah');
+      p.setAttribute('d', b.length === 1 ? d([b[0], [b[0][0] + 0.01, b[0][1], b[0][2]]]) : d(b)); g.appendChild(p);
+    });
+  }
+  plocha.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); plocha.setPointerCapture(e.pointerId);
+    var b = bod(e); if (t0 === null) t0 = b[2];
+    aktualni = [b]; aktualni.vstup = e.pointerType; prekresli();
+  });
+  plocha.addEventListener('pointermove', function (e) {
+    if (!aktualni) return;
+    var ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (ev.length ? ev : [e]).forEach(function (x) { aktualni.push(bod(x)); });
+    prekresli();
+  });
+  function konecTahu(e) {
+    if (!aktualni) return;
+    var vstup = aktualni.vstup; if (aktualni.length > 1) tahy.push(aktualni); tahy.vstup = vstup; aktualni = null; prekresli(); vyhodnot();
+  }
+  plocha.addEventListener('pointerup', konecTahu);
+  plocha.addEventListener('pointercancel', konecTahu);
+
+  function data() {
+    if (!tahy.length) return null;
+    var z = tahy[0][0][2];
+    return {
+      nahrano: new Date().toLocaleString('cs-CZ'), vstup: tahy.vstup || 'mouse', box: { w: 210, h: 240 },
+      tahy: tahy.map(function (b) { return b.map(function (p) { return [+(p[0] / MER).toFixed(2), +(p[1] / MER).toFixed(2), Math.round(p[2] - z)]; }); })
+    };
+  }
+  function vyhodnot() {
+    var D = data(); if (!D) return;
+    var posl = D.tahy[D.tahy.length - 1], delka = posl[posl.length - 1][2];
+    var ok3 = D.tahy.length === 3, okT = delka >= 900 && delka <= 1300;
+    stavEl.innerHTML = 'Tahů: <b class="' + (ok3 ? 'ok' : 'ne') + '">' + D.tahy.length + '</b> (má být 3) · délka <b class="' + (okT ? 'ok' : 'ne') + '">' +
+      (delka / 1000).toFixed(2).replace('.', ',') + ' s</b> (0,9–1,3 s; mimo rozsah se při přehrávání stejnoměrně přeškáluje)';
+    document.getElementById('prehrat').disabled = false;
+    document.getElementById('ulozit').disabled = false;
+    if (ok3) { pokusy.unshift(D); pokusy = pokusy.slice(0, 20); try { localStorage.setItem('s1-pulka-pokusy', JSON.stringify(pokusy)); } catch (e) { } vypisPokusy(); }
+  }
+  function nactiData(D) {
+    t0 = 0; tahy = D.tahy.map(function (b) { return b.map(function (p) { return [p[0] * MER, p[1] * MER, p[2]]; }); }); tahy.vstup = D.vstup;
+    prekresli(); vyhodnot();
+  }
+  function vypisPokusy() {
+    var el = document.getElementById('pokusy'); el.innerHTML = '';
+    pokusy.forEach(function (D, i) {
+      var posl = D.tahy[D.tahy.length - 1], b = document.createElement('button'); b.className = 'druhe';
+      b.textContent = (i + 1) + '. ' + D.nahrano + ' · ' + (posl[posl.length - 1][2] / 1000).toFixed(2).replace('.', ',') + ' s · ' + D.vstup;
+      b.onclick = function () { nactiData(D); };
+      el.appendChild(b);
+    });
+  }
+  // přehrání skutečnou rychlostí: stejný princip jako na snímku (stroke-dashoffset podle času bodů)
+  document.getElementById('prehrat').onclick = function () {
+    var cesty = g.querySelectorAll('path'), z = tahy[0][0][2];
+    tahy.forEach(function (b, i) {
+      var p = cesty[i]; if (!p) return;
+      var L = 0, cum = [0]; for (var k = 1; k < b.length; k++) { L += Math.hypot(b[k][0] - b[k - 1][0], b[k][1] - b[k - 1][1]); cum.push(L); }
+      var T = Math.max(1, b[b.length - 1][2] - b[0][2]);
+      var kf = b.map(function (q, k) { return { offset: (q[2] - b[0][2]) / T, strokeDashoffset: 1 - cum[k] / L }; });
+      kf[0].strokeDashoffset = 1.01;
+      kf.forEach(function (x, k) { if (k && x.offset < kf[k - 1].offset) x.offset = kf[k - 1].offset; });
+      p.setAttribute('pathLength', '1'); p.style.strokeDasharray = '1 2';
+      p.animate(kf, { duration: T, delay: b[0][2] - z, fill: 'both', easing: 'linear' });
+    });
+  };
+  document.getElementById('ulozit').onclick = function () {
+    var D = data(); if (!D) return;
+    var txt = '// data/s1-pulka.js — ruční kresba na snímku 1 (vlastník TS1). Tah ½ uložil nahrávač ' + D.nahrano + '.\n' +
+      '// Soubor se jen vymění, nic se nerenderuje. S1_PULKA = tah ½, S1_FOTO = sobotní fotka (umisťovač).\n' +
+      'window.S1_PULKA = ' + JSON.stringify(D) + ';\nwindow.S1_FOTO = ' + JSON.stringify(window.S1_FOTO || null) + ';\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' }));
+    a.download = 's1-pulka.js'; document.body.appendChild(a); a.click(); a.remove();
+    window.__posledniExport = txt;
+  };
+  document.getElementById('znovu').onclick = function () { tahy = []; aktualni = null; t0 = null; prekresli(); stavEl.textContent = 'Zatím nic. Napiš ½ do bílé plochy.'; };
+  window.NAHRAVAC = { data: data, nactiData: nactiData };
+  vypisPokusy();
+})();
+</script>
+</body>
+</html>

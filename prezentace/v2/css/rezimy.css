@@ -1,0 +1,125 @@
+/* rezimy.css — režimy prezentace (TSK-A, spec kap. 11).
+   Z = zkouška (odznaky DOPLNIT, číslo snímku a kroku, stopky, panel Data), K = simulace projektoru,
+   ?data=test = vodoznak TESTOVACÍ. Nic z toho se v režimu prezentace nezobrazí. */
+
+/* ---------- Zkouška: odznaky DOPLNIT ----------
+   .x  = číslo z dat, které je zatím null (X).
+   [data-doplnit="co"] = místo, kam se v sobotu vymění soubor (fotka, záznam). Dej ho na obal s position,
+   ne na <img> (obrázek nemá ::after). Hodnota atributu se vypíše v odznaku. */
+html[data-rezim="zkouska"] .x::after,
+html[data-rezim="zkouska"] [data-doplnit]::after {
+  position: absolute; z-index: 30;
+  font-family: var(--pismo); font-size: 18px; font-weight: 700; line-height: 1;
+  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  padding: 6px 9px 5px; border-radius: 6px;
+  background: var(--zkouska); color: var(--zkouska-text);
+  opacity: 1;
+  pointer-events: none;
+}
+html[data-rezim="zkouska"] .x::after { content: "DOPLNIT"; right: -.2em; top: -.25em; transform: translate(40%, -60%); }
+/* cesta k souboru přesně, jak se má jmenovat (Vercel rozlišuje velikost písmen): bez verzálek, „DOPLNIT“ je velkými v obsahu */
+html[data-rezim="zkouska"] [data-doplnit]::after { content: "DOPLNIT · " attr(data-doplnit); left: 12px; top: 12px; text-transform: none; letter-spacing: .02em; }
+html[data-rezim="zkouska"] [data-doplnit] { outline: 3px dashed var(--zkouska); outline-offset: -3px; }
+html[data-rezim="zkouska"] .x { opacity: .8; }
+
+/* zástupná fotka (např. fotka z 23. 11. na místě sobotní): vodoznak jen při zkoušce */
+html[data-rezim="zkouska"] [data-zastupna]::before {
+  content: "ZÁSTUPNÁ";
+  position: absolute; left: 50%; top: 50%; z-index: 29;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  font-family: var(--pismo); font-size: 120px; font-weight: 800; letter-spacing: .08em;
+  color: var(--zkouska); opacity: .5;
+  pointer-events: none; white-space: nowrap;
+}
+
+/* patička s číslem snímku jen při zkoušce */
+html[data-rezim="zkouska"] .paticka { display: flex; }
+
+/* ---------- Zkouška: horní lišta (číslo snímku a kroku, stopky, čas na snímku proti plánu) ---------- */
+.hud {
+  display: none;
+  position: fixed; right: 16px; top: 12px; z-index: 900;
+  align-items: center; gap: 14px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--poznamky-pozadi); color: var(--poznamky-text);
+  font-family: var(--pismo); font-size: 15px; font-weight: 600; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+html[data-rezim="zkouska"] .hud { display: flex; }
+.hud-cast { white-space: nowrap; }
+.hud-plan.ok { color: var(--panel-ok); }
+.hud-plan.pres { color: var(--panel-chyba); }
+.hud-chyby { background: var(--zkouska); color: var(--zkouska-text); padding: 4px 7px; border-radius: 6px; }
+.hud-chyby[hidden] { display: none; }
+
+/* ---------- Zkouška: panel Data (D ho rozbalí) ---------- */
+.panel-data {
+  display: none;
+  position: fixed; right: 16px; top: 52px; bottom: 16px; z-index: 900;
+  width: 440px; overflow: auto;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--poznamky-pozadi); color: var(--poznamky-text);
+  font-family: var(--pismo); font-size: 14px; line-height: 1.45;
+  user-select: text; -webkit-user-select: text;
+}
+html[data-rezim="zkouska"].panel-otevreny .panel-data { display: block; }
+.panel-data h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin: 14px 0 6px; }
+.panel-data h2:first-child { margin-top: 0; }
+.panel-data ul { list-style: none; }
+.panel-data li { padding: 2px 0; border-bottom: 1px solid var(--panel-linka); }
+.panel-data .chyba { color: var(--panel-chyba); font-weight: 600; }
+.panel-data .ok { color: var(--panel-ok); }
+.panel-data code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+
+/* ---------- Simulace projektoru (K): nižší kontrast, vyšší jas, jen kontrola okem ---------- */
+html[data-projektor] #platno { filter: contrast(.82) brightness(1.1) saturate(.9); }
+html[data-projektor] body { background: var(--pozadi); }
+
+/* ---------- Zkušební data (?data=test): vodoznak přes celé plátno, vždy ---------- */
+.vodoznak-test {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 800;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.vodoznak-test span {
+  transform: rotate(-24deg);
+  font-family: var(--pismo); font-size: 220px; font-weight: 800; letter-spacing: .1em;
+  color: var(--zkouska); opacity: .16;
+  white-space: nowrap;
+}
+
+/* ---------- Podklady (P): poznámky jako titulky dole (nízká priorita, jen základ) ---------- */
+html[data-rezim="podklady"] .slajd.aktivni .poznamky {
+  display: block;
+  padding: 20px var(--okraj-x) 28px;
+  background: color-mix(in srgb, var(--pozadi) 92%, transparent);
+  color: var(--inkoust);
+  font-size: var(--t-titulky); font-weight: 500; line-height: 1.3;
+}
+
+/* v poznámkách řečníka místo odznaku jen zvýrazněné X (odznaky by zakryly text) */
+html[data-rezim="zkouska"] .poznamky .x::after { content: none; }
+html[data-rezim="zkouska"] .poznamky .x { color: var(--panel-chyba); opacity: 1; }
+html.ukaz-poznamky .paticka { display: none !important; }
+
+/* (TS8) snímek s data-titulky="nahore" má titulky v režimu P nahoře (dole stojí jména) */
+html[data-rezim="podklady"] .slajd[data-titulky="nahore"].aktivni .poznamky { top: 0; bottom: auto; }
+
+/* ---------- Mřížka (M): 12 sloupců, okraje a vodicí linky bible kap. 2, jen pro ladění rozvržení ---------- */
+.mrizka { display: none; position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 850; pointer-events: none; }
+html[data-mrizka] .mrizka { display: block; }
+.mrizka-sloupce {
+  position: absolute; left: var(--okraj-x); top: 0; width: var(--uzitna); height: 1080px;
+  background: repeating-linear-gradient(to right,
+    color-mix(in srgb, var(--zkouska) 9%, transparent) 0 var(--sloupec),
+    transparent var(--sloupec) var(--krok-sl));
+}
+.mrizka-linka { position: absolute; left: 0; width: 1920px; height: 0; border-top: 1px dashed color-mix(in srgb, var(--zkouska) 70%, transparent); }
+.mrizka-linka span {
+  position: absolute; right: 8px; top: -18px;
+  font-family: var(--pismo); font-size: 13px; font-weight: 600; color: var(--zkouska);
+}
+.mrizka-okraj { position: absolute; top: 0; height: 1080px; width: 0; border-left: 1px dashed color-mix(in srgb, var(--zkouska) 70%, transparent); }

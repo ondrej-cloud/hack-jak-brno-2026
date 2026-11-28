@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="cs" data-tema="svetle">
+<head>
+<meta charset="utf-8">
+<meta name="verze" content="2026-11-28 08:29:45 sloz.mjs">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dojezeno – Kolik toho pacient snědl</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/zaklad.css">
+<link rel="stylesheet" href="css/rezimy.css">
+<link rel="stylesheet" href="css/tisk.css" media="print">
+<link rel="stylesheet" href="css/s1.css">
+<link rel="stylesheet" href="css/s2.css">
+<link rel="stylesheet" href="css/s3.css">
+<link rel="stylesheet" href="css/s4.css">
+<link rel="stylesheet" href="css/s5.css">
+<link rel="stylesheet" href="css/s6.css">
+<link rel="stylesheet" href="css/s7.css">
+<link rel="stylesheet" href="css/s8.css">
+<script>document.documentElement.classList.add('js-nacita')</script>
+<script src="js/hlidac.js"></script>
+<script src="data/nastaveni.js"></script>
+<script src="data/mereni.js"></script>
+<script src="data/ukazka.js"></script>
+<script src="data/tym.js"></script>
+<script src="data/kotvy-s4.js"></script>
+<script src="data/s1-pulka.js"></script>
+<script src="data/citat-s2.js"></script>
+<script src="data/zaver.js"></script>
+</head>
+<body>
+<div id="platno">
+<!-- @snimek s1 -->
+<section class="slajd s1" data-snimek="1" data-kroky="2" aria-label="1 · Snědl půlku. Od oka.">
+  <!-- OBRAZ (levá část plátna; při přechodu s1 → s2 odchází jako celek: data-vt="obraz-s1").
+       Výchozí NASTAVENI.s1 = 'model': porcelánový MODEL podnosu po jídle (render 3D-A, CAM_S1B); maso je jediný akcent
+       a rozsvítí se na „nechal maso“. Render převezme `node vyroba/kontrola/ts1/obnov-model.mjs --akcent … --neutral … --zapis`.
+       Vrstvy: .s1-okno (okno na spad, render v .s1-ram, ten má rámování z js/s1.js) → úvodní jízda (video, jen s1uvod:'opona')
+       → kresba fixou v px plátna (½ na talíři a kroužek) → popis ½ na talíři (s1pulka:'na-talir').
+       Varianta 'foto': fotka z 23. 11. jen se štítkem „při výdeji“ (plný podnos, nikdy „po jídle“), nebo sobotní fotka z data/s1-pulka.js. -->
+  <div class="s1-obraz" data-vt="obraz-s1">
+    <div class="s1-zoom">
+      <div class="spad s1-okno">
+        <div class="spad-obsah s1-plocha">
+          <div class="s1-ram">
+            <div class="s1-model">
+              <img class="s1-model-zaklad" src="img/s1-model-neutral.webp" alt="Model podnosu po obědě, ilustrace principu: maso zůstalo, ostatní je snědené" draggable="false">
+              <img class="s1-model-akcent" src="img/s1-model.webp" alt="" draggable="false">
+            </div>
+            <img class="s1-foto" src="img/s1-foto-vydej.jpg" alt="Podnos z kuchyně FNUSA: vepřová pečeně, brambory, kapusta a polévka" draggable="false">
+            <div class="s1-tlum"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- úvodní jízda kamery (REZIE G8): klip 3D-B 1 : 1 přes celé plátno, načte se jen při s1uvod:'opona' (engine: data-kdyz) -->
+      <video class="klip" data-klip="s1-uvod" data-kdyz="s1uvod=opona" muted playsinline preload="auto"></video>
+
+      <!-- kresba fixou přes obraz (px plátna): kroužek kolem masa (krok 2) a ½ přímo na talíři (krok 1). Cesty doplní js/s1.js. -->
+      <svg class="s1-kresba" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">
+        <defs>
+          <!-- fixa: jemně nerovný okraj a nepatrně nestejná hustota inkoustu; šum je statický, nic se nevlní -->
+          <filter id="s1-fixa" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="11" result="s1-sum"/>
+            <feDisplacementMap in="SourceGraphic" in2="s1-sum" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="s1-okraj"/>
+            <feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="4" result="s1-zrno"/>
+            <feColorMatrix in="s1-zrno" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.32 1.1" result="s1-hustota"/>
+            <feComposite in="s1-okraj" in2="s1-hustota" operator="in"/>
+          </filter>
+          <!-- varianta s1kruh:'prstenec' (B): odsazená linka 4 px, 6 px od obrysu masa (nikdy se jí neříká „měření“) -->
+          <mask id="s1-prstenec-maska" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+            <rect width="1920" height="1080" fill="white"/>
+            <path class="s1-prstenec-vnitrek" fill="black" stroke="black" stroke-width="12" stroke-linejoin="round"/>
+          </mask>
+        </defs>
+        <g class="s1-fixa s1-kruh" filter="url(#s1-fixa)"></g>
+        <path class="s1-prstenec" pathLength="1" mask="url(#s1-prstenec-maska)"/>
+        <g class="s1-fixa s1-pulka-obraz" filter="url(#s1-fixa)"></g>
+      </svg>
+      <!-- popis ½ přímo na bílém talíři (s1pulka:'na-talir'): ruka (odhad) je v obraze, sazba (pravda) vpravo -->
+      <p class="s1-pulka-popis" data-texty="tym">talíře zapíše sestra</p>
+    </div>
+
+    <p class="stitek-svet cip s1-svet s1-svet-model">MODEL · ilustrace principu</p>
+    <p class="stitek-svet cip s1-svet s1-svet-foto">FOTO · kuchyně FNUSA · 23.&nbsp;11. 2026 · při výdeji</p>
+  </div>
+
+  <div class="s1-text">
+    <div class="stitek">Výzva 01 · Kolik toho pacient snědl</div>
+    <h1>Snědl půlku.<br><span class="tlumene">Od oka.</span></h1>
+
+    <div class="s1-dvojice" data-texty="tym">
+      <!-- varianta s1pulka:'sloupec' (dnešní stav): ½ a 28 % vedle sebe ve sloupci -->
+      <div class="s1-pul">
+        <div class="cislo s1-cislo s1-pulka"><span class="s1-pulka-znak">½</span><svg class="s1-pulka-svg" aria-hidden="true" focusable="false"><g class="s1-fixa s1-pulka-tahy" filter="url(#s1-fixa)"></g></svg></div>
+        <div class="s1-popis s1-popis-pul">talíře zapíše sestra</div>
+      </div>
+      <div class="s1-pct">
+        <!-- vynoření z účaří (G6): obal s ořezem, číslo vyjede zpod účaří, jednotka jede s ním -->
+        <div class="s1-vynor"><div class="cislo s1-cislo s1-cislo-pct">28<span class="s1-jednotka">&#8239;%</span></div></div>
+        <div class="s1-popis s1-popis-pct">bílkovin snědl, když nechal maso</div>
+      </div>
+    </div>
+    <div class="zdroj s1-zdroj" data-texty="tym">Oběd dieta&nbsp;3, FNUSA 23.&nbsp;11.: maso nese 28 z&nbsp;39&#8239;g bílkovin.</div>
+
+    <div class="s1-navrh" data-texty="navrh">
+      <div class="s1-vynor"><div class="cislo s1-cislo s1-cislo-pct">72<span class="s1-jednotka">&#8239;%</span></div></div>
+      <div class="s1-popis s1-popis-pct">bílkovin oběda nese maso</div>
+    </div>
+    <div class="zdroj s1-zdroj" data-texty="navrh">Receptura: jídelníček kuchyně FNUSA, oběd dieta&nbsp;3, 23.&nbsp;11. (zadání výzvy, snímek&nbsp;6)</div>
+  </div>
+
+  <aside class="poznamky">Tenhle podnos sestra právě odnáší. Do karty napíše: ▸ snědl půlku. Od oka, ve spěchu, mezi dvěma pacienty. ▸ Jenže pacient nechal maso. A s ním skoro tři čtvrtiny bílkovin, které nemocný potřebuje nejvíc.</aside>
+</section>
+<!-- /@snimek s1 -->
+<!-- @snimek s2 -->
+<section class="slajd s2" data-snimek="2" data-kroky="1" aria-label="2 · Nepřesné. Navíc. Nezměřené.">
+  <div class="stitek" data-vt="stitek">Dnes</div>
+  <h1 class="s2-nadpis" data-vt="nadpis"><span class="s2-slovo s2-slovo1">Nepřesné.</span> <span class="s2-slovo s2-slovo2">Navíc.</span> <span class="s2-slovo s2-slovo3">Nezměřené.</span></h1>
+  <div class="s2-linky" aria-hidden="true"><i class="s2-linka s2-linka1"></i><i class="s2-linka s2-linka2"></i><i class="s2-linka s2-linka3"></i></div>
+
+  <div class="s2-sl s2-sl1">
+    <div class="cislo s2-cislo s2-c61"><span class="s2-vynor">61<span class="jednotka">&#8239;%</span></span></div>
+    <div class="s2-pruh" aria-hidden="true"><i class="s2-stopa"></i><i class="s2-sedi"></i><i class="s2-chybi"></i></div>
+    <p class="s2-popis s2-popis1">zápisů sestry sedí s&nbsp;váhou</p>
+  </div>
+
+  <div class="s2-sl s2-sl2">
+    <div class="s2-slovo-velke s2-rucne"><span class="s2-vynor">Ručně</span></div>
+    <p class="s2-popis s2-popis2">každý podnos odhadnout a&nbsp;zapsat do karty</p>
+    <figure class="s2-citat" data-prazdny><blockquote class="s2-citat-text"></blockquote><figcaption class="s2-citat-kdo"></figcaption></figure>
+  </div>
+
+  <div class="s2-sl s2-sl3">
+    <div class="cislo s2-cislo s2-c0" data-texty="tym"><span class="s2-vynor">0</span></div>
+    <p class="s2-popis s2-popis3" data-texty="tym">vah na jídlo, <br>které se vrátí nesnězené</p>
+    <div class="s2-slovo-velke s2-nikde" data-texty="navrh"><span class="s2-vynor">Nikde</span></div>
+    <p class="s2-popis s2-popis3n" data-texty="navrh">se neváží,<br>co se vrátí nesnězené</p>
+  </div>
+
+  <div class="zdroj"><span data-texty="tym">Favaretto et al., Nutrients 2026 (Padova, 362 jídel): zápis příjem spíš nadhodnocuje.</span><span data-texty="navrh">Favaretto et al., Nutrients 2026 (Padova, 362 jídel): zápis příjem spíš nadhodnocuje. · Ručně a&nbsp;nezměřené: zadání výzvy FNUSA, snímky 3 a&nbsp;9</span></div>
+  <aside class="poznamky">Ten odhad je nepřesný: s váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Pro sestru je to práce navíc, kterou nikdo nedělá rád. A co se odnese nesnězené, nikde nezměříme.</aside>
+</section>
+<!-- /@snimek s2 -->
+<!-- @snimek s3 -->
+<section class="slajd s3" data-snimek="3" data-kroky="1" data-s3kroky="1" aria-label="3 · Nepřesný zápis = pozdní pomoc.">
+  <div class="stitek" data-vt="stitek">Proč na tom záleží</div>
+  <h1 class="s3-nadpis" data-vt="nadpis">Nepřesný zápis = pozdní pomoc.</h1>
+
+  <div class="s3-obsah">
+    <!-- Řetěz: jedna tenká linka. Plná tam, kde stojí data a zadání FNUSA; čárkovaná jen do 2×,
+         protože 2× je souvislost z průřezových dat, ne důsledek pozdní podpory (kritika poroty, PLAN s3). -->
+    <div class="s3-retez">
+      <i class="s3-tecka" aria-hidden="true"></i>
+      <div class="s3-okno" aria-hidden="true">
+        <div class="s3-kresba">
+          <svg class="s3-linka" width="824" height="40" viewBox="0 0 824 40">
+            <path class="s3-plna" d="M5 20 H733"/>
+            <path class="s3-carkovana" d="M733 20 H818.5"/>
+            <path class="s3-hrot" d="M393 10 L406 20 L393 30"/>
+            <path class="s3-hrot" d="M807 10 L820 20 L807 30"/>
+          </svg>
+        </div>
+      </div>
+
+      <span class="s3-poradi s3-poradi1">1</span>
+      <h2 class="s3-titul s3-titul1"><span class="s3-r">Karta ukazuje víc,</span> <span class="s3-r">než snědl</span></h2>
+      <p class="s3-detail s3-detail1" data-texty="tym"><span class="s3-r">nízký příjem</span> <span class="s3-r">nikdo nevidí</span></p>
+      <span class="s3-skryte"> → </span>
+
+      <span class="s3-poradi s3-poradi2">2</span>
+      <h2 class="s3-titul s3-titul2"><span class="s3-r">Podpora přijde</span> <span class="s3-r">pozdě</span></h2>
+      <p class="s3-detail s3-detail2"><span class="s3-r">podvýživa se během</span> <span class="s3-r">pobytu prohlubuje</span></p>
+      <span class="s3-skryte"> → </span>
+
+      <p class="s3-dvakrat"><span class="s3-vynor">2<span class="s3-krat">×</span></span></p>
+      <p class="s3-popis2x"><span class="s3-r">vyšší riziko</span> <span class="s3-r" data-texty="tym">úmrtí do 30&nbsp;dnů,</span><span class="s3-r" data-texty="navrh">úmrtí do 30&nbsp;dnů</span> <span class="s3-r" data-texty="tym">když sní jen <span class="s3-zlomek">¼</span>&nbsp;porce</span><span class="s3-r" data-texty="navrh">při čtvrtině porce</span></p>
+      <p class="s3-zdroj2x"><span class="s3-r">Hiesmayr et al., Clin Nutr 2009</span> <span class="s3-r s3-zavorka">(nutritionDay, 16&#8239;290 pacientů,</span> <span class="s3-r">průřezová data)</span></p>
+    </div>
+
+    <!-- Studie: neutrální --studie, oddělená prostorem a předělem, bez linky k řetězu, nikdy v barvě řešení. -->
+    <div class="s3-studie">
+      <i class="s3-predel" aria-hidden="true"></i>
+      <p class="s3-e"><span class="s3-e10">10<span class="s3-jedn">&#8239;%</span></span><span class="s3-e-sipka" aria-hidden="true"><span class="s3-e-kresba"><svg width="96" height="40" viewBox="0 0 96 40"><path class="s3-e-drik" d="M6 20 H85"/><path class="s3-e-hrot" d="M73 8.5 L87 20 L73 31.5"/></svg></span></span><span class="s3-skryte"> → </span><span class="s3-e7">7<span class="s3-jedn">&#8239;%</span></span></p>
+      <p class="s3-e-popis">úmrtnost do 30&nbsp;dnů, když se nutriční podpora nasadí včas</p>
+      <p class="s3-zdroj-e"><span data-texty="tym">Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie)</span><span data-texty="navrh">Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie, pacienti v&nbsp;nutričním riziku)</span></p>
+    </div>
+  </div>
+
+  <aside class="poznamky">Proč na tom záleží? Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě a podvýživa se prohlubuje. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.</aside>
+</section>
+<!-- /@snimek s3 -->
+<!-- @snimek s4 -->
+<!-- s4 · „Dvě fotky. Žádné psaní.“ · tým TS4. Texty doslova z repo/prezentace/index.html (texty:'tym'); návrhy bible jen s data-texty="navrh". -->
+<section class="slajd s4" data-snimek="4" data-kroky="2" aria-label="4 · Dvě fotky. Žádné psaní.">
+  <div class="s4-scena" data-vt="podnos-s4" aria-hidden="true">
+    <img class="s4-model" data-model="p0" alt="" draggable="false" decoding="async">
+    <img class="s4-model" data-model="p1" alt="" draggable="false" decoding="async">
+    <img class="s4-model" data-model="duchove" alt="" draggable="false" decoding="async">
+    <img class="s4-model" data-model="p2" alt="" draggable="false" decoding="async">
+    <video class="klip" data-klip="s4-b-zmizelo" muted playsinline preload="auto"></video>
+    <video class="klip" data-klip="s4-c-rozklad" muted playsinline preload="auto"></video>
+  </div>
+  <svg class="s4-vrstva" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">
+    <path class="s4-kod" pathLength="1" d="M0 0"/>
+    <g class="s4-hledacek"><path class="s4-roh" d="M0 0"/><path class="s4-roh" d="M0 0"/><path class="s4-roh" d="M0 0"/><path class="s4-roh" d="M0 0"/></g>
+    <g class="s4-ladeni"></g>
+    <g class="s4-voditka">
+      <path class="s4-vodic" data-slozka="maso" pathLength="1" d="M0 0"/>
+      <path class="s4-vodic" data-slozka="brambory" pathLength="1" d="M0 0"/>
+      <path class="s4-vodic" data-slozka="kapusta" pathLength="1" d="M0 0"/>
+      <path class="s4-vodic" data-slozka="polevka" pathLength="1" d="M0 0"/>
+      <circle class="s4-tecka" data-slozka="maso" r="6" cx="-20" cy="-20"/>
+      <circle class="s4-tecka" data-slozka="brambory" r="6" cx="-20" cy="-20"/>
+      <circle class="s4-tecka" data-slozka="kapusta" r="6" cx="-20" cy="-20"/>
+      <circle class="s4-tecka" data-slozka="polevka" r="6" cx="-20" cy="-20"/>
+    </g>
+  </svg>
+
+  <div class="stitek">Dojezeno pro nemocnici</div>
+  <h1><span class="s4-radek">Dvě fotky.</span> <span class="s4-radek s4-zvyraz">Žádné psaní.</span></h1>
+  <p class="s4-tym"><span class="s4-tym-a">Tým Dojezeno</span> <span class="s4-tym-tecka">·</span> <span class="s4-tym-b">1. místo Hack Prague 2026</span></p>
+
+  <ol class="s4-kroky">
+    <li class="s4-krok" data-krok="1"><span class="s4-cislo">1</span><span class="s4-nazev-kroku">Kód podnosu</span><span class="s4-popis-kroku">naskenuje kuchyně</span></li>
+    <li class="s4-krok" data-krok="2"><span class="s4-cislo">2</span><span class="s4-nazev-kroku">Fotka při výdeji</span><span class="s4-popis-kroku">kuchyně, jedno cvaknutí</span></li>
+    <li class="s4-krok" data-krok="3"><span class="s4-cislo">3</span><span class="s4-nazev-kroku">Fotka po jídle</span><span class="s4-popis-kroku">kdo podnos odnáší</span></li>
+    <li class="s4-krok" data-krok="4"><span class="s4-cislo">4</span><span class="s4-nazev-kroku">Energie a bílkoviny</span><span class="s4-popis-kroku">po složkách, z receptury kuchyně</span></li>
+  </ol>
+
+  <div class="s4-foto" data-foto="1" aria-hidden="true"><div class="s4-foto-y"><i class="s4-foto-stin"></i><span class="s4-foto-okno"><img class="s4-foto-obr" alt="" draggable="false" decoding="async"></span><i class="s4-foto-ram"></i><i class="s4-foto-ram-maly"></i></div></div>
+  <div class="s4-foto" data-foto="2" aria-hidden="true"><div class="s4-foto-y"><i class="s4-foto-stin"></i><span class="s4-foto-okno"><img class="s4-foto-obr" alt="" draggable="false" decoding="async"></span><i class="s4-foto-ram"></i><i class="s4-foto-ram-maly"></i></div></div>
+
+  <div class="s4-hlavicka" data-texty="navrh">V porci podle receptury</div>
+  <div class="s4-slozka" data-slozka="maso"><span class="s4-nazev" data-vt="slozka-maso">Maso</span><span class="s4-hodnoty" data-texty="navrh">390&#8239;kcal&nbsp;· 28&#8239;g</span></div>
+  <div class="s4-slozka" data-slozka="brambory"><span class="s4-nazev" data-vt="slozka-brambory">Brambory</span><span class="s4-hodnoty" data-texty="navrh">122&#8239;kcal&nbsp;· 4&#8239;g</span></div>
+  <div class="s4-slozka" data-slozka="kapusta"><span class="s4-nazev" data-vt="slozka-kapusta">Kapusta</span><span class="s4-hodnoty" data-texty="navrh">118&#8239;kcal&nbsp;· 2&#8239;g</span></div>
+  <div class="s4-slozka" data-slozka="polevka"><span class="s4-nazev" data-vt="slozka-polevka">Polévka</span><span class="s4-hodnoty" data-texty="navrh">65&#8239;kcal&nbsp;· 5&#8239;g</span></div>
+
+  <p class="s4-pata" data-texty="tym">Tým Dojezeno · 1. místo Hack Prague 2026</p>
+  <p class="zdroj s4-zdroj" data-texty="navrh">Receptura: jídelníček kuchyně FNUSA, oběd dieta 3, 23.&nbsp;11. (zadání výzvy, snímek 6)</p>
+  <p class="stitek-svet s4-svet">MODEL · ilustrace principu</p>
+
+  <aside class="poznamky">Jsme tým Dojezeno. Před měsícem jsme na Hack Prague vyhráli s měřením zbytků ve školní jídelně. Tady jsme to postavili pro nemocnici. ▸ Kuchyně vyfotí podnos při výdeji, sestra nebo sanitář při odnášení. Nic nepíšou. AI pozná, kolik zmizelo z masa, z přílohy i z polévky, a z receptury kuchyně dopočítá energii a bílkoviny.</aside>
+</section>
+<!-- /@snimek s4 -->
+<!-- @snimek s5 -->
+<!-- s5 · Ukázka „Za X s po složkách.“ · tým TS5
+     Texty doslova z repo/prezentace/index.html (texty:'tym'); návrhy bible jen s data-texty="navrh".
+     Telefon je čistý plochý 2D rámeček (SVG) 394 × 828 (režie s5.3). Displej = skutečný záznam aplikace (UKAZKA.video, v sobotu);
+     dokud záznam není, telefon se nekreslí a karta výsledku stojí uprostřed (s5bezzaznamu, pokyn vedoucího 05:10),
+     v režimu Z nese DOPLNIT. Čísla z data/ukazka.js (null = X).
+     Pohyb a synchronizace karty se záznamem: js/s5.js. -->
+<section class="slajd s5" data-snimek="5" data-kroky="1" aria-label="5 · Ukázka · Za X s po složkách.">
+
+  <!-- pravá polovina: nadpis se stopkami a karta výsledku -->
+  <div class="stitek s5-stitek">Ukázka</div>
+  <h1 class="s5-nadpis">Za <span class="s5-stopky"><span class="s5-stopky-bezi" aria-hidden="true" data-bezi="0,0"></span><span class="s5-stopky-stoji" data-hodnota="UKAZKA.cas_zpracovani_s" data-format="des1">X</span></span>&#8239;s<br><span class="s5-nadpis-r2">po složkách.</span></h1>
+  <!-- text týmu stojí na spodním řádku pod kartou (účaří 984); v DOM hned za nadpisem kvůli pořadí čtení jako v repu -->
+  <p class="zdroj s5-pata" data-texty="tym">Živě v&#160;telefonu. Záloha: video.</p>
+  <p class="zdroj s5-pata" data-texty="navrh">Hodnoty v&#160;kartě: týž běh aplikace jako na&#160;záznamu</p>
+
+  <!-- levá polovina: záznam obrazovky v plochém rámečku -->
+  <div class="stitek-svet s5-svet">Záznam obrazovky · <span class="s5-svet-datum">28.&#160;11.&#160;2026</span></div>
+  <div class="s5-telefon" data-vt="telefon-s5">
+    <div class="s5-displej">
+      <video class="klip s5-video" data-klip="s5-ukazka" data-kodek="h264" data-zdroj="UKAZKA.video" data-plakat="UKAZKA.plakat" data-konec="UKAZKA.konec" data-obsah muted playsinline preload="auto"></video>
+    </div>
+    <svg class="s5-ram" aria-hidden="true" focusable="false" viewBox="0 0 394 828" width="394" height="828"><path class="s5-ram-telo" fill-rule="evenodd" d="M298 0c33.6 0 50.4 0 63.24 6.54a60 60 0 0 1 26.22 26.22c6.54 12.83 6.54 29.64 6.54 63.24L394 732c0 33.6 0 50.4 -6.54 63.24a60 60 0 0 1 -26.22 26.22c-12.83 6.54 -29.64 6.54 -63.24 6.54L96 828c-33.6 0 -50.4 0 -63.24 -6.54a60 60 0 0 1 -26.22 -26.22c-6.54 -12.83 -6.54 -29.64 -6.54 -63.24L0 96c0 -33.6 0 -50.4 6.54 -63.24a60 60 0 0 1 26.22 -26.22c12.83 -6.54 29.64 -6.54 63.24 -6.54ZM305.2 12c26.88 0 40.32 0 50.59 5.23a48 48 0 0 1 20.98 20.98c5.23 10.27 5.23 23.71 5.23 50.59L382 739.2c0 26.88 0 40.32 -5.23 50.59a48 48 0 0 1 -20.98 20.98c-10.27 5.23 -23.71 5.23 -50.59 5.23L88.8 816c-26.88 0 -40.32 0 -50.59 -5.23a48 48 0 0 1 -20.98 -20.98c-5.23 -10.27 -5.23 -23.71 -5.23 -50.59L12 88.8c0 -26.88 0 -40.32 5.23 -50.59a48 48 0 0 1 20.98 -20.98c10.27 -5.23 23.71 -5.23 50.59 -5.23Z"/></svg>
+  </div>
+
+  <div class="s5-karta">
+    <div class="s5-titulek">Oběd · dieta 3 · snědeno</div>
+    <div class="s5-radek s5-r1"><span class="s5-nazev" data-vt="slozka-maso">Maso</span><span class="s5-stopa"><span class="s5-okno"><i class="s5-pruh"></i></span></span><span class="s5-hodnota"><span data-hodnota="UKAZKA.slozky.0.snedeno_pct" data-format="pct">X</span>&#8239;%</span></div>
+    <div class="s5-radek s5-r2"><span class="s5-nazev" data-vt="slozka-brambory">Brambory</span><span class="s5-stopa"><span class="s5-okno"><i class="s5-pruh"></i></span></span><span class="s5-hodnota"><span data-hodnota="UKAZKA.slozky.1.snedeno_pct" data-format="pct">X</span>&#8239;%</span></div>
+    <div class="s5-radek s5-r3"><span class="s5-nazev" data-vt="slozka-kapusta">Kapusta</span><span class="s5-stopa"><span class="s5-okno"><i class="s5-pruh"></i></span></span><span class="s5-hodnota"><span data-hodnota="UKAZKA.slozky.2.snedeno_pct" data-format="pct">X</span>&#8239;%</span></div>
+    <div class="s5-radek s5-r4"><span class="s5-nazev" data-vt="slozka-polevka">Polévka</span><span class="s5-stopa"><span class="s5-okno"><i class="s5-pruh"></i></span></span><span class="s5-hodnota"><span data-hodnota="UKAZKA.slozky.3.snedeno_pct" data-format="pct">X</span>&#8239;%</span></div>
+    <div class="s5-delic"></div>
+    <div class="s5-den" data-texty="tym">Dnes <b data-hodnota="UKAZKA.den.kcal" data-format="cele">X</b>&#8239;kcal · <b data-hodnota="UKAZKA.den.bilkoviny_g" data-format="cele">X</b>&#8239;g bílkovin</div>
+    <div class="s5-den" data-texty="navrh">Dnes <b data-hodnota="UKAZKA.den.kcal" data-format="cele">X</b> z&#160;<b data-hodnota="UKAZKA.den.cil_kcal" data-format="cele">X</b>&#8239;kcal · <b data-hodnota="UKAZKA.den.bilkoviny_g" data-format="cele">X</b>&#8239;g bílkovin</div>
+    <div class="s5-upozorneni">
+      <i class="s5-ulinka"></i>
+      <div class="s5-u1">Podruhé pod polovinou</div>
+      <div class="s5-u2"><svg class="s5-sipka" aria-hidden="true" focusable="false" viewBox="0 0 34 24" width="34" height="24"><path d="M2 12H31M22 3.5L31 12L22 20.5"/></svg><span class="s5-skryte">→ </span>sestra a&#160;nutriční terapeut</div>
+    </div>
+  </div>
+
+  <aside class="poznamky">Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za <span data-hodnota="UKAZKA.cas_zpracovani_s" data-format="des1">X</span> sekund to máme: maso <span data-hodnota="UKAZKA.slozky.0.snedeno_pct" data-format="pct">X</span> procent, brambory <span data-hodnota="UKAZKA.slozky.1.snedeno_pct" data-format="pct">X</span> procent. Za den má pacient <span data-hodnota="UKAZKA.den.kcal" data-format="cele">X</span> z <span data-hodnota="UKAZKA.den.cil_kcal" data-format="cele">X</span> kilokalorií a <span data-hodnota="UKAZKA.den.bilkoviny_g" data-format="cele">X</span> gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže dostane upozornění sestra i nutriční terapeut.</aside>
+</section>
+<!-- /@snimek s5 -->
+<!-- @snimek s6 -->
+<!-- Snímek 6 · „Proti váze.“ · tým TS6 (vlna 2)
+     Texty doslova z repo/prezentace/index.html (varianta tym). Čísla jen přes data-hodnota (počítá engine z data/mereni.js).
+     S fotkou váhy (MERENI.foto): krok 1 fotka na spad vlevo, nadpis vpravo (x = 1068); krok 2 ▸ fotka do dlaždice,
+     nadpis na x = 552, čísla a graf. Bez fotky (do soboty, nebo s6 = 'bez-fotky'): nadpis vlevo, krok 1 = čára „váha“,
+     krok 2 = čísla a graf. Graf, polohy a barvy podle dat staví js/s6.js. -->
+<section class="slajd s6" data-snimek="6" data-kroky="2" aria-label="6 · Proti váze.">
+
+  <!-- SKUTEČNOST: fotka podnosu na váze. Obal je okno na spad (sahá do pruhů na 16 : 10), v kroku 2 se celé zmenší do dlaždice.
+       <img> vloží s6.js jen tehdy, když MERENI.foto není null; bez fotky se snímek složí bez ní (žádná prázdná plocha). -->
+  <div class="spad s6-foto">
+    <div class="s6-foto-obr">
+      <div class="s6-stitek-blok" aria-hidden="true"><span class="s6-stitek-text">štítek</span></div>
+      <div class="s6-displej" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="stitek-svet cip s6-svet s6-svet-cip" aria-hidden="true"><span class="s6-svet-mereni">FOTO · měření, kuchyně FNUSA · 28.&nbsp;11.&nbsp;2026</span><span class="s6-svet-zastupna">Zástupná fotka · kuchyně FNUSA · 23.&nbsp;11.&nbsp;2026</span></div>
+  <div class="stitek-svet s6-svet s6-svet-popisek" aria-hidden="true"><span class="s6-svet-mereni">FOTO · měření,<br>kuchyně FNUSA<br>28.&nbsp;11.&nbsp;2026</span><span class="s6-svet-zastupna">Zástupná fotka<br>kuchyně FNUSA<br>23.&nbsp;11.&nbsp;2026</span></div>
+  <!-- místo pro sobotní fotku váhy: odznak DOPLNIT jen v režimu zkouška (v prezentaci neviditelné) -->
+  <div class="s6-doplnit-foto" data-doplnit="img/s6-foto-vaha.jpg · MERENI.foto" aria-hidden="true"></div>
+
+  <div class="s6-hlava">
+    <div class="stitek" data-vt="stitek">Měření s kuchyní FNUSA</div>
+    <h1 data-vt="nadpis">Proti váze.</h1>
+  </div>
+
+  <!-- DATA: dvě stejně velká čísla. Barvy řídí data (s6.js nastaví data-s6-vysledek), ne návrh.
+       Číslo se vynoří z účaří (ctx.vynor, režie G6), je od začátku celé (žádné počítadlo). -->
+  <div class="s6-cisla">
+    <div class="s6-blok s6-blok-nase">
+      <div class="s6-jmeno"><svg class="s6-znacka" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/></svg>Dojezeno</div>
+      <div class="cislo s6-cislo"><span data-hodnota="ODVOZENE.chyba_dojezeno_g" data-format="cele">X</span><span class="jednotka">&#8239;g</span></div>
+      <div class="popis s6-popis">průměrná chyba na podnos</div>
+    </div>
+    <div class="s6-blok s6-blok-oko">
+      <div class="s6-jmeno"><svg class="s6-znacka" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/></svg>Od oka</div>
+      <div class="cislo s6-cislo"><span data-hodnota="ODVOZENE.chyba_oko_g" data-format="cele">X</span><span class="jednotka">&#8239;g</span></div>
+      <div class="popis s6-popis">na stejných podnosech</div>
+    </div>
+  </div>
+
+  <!-- DATA: graf chyby po podnosech (odhad − váha, g). Kreslí s6.js do souřadnic plátna 1920 × 1080. -->
+  <svg class="s6-graf" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+
+  <div class="s6-kontrola" aria-hidden="true"></div>
+
+  <div class="zdroj s6-zdroj"><span data-texty="tym">Sobota 28.&nbsp;11. ve&nbsp;12:00 · <span data-hodnota="ODVOZENE.n" data-format="cele">X</span>&nbsp;<span class="s6-tvar" data-tvary="podnos|podnosy|podnosů|podnosů">podnosů</span> · kuchyňská váha FNUSA</span><span data-texty="navrh">Měření s kuchyní FNUSA, 28.&nbsp;11.&nbsp;2026 · n&nbsp;=&nbsp;<span data-hodnota="ODVOZENE.n" data-format="cele">X</span>&nbsp;<span class="s6-tvar" data-tvary="podnos|podnosy|podnosů|podnosů">podnosů</span><span class="s6-vyrazeno"></span> · kuchyňská váha · odhad od oka: <span class="s6-oko-kdo">člen týmu po čtvrtinách</span>, stejné podnosy</span></div>
+
+  <aside class="poznamky">V sobotu v poledne nás kuchyně změřila proti váze. ▸ Na <span data-hodnota="ODVOZENE.n" data-format="cele">X</span> <span class="s6-tvar" data-tvary="podnosu|podnosech|podnosech|podnosech">podnosech</span> jsme se spletli průměrně o <span data-hodnota="ODVOZENE.chyba_dojezeno_g" data-format="cele">X</span> <span class="s6-tvar" data-hodnota-tvar="ODVOZENE.chyba_dojezeno_g" data-tvary="gram|gramy|gramů|gramu">gramů</span>, u bílkovin o <span data-hodnota="MERENI.bilkoviny_chyba_pct" data-format="cele">X</span> <span class="s6-tvar" data-hodnota-tvar="MERENI.bilkoviny_chyba_pct" data-tvary="procento|procenta|procent|procenta">procent</span>. Odhad od oka na stejných podnosech se spletl o <span data-hodnota="ODVOZENE.chyba_oko_g" data-format="cele">X</span>.</aside>
+</section>
+<!-- /@snimek s6 -->
+<!-- @snimek s7 -->
+<!-- Snímek 7 · „Ven jde jen fotka jídla.“ · tým TS7
+     Texty doslova z repo/prezentace/index.html (slajd „Soukromí“), varianta tym. Varianta „výřez“ (jídlo smí ven, dohodnuto
+     se zadavatelem): skutečná fotka z 23. 11., štítek zakrytý viditelným blokem (zapečeným i v souboru), výřez talíře
+     (varianta s7vyrez: i misky) se jedním pohybem přesune přes čárkovanou hranici nemocnice ven, bez zvedání (NASTAVENI.s7pohyb, s7stopa).
+     Rozvržení NASTAVENI.s7rozvrzeni (režie s7.1): 'zed' = hranice je pravá hrana fotky (x 1000), NEMOCNICE = fotka (čip a řádky
+     nemocnice na ztlumené fotce), VEN = pravý sloupec s výřezem Ø 460 | 'pas' = pásma NEMOCNICE | VEN pod nadpisem (hranice x 1470).
+     Geometrie výřezu, bloku, cíle a dráhy letu je v js/s7.js (window.S7) v px fotky; výměna fotky: postup v kontrola/ts7/s7_fotka.py.
+     Vrstvy zdola: fotka → ztlumená fotka → stopa řezu → clona pod řádky nemocnice ('zed') → blok štítku → hranice a texty →
+     let výřezu → čip NEMOCNICE ('zed'; výřez pod ním při odletu jen vyklouzne). -->
+<section class="slajd s7" data-snimek="7" data-kroky="1" aria-label="7 · Ven jde jen fotka jídla.">
+
+  <!-- SKUTEČNOST: fotka na spad. Obal .spad sahá do pruhů na 16 : 10, scénu ve px fotky (991 × 1101) do něj umístí s7.js. -->
+  <div class="spad s7-ram">
+    <div class="s7-scena">
+      <img class="s7-foto" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="Stejný podnos se zakrytým štítkem" draggable="false">
+      <img class="s7-foto s7-tlumena" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="" aria-hidden="true" draggable="false">
+      <svg class="s7-stopa" viewBox="0 0 991 1101" aria-hidden="true" focusable="false">
+        <!-- varianta „díra“: výplň v barvě pozadí a vnitřní stín u horní levé hrany (světlo zleva shora), ořez inline -->
+        <defs><clipPath id="s7-dira-orez"><path class="s7-dira-tvar"/></clipPath></defs>
+        <g class="s7-dira" clip-path="url(#s7-dira-orez)">
+          <path class="s7-dira-vypln"/>
+          <path class="s7-dira-stin"/>
+        </g>
+        <path class="s7-rez s7-rez-talir"/>
+        <path class="s7-rez s7-rez-miska"/>
+      </svg>
+      <!-- jen 'zed': měkká clona ve tvaru pásu pod řádky nemocnice nad stopou řezu (patří ke ztlumení, přichází s ním; kontrast textu ≥ 4,5 : 1) -->
+      <div class="s7-clona" aria-hidden="true"></div>
+      <div class="s7-blok"><span data-texty="tym">štítek oříznut</span><span data-texty="navrh">štítek</span></div>
+    </div>
+  </div>
+
+  <div class="stitek s7-stitek">Soukromí</div>
+  <h1 class="s7-nadpis">Ven jde jen<br>fotka jídla.</h1>
+
+  <!-- hranice nemocnice: jediná čárkovaná linka 3 px s kulatými konci (režie G7), vlevo zůstává podnos se štítkem, vpravo je jen výřez -->
+  <div class="s7-hranice" aria-hidden="true">
+    <svg class="s7-hranice-svg" width="3" height="100%" focusable="false"><line x1="1.5" y1="1.5" x2="1.5" y2="100%"/></svg>
+  </div>
+  <p class="s7-zona s7-zona-nem">Nemocnice</p>
+  <p class="s7-zona s7-zona-ven">Ven</p>
+
+  <ul class="s7-body">
+    <li class="s7-bod s7-bod1">Bez jména, diagnózy i&nbsp;štítku</li>
+    <li class="s7-bod s7-bod2" data-texty="tym">S&nbsp;pacientem ji spojí nemocnice<span class="s7-druhy">podle kódu podnosu, u&nbsp;sebe</span></li>
+    <li class="s7-bod s7-bod3" data-texty="tym">Kuchyně uvidí, co se vrací<span class="s7-druhy">součty za jídla a&nbsp;diety, bez jmen</span></li>
+    <!-- návrh TS7 (krátká hesla, opakují slova zadání sl. 5 a 9), jen ve variantě texty:'navrh' -->
+    <li class="s7-bod s7-bod2 s7-heslo" data-texty="navrh">Pacienta zná jen nemocnice</li>
+    <li class="s7-bod s7-bod3 s7-heslo" data-texty="navrh">Kuchyně vidí součty bez jmen</li>
+  </ul>
+
+  <!-- let výřezu: X · Y · měřítko; uvnitř kopie fotky ve stejném umístění, oříznutá na talíř (ve variantě i misku) -->
+  <div class="s7-let" aria-hidden="true">
+    <div class="s7-let-y">
+      <div class="s7-let-s">
+        <div class="s7-vyrez-scena">
+          <svg class="s7-stin" viewBox="0 0 991 1101" aria-hidden="true" focusable="false"><path class="s7-stin-tvar"/></svg>
+          <img class="s7-vyrez" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="" draggable="false">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stitek-svet s7-svet">FOTO · kuchyně FNUSA · 23.&nbsp;11.&nbsp;2026</div>
+  <aside class="poznamky">Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu. A kuchyně poprvé uvidí, která jídla a které složky se vracejí, bez jmen.</aside>
+</section>
+<!-- /@snimek s7 -->
+<!-- @snimek s8 -->
+<section class="slajd s8" data-snimek="8" data-kroky="1" data-titulky="nahore" aria-label="8 · Přesnější než od oka. A sestra nepíše nic.">
+  <h1 class="s8-nadpis">
+    <span class="s8-r s8-r1"><span class="s8-r-text">Přesnější než od oka.</span></span>
+    <span class="s8-r s8-r2"><span class="s8-r-text">A sestra nepíše nic.</span></span>
+  </h1>
+  <p class="s8-pilot" data-texty="tym">Pilot: 1 oddělení · 4 týdny · každý den proti váze</p>
+  <p class="s8-pilot" data-texty="navrh">Chceme pilot: 1 oddělení II.&nbsp;interní · 4 týdny · každý den proti váze</p>
+  <div class="s8-tymblok">
+    <p class="s8-tym"><span class="s8-tym-stitek">Tým Dojezeno</span><span class="s8-tym-odd"> · </span><span class="s8-jmena"><span class="x">jména</span></span></p>
+    <p class="s8-kontakt" data-stav="chybi"><span class="x">kontakt</span></p>
+  </div>
+  <span class="s8-vazba" data-hodnota="TYM.jmena" data-format="text" hidden></span>
+  <aside class="poznamky">Přesnější než od oka a sestra nepíše nic. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky: čtyři týdny a každý den proti váze. Děkujeme.</aside>
+</section>
+<!-- /@snimek s8 -->
+<div class="paticka" aria-hidden="true"><span>Dojezeno · Hack jak Brno 2026 · výzva 01</span><span class="paticka-cislo"></span></div>
+</div>
+<div id="zatemneni" hidden></div>
+<script src="js/sazba.js"></script>
+<script src="js/over-data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/s1.js"></script>
+<script src="js/s2.js"></script>
+<script src="js/s3.js"></script>
+<script src="js/s4.js"></script>
+<script src="js/s5.js"></script>
+<script src="js/s6.js"></script>
+<script src="js/s7.js"></script>
+<script src="js/s8.js"></script>
+<script>PREZENTACE.start()</script>
+</body>
+</html>

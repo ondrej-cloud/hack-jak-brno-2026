@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Značky ukázky s5 · časy a hodnoty do data/ukazka.js</title>
+<style>
+  :root { --pozadi: #EDEDF0; --inkoust: #1D1D1F; --inkoust-2: #48484A; --linka: #C7C7CC; --problem: #C8581A; --reseni: #156A37; --bila: #FAFAFB; --chyba: #D92D20; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--pozadi); color: var(--inkoust); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: grid; grid-template-columns: minmax(320px, 46vh) 1fr; gap: 24px; padding: 20px; min-height: 100vh; }
+  h1 { font-size: 20px; letter-spacing: -.01em; }
+  h2 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--inkoust-2); margin: 18px 0 8px; }
+  .vlevo { display: flex; flex-direction: column; gap: 10px; }
+  .obal { position: relative; background: var(--inkoust); border-radius: 18px; overflow: hidden; aspect-ratio: 9 / 19.5; display: flex; align-items: center; justify-content: center; color: var(--bila); text-align: center; }
+  .obal.tahni { outline: 4px dashed var(--reseni); outline-offset: -4px; }
+  video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .prazdne { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; padding: 20px; }
+  .cas { font: 600 28px/1 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .cas small { font-size: 15px; color: var(--inkoust-2); }
+  .ovl { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .tl { font: inherit; font-weight: 600; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--linka); background: var(--bila); color: var(--inkoust); cursor: pointer; }
+  button.hl { background: var(--inkoust); color: var(--bila); border-color: var(--inkoust); }
+  input[type=file] { display: none; }
+  .vpravo { max-width: 900px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--linka); vertical-align: middle; }
+  th { font-size: 12px; color: var(--inkoust-2); font-weight: 600; }
+  kbd { display: inline-block; min-width: 26px; text-align: center; font: 700 13px/1 ui-monospace, Consolas, monospace; padding: 5px 6px; border-radius: 6px; background: var(--inkoust); color: var(--bila); }
+  td.t { font: 600 15px ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  input[type=number], input[type=text] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--linka); background: var(--bila); width: 110px; }
+  input[type=text] { width: 100%; }
+  .kontrola li { list-style: none; padding: 3px 0; }
+  .kontrola .ok { color: var(--reseni); }
+  .kontrola .ne { color: var(--chyba); font-weight: 600; }
+  .kontrola .rada { color: var(--problem); font-weight: 600; }
+  textarea { width: 100%; height: 300px; font: 13px/1.4 ui-monospace, Consolas, monospace; padding: 10px; border-radius: 8px; border: 1px solid var(--linka); background: var(--bila); }
+  .napoveda { color: var(--inkoust-2); font-size: 13px; }
+  .radek { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="vlevo">
+  <h1>Značky ukázky · snímek 5</h1>
+  <div class="obal" id="obal">
+    <video id="v" muted playsinline preload="auto"></video>
+    <div class="prazdne" id="prazdne">
+      <div><b>Přetáhni sem s5-ukazka.mp4</b></div>
+      <div class="napoveda" style="color:#C7C7CC">(nebo tlačítko Otevřít video)</div>
+    </div>
+  </div>
+  <div class="cas"><span id="cas">0,000</span> s <small>snímek <span id="snimek">0</span> · <span id="delka">–</span></small></div>
+  <div class="ovl">
+    <label class="tl" for="soubor">Otevřít video</label><input type="file" id="soubor" accept="video/*">
+    <button id="hraj">▶ / ❚❚ (mezerník)</button>
+    <button id="zpet">− 1 snímek (←)</button>
+    <button id="dal">+ 1 snímek (→)</button>
+  </div>
+  <div class="napoveda">Shift + ←/→ = 10 snímků. Fps: <input type="number" id="fps" value="30" min="1" max="120" step="1" style="width:70px">.
+    Čas je <b>mediaTime</b> zobrazeného snímku (requestVideoFrameCallback). Značka platí od prvního snímku, na kterém se změna na displeji objeví.</div>
+  <div class="ovl"><button id="foto">Uložit tento snímek jako s5-ukazka-konec.webp</button></div>
+</div>
+
+<div class="vpravo">
+  <h2>1 · Časy (klávesa zapíše čas právě zobrazeného snímku)</h2>
+  <table>
+    <tr><th>klávesa</th><th>událost na displeji</th><th>čas záznamu</th><th></th></tr>
+    <tbody id="casy"></tbody>
+  </table>
+
+  <h2>2 · Hodnoty (opiš je z displeje, ze stejného běhu)</h2>
+  <table>
+    <tr><th>složka</th><th>snědeno %</th><th></th><th></th></tr>
+    <tr><td>Maso</td><td><input type="number" data-k="slozky.0.snedeno_pct" min="0" max="100"></td><td></td><td></td></tr>
+    <tr><td>Brambory</td><td><input type="number" data-k="slozky.1.snedeno_pct" min="0" max="100"></td><td></td><td></td></tr>
+    <tr><td>Kapusta</td><td><input type="number" data-k="slozky.2.snedeno_pct" min="0" max="100"></td><td></td><td></td></tr>
+    <tr><td>Polévka</td><td><input type="number" data-k="slozky.3.snedeno_pct" min="0" max="100"></td><td></td><td></td></tr>
+    <tr><td>Dnes snědeno kcal</td><td><input type="number" data-k="den.kcal" min="0"></td><td>cíl kcal</td><td><input type="number" data-k="den.cil_kcal" min="0"></td></tr>
+    <tr><td>Dnes bílkoviny g</td><td><input type="number" data-k="den.bilkoviny_g" min="0"></td><td></td><td></td></tr>
+    <tr><td>Čas zpracování s</td><td><input type="number" data-k="cas_zpracovani_s" step="0.1" min="0"></td><td colspan="2" class="napoveda">doplní se sám z V − F (na desetiny); přepiš, jen když aplikace hlásí jiný čas</td></tr>
+  </table>
+  <div class="radek" style="margin-top:10px">
+    <label><input type="checkbox" id="nestrihano" checked> záznam je mezi fotkou a výsledkem bez střihu a bez zrychlení (jinak stopky v nadpisu neběží)</label>
+  </div>
+  <div class="radek" style="margin-top:6px">
+    <span>Soubor videa v prezentaci:</span> <input type="text" id="cesta" value="video/s5-ukazka.mp4" style="width:260px">
+  </div>
+  <div class="radek" style="margin-top:6px">
+    <span>Datum natočení (štítek ZÁZNAM OBRAZOVKY):</span> <input type="text" id="datum" placeholder="28. 11. 2026" style="width:150px">
+    <span class="napoveda">prázdné = 28. 11. 2026</span>
+  </div>
+
+  <h2>3 · Kontrola</h2>
+  <ul class="kontrola" id="kontrola"></ul>
+
+  <h2>4 · Výstup: přepiš jím prezentace/v2/data/ukazka.js</h2>
+  <div class="ovl" style="margin-bottom:8px">
+    <button class="hl" id="stahni">Stáhnout ukazka.js</button>
+    <button id="kopiruj">Kopírovat</button>
+  </div>
+  <textarea id="vystup" spellcheck="false" readonly></textarea>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var v = document.getElementById('v');
+  var D = { t_kod: null, t_foto: null, t_vysledek: null, cas_zpracovani_s: null,
+    slozky: [{ nazev: 'Maso', snedeno_pct: null, t: null }, { nazev: 'Brambory', snedeno_pct: null, t: null },
+             { nazev: 'Kapusta', snedeno_pct: null, t: null }, { nazev: 'Polévka', snedeno_pct: null, t: null }],
+    den: { kcal: null, cil_kcal: null, bilkoviny_g: null, t: null }, upozorneni_t: null };
+  var CASY = [
+    { k: 'K', cesta: 't_kod', co: 'aplikace rozpozná kód podnosu (naskočí titulek karty)' },
+    { k: 'F', cesta: 't_foto', co: 'aplikace vyfotí podnos (start stopek)' },
+    { k: 'V', cesta: 't_vysledek', co: 'na displeji se objeví výsledek (konec stopek)' },
+    { k: '1', cesta: 'slozky.0.t', co: 'hodnota Maso (jen když naskakuje zvlášť, jinak nech prázdné)' },
+    { k: '2', cesta: 'slozky.1.t', co: 'hodnota Brambory (jen zvlášť)' },
+    { k: '3', cesta: 'slozky.2.t', co: 'hodnota Kapusta (jen zvlášť)' },
+    { k: '4', cesta: 'slozky.3.t', co: 'hodnota Polévka (jen zvlášť)' },
+    { k: 'D', cesta: 'den.t', co: 'řádek „Dnes … kcal · … g bílkovin“' },
+    { k: 'U', cesta: 'upozorneni_t', co: 'upozornění „Podruhé pod polovinou“' }
+  ];
+  var mediaTime = 0, snimek = 0, rucneCas = false;
+
+  function ziskej(c) { return c.split('.').reduce(function (o, k) { return o == null ? null : o[k]; }, D); }
+  function nastav(c, x) {
+    var cs = c.split('.'), o = D;
+    for (var i = 0; i < cs.length - 1; i++) o = o[cs[i]];
+    o[cs[cs.length - 1]] = x;
+  }
+  function fps() { return Math.max(1, +document.getElementById('fps').value || 30); }
+  function s3(x) { return x == null ? '–' : x.toFixed(3).replace('.', ','); }
+
+  // tabulka časů
+  var tb = document.getElementById('casy');
+  CASY.forEach(function (c) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><kbd>' + c.k + '</kbd></td><td>' + c.co + '</td><td class="t" data-c="' + c.cesta + '">–</td>' +
+      '<td><button data-jdi="' + c.cesta + '">jdi</button> <button data-smaz="' + c.cesta + '">smazat</button></td>';
+    tb.appendChild(tr);
+  });
+  tb.addEventListener('click', function (e) {
+    var j = e.target.getAttribute('data-jdi'), s = e.target.getAttribute('data-smaz');
+    if (j && ziskej(j) != null) jdi(ziskej(j));
+    if (s) { nastav(s, null); obnov(); }
+  });
+
+  // hodnoty
+  document.querySelectorAll('input[data-k]').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var x = inp.value === '' ? null : +inp.value;
+      nastav(inp.getAttribute('data-k'), isFinite(x) ? x : null);
+      if (inp.getAttribute('data-k') === 'cas_zpracovani_s') rucneCas = inp.value !== '';
+      obnov();
+    });
+  });
+  document.getElementById('nestrihano').addEventListener('change', obnov);
+  document.getElementById('cesta').addEventListener('input', obnov);
+  document.getElementById('datum').addEventListener('input', obnov);
+  // datum natočení: prázdné = null (prezentace ukáže 28. 11. 2026), jinak text "D. M. RRRR" (stejné pravidlo jako over-data)
+  function datum() {
+    var t = document.getElementById('datum').value.trim();
+    if (!t) return null;
+    var m = t.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/);
+    return m ? +m[1] + '. ' + +m[2] + '. ' + m[3] : undefined;
+  }
+
+  // video: soubor, přetažení, ?video=
+  function nacti(url, jmeno) {
+    v.src = url; v.load();
+    document.getElementById('prazdne').style.display = 'none';
+    if (jmeno && /s5-ukazka/.test(jmeno)) document.getElementById('cesta').value = 'video/' + jmeno;
+  }
+  document.getElementById('soubor').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) nacti(URL.createObjectURL(f), f.name); });
+  var obal = document.getElementById('obal');
+  ['dragenter', 'dragover'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); obal.classList.add('tahni'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); obal.classList.remove('tahni'); }); });
+  document.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f) nacti(URL.createObjectURL(f), f.name); });
+  var qv = new URLSearchParams(location.search).get('video');
+  if (qv) nacti(qv, qv.split('/').pop());
+
+  v.addEventListener('loadedmetadata', function () { document.getElementById('delka').textContent = 'délka ' + s3(v.duration) + ' s · ' + v.videoWidth + '×' + v.videoHeight; obnov(); });
+  function sleduj() {
+    if (!v.requestVideoFrameCallback) return;
+    v.requestVideoFrameCallback(function (now, meta) {
+      mediaTime = meta.mediaTime; snimek = Math.round(meta.mediaTime * fps());
+      ukazCas(); sleduj();
+    });
+  }
+  sleduj();
+  v.addEventListener('seeked', function () { if (!v.requestVideoFrameCallback) { mediaTime = v.currentTime; snimek = Math.round(mediaTime * fps()); ukazCas(); } });
+  function ukazCas() { document.getElementById('cas').textContent = s3(mediaTime); document.getElementById('snimek').textContent = snimek; }
+  function jdi(t) { v.pause(); v.currentTime = Math.max(0, Math.min((v.duration || 1e9) - 1e-3, t + 0.25 / fps())); }
+  function krok(n) { v.pause(); jdi((snimek + n) / fps()); }
+  document.getElementById('hraj').onclick = function () { v.paused ? v.play() : v.pause(); };
+  document.getElementById('zpet').onclick = function () { krok(-1); };
+  document.getElementById('dal').onclick = function () { krok(1); };
+
+  addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === ' ') { e.preventDefault(); v.paused ? v.play() : v.pause(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); krok(e.shiftKey ? -10 : -1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); krok(e.shiftKey ? 10 : 1); return; }
+    var c = CASY.filter(function (x) { return x.k.toLowerCase() === e.key.toLowerCase(); })[0];
+    if (c && v.src) { e.preventDefault(); nastav(c.cesta, Math.round(snimek / fps() * 1000) / 1000); obnov(); }
+  });
+
+  // konečný snímek jako WebP (funguje u videa otevřeného ze souboru nebo přetaženého)
+  document.getElementById('foto').onclick = function () {
+    try {
+      var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      c.toBlob(function (b) { stahni(b, 's5-ukazka-konec.webp'); }, 'image/webp', 0.92);
+    } catch (err) { alert('Snímek nejde uložit (video otevřené přes ?video= z disku). Otevři ho tlačítkem Otevřít video. ' + err.message); }
+  };
+
+  function kontrola() {
+    var out = [], ok = function (b, t) { out.push([b ? 'ok' : 'ne', t]); }, rada = function (t) { out.push(['rada', t]); };
+    var c1 = function (x) { return (Math.round(x * 10) / 10).toFixed(1).replace('.', ','); };
+    var tf = D.t_foto, tv = D.t_vysledek, cz = D.cas_zpracovani_s, tk = D.t_kod;
+    ok(tf != null && tv != null && tv > tf, 'F a V vyznačené, V po F');
+    if (tf != null && tv != null && cz != null) ok(Math.abs((tv - tf) - cz) <= 0.15, 'čas zpracování ' + String(cz).replace('.', ',') + ' s sedí s V − F = ' + (tv - tf).toFixed(2).replace('.', ',') + ' s (±0,15)');
+    var poradi = [tk, tf, tv, D.den.t, D.upozorneni_t].filter(function (x) { return x != null; });
+    ok(poradi.every(function (x, i) { return !i || x >= poradi[i - 1]; }), 'časy jdou za sebou: K ≤ F < V ≤ D ≤ U');
+    // režie G9.2: záznam nejvýš 32 s (slot ukázky 1:24–2:00), výsledek nejvýš v 15 s (strop); zpracování nad 5 s → zvážit s5stopky:'konec'
+    if (v.duration) ok(v.duration <= 32.5, 'záznam do 32 s (' + c1(v.duration) + ' s; jen ořez začátku a konce)');
+    if (tv != null) ok(tv <= 15, 'výsledek nejvýš v 15 s záznamu (strop; V = ' + tv.toFixed(2).replace('.', ',') + ' s)');
+    // REZIE2 R2-B5 a R2-s5.1 (rady, ne chyby): záznam začíná nejvýš 1 s před skenem kódu a výsledek přijde do ≈ 12 s
+    // od začátku záznamu. Každá sekunda navíc je sekunda, kdy řečník mlčí a čeká na stopky. Ořezává se jen začátek, uvnitř nic.
+    var ubrat = tk != null && tk > 1.05 ? tk - 1 : 0;
+    if (ubrat) rada('kód až v ' + c1(tk) + ' s: záznam má začít nejvýš 1 s před skenem kódu. Spusť pripravit-zaznam znovu s --od větším o ' + c1(ubrat) +
+      ' s (ořízne jen začátek), pak značky znovu' + (tv != null ? '; výsledek pak bude v ' + c1(tv - ubrat) + ' s' : ''));
+    if (tv != null && tv > 12) rada('výsledek až v ' + c1(tv) + ' s od začátku záznamu: cíl je do ≈ 12 s (strop 15 s). ' +
+      (ubrat && tv - ubrat <= 12 ? 'Stačí ořezat začátek (viz výše).' : 'Natoč znovu rychleji (sken kódu hned na začátku, fotka hned po něm), uvnitř nic nestříhej.'));
+    if (cz != null && cz > 5) rada('zpracování ' + c1(cz) + ' s (přes 5 s): zvážit s5stopky: „konec“ v nastaveni.js (číslo v nadpisu jen naskočí)');
+    var dt = datum();
+    if (dt === undefined) ok(false, 'datum natočení ve tvaru 29. 11. 2026 (nebo prázdné)');
+    if (v.duration) ok(poradi.every(function (x) { return x <= v.duration; }), 'všechny časy jsou uvnitř záznamu');
+    ok(D.slozky.every(function (s) { return s.snedeno_pct != null && s.snedeno_pct >= 0 && s.snedeno_pct <= 100; }), '4 hodnoty po složkách 0–100 %');
+    ok(D.den.kcal != null && D.den.bilkoviny_g != null, 'denní kcal a bílkoviny');
+    ok(D.upozorneni_t != null, 'čas upozornění');
+    ok(!/testovaci/i.test(document.getElementById('cesta').value), 'video není zkušební');
+    return out;
+  }
+  function vystup() {
+    // stejné klíče a pořadí jako šablona data/ukazka.js; plakát a konec null = odvodí se z cesty videa
+    var u = {
+      video: document.getElementById('cesta').value || 'video/s5-ukazka.mp4',
+      plakat: null, konec: null, datum: datum() || null,
+      t_kod: D.t_kod, t_foto: D.t_foto, t_vysledek: D.t_vysledek, cas_zpracovani_s: D.cas_zpracovani_s,
+      nestrihano: document.getElementById('nestrihano').checked,
+      slozky: D.slozky, den: D.den, upozorneni_t: D.upozorneni_t
+    };
+    var hlava = '// data/ukazka.js: ukázka aplikace (snímek 5 „Za X s po složkách.“ a poznámky řečníka).\n' +
+      '// Vyplněno ve značkovači ukázky (znacky.html) ' + new Date().toLocaleString('cs-CZ') + '.\n' +
+      '// Všechny hodnoty jsou z TÉHOŽ běhu aplikace, který je na záznamu "video". Časy = sekunda záznamu, kdy se změna objeví na displeji.\n' +
+      '// null = nevyplněno → prezentace ukáže čárkované X. Desetinná TEČKA.\n';
+    return hlava + 'window.UKAZKA = ' + JSON.stringify(u, null, 2).replace(/\{\n\s+"nazev": ("[^"]+"),\n\s+"snedeno_pct": ([^,]+),\n\s+"t": ([^\n]+)\n\s+\}/g, '{ "nazev": $1, "snedeno_pct": $2, "t": $3 }') + ';\n';
+  }
+  function obnov() {
+    if (!rucneCas && D.t_foto != null && D.t_vysledek != null) {
+      D.cas_zpracovani_s = Math.round((D.t_vysledek - D.t_foto) * 10) / 10;
+      document.querySelector('input[data-k="cas_zpracovani_s"]').value = D.cas_zpracovani_s;
+    }
+    document.querySelectorAll('td.t').forEach(function (td) { td.textContent = s3(ziskej(td.getAttribute('data-c'))); });
+    var znak = { ok: '✓ ', ne: '✗ ', rada: '△ rada: ' };
+    document.getElementById('kontrola').innerHTML = kontrola().map(function (x) { return '<li class="' + x[0] + '">' + znak[x[0]] + x[1] + '</li>'; }).join('');
+    document.getElementById('vystup').value = vystup();
+  }
+  function stahni(blob, jmeno) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = jmeno;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  document.getElementById('stahni').onclick = function () { stahni(new Blob([vystup()], { type: 'text/javascript' }), 'ukazka.js'); };
+  document.getElementById('kopiruj').onclick = function () {
+    var t = document.getElementById('vystup'); t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(function () { document.execCommand('copy'); });
+  };
+  obnov();
+})();
+</script>
+</body>
+</html>
