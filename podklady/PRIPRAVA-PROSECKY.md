@@ -9,7 +9,7 @@ Proseckému patří **výzva 01** a **zítra mezi 11:00 a 12:30 sám vybere vít
 4. **Domluvit souhlasy písemně na Slacku** (Claude a výřez talíře, zmínka o pilotu).
 
 ## Otevření (60 s, mluví jeden)
-> „Dosyta: v jídelně, kde se dnes zbytky stejně vysypávají, nasnímá kamera podnos a lísteček a zbytky padnou do kbelíku na váze. Váha řekne kolik, fotka čeho. Sestra nepíše nic. Výsledek po složkách, energie a bílkoviny jde rovnou terapeutovi a lékaři. Kde stanice není, stačí telefon a dvě fotky. Dnes jsme to změřili na obědě: podnos rozdělený po složkách a zvážený. Na jednom podnosu: [čísla jen pokud budou hotová]. Chceme se zeptat na pár věcí, ať to sedí s tím, jak to u vás opravdu chodí.“
+> „Dosyta: v jídelně, kde se dnes zbytky stejně vysypávají, stanice přečte čárový kód na štítku přikrytého podnosu, kamera nasnímá zbytky a ty padnou do kbelíku na váze. Váha řekne kolik, fotka čeho. Sestra nepíše nic. Výsledek po složkách, energie a bílkoviny jde rovnou terapeutovi a lékaři. Kde stanice není, stačí telefon a dvě fotky. Dnes jsme to změřili na obědě: podnos rozdělený po složkách a zvážený. Na jednom podnosu: [čísla jen pokud budou hotová]. Chceme se zeptat na pár věcí, ať to sedí s tím, jak to u vás opravdu chodí.“
 
 ## Musíme se zeptat (podle priority)
 1. **Podle čeho zítra vybírá vítěze výzvy?** Funkční demo, přesnost, nasaditelnost, nebo kombinace? Chce vidět něco konkrétního?
@@ -26,8 +26,11 @@ Proseckému patří **výzva 01** a **zítra mezi 11:00 a 12:30 sám vybere vít
 5. **Číslo „30 %“:** na jeho slajdu je to podíl jídla, který se vrací (Padova, Libanon). Ověřit, jestli tím myslel i něco o přesnosti fotky, ať ho nepoužijeme špatně.
 
 ## Dobré se zeptat, když bude čas
-- **Štítek na podnosu:** dá se na něj přidat kód (QR nebo čárový)? Tiskne ho stravovací systém?
-  - Identifikátor pacienta tam podle Ondry už je. Nebylo by lepší neprůhledné ID objednávky místo ID pacienta (GDPR)?
+- **Čárový kód na štítku přikrytého podnosu** (bude tam). Doptat se:
+  - **Co kód nese?** Ideálně neprůhledné ID objednávky nebo podnosu, ne rodné číslo ani jméno. Převod na pacienta pak zná jen nemocnice (GDPR).
+  - **Kdo ho tiskne a v jakém formátu?** Stravovací systém, nový NIS? Čárový kód (Code 128), nebo QR či Data Matrix? Jak velký?
+  - **Kde je štítek a z čeho je víko?** Lesklé víko odráží světlo, kód se pak hůř čte.
+  - **Od kdy?** Platí to pro pilot, nebo až s novým NIS?
 - **Polévka:** vylévá se do stejného kbelíku, nebo do výlevky?
 - **Kdo nastavuje cíl** energie a bílkovin (nutriční terapeut)? Jaký screening používají (NRS 2002)? Kóduje se podvýživa jako diagnóza (E43, E44)? Na tom stojí argument pro vedení.
 - **Pilot:** podpořil by 1 oddělení II. interní na 4 týdny, každý den proti váze? Smíme to v pitchi říct jako návrh, ne jako jeho slib?
@@ -45,7 +48,8 @@ Proseckému patří **výzva 01** a **zítra mezi 11:00 a 12:30 sám vybere vít
 | Jak přesné to je? | Celek měří váha. Fotka dělí složky, na našem podnosu ±20–30 g na složku. Kalorie z receptury jsou tak přesné jako receptura (proto se ptáme na gramy). |
 | Proč ne jen telefon, jak bylo v zadání? | Telefon funguje taky, ale u rozmazaných zbytků se samotná fotka spletla až o 40 %. Váha to vyřeší a sestra nedělá nic navíc. |
 | Kolik to stojí a kdo to obsluhuje? | Kamera, váha a malý počítač na jídelnu. Obsluha jako dnes: vysypat zbytky. Čísla ceny neslibovat, pokud je nemáme. |
-| GDPR? | Ven jde jen výřez talíře bez štítku a metadat. Kód podnosu spojí s pacientem až nemocnice. |
+| GDPR? | Čárový kód na víku nese jen ID objednávky, s pacientem ho spojí server nemocnice. Ven jde jen výřez talíře bez štítku a metadat. |
+| Jak se kód přečte, když je podnos přikrytý? | Stanice ho přečte z víka dřív, než se podnos otevře: pevná čtečka čárových kódů na stole (jako u pokladny), nebo kamera, pokud je kód dost velký. Nic se neťuká. |
 | Je to zdravotnický prostředek? | Podpora rozhodování, rozhoduje terapeut. Posouzení podle MDR dělá nemocnice před provozem. Netvrdit třídu. |
 | Co hygiena v jídelně? | Váha omyvatelná (nerez), kamera nad pultem, nic se nedotýká jídla. |
 
