@@ -62,6 +62,7 @@ def argumenty():
     p.add_argument('--snimky', default='', help='pracovní adresář na snímky videa')
     p.add_argument('--animace', default='', help='uvod, konec, stanice (víc čárkou)')
     p.add_argument('--jen-snimky', default='', help='náhled animace: jen tyto snímky, např. 1,60,210')
+    p.add_argument('--hero', default='', help='podnos,tablet,rez: hlavní obrázky v Cycles')
     p.add_argument('--stanice-glb', default='', help='jen export stanice pro aplikaci, např. aplikace/modely/stanice.glb')
     return p.parse_args(argv)
 
@@ -569,7 +570,15 @@ def jidlo_obed(kol, rodic, M, stav='pulka', seed=1):
     g = skupina('obed_' + stav, kol, rodic)
     z0 = 0.0042
     mc = Vector((0.038, -0.022, z0))
-    if stav in ('plny', 'pulka'):
+    if stav == 'hero':
+        hromadka('stava', 0.05, 0.005, M['omacka_hneda'], kol, mc + Vector((0.006, -0.004, 0)), g, sx=1.1, sy=0.85, seed=seed, hrb=0.3)
+        for i, (dx, dy, rz) in enumerate(((-0.008, 0.008, 0.4), (0.012, -0.008, 0.1))):
+            ob = hromadka('maso', 0.038, 0.012, M['pecene'], kol, mc + Vector((dx, dy, 0.003 + 0.007 * i)), g,
+                          sx=1.3, sy=0.75, seed=seed + 3 * i, hrb=0.15)
+            ob.rotation_euler = (math.radians(-6), 0, rz)
+        for i, (x, y, r, sx_, sy_) in enumerate(((-0.03, 0.04, 0.022, 1.5, 0.45), (-0.06, -0.01, 0.018, 1.3, 0.5))):
+            hromadka('smouha_%d' % i, r, 0.0016, M['omacka_hneda'], kol, Vector((x, y, z0)), g, sx=sx_, sy=sy_, seed=seed + 20 + i, hrb=0.45)
+    elif stav in ('plny', 'pulka'):
         hromadka('stava', 0.062, 0.006, M['omacka_hneda'], kol, mc + Vector((0.004, -0.004, 0)), g, sx=1.12, sy=0.88, seed=seed, hrb=0.22)
         # tři plátky pečeně položené na sebe jako šupiny
         for i, (dx, dy, rz) in enumerate(((-0.022, 0.016, 0.5), (0.0, 0.0, 0.25), (0.022, -0.016, 0.0))):
@@ -584,6 +593,8 @@ def jidlo_obed(kol, rodic, M, stav='pulka', seed=1):
         cele, pul = pozice, []
     elif stav == 'pulka':
         cele, pul = pozice[:2], pozice[2:3]
+    elif stav == 'hero':
+        cele, pul = [], [(-0.05, 0.03)]
     else:
         cele, pul = [], []
     for i, (x, y) in enumerate(cele):
@@ -591,13 +602,13 @@ def jidlo_obed(kol, rodic, M, stav='pulka', seed=1):
         ob.rotation_euler.z = rnd.uniform(0, 3.1)
     for i, (x, y) in enumerate(pul):
         ob = hromadka('brambor_pul_%d' % i, 0.023, 0.013, M['brambory'], kol, Vector((x, y, z0)), g, sx=1.25, sy=0.95, seed=seed + 50 + i, hrb=0.2)
-    if stav == 'pulka':
+    if stav in ('pulka', 'hero'):
         # rozmačkané zbytky brambor a drobky tam, kde už se jedlo
         for i, (x, y, r) in enumerate(((-0.05, -0.03, 0.022), (-0.015, 0.045, 0.016))):
             hromadka('brambory_smouha_%d' % i, r, 0.003, M['brambory_kase'], kol, Vector((x, y, z0)), g, sx=1.4, sy=0.7, seed=seed + 60 + i, hrb=0.4)
     if stav != 'plny':
         dr = [(Vector((rnd.uniform(-0.08, 0.06), rnd.uniform(-0.07, 0.07), z0 + 0.002)), (0.003, 0.0025, 0.002), rnd.uniform(0, 3), 0)
-              for _ in range(14 if stav == 'pulka' else 8)]
+              for _ in range(14 if stav in ('pulka', 'hero') else 8)]
         kousky('drobky', dr, M['brambory'], kol, g, deleni=1)
     if cele or pul:
         pz = []
@@ -625,7 +636,7 @@ def podnos(nazev, kol, rodic, loc, rotz, M, stav='plny', detail=True, seed=1, be
         jidlo(kol, tg, M, 'plny' if stav == 'plny' else 'zbytky', seed)
     if detail and stav.startswith('obed_'):
         jidlo_obed(kol, tg, M, stav[5:], seed)
-    plna = {'plny': 0.8, 'zbytky': 0.25, 'prikryty': 0.25, 'obed_plny': 0.8, 'obed_pulka': 0.4, 'obed_cisty': 0.0}[stav]
+    plna = {'plny': 0.8, 'zbytky': 0.25, 'prikryty': 0.25, 'obed_plny': 0.8, 'obed_pulka': 0.4, 'obed_cisty': 0.0, 'obed_hero': 0.0}[stav]
     miska(kol, g, (-0.165, 0.088, zt), M, plna=plna if detail else 0.0, vicko=(stav == 'prikryty'))
     # miska na salát
     vanicka('salat_miska', (0.095, 0.075, 0.03), 0.022, 0.006, M['porcelan'], kol, (-0.165, -0.098, zt), g, zkoseni=0.004)
@@ -2300,10 +2311,292 @@ def render_animace(nazev, koreny, args):
         a['uklid']()
 
 
+# ---------------------------------------------------------------- hlavní obrázky pro slajdy 8–9 (Cycles)
+def _cista_scena():
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    for c in list(bpy.data.collections):
+        bpy.data.collections.remove(c)
+    MAT.clear()
+    for m in list(bpy.data.materials):
+        bpy.data.materials.remove(m)
+
+
+def _cycles(w, h, vzorky, pruhledne=True):
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+        for typ in ('METAL', 'OPTIX', 'CUDA', 'HIP'):
+            try:
+                prefs.compute_device_type = typ
+                prefs.get_devices()
+                if any(d.type == typ for d in prefs.devices):
+                    for d in prefs.devices:
+                        d.use = True
+                    sc.cycles.device = 'GPU'
+                    break
+            except Exception:
+                continue
+    except Exception:
+        pass
+    sc.cycles.samples = vzorky
+    sc.cycles.use_denoising = True
+    try:
+        sc.cycles.use_adaptive_sampling = True
+    except Exception:
+        pass
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
+    sc.render.film_transparent = pruhledne
+    sc.view_settings.view_transform = 'AgX'
+    for look in ('AgX - Medium High Contrast', 'Medium High Contrast', 'AgX - Base Contrast'):
+        try:
+            sc.view_settings.look = look
+            break
+        except Exception:
+            continue
+    sc.view_settings.exposure = 0.0
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_mode = 'RGBA'
+    w_ = bpy.data.worlds.new('hero') if not bpy.data.worlds.get('hero') else bpy.data.worlds['hero']
+    try:
+        w_.use_nodes = True
+    except Exception:
+        pass
+    bg = w_.node_tree.nodes.get('Background') or w_.node_tree.nodes.new('ShaderNodeBackground')
+    bg.inputs['Color'].default_value = lin('#f4f1ec')
+    bg.inputs['Strength'].default_value = 0.55
+    sc.world = w_
+    return sc
+
+
+def _stinova_plocha(kol, velikost, z=0.0):
+    ob = kvadr('stin', (velikost, velikost, 0.002), (0, 0, z - 0.001), material('stin', '#ffffff', 0.9), kol)
+    ob.is_shadow_catcher = True
+    return ob
+
+
+def _px(sc, cam, bod):
+    from bpy_extras.object_utils import world_to_camera_view
+    p = world_to_camera_view(sc, cam, bod)
+    return p.x * sc.render.resolution_x, (1 - p.y) * sc.render.resolution_y
+
+
+def _obdelnik(sc, cam, obs):
+    xs, ys = [], []
+    for ob in obs:
+        if ob.type != 'MESH':
+            continue
+        for c in ob.bound_box:
+            x, y = _px(sc, cam, ob.matrix_world @ Vector(c))
+            xs.append(x)
+            ys.append(y)
+    return [int(min(xs)), int(min(ys)), int(max(xs) - min(xs)), int(max(ys) - min(ys))]
+
+
+def _kamera(nazev, kol, loc, cil, lens=50, orto=None):
+    cd = bpy.data.cameras.new(nazev)
+    cd.sensor_width = 36
+    if orto:
+        cd.type = 'ORTHO'
+        cd.ortho_scale = orto
+    else:
+        cd.lens = lens
+    cam = bpy.data.objects.new(nazev, cd)
+    kol.objects.link(cam)
+    cam.location = loc
+    cam.rotation_mode = 'QUATERNION'
+    smer = Vector(cil) - Vector(loc)
+    cam.rotation_quaternion = smer.to_track_quat('-Z', 'Y')
+    bpy.context.scene.camera = cam
+    return cam
+
+
+def hero_podnos(vystup, vzorky):
+    _cista_scena()
+    M = materialy()
+    k = kolekce('Hero')
+    pod = podnos('podnos', k, None, (0, 0, 0), 0, M, stav='obed_hero', seed=11)
+    _stinova_plocha(k, 3.0)
+    svetlo('klic', k, None, 'AREA', (-0.5, 0.45, 1.3), (0, 0, 0), 38, velikost=(0.9, 0.9))
+    svetlo('vypln', k, None, 'AREA', (0.6, -0.5, 1.0), (0, 0, 0), 8, velikost=(1.2, 1.2), stin=False)
+    sc = _cycles(2400, 1600, vzorky)
+    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.25
+    cam = _kamera('kamera_shora', k, (0.0, 0.0, 2.0), (0.0, 0.0, 0.0), orto=0.66)
+    bpy.context.view_layer.update()
+    cesta = os.path.join(vystup, 'hero-podnos.png')
+    sc.render.filepath = cesta
+    bpy.ops.render.render(write_still=True)
+    tal = next(o for o in pod.children_recursive if o.name.startswith('talir') and o.type == 'MESH')
+    st = tal.matrix_world.translation
+    cx, cy = _px(sc, cam, st)
+    rx, _ = _px(sc, cam, st + Vector((0.131, 0, 0)))
+    maso = [o for o in pod.children_recursive if o.name.startswith(('maso', 'stava'))]
+    brambory = [o for o in pod.children_recursive if o.name.startswith('brambor')]
+    listek_ = [o for o in pod.children_recursive if o.name.startswith('listek_papir')]
+    data = {'talir': [int(cx), int(cy), int(rx - cx)], 'maso': _obdelnik(sc, cam, maso),
+            'brambory': _obdelnik(sc, cam, brambory), 'listek': _obdelnik(sc, cam, listek_)}
+    import json
+    json.dump(data, open(os.path.join(vystup, 'hero-podnos.json'), 'w'))
+    print('[svet] hero-podnos', data, os.path.getsize(cesta) // 1024, 'kB')
+
+
+def _vypln_bilou(cesta, rohy):
+    """Displej tabletu přesně #ffffff: vyplní čtyřúhelník v hotovém PNG (numpy)."""
+    import numpy as np
+    img = bpy.data.images.load(cesta)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    yy, xx = np.mgrid[0:h, 0:w]
+    uvnitr = np.ones((h, w), dtype=bool)
+    for i in range(4):
+        x1, y1 = rohy[i]
+        x2, y2 = rohy[(i + 1) % 4]
+        uvnitr &= ((x2 - x1) * (yy - y1) - (y2 - y1) * (xx - x1)) >= 0
+    if uvnitr.sum() < 10:   # opačné pořadí rohů
+        uvnitr = np.ones((h, w), dtype=bool)
+        for i in range(4):
+            x1, y1 = rohy[i]
+            x2, y2 = rohy[(i + 1) % 4]
+            uvnitr &= ((x2 - x1) * (yy - y1) - (y2 - y1) * (xx - x1)) <= 0
+    px[uvnitr] = (1.0, 1.0, 1.0, 1.0)
+    img.pixels = px.ravel()
+    img.filepath_raw = cesta
+    img.file_format = 'PNG'
+    img.save()
+
+
+def hero_tablet(vystup, vzorky):
+    _cista_scena()
+    M = materialy()
+    k = kolekce('Hero')
+    g = skupina('tablet', k)
+    valec('tablet_patka', 0.075, 0.012, (0, 0, 0), M['cerna'], k, g, seg=48, zaobleni=0.005)
+    trubka('tablet_krk', (0, 0, 0.01), (0, 0.025, 0.16), 0.011, M['cerna'], k, g)
+    t = skupina('tablet_deska', k, g, (0, 0.025, 0.22))
+    t.rotation_euler = (math.radians(75), 0, 0)
+    kvadr('tablet_ram', (0.262, 0.184, 0.009), (0, 0, 0), M['cerna'], k, t, zkoseni=0.009)
+    obr = material('obrazovka_bila', '#ffffff', 1.0, lesk=0.0, emise=6.0)
+    plocha = kvadr('tablet_plocha', (0.238, 0.16, 0.001), (0, 0, -0.0046), obr, k, t)
+    _stinova_plocha(k, 2.0)
+    svetlo('klic', k, None, 'AREA', (-0.6, -0.5, 0.9), (0, 0, 0.15), 14, velikost=(0.8, 0.8))
+    svetlo('vypln', k, None, 'AREA', (0.6, -0.4, 0.5), (0, 0, 0.15), 4, velikost=(1.0, 1.0), stin=False)
+    sc = _cycles(1600, 1200, vzorky)
+    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.25
+    cam = _kamera('kamera_34', k, (0.34, -0.52, 0.42), (0.0, 0.02, 0.16), lens=47)
+    bpy.context.view_layer.update()
+    cesta = os.path.join(vystup, 'hero-tablet.png')
+    sc.render.filepath = cesta
+    bpy.ops.render.render(write_still=True)
+    Mw = plocha.matrix_world
+    rohy3 = [Mw @ Vector((x, y, -0.0005)) for x, y in ((-0.119, 0.08), (0.119, 0.08), (0.119, -0.08), (-0.119, -0.08))]
+    rohy = [list(_px(sc, cam, r)) for r in rohy3]
+    # pořadí LH, PH, PD, LD podle obrazu
+    stred = [sum(r[0] for r in rohy) / 4, sum(r[1] for r in rohy) / 4]
+    nahore = sorted([r for r in rohy if r[1] < stred[1]], key=lambda r: r[0])
+    dole = sorted([r for r in rohy if r[1] >= stred[1]], key=lambda r: r[0])
+    poradi = [nahore[0], nahore[1], dole[1], dole[0]]
+    # bílá výplň displeje (souřadnice v obrázku zdola nahoru)
+    _vypln_bilou(cesta, [(x, sc.render.resolution_y - 1 - y) for x, y in poradi])
+    import json
+    data = {'rohy': [[int(round(x)), int(round(y))] for x, y in poradi]}
+    json.dump(data, open(os.path.join(vystup, 'hero-tablet.json'), 'w'))
+    print('[svet] hero-tablet', data, os.path.getsize(cesta) // 1024, 'kB')
+
+
+def hero_rez(vystup, vzorky):
+    """Řez budovou: 5 pater, na každém oddělení s pokoji a jídelnou, v jídelně naše stanice na zelené podlaze."""
+    _cista_scena()
+    M = materialy()
+    k = kolekce('Hero')
+    bila = material('rez_bila', '#fbfaf7', 0.9)
+    rez = material('rez_hrana', '#e9e4da', 0.9)
+    zelena = material('rez_zelena', '#2f7a4c', 0.8)
+    modra = M['potah']
+    PATRA, VYSKA, DELKA, HLOUBKA = 5, 3.2, 26.0, 5.2
+    stanice_body = []
+    for j in range(PATRA):
+        z = j * VYSKA
+        kvadr('deska', (DELKA, HLOUBKA, 0.3), (DELKA / 2, HLOUBKA / 2, z - 0.15), rez, k)
+        kvadr('zadni_stena', (DELKA, 0.2, VYSKA), (DELKA / 2, HLOUBKA + 0.1, z + VYSKA / 2), bila, k)
+        for i in range(5):
+            kvadr('okno', (1.6, 0.05, 1.3), (2.3 + i * 4.6, HLOUBKA - 0.01, z + 1.6), material('rez_okno', '#cfdbe6', 0.4), k)
+        for xs in (0.0, DELKA):
+            kvadr('stit', (0.25, HLOUBKA, VYSKA), (xs, HLOUBKA / 2, z + VYSKA / 2), rez, k)
+        # chodba vpředu, pokoje vzadu: příčky
+        x = 0.0
+        for i in range(4):
+            sirka = 4.6
+            kvadr('pricka', (0.12, HLOUBKA - 0.6, VYSKA * 0.9), (x + sirka, 0.6 + (HLOUBKA - 0.6) / 2, z + VYSKA * 0.45), bila, k)
+            for b in range(2):
+                bx = x + 1.2 + b * 2.2
+                kvadr('luzko_ram', (0.95, 2.0, 0.35), (bx, HLOUBKA - 1.4, z + 0.25), bila, k, zkoseni=0.06)
+                kvadr('luzko_potah', (0.88, 1.9, 0.14), (bx, HLOUBKA - 1.4, z + 0.48), modra, k, zkoseni=0.06)
+                kvadr('luzko_celo', (0.95, 0.08, 0.5), (bx, HLOUBKA - 0.38, z + 0.5), bila, k, zkoseni=0.03)
+            kvadr('zidle', (0.45, 0.45, 0.45), (x + 3.9, 1.3, z + 0.23), M['zidle_zluta'], k, zkoseni=0.08)
+            x += sirka
+        # jídelna na konci patra se stanicí
+        jx = x + 4.2
+        kvadr('jidelna_podlaha', (3.0, 2.2, 0.02), (jx, 3.0, z + 0.01), zelena, k)
+        stanice_body.append(Vector((jx - 0.45, 3.2, z + 1.2)))
+        nerez_stul('stanice', k, None, (jx - 0.45, 3.2, z), 0, M, delka=0.7, hloubka=0.8, lem=False)
+        for yy in (2.8, 3.6):
+            trubka('brana', (jx - 0.45, yy, z + 0.9), (jx - 0.45, yy, z + 1.55), 0.03, M['nerez'], k)
+        kvadr('brana_pricka', (0.08, 0.9, 0.07), (jx - 0.45, 3.2, z + 1.58), M['nerez'], k)
+        kvadr('kamera', (0.16, 0.06, 0.05), (jx - 0.45, 3.2, z + 1.52), M['cerna'], k)
+        nerez_stul('stul', k, None, (jx + 0.5, 3.2, z), 0, M, delka=0.9, hloubka=0.8)
+        kvadr('vaha', (0.6, 0.6, 0.07), (jx + 1.25, 2.3, z + 0.035), M['nerez'], k)
+        rotace('kos', [(0, 0), (0.2, 0), (0.24, 0.6), (0.245, 0.61)], M['kbelik'], k, (jx + 1.25, 2.3, z + 0.07), None, seg=32, tloustka=0.01)
+        podnos('podnos', k, None, (jx - 0.45, 3.2, z + 0.9), 0, M, stav='zbytky', detail=False)
+        stul_jidelna(k, None, (jx + 0.2, 1.2, z), 90, M)
+    kvadr('strecha', (DELKA + 0.4, HLOUBKA + 0.4, 0.35), (DELKA / 2, HLOUBKA / 2, PATRA * VYSKA - 0.1), rez, k)
+    _stinova_plocha(k, 120.0, z=-0.3)
+    svetlo('slunce', k, None, 'SUN', (10, -20, 30), (12, 3, 0), 3.0, uhel=6)
+    sc = _cycles(1920, 1080, vzorky)
+    bg = sc.world.node_tree.nodes.get('Background')
+    bg.inputs['Strength'].default_value = 0.9
+    cil = Vector((DELKA / 2 - 3.5, HLOUBKA / 2, PATRA * VYSKA / 2 - 0.6))
+    smer = Vector((math.sin(math.radians(30)) * -1, -math.cos(math.radians(30)), math.tan(math.radians(20))))
+    cam = _kamera('kamera_rez', k, cil - smer.normalized() * -60, cil, orto=44.0)
+    cam.data.shift_x = -0.13
+    bpy.context.view_layer.update()
+    png = os.path.join(vystup, '_hero-rez.png')
+    sc.render.filepath = png
+    bpy.ops.render.render(write_still=True)
+    # na porcelánové pozadí #f6f2ea a do JPG
+    import numpy as np
+    img = bpy.data.images.load(png)
+    w, h = img.size
+    a = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    por = np.array(lin('#f6f2ea')[:3], dtype=np.float32)
+    # obrázek je v display prostoru (sRGB), porcelán převést zpět na sRGB hodnotu
+    por = np.array([0xf6, 0xf2, 0xea], dtype=np.float32) / 255.0
+    a[..., :3] = a[..., :3] * a[..., 3:4] + por * (1 - a[..., 3:4])
+    a[..., 3] = 1.0
+    img.pixels = a.ravel()
+    jpg = os.path.join(vystup, 'hero-rez.jpg')
+    # uložit bez další správy barev (pixely už jsou v zobrazovacím prostoru)
+    img.filepath_raw = jpg
+    img.file_format = 'JPEG'
+    try:
+        img.save(quality=90)
+    except TypeError:
+        img.save()
+    os.remove(png)
+    import json
+    data = {'stanice': [[int(round(c)) for c in _px(sc, cam, b)] for b in stanice_body]}
+    json.dump(data, open(os.path.join(vystup, 'hero-rez.json'), 'w'))
+    print('[svet] hero-rez', data, os.path.getsize(jpg) // 1024, 'kB')
+
+
 def main():
     args = argumenty()
     if args.stanice_glb:
         export_stanice(os.path.abspath(args.stanice_glb))
+        return
+    if args.hero:
+        for h in [x.strip() for x in args.hero.split(',')]:
+            {'podnos': hero_podnos, 'tablet': hero_tablet, 'rez': hero_rez}[h](os.path.abspath(args.vystup), args.vzorky)
         return
     koreny = postav_svet()
     nastav_pozadi()

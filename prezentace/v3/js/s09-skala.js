@@ -1,7 +1,6 @@
-/* 09 · Škálovatelnost (Ondra). Všechno přichází na stisk (data-kroky="3"), řečník řídí tempo; animace běží jen jako reakce na stisk.
-   9.0 obří „1 stanice = 1 jídelna“ · 9.1 displej váhy dováží 0 → ~600, pak STABILNÍ, s popiskem ·
-   9.2 mapa Česka (modrošedá plocha podnosu) a vlnou od Brna talířky: FNUSA Brno s popiskem, nemocnice (velký se zeleným okrajem),
-       domovy (střední), školy (malý), asi za 2,7 s obraz stojí · 9.3 Nemocnice · Domovy · Školy.
+/* 09 · Škálovatelnost (Ondra). Vše na stisk (data-kroky="3"), animace jen jako reakce na stisk:
+   9.1 displej dováží 0 → ~600 a STABILNÍ · 9.2 tablet s aplikací a pruh FHIR (jen data-krok) ·
+   9.3 talířky na mapě (menší panel vpravo nahoře) vlnou od Brna: FNUSA Brno s popiskem, nemocnice (velký se zeleným okrajem), domovy (střední), školy (malý), asi 2,7 s.
    Polohy měst podle zeměpisných souřadnic, školy náhodně kolem měst, ale jen uvnitř obrysu; rozmístění je ilustrační.
    Skok, cesta zpět, tisk a omezený pohyb: rovnou konečný stav daného kroku. */
 (function () {
@@ -13,7 +12,7 @@
   const VEN = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
   /* promítnutí zeměpisných souřadnic do pravé části plochy (Česko 12,1–18,86° v. d., 48,55–51,06° s. š.) */
-  const X0 = 760, W = 1060, Y0 = 290, H = 609;
+  const X0 = 1200, W = 570, Y0 = 330, H = 570 / 1060 * 609;            // mapa vpravo (třetí sloupec), stejné promítnutí jako dřív, jen menší
   const bod = (lon, lat) => [X0 + (lon - 12.1) / 6.76 * W, Y0 + (51.06 - lat) / 2.51 * H];
   const BRNO = bod(16.61, 49.19);
   const KRAJE = [[14.42, 50.08], [18.26, 49.83], [17.25, 49.59], [13.38, 49.74], [15.83, 50.21], [14.47, 48.97], [15.06, 50.77],
@@ -39,11 +38,11 @@
   let seme = 7;
   const nah = () => (seme = (seme * 16807) % 2147483647) / 2147483647;
   const gauss = () => { let u = 0; for (let i = 0; i < 4; i++) u += nah(); return (u - 2) / 1.15; };
-  const R = { fnusa: 22, velky: 15, stredni: 10, maly: 6 };
-  const POPISEK = [1488, 718, 1672, 772];                                   // místo pro popisek FNUSA Brno, sem nic nepokládat
+  const R = { fnusa: 14, velky: 10, stredni: 7, maly: 4.5 };
+  const POPISEK = [1592, 552, 1730, 594];                                   // místo pro popisek FNUSA Brno, sem nic nepokládat
   const talire = [];
   const vzd = p => Math.hypot(p[0] - BRNO[0], p[1] - BRNO[1]);
-  const volno = (p, r) => talire.every(t => Math.hypot(t.p[0] - p[0], t.p[1] - p[1]) > t.r + r + 4) &&
+  const volno = (p, r) => talire.every(t => Math.hypot(t.p[0] - p[0], t.p[1] - p[1]) > t.r + r + 3) &&
     !(p[0] + r > POPISEK[0] && p[0] - r < POPISEK[2] && p[1] + r > POPISEK[1] && p[1] - r < POPISEK[3]);
   talire.push({ p: BRNO, r: R.fnusa, typ: 'fnusa', t: 450 });
   KRAJE.forEach(k => { const p = bod(k[0], k[1]); if (volno(p, R.velky)) talire.push({ p, r: R.velky, typ: 'velky', t: 1000 + vzd(p) * 2.2 }); });
@@ -52,7 +51,7 @@
     const [x, y] = bod(k[0], k[1]);
     let n = 0;
     for (let pokus = 0; pokus < 30 && n < 2; pokus++) {                     // dvě školy u města, ať je mapa čistá
-      const p = [x + gauss() * 44, y + gauss() * 32];
+      const p = [x + gauss() * 24, y + gauss() * 17];
       if (!uvnitr(p) || !volno(p, R.maly)) continue;
       talire.push({ p, r: R.maly, typ: 'maly', t: 1500 + vzd(p) * 2.4 + nah() * 250 });
       n++;
@@ -121,7 +120,7 @@
     if (rychle) { vaha(600, 0, true); mapa(true); if (k < krok) bezPrechodu(); }
     else {
       if (k === 1) vaha(600, 1300);
-      if (k === 2) mapa(false);
+      if (k === 3) mapa(false);
     }
     krok = k;
   });

@@ -1,52 +1,112 @@
-/* 08 · Jak to děláme (Ondra). Obří text vlevo nad 3D videem, tři malé štítky u věcí v obraze, každý na svůj stisk. Barvy z css/00-tema.css. */
-#s-jak { padding: 0; }
+/* 08 · Jak to děláme (Ondra). Jedna scéna, kterou každý stisk přestaví: stav podle data-k na sekci (deck ho nastavuje), přechody plynulé.
+   Velké věci s hloubkou (stín --stin-j, překryvy): hero podnosu, render váhy, stoh záznamů IRIS, tablet se skutečnou aplikací.
+   Barvy z css/00-tema.css: rajčatová = zbytky, modrošedá = nemocnice a data, bylinková = Dosyta. Polohy v pixelech plochy 1920 × 1080. */
+#s-jak { padding: 0; --plynule: cubic-bezier(0.65, 0, 0.35, 1); }
+#s-jak .jak-svet { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 150px 260px;
+  transition: transform 900ms var(--plynule), opacity 600ms var(--plynule); }
+#s-jak .jak-svet > * { position: absolute; transition: transform 900ms var(--plynule), opacity 500ms var(--plynule); }
 
-/* vrstvy odspodu: porcelán, video ze společného 3D světa, jemný porcelánový přechod pod textem */
-#s-jak .jak-pozadi { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--porcelan) center / cover no-repeat; }
-#s-jak .svet-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; transition: opacity 300ms var(--ven); }
-#s-jak .svet-video.nacteno { opacity: 1; }
-#s-jak .svet-zavoj {
-  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 94%, transparent) 0%, color-mix(in srgb, var(--porcelan) 82%, transparent) 30%, transparent 56%),
-    linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 88%, transparent) 0%, transparent 150px);
-}
+/* nadpis: 8.0–8.1 velký vlevo, 8.2–8.3 menší, 8.4 ho nahradí věta */
+#s-jak .jak-nadpis { font-size: 124px; line-height: 1.0; letter-spacing: -0.045em; transform-origin: 0 0; transition: transform 800ms var(--plynule), opacity 300ms; }
+#s-jak:is([data-k="2"], [data-k="3"]) .jak-nadpis { transform: scale(0.6); }
+#s-jak[data-k="4"] .jak-nadpis { opacity: 0; }
 
-/* kroky 0–3: obří nadpis */
-#s-jak .jak-nadpis { font-size: 136px; line-height: 1.02; letter-spacing: -0.04em; }
+/* hero: podnos shora (render media/hero-podnos.png 2400 × 1600, zde 1300 × 867, poměr 0,5417), přesahuje vpravo; 8.3 se stáhne doleva */
+#s-jak .jak-hero { left: 700px; top: 150px; width: 1300px; height: 867px; }
+#s-jak .jak-hero-img { position: absolute; left: 0; top: 0; width: 1300px; height: 867px; filter: drop-shadow(0 30px 40px rgba(30, 26, 22, 0.16)); }
+#s-jak .jak-obrysy { position: absolute; left: 0; top: 0; width: 1300px; height: 867px; overflow: visible; }
+#s-jak:is([data-k="3"], [data-k="4"]) .jak-hero { transform: translate(-950px, -113px) scale(0.36); }
+#s-jak .jak-obrys { fill: none; stroke: var(--rajce); stroke-width: 17; stroke-dasharray: 44 30; stroke-linecap: round; }
+#s-jak .jak-odhal { fill: none; stroke: #fff; stroke-width: 90; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 800ms var(--plynule) 150ms; }
+#s-jak .jak-odhal-2 { transition-delay: 450ms; }
+#s-jak:not([data-k="0"]) .jak-odhal { stroke-dashoffset: 0; }
+/* velké štítky zbytků (8.1–8.2) */
+#s-jak .jak-stitek { position: absolute; margin: 0; padding: 12px 24px 14px; border-radius: 999px; background: var(--bila); box-shadow: var(--stin-j);
+  font: 700 40px/1.1 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--rajce); white-space: nowrap;
+  opacity: 0; translate: 0 12px; transition: opacity 450ms var(--ven) 800ms, translate 450ms var(--ven) 800ms; }
+#s-jak .jak-st-maso { left: 760px; top: 640px; }
+#s-jak .jak-st-bramb { left: 230px; top: 560px; }
+#s-jak:is([data-k="1"], [data-k="2"]) .jak-stitek { opacity: 1; translate: 0 0; }
+#s-jak .jak-rika { margin: 0; padding: 7px 16px 8px; border-radius: 999px; background: var(--inkoust); color: var(--bila); font: 700 24px/1.2 var(--pismo); white-space: nowrap; }
+#s-jak .jak-hero .jak-rika-foto { position: absolute; left: 230px; top: 40px; opacity: 0; transition: opacity 400ms 1100ms; }
+#s-jak:is([data-k="1"], [data-k="2"]) .jak-rika-foto { opacity: 1; }
 
-/* krok 4: obří věta místo nadpisu a štítků */
-#s-jak .jak-veta { position: absolute; left: var(--sz-x); top: 84px; }
-#s-jak .jak-veta p { margin: 0; font-family: var(--pismo-nadpis); font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
-#s-jak .jak-v1 { font-size: 124px; line-height: 1.02; color: var(--inkoust); }
-#s-jak .jak-v2 { margin-top: 34px !important; font-size: 96px; line-height: 1.04; color: var(--podnos); }
+/* váha: 8.2 najede zleva dole, 8.3 se stáhne pod talíř */
+#s-jak .jak-vaha { left: 0; top: 340px; width: 1000px; height: 750px; transform-origin: 0 0; transform: translate(-900px, 300px); opacity: 0; }
+#s-jak .jak-vaha img { width: 1000px; height: 750px; display: block;
+  /* render má jemně světlé pozadí: okraje obrázku se rozplynou, váha s kbelíkem je uprostřed a zůstane celá */
+  -webkit-mask-image: radial-gradient(ellipse 46% 50% at 46% 52%, #000 72%, transparent 100%); mask-image: radial-gradient(ellipse 46% 50% at 46% 52%, #000 72%, transparent 100%); }
+#s-jak[data-k="2"] .jak-vaha { transform: none; opacity: 1; }
+#s-jak:is([data-k="3"], [data-k="4"]) .jak-vaha { transform: translate(170px, 360px) scale(0.34); opacity: 1; }
+/* displej váhy (poloha z media/s07-vaha-displej.json × 1000/1400): tmavý displej, světlé číslice */
+#s-jak .jak-displej { position: absolute; left: 341px; top: 578px; width: 206px; height: 56px; box-sizing: border-box; padding: 0 12px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--lcd); font-family: var(--pismo-lcd); }
+#s-jak .jak-lcd-cislo { font-size: 46px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#s-jak .jak-lcd-g { font-size: 22px; font-weight: 600; }
+#s-jak .jak-stav { position: absolute; left: 10px; top: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--lcd-tlumene); }
+#s-jak .jak-displej.stabilni .jak-stav { color: var(--lcd); }
+#s-jak .jak-vaha .jak-rika-vaha { position: absolute; left: 574px; top: 588px; transition: opacity 300ms; }
+#s-jak:is([data-k="3"], [data-k="4"]) .jak-rika-vaha { opacity: 0; }
 
-/* štítky u věcí v obraze: bod (--x, --y) je to, na co linka míří. Výchozí polohy jsou promítnuté ze záběru „jidelna-stanice“
-   v podklady/3d/svet/svet.py (konec pohybu kamery); když bude video jinak, stačí přepsat --x a --y. */
-#s-jak .jak-stitky { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
-#s-jak .jak-stitek { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; margin: 0; --l: 64px; }
-#s-jak .jak-st-kamera { --x: 772px; --y: 254px; --l: 70px; }
-#s-jak .jak-st-vaha { --x: 1434px; --y: 523px; --l: 92px; }
-#s-jak .jak-st-iris { --x: 722px; --y: 261px; --l: 170px; }
-#s-jak .jak-stitek::after {                                           /* bod na věci */
-  content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--bila); box-shadow: inset 0 0 0 2.5px var(--inkoust), 0 1px 3px rgba(30, 26, 22, 0.25);
-}
-#s-jak .jak-stitek i { position: absolute; left: -1px; bottom: 0; width: 2px; height: var(--l); background: var(--inkoust); opacity: 0.75;
-  transform: scaleY(0); transform-origin: 50% 100%; transition: transform 450ms var(--ven); }
-#s-jak .jak-stitek.je i { transform: none; }                          /* linka vyroste od věci ke štítku */
-#s-jak .jak-stitek span {
-  position: absolute; left: 0; bottom: var(--l); translate: -50% 0; padding: 6px 15px 7px; border-radius: 999px; white-space: nowrap;
-  background: var(--bila); box-shadow: var(--stin-j); font: 700 24px/1.2 var(--pismo); color: var(--inkoust);
-}
-#s-jak .jak-stitek.dolu i { top: 0; bottom: auto; transform-origin: 50% 0; }
-#s-jak .jak-stitek.dolu span { top: var(--l); bottom: auto; }
+/* obří řádky spojení (8.2), v 8.3 se složí na stoh jako nejnovější záznam */
+#s-jak .jak-radky { left: 520px; top: 236px; width: 820px; padding: 22px 34px 18px; box-sizing: border-box; border-radius: 26px; background: var(--bila);
+  box-shadow: 0 2px 4px rgba(30, 26, 22, 0.06), 0 30px 70px rgba(30, 26, 22, 0.14); opacity: 0; transform: translateY(24px); }
+#s-jak[data-k="2"] .jak-radky { opacity: 1; transform: none; transition-delay: 1500ms; }
+#s-jak:is([data-k="3"], [data-k="4"]) .jak-radky { opacity: 1; transform: translate(-18px, 145px) scale(0.5); }
+#s-jak .jak-radky-hlava { margin: 0 0 4px; font: 700 22px/1.2 var(--pismo-lcd); letter-spacing: 0.08em; color: var(--inkoust-2); }
+#s-jak .jak-radek { display: grid; grid-template-columns: 262px 140px 160px 54px 1fr; align-items: baseline; font: 700 56px/1.3 var(--pismo-nadpis); letter-spacing: -0.02em; }
+#s-jak .jak-radek span { display: inline-block; }
+#s-jak .jr-co { color: var(--inkoust); }
+#s-jak .jr-foto, #s-jak .jr-vysl { color: var(--rajce); }
+#s-jak .jr-krat { color: var(--podnos); }
+#s-jak .jr-rovno { color: var(--tuzka); font-weight: 500; }
+#s-jak .jr-vysl { font-weight: 800; }
+#s-jak .jak-vysvetleni { margin: 6px 0 0; font-size: 24px; line-height: 1.3; font-weight: 500; color: var(--tuzka); }
 
-/* přechod do kroku 4: nadpis a štítky odejdou rychle, věta přijde o chvilku později, ať se texty nepřekrývají */
-#s-jak .jak-nadpis:not(.je), #s-jak .jak-stitek:not(.je) { transition-duration: 240ms; }
-#s-jak .jak-veta.je { transition-delay: 200ms; }
+/* InterSystems IRIS: stoh dřívějších podnosů (čistý tvar z karet), 8.3 */
+#s-jak .jak-stoh { left: 695px; top: 380px; width: 470px; height: 200px; opacity: 0; transform: translateY(20px); }
+#s-jak .jak-stoh i { position: absolute; width: 410px; height: 120px; border-radius: 13px; background: var(--bila); box-shadow: var(--stin-j);
+  background-image: linear-gradient(var(--linka-j), var(--linka-j)), linear-gradient(var(--linka-j), var(--linka-j)), linear-gradient(var(--linka-j), var(--linka-j));
+  background-size: 120px 10px, 260px 12px, 200px 12px; background-position: 18px 16px, 18px 52px, 18px 80px; background-repeat: no-repeat; }
+#s-jak .jak-stoh i:nth-child(1) { left: 48px; top: 26px; opacity: 0.45; } #s-jak .jak-stoh i:nth-child(2) { left: 36px; top: 40px; opacity: 0.6; }
+#s-jak .jak-stoh i:nth-child(3) { left: 24px; top: 54px; opacity: 0.78; } #s-jak .jak-stoh i:nth-child(4) { left: 12px; top: 68px; }
+#s-jak .jak-iris-nazev { left: 695px; top: 640px; margin: 0; opacity: 0; transform: translateY(16px); }
+#s-jak .jak-iris-nazev b { display: block; font: 700 46px/1.1 var(--pismo-nadpis); letter-spacing: -0.02em; color: var(--podnos); }
+#s-jak .jak-iris-nazev span { display: block; max-width: 470px; margin-top: 8px; font-size: 28px; line-height: 1.25; font-weight: 500; color: var(--inkoust-2); }
+#s-jak:is([data-k="3"], [data-k="4"]) :is(.jak-stoh, .jak-iris-nazev) { opacity: 1; transform: none; transition-delay: 300ms; }
+
+/* FHIR a tablet se skutečnou obrazovkou aplikace (8.3) */
+#s-jak .jak-fhir { left: 1105px; top: 516px; width: 220px; height: 8px; opacity: 0; }
+#s-jak .jak-fhir i { position: absolute; left: 0; top: 2px; width: 220px; height: 4px; background: var(--podnos); }
+#s-jak .jak-fhir span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 5px 12px 6px; border-radius: 999px; background: var(--podnos);
+  font: 800 20px/1.2 var(--pismo); letter-spacing: 0.06em; color: var(--bila); }
+#s-jak:is([data-k="3"], [data-k="4"]) .jak-fhir { opacity: 1; transition-delay: 900ms; }
+#s-jak .jak-tablet { left: 1000px; top: 230px; width: 1000px; height: 750px; opacity: 0; transform: translateX(760px); }
+#s-jak .jak-tablet-img { position: absolute; left: 0; top: 0; width: 1000px; height: 750px; filter: drop-shadow(0 30px 40px rgba(30, 26, 22, 0.18)); }
+/* obrazovka aplikace vsazená do displeje tabletu podle rohů z media/hero-tablet.json (× 0,625) */
+#s-jak .jak-tablet-displej { position: absolute; left: 0; top: 0; width: 1180px; height: 820px; transform-origin: 0 0; border-radius: 6px;
+  transform: matrix3d(0.24084968, 0.021981908, 0, -0.00013728271, -0.02650009, 0.36249449, 0, 4.4388014e-05, 0, 0, 1, 0, 346.9, 85.6, 0, 1); }
+#s-jak .jak-tablet .jak-rika-tablet { position: absolute; left: 330px; top: 520px; }
+#s-jak:is([data-k="3"], [data-k="4"]) .jak-tablet { opacity: 1; transform: none; transition-delay: 700ms; }
+
+/* 8.4: vše se ztlumí a stáhne doleva za hranici NEMOCNICE, ven vyjede výřez talíře, obří věta */
+#s-jak[data-k="4"] .jak-svet { transform: translate(0, 170px) scale(0.6); opacity: 0.45; }
+#s-jak .jak-hranice { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; opacity: 0; transition: opacity 500ms 300ms; }
+#s-jak .jak-hranice i { position: absolute; left: 1290px; top: 400px; height: 600px; border-left: 4px dashed var(--podnos); }
+#s-jak .jak-zona { position: absolute; top: 408px; margin: 0; font: 700 26px/1.2 var(--pismo); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+#s-jak .jak-zona-nem { right: calc(1920px - 1270px); color: var(--podnos); }
+#s-jak .jak-zona-ven { left: 1314px; color: var(--inkoust-2); }
+#s-jak .jak-vyrez { position: absolute; left: 1400px; top: 450px; width: 400px; text-align: center; opacity: 0; transition: opacity 300ms; }
+#s-jak .jak-vyrez-kruh { width: 400px; height: 400px; border-radius: 50%; background: #fff url(../media/hero-podnos.png) -403px -142px / 1008px 672px no-repeat;   /* talíř z hera: střed 1436, 814, r 476 → kruh 400 */
+  box-shadow: 0 0 0 8px var(--bila), 0 2px 4px rgba(30, 26, 22, 0.08), 0 40px 80px rgba(30, 26, 22, 0.18); }
+#s-jak .jak-vyrez .jak-rika { display: inline-block; margin-top: 34px; opacity: 0; transition: opacity 400ms 1900ms; }
+#s-jak .jak-veta { position: absolute; left: var(--sz-x); top: 84px; opacity: 0; transform: translateY(16px); transition: opacity 500ms var(--ven), transform 500ms var(--ven); }
+#s-jak .jak-veta p { margin: 0; font-family: var(--pismo-nadpis); font-weight: 700; white-space: nowrap; }
+#s-jak .jak-v1 { font-size: 112px; line-height: 1.0; letter-spacing: -0.045em; color: var(--inkoust); }
+#s-jak .jak-v2 { margin-top: 14px !important; font-size: 76px; line-height: 1.05; letter-spacing: -0.03em; color: var(--podnos); }
+#s-jak[data-k="4"] :is(.jak-hranice, .jak-vyrez, .jak-vyrez .jak-rika) { opacity: 1; }
+#s-jak[data-k="4"] .jak-veta { opacity: 1; transform: none; transition-delay: 250ms; }
 
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
 #s-jak.hned *, #s-jak.jak-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-jak * { transition: none !important; } }
-@media print { #s-jak .jak-stitky, #s-jak .jak-nadpis { display: none; } }
