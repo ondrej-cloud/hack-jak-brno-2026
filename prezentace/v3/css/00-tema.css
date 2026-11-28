@@ -67,3 +67,6 @@ body, .jeviste { background: var(--porcelan); }
 .slajd.zpet { transform: translateX(-70px); }
 .prechod { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 30; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .slajd, .slajd.aktivni, .slajd.odchazi { transition: none !important; transform: none !important; } }
+
+/* popisky a zdroje jen na záložním slajdu Zdroje (97): na hlavních slajdech se neukazují */
+.slajd:not([data-zaloha]) .sz-zdroj { display: none !important; }
