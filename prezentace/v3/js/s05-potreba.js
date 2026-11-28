@@ -7,7 +7,7 @@
   const s = document.getElementById('s-potreba');
   if (!s) return;
   const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const alarm = s.querySelector('.p5-alarm'), tisk = s.querySelector('.p5-tisk');
+  const alarm = s.querySelector('.p5-listek-skupina'), tisk = s.querySelector('.p5-tisk');
   const dotisknuto = () => alarm.classList.remove('p5-tiskne');
   tisk.addEventListener('animationend', e => { if (e.target === tisk) dotisknuto(); });
 

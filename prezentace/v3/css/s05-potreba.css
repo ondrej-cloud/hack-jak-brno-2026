@@ -43,22 +43,25 @@
 #s-potreba .p5-popis { position: absolute; left: 250px; width: 1026px; top: 790px; margin: 0; text-align: center;
   font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--inkoust-2); }
 
-/* 5.2 pět dní: sloupce se postaví jeden po druhém, šrafa k rysce dorazí za nimi */
+/* pět dní: osa, dny a ryska od začátku; na 5.2 se sloupce postaví jeden po druhém, šrafa k rysce dorazí za nimi */
 #s-potreba .p5-dny { position: absolute; left: 1350px; top: 300px; width: 440px; }
 #s-potreba .p5-dny svg { display: block; width: 440px; height: 300px; overflow: visible; }
+#s-potreba .p5-sloupce[data-krok] { opacity: 1; transform: none; transition: none; }
 #s-potreba .p5-sloupec { fill: var(--bylinka); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0);
   transition: transform 700ms var(--ven) var(--d, 0ms); }
-#s-potreba .p5-dny.je .p5-sloupec { transform: none; }
+#s-potreba .p5-sloupce.je .p5-sloupec { transform: none; }
 #s-potreba .p5-mezera { fill: url(#p5-sraf); opacity: 0; transition: opacity 400ms var(--ven) calc(var(--d, 0ms) + 520ms); }
-#s-potreba .p5-dny.je .p5-mezera { opacity: 1; }
+#s-potreba .p5-sloupce.je .p5-mezera { opacity: 1; }
 #s-potreba .p5-hranice { stroke: var(--podnos); stroke-width: 4; stroke-dasharray: 12 9; }
 #s-potreba .p5-hranice-popis { fill: var(--podnos); font: 600 28px var(--pismo-nadpis); }
 #s-potreba .p5-osa { stroke: var(--linka-j2); stroke-width: 2; }
 #s-potreba .p5-den { fill: var(--inkoust-2); font: 600 26px var(--pismo-nadpis); text-anchor: middle; }
 
-/* 5.3 bodec a lísteček */
+/* bodec (od začátku) a lísteček (5.3) */
 #s-potreba .p5-alarm { position: absolute; left: 1350px; top: 650px; width: 420px; height: 330px; }
-#s-potreba .p5-tyc { position: absolute; left: 208px; top: 0; width: 5px; height: 300px; border-radius: 3px; background: var(--inkoust-2); }
+#s-potreba .p5-listek-skupina { position: absolute; inset: 0; }
+#s-potreba .p5-tyc { position: absolute; left: 207px; top: -6px; width: 7px; height: 306px;   /* kuchyňský bodec: kovová tyčka se špičkou */
+  background: linear-gradient(90deg, var(--tuzka), var(--inkoust-2) 70%); clip-path: polygon(50% 0, 100% 16px, 100% 100%, 0 100%, 0 16px); }
 #s-potreba .p5-podstava { position: absolute; left: 170px; bottom: 6px; width: 80px; height: 26px; border-radius: 50%; background: var(--linka-j2); }
 /* štěrbina tiskárny je vidět jen během tisku; klidový stav = lísteček visí na bodci */
 #s-potreba .p5-sterbina { position: absolute; left: -14px; top: 0; width: 448px; height: 16px; border-radius: 8px; background: var(--inkoust); opacity: 0; }
@@ -71,8 +74,8 @@
 }
 /* tisk po stisku dopředu (třídu .p5-tiskne přidá js/s05-potreba.js): papír vyjíždí po kouscích ze štěrbiny,
    utrhne se a spadne na bodec; skok, zpět a tisk stránky ukáží rovnou klidový stav */
-#s-potreba .p5-alarm.p5-tiskne .p5-sterbina { animation: p5-sterbina 1500ms linear both; }
-#s-potreba .p5-alarm.p5-tiskne .p5-tisk { animation: p5-tisk 1500ms both; }
+#s-potreba .p5-listek-skupina.p5-tiskne .p5-sterbina { animation: p5-sterbina 1500ms linear both; }
+#s-potreba .p5-listek-skupina.p5-tiskne .p5-tisk { animation: p5-tisk 1500ms both; }
 @keyframes p5-sterbina { 0% { opacity: 0; } 5% { opacity: 1; } 60% { opacity: 1; } 76% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes p5-tisk {
   0%   { clip-path: inset(0 -40px 100% -40px); transform: translateY(-30px); animation-timing-function: steps(7, end); }

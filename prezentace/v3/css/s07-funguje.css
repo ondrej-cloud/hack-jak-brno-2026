@@ -28,7 +28,7 @@
   text-transform: uppercase; color: var(--inkoust); white-space: nowrap; }
 
 /* tři řádky vpravo: popisek, pod ním pruh, vpravo displej */
-#s-funguje .p7-nad { position: absolute; left: 800px; top: 270px; margin: 0; font: 600 34px/1.2 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--inkoust-2); }
+#s-funguje .p7-nad { position: absolute; left: 800px; top: 266px; margin: 0; font: 700 38px/1.2 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust-2); }
 #s-funguje .p7-radek { position: absolute; left: 800px; width: 970px; height: 196px;
   display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-content: center; column-gap: 40px; row-gap: 18px; }
 #s-funguje .p7-oko { top: 336px; }
@@ -60,6 +60,17 @@
 #s-funguje .p7-lcd .lcd-stav::before { content: "▼ "; }
 #s-funguje .p7-lcd.stabilni .lcd-stav { opacity: 1; }
 #s-funguje .p7-chybi .lcd-cislo { opacity: 0.35; }
+
+/* řádky jsou vidět od začátku jako vypnuté váhy: popisek bledý, displej tmavý (--lcd-pozadi) jen s nesvítícími segmenty.
+   Na stisk (.je) se displej rozsvítí, popisek ztmavne, pruh naroste a číslo se dováží (js) */
+#s-funguje .p7-radek[data-krok] { opacity: 1; transform: none; }
+#s-funguje .p7-co { transition: opacity 380ms var(--ven); }
+#s-funguje .p7-radek:not(.je) .p7-co { opacity: 0.3; }
+#s-funguje .p7-lcd { transition: background-color 220ms ease-out, box-shadow 220ms ease-out; }
+#s-funguje .p7-radek:not(.je) .p7-lcd { background: var(--lcd-pozadi); box-shadow: inset 0 0 0 2px #2c3a41, 0 0 0 12px var(--panel-vahy), var(--stin-j); }
+#s-funguje .p7-radek:not(.je) .lcd-cislo, #s-funguje .p7-radek:not(.je) .lcd-jednotka { color: transparent; }
+#s-funguje .p7-radek:not(.je) .lcd-cislo::before { color: var(--displej-vahy); opacity: 0.09; }
+#s-funguje .p7-radek:not(.je) .lcd-stav { opacity: 0; }
 
 #s-funguje .p7-zdroj { right: var(--sz-x); }
 
