@@ -308,18 +308,9 @@
         duvod: posledni ? `Naposledy ${proc(posledni.pctE)}\u00a0% cíle energie a ${proc(posledni.pctB)}\u00a0% bílkovin.` : 'Zatím málo dat.', akce: [] });
     }
 
-    /* návrh jídla z jídelníčku: dost bílkovin, nic z toho, co nechává */
-    const nechavaSet = new Set(nechava.map(c => c.chut));
-    if (dnyMasa >= 2) ['vepřové', 'kuřecí', 'uzenina', 'šunka'].forEach(c => { if (podleChuti[c] && prumer(podleChuti[c]) < 0.5) nechavaSet.add(c); });
-    const sniSet = new Set(chute.filter(c => c.dil >= 0.75).map(c => c.chut));
-    const navrhy = D.NABIDKA
-      .filter(n => n.bilkoviny_g >= 22 && !n.chut.some(c => nechavaSet.has(c)))
-      .map(n => {
-        const libi = n.chut.filter(c => sniSet.has(c));
-        return { ...n, libi, skore: n.bilkoviny_g + 6 * libi.length + (dnyMasa >= 2 && n.uprava ? 4 : 0) };
-      })
-      .sort((a, b) => b.skore - a.skore)
-      .slice(0, 2);
+    /* mapa chutí pro návrh jídelníčku: díl, který z jídel s danou chutí sní */
+    const chuteMapa = {};
+    for (const c of chute) chuteMapa[c.chut] = c.dil;
 
     /* riziko pro řazení přehledu */
     const vysoke = upozorneni.filter(u => u.uroven === 'vysoka').length;
@@ -328,10 +319,157 @@
       Math.max(0, 0.75 - (posledni ? Math.min(posledni.pctE, posledni.pctB) : 1)) * 60 + (trend < 0 ? 8 : 0) +
       Math.max(0, 1.6 - (posledni ? Math.min(posledni.pctE, posledni.pctB) : 1)) * 4;   /* při shodě dřív ten, kdo jí méně */
 
-    return { serie, upozorneni, vzorce, doporuceni, trend, riziko, posledni, chute: { sni, nechava }, navrhy, sippingDil };
+    return { serie, upozorneni, vzorce, doporuceni, trend, riziko, posledni, chute: { sni, nechava }, chuteMapa, celkemDil, sippingDil, dnyMasa, dnyVse };
   }
 
   function velke(t) { return t ? t[0].toUpperCase() + t.slice(1) : t; }
+
+  /* ================================================================ spojení fotky a váhy (stejně jako server.py) */
+  const kolo = (x, m = 1) => Math.round(x * 10 ** m) / 10 ** m;
+  function spocitej(slozky, podily, vahaG, jistoty) {
+    jistoty = jistoty || {};
+    const cekano = {};
+    for (const s of slozky) cekano[s.id] = omez(podily[s.id] || 0, 0, 1) * s.nalozeno_g;
+    const sum = soucet(Object.values(cekano));
+    const nalozenoCelkem = soucet(slozky, 'nalozeno_g');
+    const kontrola = [];
+    let faktor = null, zbylo = {};
+    if (vahaG == null) zbylo = { ...cekano };
+    else if (vahaG <= 0) {
+      for (const k in cekano) zbylo[k] = 0;
+      if (sum >= 25) kontrola.push(`Váha ukazuje 0 g, ale na fotce zbytky jsou (odhad ${Math.round(sum)} g). Je kbelík vynulovaný?`);
+    } else if (sum < 1) {
+      for (const s of slozky) zbylo[s.id] = vahaG * s.nalozeno_g / nalozenoCelkem;
+      kontrola.push(`Na fotce zbytky nevidíme, váha ukazuje ${Math.round(vahaG)} g. Zkontroluj koš (ubrousek, obal, víčko).`);
+    } else {
+      faktor = vahaG / sum;
+      for (const k in cekano) zbylo[k] = cekano[k] * faktor;
+      if (Math.abs(vahaG - sum) > Math.max(40, 0.35 * Math.max(sum, vahaG))) {
+        kontrola.push(`Fotka a váha se hodně rozcházejí (z fotky ${Math.round(sum)} g, váha ${Math.round(vahaG)} g). Zkontroluj koš, většinou je v něm ubrousek nebo víčko.`);
+      }
+    }
+    let preteklo = 0;
+    for (const s of slozky) if (zbylo[s.id] > s.nalozeno_g) { preteklo += zbylo[s.id] - s.nalozeno_g; zbylo[s.id] = s.nalozeno_g; }
+    if (preteklo >= 10) kontrola.push(`Váha ukazuje o ${Math.round(preteklo)} g víc, než se podle jídelníčku naložilo. Zkontroluj koš nebo porci.`);
+    const vysl = slozky.map(s => {
+      const z = zbylo[s.id], sn = Math.max(0, s.nalozeno_g - z), p = s.nalozeno_g ? sn / s.nalozeno_g : 0;
+      return { id: s.id, nazev: s.nazev, nalozeno_g: s.nalozeno_g, kcal: s.kcal, bilkoviny_g: s.bilkoviny_g,
+        podil_zbylo_foto: kolo(podily[s.id] || 0, 3), jistota: jistoty[s.id] || 'stredni', cekano_g: kolo(cekano[s.id]),
+        zbylo_g: kolo(z), snedeno_g: kolo(sn), podil_snedeno: kolo(p, 3), kcal_snedeno: kolo(s.kcal * p), bilkoviny_snedeno_g: kolo(s.bilkoviny_g * p) };
+    });
+    const kcal = soucet(slozky, 'kcal'), bilk = soucet(slozky, 'bilkoviny_g');
+    const kcalSn = soucet(vysl, 'kcal_snedeno'), bilkSn = soucet(vysl, 'bilkoviny_snedeno_g');
+    return {
+      slozky: vysl,
+      souhrn: { nalozeno_g: nalozenoCelkem, zbylo_g: kolo(soucet(vysl, 'zbylo_g')), snedeno_g: kolo(soucet(vysl, 'snedeno_g')),
+        kcal, kcal_snedeno: kolo(kcalSn), bilkoviny_g: bilk, bilkoviny_snedeno_g: kolo(bilkSn),
+        podil_kcal: kcal ? kolo(kcalSn / kcal, 3) : null, podil_bilkovin: bilk ? kolo(bilkSn / bilk, 3) : null,
+        odhad_foto_g: kolo(sum), vaha_g: vahaG == null ? null : vahaG, faktor: faktor == null ? null : kolo(faktor, 3) },
+      kontrola,
+    };
+  }
+
+  /* ukázkový výsledek bez serveru: předpočítané díly z fotky + živé spojení s váhou */
+  function ukazkovaAnalyza(jidlo, ukazkaId, vahaG) {
+    const odhad = D.UKAZKOVE_ODHADY[ukazkaId || ''];
+    const ids = jidlo.slozky.map(s => s.id);
+    const sedi = odhad && ids.length === Object.keys(odhad.podily).length && ids.every(id => id in odhad.podily);
+    let podily, jistoty, poznamka;
+    if (sedi) ({ podily, jistoty, poznamka } = odhad);
+    else {
+      podily = {}; jistoty = {};
+      for (const id of ids) { podily[id] = 0.5; jistoty[id] = 'nizka'; }
+      poznamka = 'Bez klíče API vlastní fotku nevyhodnotíme. Ukazujeme obecný ukázkový odhad: zbyla polovina každé složky.';
+    }
+    return { ...spocitej(jidlo.slozky, podily, vahaG, jistoty), rezim: 'ukazka', ukazka_obecna: !sedi, poznamka, info: { model: null }, jidlo: jidlo.nazev };
+  }
+
+  /* ================================================================ co mu chybí a co mu dát */
+  function chybi(pac) {
+    const dnes = pac.dny[6];
+    const zname = pac.dny.filter(d => d.stav !== 'nezname' && d.i < 6).slice(-5);
+    const defE = zname.map(d => Math.max(0, pac.cil_kcal - d.kcal)), defB = zname.map(d => Math.max(0, pac.cil_b - d.b));
+    return {
+      dnesE: Math.max(0, pac.cil_kcal - dnes.kcal), dnesB: Math.max(0, pac.cil_b - dnes.b), neuplne: dnes.stav === 'nezname',
+      dnu: zname.length, prumE: prumer(defE), prumB: prumer(defB), celkemE: soucet(defE), celkemB: soucet(defB),
+    };
+  }
+
+  const SLOTY = [['snidane', 'Snídaně'], ['obed', 'Oběd'], ['polevka', 'Polévka'], ['svacina', 'Svačina'], ['vecere', 'Večeře']];
+  function navrhJidelnicku(pac, v, pocetDni) {
+    const mapa = { ...(v.chuteMapa || {}) };
+    if (!('drůbež' in mapa) && 'kuřecí' in mapa) mapa['drůbež'] = mapa['kuřecí'];   /* krůtí bere jako kuřecí */
+    /* poslední dva dny proti celému týdnu: kdo teď jí míň, tomu nepočítáme se starou chutí */
+    const nedavno = prumer(pac.dny.filter(d => d.stav !== 'nezname').slice(-2).flatMap(d => slozkyDne(d, null)).map(s => s.podil_snedeno));
+    const trendDil = v.celkemDil ? omez(nedavno / v.celkemDil, 0.4, 1.05) : 1;
+    for (const c in mapa) mapa[c] = omez(mapa[c] * trendDil, 0, 1);
+    const zaklad = omez((v.celkemDil || 0.75) * trendDil, 0.2, 1);
+    const puvodni = v.chuteMapa || {};
+    const nechava = new Set(Object.keys(puvodni).filter(c => puvodni[c] <= 0.4));
+    if (nechava.has('kuřecí')) nechava.add('drůbež');
+    const ch = chybi(pac);
+    const vahaB = 1 + omez(ch.prumB / pac.cil_b, 0, 1), vahaE = 1 + omez(ch.prumE / pac.cil_kcal, 0, 1);
+    const odhadDilu = jidlo => {
+      const hlavni = jidlo.chut[0];
+      const zname = jidlo.chut.filter(c => c in mapa).map(c => mapa[c]);
+      const dHlavni = hlavni in mapa ? mapa[hlavni] : zaklad;
+      const dVse = zname.length ? prumer(zname) : zaklad;
+      return { dHlavni, dVse, znamy: hlavni in mapa, hlavni };
+    };
+    const ohodnot = (jidlo, dil) => {
+      const expE = jidlo.kcal * dil.dVse, expB = jidlo.bilkoviny_g * dil.dHlavni;
+      return { expE, expB, skore: vahaB * expB / pac.cil_b + vahaE * expE / pac.cil_kcal };
+    };
+    const duvodJidla = (dil, expB) => `${dil.znamy ? `${dil.hlavni} sní z ${proc(dil.dHlavni)} %` : `${dil.hlavni}: zatím neznámé, odhad ${proc(dil.dHlavni)} %`}`;
+    const dny = [];
+    const pouzito = {};
+    for (let k = 0; k < pocetDni; k++) {
+      const polozky = [], hlavniDnes = new Set();
+      for (const [slot, popis] of SLOTY) {
+        let kandidati = D.NABIDKA[slot].filter(j => !j.chut.some(c => nechava.has(c)));
+        if (!kandidati.length) kandidati = D.NABIDKA[slot].slice();
+        const minule = pouzito[slot] || new Set();
+        if (kandidati.some(j => !minule.has(j.nazev))) kandidati = kandidati.filter(j => !minule.has(j.nazev));
+        let nej = null;
+        for (const j of kandidati) {
+          const dil = odhadDilu(j);
+          const o = ohodnot(j, dil);
+          const skore = o.skore * (hlavniDnes.has(dil.hlavni) && slot !== 'polevka' ? 0.85 : 1);
+          if (!nej || skore > nej.skore) nej = { j, dil, ...o, skore };
+        }
+        hlavniDnes.add(nej.dil.hlavni);
+        (pouzito[slot] = pouzito[slot] || new Set()).add(nej.j.nazev);
+        polozky.push({ slot, popis, nazev: nej.j.nazev, kcal: nej.j.kcal, bilkoviny_g: nej.j.bilkoviny_g, uprava: nej.j.uprava || null,
+          expE: nej.expE, expB: nej.expB, dil: nej.dil.dHlavni, duvod: duvodJidla(nej.dil, nej.expB) });
+      }
+      /* přídavek k jídlu, když jídelníček cíl nepokryje (EFFORT: svačiny, sipping) */
+      let expE = soucet(polozky, 'expE'), expB = soucet(polozky, 'expB');
+      const pridavky = [];
+      for (let n = 0; n < 2 && (expE < 0.97 * pac.cil_kcal || expB < 0.97 * pac.cil_b); n++) {
+        let nej = null;
+        for (const j of D.NABIDKA.pridavek) {
+          const dil = j.sipping ? (v.sippingDil != null ? v.sippingDil : 0.75) : ('tvaroh' in mapa ? mapa.tvaroh : zaklad);
+          const o = { expE: j.kcal * dil, expB: j.bilkoviny_g * dil };
+          const chybiE = Math.max(0, pac.cil_kcal - expE), chybiB = Math.max(0, pac.cil_b - expB);
+          const prinos = Math.min(o.expE, chybiE) / pac.cil_kcal + Math.min(o.expB, chybiB) / pac.cil_b;
+          if (!nej || prinos > nej.prinos) nej = { j, dil, ...o, prinos };
+        }
+        if (!nej || nej.prinos < 0.01) break;
+        const duvod = nej.j.sipping
+          ? (v.sippingDil != null ? (v.sippingDil < 0.5 ? `vypije jen ${proc(v.sippingDil)} %: zkusit jinou příchuť` : `vypije ${proc(v.sippingDil)} %`) : 'zatím nedostává, odhad 75 %')
+          : `tvaroh sní z ${proc(nej.dil)} %`;
+        const stejny = pridavky.find(p => p.nazev === nej.j.nazev);
+        if (stejny) { stejny.pocet++; stejny.expE += nej.expE; stejny.expB += nej.expB; }
+        else pridavky.push({ slot: 'pridavek', popis: 'Navíc', nazev: nej.j.nazev, pocet: 1, kcal: nej.j.kcal, bilkoviny_g: nej.j.bilkoviny_g,
+          expE: nej.expE, expB: nej.expB, dil: nej.dil, duvod, sipping: !!nej.j.sipping });
+        expE += nej.expE; expB += nej.expB;
+      }
+      dny.push({ popis: k === 0 ? 'Zítra' : k === 1 ? 'Pozítří' : `Za ${k + 1} dny`, polozky, pridavky, expE, expB,
+        covE: expE / pac.cil_kcal, covB: expB / pac.cil_b,
+        chybiE: Math.max(0, pac.cil_kcal - expE), chybiB: Math.max(0, pac.cil_b - expB) });
+    }
+    return dny;
+  }
 
   /* ================================================================ FHIR R5 NutritionIntake */
   function posledniJidlo(pac) {
@@ -385,39 +523,39 @@
 
   /* pro test v Node */
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { okno, sestavPacienta, vyhodnot, fhirZaznam, posledniJidlo };
+    module.exports = { okno, sestavPacienta, vyhodnot, fhirZaznam, posledniJidlo, spocitej, ukazkovaAnalyza, chybi, navrhJidelnicku };
   }
   if (typeof document === 'undefined') return;
 
-  /* ================================================================ rozhraní */
+
+  /* ================================================================ rozhraní: průvodce ukázkou
+     1 Stanice (3D, stanice3d.js) → 2 Snímání (fotka + váha → po složkách → uložit) → 3 Pacient (co chybí → co dát) · Oddělení */
   const $ = (sel, el) => (el || document).querySelector(sel);
+  const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
+  const kc = n => cislo(Math.round(n));
   const IKONY = {
-    sipka: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    zpet: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    nahoru: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 13 10 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    dolu: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    rovne: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    fajfka: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    vpred: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    zpet: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fotak: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5h3l1.4-2h5.2l1.4 2h3v9.5H3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="10" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+    zamek: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="8.5" width="11" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 8.5V6.3a3 3 0 0 1 6 0v2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
     krizek: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    pozor: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.2 18 17H2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1" fill="currentColor"/></svg>',
-    talir: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="17" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/></svg>',
+    fajfka: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
   const stav = {
     jidloId: D.JIDLA[0].id,
-    foto: null,         /* { b64, src, nahled, ukazka, pred, popis } */
+    foto: null,            /* { b64, src, nahled, ukazka, pred, popis } */
     vaha: null,
     bezVahy: false,
     vysledek: null,
     nacita: false,
     chyba: null,
-    ulozeno: null,
-    rezim: null,        /* 'claude' | 'ukazka' | 'bez-serveru' */
+    rezim: null,           /* 'claude' (server s klíčem) | 'server' (server bez klíče) | 'staticky' (bez serveru) */
     otevreneCtvrtiny: new Set(),
     zaznamy: Uloziste.nacti(),
-    cerstvy: null,
+    pacient: null,         /* naposledy uložený nebo otevřený pacient */
+    denNavrhu: 0,
     zadaneAkce: new Set(),
-    celyTyden: false,
   };
   let OKNO = okno();
 
@@ -430,26 +568,30 @@
       return pac;
     }).sort((a, b) => b.v.riziko - a.v.riziko);
   }
+  function vychoziPacient() {
+    if (stav.pacient && pacientPodleId(stav.pacient)) return stav.pacient;
+    const posledni = stav.zaznamy[stav.zaznamy.length - 1];
+    return posledni ? posledni.pacient : '4127';
+  }
 
-  /* ---------------------------------------------------------------- režim (klíč API) */
+  /* ---------------------------------------------------------------- režim: server s klíčem, server bez klíče, nebo jen prohlížeč */
   async function zjistiRezim() {
     try {
-      const odp = await fetch('/api/stav', { cache: 'no-store' });
-      const data = await odp.json();
-      stav.rezim = data.rezim === 'claude' ? 'claude' : 'ukazka';
+      const odp = await fetch('api/stav', { cache: 'no-store' });
+      const data = odp.ok ? await odp.json() : null;
+      stav.rezim = data && data.rezim === 'claude' ? 'claude' : data && data.rezim === 'ukazka' ? 'server' : 'staticky';
     } catch (e) {
-      stav.rezim = 'bez-serveru';
+      stav.rezim = 'staticky';
     }
     const el = $('#rezim');
     el.hidden = false;
-    el.className = `rezim rezim-${stav.rezim}`;
-    el.textContent = stav.rezim === 'claude' ? 'Claude · živě' : stav.rezim === 'ukazka' ? 'Ukázkový režim' : 'Bez serveru';
-    el.title = stav.rezim === 'claude' ? 'Fotky vyhodnocuje Claude přes API.'
-      : stav.rezim === 'ukazka' ? 'Bez klíče API: odhady z ukázkových fotek jsou předpočítané, výpočet s váhou běží živě.'
-        : 'Aplikace neběží přes server. Spusť python3 aplikace/server.py.';
+    el.className = `rezim rezim-${stav.rezim === 'claude' ? 'claude' : 'ukazka'}`;
+    el.textContent = stav.rezim === 'claude' ? 'Claude · živě' : 'Ukázkový režim';
+    el.title = stav.rezim === 'claude' ? 'Fotky vyhodnocuje Claude přes API (jen fotka jídla).'
+      : 'Bez klíče API: odhad z ukázkových fotek je předpočítaný, výpočet s váhou běží živě.';
   }
 
-  /* ================================================================ obrazovka 1: snímání */
+  /* ================================================================ 2 · snímání */
   function naplnJidla() {
     const vyber = $('#vyber-jidla');
     vyber.innerHTML = D.JIDLA.map(j => `<option value="${h(j.id)}">${h(j.nazev)}</option>`).join('');
@@ -457,36 +599,27 @@
     vykresliJidlo();
     $('#ukazky').innerHTML = D.UKAZKY.map(u => `
       <button type="button" class="ukazka" data-ukazka="${h(u.id)}" aria-pressed="false">
-        <img src="${h(u.soubor)}" alt="" loading="lazy" width="120" height="48">
-        <span>${h(u.popis)}</span>
+        <img src="${h(u.soubor)}" alt="" loading="lazy" width="150" height="60"><span>${h(u.popis)}</span>
       </button>`).join('');
   }
 
   function vykresliJidlo() {
     const j = jidloPodleId(stav.jidloId);
-    const radky = j.slozky.map(s => `<tr><td>${h(s.nazev)}</td><td>${cislo(s.nalozeno_g)}\u00a0g</td><td>${cislo(s.kcal)}</td><td>${cislo(s.bilkoviny_g)}\u00a0g</td></tr>`).join('');
-    $('#slozky-jidla').innerHTML = `
-      <table class="tabulka-slozek">
-        <thead><tr><th scope="col">Naloženo</th><th scope="col">g</th><th scope="col">kcal</th><th scope="col">bílkoviny</th></tr></thead>
-        <tbody>${radky}</tbody>
-        <tfoot><tr><td>Celkem</td><td>${cislo(soucet(j.slozky, 'nalozeno_g'))}\u00a0g</td><td>${cislo(soucet(j.slozky, 'kcal'))}</td><td>${cislo(soucet(j.slozky, 'bilkoviny_g'))}\u00a0g</td></tr></tfoot>
-      </table>`;
-    $('#puvod-jidla').innerHTML = `${j.ukazkova_data ? '<span class="stitek stitek-ukazka">Ukázková data</span> ' : ''}${h(j.puvod)}`;
+    $('#jidlo-souhrn').textContent = `naloženo ${kc(soucet(j.slozky, 'nalozeno_g'))} g · ${kc(soucet(j.slozky, 'kcal'))} kcal · ${kc(soucet(j.slozky, 'bilkoviny_g'))} g bílkovin`;
+    $('#jidlo-puvod').textContent = j.ukazkova_data ? 'Energie a bílkoviny: ukázková data' : 'Energie a bílkoviny: jídelníček FNUSA 23. 11.';
   }
 
   function vykresliFoto() {
     const el = $('#foto');
     const f = stav.foto;
-    document.querySelectorAll('.ukazka').forEach(b => b.setAttribute('aria-pressed', String(!!(f && f.ukazka === b.dataset.ukazka))));
+    $$('.ukazka').forEach(b => b.setAttribute('aria-pressed', String(!!(f && f.ukazka === b.dataset.ukazka))));
     if (!f) {
       el.className = 'foto foto-prazdne';
-      el.innerHTML = `<div class="foto-vyzva">${IKONY.talir}<p>Zatím bez fotky</p><p class="drobne">Vyfoť talíř shora, celý, bez lístečku.</p></div>`;
+      el.innerHTML = '<p>Zatím bez fotky</p>';
       return;
     }
     el.className = 'foto';
-    el.innerHTML = `
-      <figure class="foto-po"><img src="${h(f.src)}" alt="Talíř po jídle${f.popis ? ': ' + h(f.popis) : ''}"><figcaption>po jídle</figcaption></figure>
-      ${f.pred ? `<figure class="foto-pred"><img src="${h(f.pred)}" alt="Stejný talíř při výdeji"><figcaption>při výdeji</figcaption></figure>` : ''}
+    el.innerHTML = `<img src="${h(f.src)}" alt="Talíř po jídle${f.popis ? ': ' + h(f.popis) : ''}">
       <button type="button" class="foto-zrusit" id="zrusit-foto" aria-label="Odebrat fotku">${IKONY.krizek}</button>`;
   }
 
@@ -495,24 +628,22 @@
   function vazit(cil) {
     const lcd = $('#lcd');
     const cisloEl = $('.lcd-cislo', lcd), stavEl = $('.lcd-stav', lcd);
-    if (animaceVahy) cancelAnimationFrame(animaceVahy.raf), clearTimeout(animaceVahy.t);
+    if (animaceVahy) { cancelAnimationFrame(animaceVahy.raf); clearTimeout(animaceVahy.t); }
     lcd.classList.toggle('bez', cil == null && stav.bezVahy);
+    lcd.classList.remove('stabilni');
     if (cil == null) {
-      lcd.classList.remove('stabilni');
-      cisloEl.textContent = stav.bezVahy ? '– – –' : '0';
+      cisloEl.textContent = stav.bezVahy ? '---' : '0';
       stavEl.textContent = stav.bezVahy ? 'BEZ VÁHY' : 'NULA';
       zobrazenaVaha = 0;
       return;
     }
-    lcd.classList.remove('stabilni');
-    stavEl.textContent = 'VÁŽÍ…';
-    const od = zobrazenaVaha, start = performance.now(), delka = snizenyPohyb() ? 0 : 950;
+    stavEl.textContent = 'VÁŽÍ';
+    const od = zobrazenaVaha, start = performance.now(), delka = snizenyPohyb() ? 0 : 1000;
     const rozkmit = Math.min(14, Math.abs(cil - od) * 0.06);
     const krok = ted => {
       const t = delka ? Math.min(1, (ted - start) / delka) : 1;
       const k = 1 - Math.pow(1 - t, 3);
-      const hodnota = od + (cil - od) * k + Math.sin(t * Math.PI * 3) * (1 - t) * rozkmit;
-      zobrazenaVaha = Math.max(0, Math.round(hodnota));
+      zobrazenaVaha = Math.max(0, Math.round(od + (cil - od) * k + Math.sin(t * Math.PI * 3) * (1 - t) * rozkmit));
       cisloEl.textContent = String(zobrazenaVaha);
       if (t < 1) { animaceVahy = { raf: requestAnimationFrame(krok) }; return; }
       zobrazenaVaha = cil;
@@ -522,7 +653,7 @@
     animaceVahy = { raf: requestAnimationFrame(krok) };
   }
 
-  function nastavVahu(hodnota, { zdroj } = {}) {
+  function nastavVahu(hodnota, zdroj) {
     stav.vaha = hodnota;
     $('#vstup-vaha').value = hodnota == null ? '' : String(hodnota);
     $('#zdroj-vahy').textContent = zdroj || '';
@@ -530,12 +661,10 @@
   }
 
   function aktualizujTlacitko() {
-    const b = $('#analyzovat');
-    b.disabled = !stav.foto || stav.nacita;
-    $('#analyzovat-napoveda').textContent = !stav.foto ? 'Nejdřív přidej fotku talíře.' : '';
+    $('#analyzovat').disabled = !stav.foto || stav.nacita;
+    $('#analyzovat-napoveda').textContent = stav.foto ? '' : 'Nejdřív přidej fotku talíře.';
   }
 
-  /* ---------- fotka: zmenšit a převést na JPEG v prohlížeči ---------- */
   function nactiObrazek(src) {
     return new Promise((ok, chyba) => {
       const img = new Image();
@@ -556,9 +685,9 @@
     return c.toDataURL('image/jpeg', kvalita);
   }
 
-  function vymazVysledek() {
-    stav.vysledek = null; stav.chyba = null; stav.ulozeno = null; stav.otevreneCtvrtiny.clear();
-    vykresliVysledek();
+  function zpetNaVstup() {
+    stav.vysledek = null; stav.chyba = null; stav.otevreneCtvrtiny.clear();
+    vykresliSnimani();
   }
 
   async function pouzijUkazku(id) {
@@ -572,9 +701,8 @@
       $('#bez-vahy').checked = false;
       $('#vstup-vaha').disabled = false;
       vykresliFoto();
-      nastavVahu(u.vaha_g, { zdroj: `Z měření 28. 11.: ${u.zdroj}.` });
-      vymazVysledek();
-      aktualizujTlacitko();
+      nastavVahu(u.vaha_g, `Z měření 28. 11.: ${u.zdroj}.`);
+      zpetNaVstup();
     } catch (e) {
       ukazHlasku('Ukázkovou fotku se nepodařilo načíst.');
     }
@@ -590,8 +718,7 @@
       stav.foto = { b64: dataUrl.split(',')[1], src: dataUrl, nahled: naJpeg(img, 480, 0.72), ukazka: null, pred: null, popis: '' };
       vykresliFoto();
       $('#zdroj-vahy').textContent = '';
-      vymazVysledek();
-      aktualizujTlacitko();
+      zpetNaVstup();
     } catch (e) {
       ukazHlasku('Tuhle fotku prohlížeč neumí otevřít. Zkus JPEG nebo PNG.');
     } finally {
@@ -599,77 +726,66 @@
     }
   }
 
-  /* ---------- analýza ---------- */
-  function teloPozadavku(navic) {
-    const j = jidloPodleId(stav.jidloId);
-    return {
-      jidlo: j.nazev,
-      slozky: j.slozky.map(s => ({ id: s.id, nazev: s.nazev, nalozeno_g: s.nalozeno_g, kcal: s.kcal, bilkoviny_g: s.bilkoviny_g })),
-      vaha_g: stav.bezVahy ? null : stav.vaha,
-      ...navic,
-    };
-  }
-
-  async function posli(adresa, telo, casovac) {
+  /* ---------- analýza: Claude přes server, nebo ukázka přímo v prohlížeči ---------- */
+  class ServerNeni extends Error {}
+  async function analyzaNaServeru(jidlo) {
     const ovladac = new AbortController();
-    const limit = setTimeout(() => ovladac.abort(), casovac);
+    const limit = setTimeout(() => ovladac.abort(), 150000);
     try {
-      const odp = await fetch(adresa, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(telo), signal: ovladac.signal });
-      let data = null;
-      try { data = await odp.json(); } catch (e) { /* prázdná odpověď */ }
-      if (!odp.ok) throw new Error((data && data.chyba) || `Server odpověděl chybou ${odp.status}.`);
+      const odp = await fetch('api/analyza', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ovladac.signal,
+        body: JSON.stringify({ jidlo: jidlo.nazev, obrazek: stav.foto.b64, ukazka: stav.foto.ukazka, vaha_g: stav.bezVahy ? null : stav.vaha,
+          slozky: jidlo.slozky.map(s => ({ id: s.id, nazev: s.nazev, nalozeno_g: s.nalozeno_g, kcal: s.kcal, bilkoviny_g: s.bilkoviny_g })) }),
+      });
+      const typ = odp.headers.get('content-type') || '';
+      if (!typ.includes('application/json')) throw new ServerNeni();   /* statický hosting: 404 nebo přesměrování */
+      const data = await odp.json();
+      if (!odp.ok) throw new Error(data.chyba || `Server odpověděl chybou ${odp.status}.`);
       return data;
     } catch (e) {
       if (e.name === 'AbortError') throw new Error('Analýza trvá moc dlouho. Zkus to znovu.');
-      if (e instanceof TypeError) throw new Error('Server neodpovídá. Běží python3 aplikace/server.py?');
+      if (e instanceof TypeError) throw new ServerNeni();
       throw e;
     } finally {
       clearTimeout(limit);
     }
   }
 
-  let casovacAnalyzy = null;
   async function analyzuj({ vynutitUkazku = false } = {}) {
     if (!stav.foto || stav.nacita) return;
-    stav.nacita = true; stav.chyba = null; stav.vysledek = null; stav.ulozeno = null; stav.otevreneCtvrtiny.clear();
+    const jidlo = jidloPodleId(stav.jidloId);
+    stav.nacita = true; stav.chyba = null; stav.vysledek = null; stav.otevreneCtvrtiny.clear();
     const start = performance.now();
-    vykresliVysledek();
-    aktualizujTlacitko();
-    casovacAnalyzy = setInterval(() => {
-      const el = $('#cas-analyzy');
-      if (el) el.textContent = `${Math.floor((performance.now() - start) / 1000)} s`;
-    }, 250);
+    vykresliSnimani();
     try {
-      const telo = teloPozadavku({ obrazek: stav.foto.b64, ukazka: stav.foto.ukazka, vynutit_ukazku: vynutitUkazku || undefined });
-      const data = await posli('/api/analyza', telo, 150000);
-      if (data.rezim === 'ukazka') await new Promise(r => setTimeout(r, Math.max(0, 700 - (performance.now() - start))));
+      let data = null;
+      if (stav.rezim === 'claude' && !vynutitUkazku) {
+        try { data = await analyzaNaServeru(jidlo); }
+        catch (e) { if (!(e instanceof ServerNeni)) throw e; stav.rezim = 'staticky'; }
+      }
+      if (!data) {
+        data = ukazkovaAnalyza(jidlo, stav.foto.ukazka, stav.bezVahy ? null : stav.vaha);
+        await new Promise(r => setTimeout(r, Math.max(0, 650 - (performance.now() - start))));
+      }
       data.trvani_klient_ms = Math.round(performance.now() - start);
       stav.vysledek = data;
       data.slozky.forEach(s => { if (s.jistota === 'nizka') stav.otevreneCtvrtiny.add(s.id); });
     } catch (e) {
       stav.chyba = e.message || 'Analýza se nepovedla.';
     } finally {
-      clearInterval(casovacAnalyzy);
       stav.nacita = false;
-      vykresliVysledek();
-      aktualizujTlacitko();
-      const cil = $('#vysledek');
-      if (cil && window.innerWidth < 900) cil.scrollIntoView({ behavior: snizenyPohyb() ? 'auto' : 'smooth', block: 'start' });
+      vykresliSnimani();
+      window.scrollTo({ top: 0, behavior: snizenyPohyb() ? 'auto' : 'smooth' });
     }
   }
 
-  /* přepočet bez Clauda: jiná váha nebo ruční oprava po čtvrtinách */
-  async function prepocitej(podily, jistoty) {
+  /* jiná váha nebo ruční oprava po čtvrtinách: přepočet v prohlížeči, bez Clauda */
+  function prepocitej(podily, jistoty) {
     const v = stav.vysledek;
     if (!v) return;
-    try {
-      const data = await posli('/api/prepocet', teloPozadavku({ podily, jistoty }), 15000);
-      stav.vysledek = { ...v, slozky: data.slozky, souhrn: data.souhrn, kontrola: data.kontrola };
-      stav.ulozeno = null;
-      vykresliVysledek();
-    } catch (e) {
-      ukazHlasku(e.message);
-    }
+    const jidlo = jidloPodleId(stav.jidloId);
+    stav.vysledek = { ...v, ...spocitej(jidlo.slozky, podily, stav.bezVahy ? null : stav.vaha, jistoty) };
+    vykresliSnimani();
   }
   function podilyVysledku() {
     const p = {}, j = {};
@@ -677,122 +793,92 @@
     return { p, j };
   }
 
-  /* ---------- výsledek ---------- */
   function pruh(snedeno, popis) {
     const sn = omez(proc(snedeno), 0, 100);
-    return `<div class="pruh" role="img" aria-label="${h(popis || '')}snědeno ${sn}\u00a0%, zbylo ${100 - sn}\u00a0%">
+    return `<div class="pruh" role="img" aria-label="${h(popis || '')}snědeno ${sn} %, zbylo ${100 - sn} %">
       ${sn > 0 ? `<span class="pruh-snedeno" style="width:${sn}%"></span>` : ''}${sn < 100 ? `<span class="pruh-zbylo" style="width:${100 - sn}%"></span>` : ''}</div>`;
   }
 
   function vychoziKod() {
-    const dnes = OKNO[6].iso;
+    const dnes = OKNO[6].iso, kdy = jidloPodleId(stav.jidloId).kdy;
     for (const p of D.PACIENTI) {
-      const ceka = (p.ceka || []).some(([d, k]) => d === 6 && k === jidloPodleId(stav.jidloId).kdy);
-      const hotovo = stav.zaznamy.some(z => z.pacient === p.id && z.den === dnes);
-      if (ceka && !hotovo) return p.id;
+      const ceka = (p.ceka || []).some(([d, k]) => d === 6 && k === kdy);
+      if (ceka && !stav.zaznamy.some(z => z.pacient === p.id && z.den === dnes)) return p.id;
     }
-    return D.PACIENTI[1].id;
+    return '4127';
   }
 
-  function vykresliVysledek() {
-    const el = $('#vysledek');
+  function vykresliSnimani() {
+    const vstup = $('#snimani-vstup'), vys = $('#vysledek');
+    const ukazVysledek = stav.nacita || stav.chyba || stav.vysledek;
+    vstup.hidden = !!ukazVysledek;
+    vys.hidden = !ukazVysledek;
+    $('#snimani-podtitul').textContent = ukazVysledek ? 'Kolik pacient snědl z každé složky.' : 'Fotka řekne co, váha kolik.';
+    aktualizujTlacitko();
+    if (!ukazVysledek) { vys.innerHTML = ''; return; }
+
     if (stav.nacita) {
-      el.innerHTML = `<div class="karta vysledek nacita">
-        <div class="nacitani"><span class="tocitko" aria-hidden="true"></span>
-          <div><p class="nacitani-titulek">${stav.rezim === 'claude' ? 'Claude odhaduje zbytky po složkách' : 'Počítám ukázkový výsledek'}</p>
-          <p class="drobne">Do analýzy jde jen fotka jídla. <span id="cas-analyzy">0 s</span></p></div></div>
-        <div class="kostra"><span></span><span></span><span></span></div></div>`;
+      vys.innerHTML = `<div class="nacitani" role="status"><span class="tocitko" aria-hidden="true"></span>
+        <p>${stav.rezim === 'claude' ? 'Claude odhaduje zbytky po složkách' : 'Počítám výsledek'}</p></div>`;
       return;
     }
     if (stav.chyba) {
-      el.innerHTML = `<div class="karta vysledek chyba" role="alert">
-        <div class="chyba-hlava">${IKONY.pozor}<h2>Analýza se nepovedla</h2></div>
-        <p>${h(stav.chyba)}</p>
+      vys.innerHTML = `<div class="chyba" role="alert"><h2>Analýza se nepovedla</h2><p>${h(stav.chyba)}</p>
         <div class="tlacitka"><button type="button" class="tlacitko hlavni" data-akce="znovu">Zkusit znovu</button>
-        <button type="button" class="tlacitko druhotne" data-akce="ukazkovy">Ukázat ukázkový výsledek</button></div></div>`;
+        <button type="button" class="tlacitko druhotne" data-akce="ukazkovy">Ukázkový výsledek</button>
+        <button type="button" class="tlacitko text" data-akce="zpet-vstup">Zpět</button></div></div>`;
       return;
     }
-    const v = stav.vysledek;
-    if (!v) {
-      el.innerHTML = `<div class="karta vysledek prazdny">
-        <div class="prazdny-talir">${IKONY.talir}</div>
-        <h2>Výsledek po složkách</h2>
-        <p>Kolik pacient snědl z každé složky, v gramech, energii a bílkovinách.</p>
-        <ol class="postup"><li><b>Fotka</b> řekne, jaký díl každé složky zbyl.</li><li><b>Váha</b> řekne, kolik gramů zbytků opravdu je.</li><li><b>Jídelníček</b> dodá energii a bílkoviny porce.</li></ol></div>`;
-      return;
-    }
-    const s = v.souhrn;
-    const j = jidloPodleId(stav.jidloId);
+    const v = stav.vysledek, s = v.souhrn;
     const sekundy = (v.trvani_klient_ms / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
-    const znacka = v.rezim === 'claude'
-      ? `<span class="znacka znacka-claude">Claude ${h((v.info && v.info.model) || '')} · ${sekundy} s</span>`
-      : `<span class="znacka znacka-ukazka">Ukázkový výsledek</span>`;
-    const vysvetleni = v.rezim === 'claude' ? '' : `<p class="drobne vysvetleni">${v.ukazka_obecna
-      ? 'Bez klíče API se vlastní fotka nevyhodnotí: díly jsou obecný ukázkový odhad.'
-      : 'Bez klíče API: díly z fotky jsou předpočítané (test na stejné fotce), přepočet s váhou proběhl teď.'}</p>`;
+    const puvod = v.rezim === 'claude'
+      ? `Claude ${h((v.info && v.info.model) || '')} · ${sekundy} s`
+      : v.ukazka_obecna ? 'Ukázkový režim: vlastní fotku bez klíče nevyhodnotíme, díly jsou obecný odhad.'
+        : 'Ukázkový režim: odhad z fotky je předpočítaný, přepočet s váhou proběhl teď.';
 
     const slozky = v.slozky.map(sl => {
       const otevreno = stav.otevreneCtvrtiny.has(sl.id);
       const ctvrtiny = [[0, 'nic'], [0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, 'vše']].map(([hodnota, popis]) =>
         `<button type="button" class="ctvrtina${Math.abs(sl.podil_zbylo_foto - hodnota) < 0.01 ? ' vybrana' : ''}" data-ctvrtina="${hodnota}" data-slozka="${h(sl.id)}">${popis}</button>`).join('');
       return `<li class="slozka">
-        <div class="slozka-hlava"><span class="slozka-nazev">${h(sl.nazev)}</span>
-          <span class="slozka-naloz">naloženo ${cislo(sl.nalozeno_g)} g${sl.jistota === 'nizka' ? ' · <span class="nejiste">nejisté</span>' : sl.jistota === 'rucne' ? ' · <span class="rucne">opraveno ručně</span>' : ''}</span></div>
+        <div class="slozka-radek"><span class="slozka-nazev">${h(sl.nazev)}</span><span class="slozka-proc">${proc(sl.podil_snedeno)}<small> %</small></span></div>
         ${pruh(sl.podil_snedeno, sl.nazev + ': ')}
-        <div class="slozka-cisla"><span class="snedeno">snědeno <b>${proc(sl.podil_snedeno)}\u00a0%</b> · ${cislo(sl.snedeno_g)}\u00a0g</span>
-          <span class="zbylo">zbylo <b>${cislo(sl.zbylo_g)}\u00a0g</b></span></div>
-        <div class="slozka-pata"><span class="drobne">${cislo(sl.kcal_snedeno)}\u00a0kcal · ${cislo(sl.bilkoviny_snedeno_g, 1)}\u00a0g bílkovin</span>
-          <button type="button" class="odkaz" data-upravit="${h(sl.id)}" aria-expanded="${otevreno}">${otevreno ? 'Hotovo' : 'Upravit'}</button></div>
-        <div class="ctvrtiny" ${otevreno ? '' : 'hidden'}><span class="drobne">Zbylo z porce:</span>${ctvrtiny}</div>
+        <div class="slozka-radek drobne"><span>snědeno ${kc(sl.snedeno_g)} g z ${kc(sl.nalozeno_g)} g${sl.jistota === 'nizka' ? ' · nejisté' : sl.jistota === 'rucne' ? ' · opraveno ručně' : ''}</span>
+          <span class="zbylo">zbylo ${kc(sl.zbylo_g)} g</span></div>
+        <div class="slozka-radek drobne"><span>${kc(sl.kcal_snedeno)} kcal · ${cislo(sl.bilkoviny_snedeno_g, 1)} g bílkovin</span>
+          <button type="button" class="tlacitko text male" data-upravit="${h(sl.id)}" aria-expanded="${otevreno}">${otevreno ? 'Hotovo' : 'Opravit'}</button></div>
+        <div class="ctvrtiny" ${otevreno ? '' : 'hidden'}><span>Zbylo z porce</span>${ctvrtiny}</div>
       </li>`;
     }).join('');
 
-    const podilyText = v.slozky.map(sl => `${sl.nazev.toLowerCase()} ${proc(sl.podil_zbylo_foto)}\u00a0%`).join(', ');
-    const metoda = s.vaha_g == null
-      ? `Z fotky zbylo: ${h(podilyText)}, asi ${cislo(s.odhad_foto_g)}\u00a0g. Bez váhy jsou gramy jen odhad z fotky.`
-      : s.faktor
-        ? `Z fotky zbylo: ${h(podilyText)}, tedy asi ${cislo(s.odhad_foto_g)}\u00a0g. Váha ukázala ${cislo(s.vaha_g)}\u00a0g, odhad se přepočítal ×${cislo(s.faktor, 2)} podle hmotnosti.`
-        : `Z fotky zbylo asi ${cislo(s.odhad_foto_g)}\u00a0g, váha ukázala ${cislo(s.vaha_g)}\u00a0g.`;
+    const metoda = s.vaha_g == null ? `Bez váhy: gramy jsou jen odhad z fotky (${kc(s.odhad_foto_g)} g).`
+      : s.faktor ? `Z fotky ${kc(s.odhad_foto_g)} g zbytků, váha ${kc(s.vaha_g)} g. Odhad se přepočítal ×${cislo(s.faktor, 2)} podle hmotnosti.`
+        : `Z fotky ${kc(s.odhad_foto_g)} g, váha ${kc(s.vaha_g)} g.`;
+    const kontrola = (v.kontrola || []).map(k => `<p class="kontrola" role="alert"><b>Zkontroluj koš.</b> ${h(k)}</p>`).join('');
+    const kod = vychoziKod();
+    const p = pacientPodleId(kod);
+    const fotoMini = stav.foto ? `<img src="${h(stav.foto.nahled || stav.foto.src)}" alt="Vyfocený talíř">` : '';
 
-    const kontrola = (v.kontrola || []).map(k => `<div class="kontrola" role="alert">${IKONY.pozor}<p><b>Zkontroluj koš.</b> ${h(k)}</p></div>`).join('');
-    const poznamka = v.poznamka ? `<p class="poznamka">${h(v.poznamka)}</p>` : '';
-
-    const kod = stav.ulozeno ? stav.ulozeno.pacient : vychoziKod();
-    const ulozeni = stav.ulozeno
-      ? (() => {
-        const p = pacientPodleId(stav.ulozeno.pacient);
-        return `<div class="ulozeno" role="status">${IKONY.fajfka}<div><p><b>Uloženo k pacientovi ${h(p.id)}</b> · ${h(p.jmeno)}, ${NAZVY[j.kdy].toLowerCase()} dnes.</p>
-          <p class="odkazy"><a href="#/pacient/${h(p.id)}">Detail pacienta</a><a href="#/oddeleni">Přehled oddělení</a></p></div></div>`;
-      })()
-      : `<form class="ulozit" id="ulozit-form" autocomplete="off">
-          <h3>Uložit k pacientovi</h3>
-          <label class="pole"><span class="pole-popis">Kód z lístečku</span>
-            <input id="kod-pacienta" name="kod" inputmode="numeric" list="seznam-kodu" value="${h(kod)}" required></label>
-          <datalist id="seznam-kodu">${D.PACIENTI.map(p => `<option value="${h(p.id)}">${h(p.jmeno)}, pokoj ${h(p.pokoj)}</option>`).join('')}</datalist>
-          <p class="kod-shoda" id="kod-shoda"></p>
-          <button type="submit" class="tlacitko hlavni">Uložit k pacientovi</button>
-          <p class="drobne">Kód spojí jídlo s pacientem jen tady v nemocnici. Do analýzy nejde.</p>
-        </form>`;
-
-    el.innerHTML = `<div class="karta vysledek hotovo">
-      <div class="vysledek-hlava"><h2>Snědeno</h2>${znacka}</div>
-      ${vysvetleni}
-      <div class="souhrn">
-        <div class="souhrn-polozka"><span class="velke-cislo">${cislo(s.kcal_snedeno)}<small> kcal</small></span>
-          <span class="souhrn-popis">energie z ${cislo(s.kcal)}\u00a0kcal · ${proc(s.podil_kcal || 0)}\u00a0%</span></div>
-        <div class="souhrn-polozka"><span class="velke-cislo">${cislo(s.bilkoviny_snedeno_g)}<small> g</small></span>
-          <span class="souhrn-popis">bílkovin z ${cislo(s.bilkoviny_g)}\u00a0g · ${proc(s.podil_bilkovin || 0)}\u00a0%</span></div>
-        <div class="souhrn-polozka zbytky"><span class="velke-cislo">${cislo(s.zbylo_g)}<small> g</small></span>
-          <span class="souhrn-popis">zbytky ${s.vaha_g == null ? 'z fotky' : 'z váhy'}</span></div>
+    vys.innerHTML = `
+      <div class="vys-vstup">${fotoMini}<span class="lcd-mini">${s.vaha_g == null ? 'bez váhy' : `<span class="d">${Math.round(s.vaha_g)}</span> g`}</span>
+        <button type="button" class="tlacitko text" data-akce="zpet-vstup">Upravit fotku nebo váhu</button></div>
+      <div class="velka-cisla">
+        <div><span class="obri zelene">${kc(s.kcal_snedeno)}</span><span class="jednotka">kcal snědl</span><span class="pod-cislem">z ${kc(s.kcal)} kcal · ${proc(s.podil_kcal || 0)} %</span></div>
+        <div><span class="obri zelene">${kc(s.bilkoviny_snedeno_g)}</span><span class="jednotka">g bílkovin</span><span class="pod-cislem">z ${kc(s.bilkoviny_g)} g · ${proc(s.podil_bilkovin || 0)} %</span></div>
+        <div><span class="obri rajce">${kc(s.zbylo_g)}</span><span class="jednotka">g zbytků</span><span class="pod-cislem">${s.vaha_g == null ? 'z fotky' : 'z váhy'}</span></div>
       </div>
       ${kontrola}
-      <h3 class="mezititulek">Po složkách</h3>
-      <ul class="slozky">${slozky}</ul>
-      <p class="metoda">${metoda}</p>
-      ${poznamka}
-      ${ulozeni}
-    </div>`;
-    if (!stav.ulozeno) ukazShoduKodu();
+      <h2 class="nadpis-sekce">Po složkách</h2>
+      <ul class="skupina slozky">${slozky}</ul>
+      <p class="poznamka-pod">${metoda} ${h(puvod)}${v.poznamka ? ` ${h(v.poznamka)}` : ''}</p>
+      <form class="ulozit" id="ulozit-form" autocomplete="off">
+        <label class="ulozit-kod"><span>Lísteček</span>
+          <input id="kod-pacienta" inputmode="numeric" list="seznam-kodu" value="${h(kod)}" required aria-describedby="kod-shoda"></label>
+        <datalist id="seznam-kodu">${D.PACIENTI.map(x => `<option value="${h(x.id)}">${h(x.jmeno)}</option>`).join('')}</datalist>
+        <p class="kod-shoda" id="kod-shoda">${p ? `${h(p.jmeno)}, pokoj ${h(p.pokoj)} · ${NAZVY[jidloPodleId(stav.jidloId).kdy].toLowerCase()} dnes` : ''}</p>
+        <button type="submit" class="tlacitko hlavni velke">Uložit k pacientovi ${IKONY.vpred}</button>
+      </form>
+      <p class="poznamka-pod">${IKONY.zamek} Kód z lístečku spojí jídlo s pacientem jen tady v nemocnici. Do analýzy nejde.</p>`;
   }
 
   function ukazShoduKodu() {
@@ -800,11 +886,9 @@
     if (!vstup || !el) return;
     const p = pacientPodleId(vstup.value.trim());
     const j = jidloPodleId(stav.jidloId);
-    if (!vstup.value.trim()) { el.textContent = ''; el.className = 'kod-shoda'; return; }
-    if (!p) { el.textContent = 'Kód nepatří žádnému pacientovi na oddělení.'; el.className = 'kod-shoda spatne'; return; }
-    const uz = stav.zaznamy.some(z => z.pacient === p.id && z.den === OKNO[6].iso && z.kdy === j.kdy);
-    el.textContent = `${p.jmeno}, pokoj ${p.pokoj} · ${NAZVY[j.kdy].toLowerCase()} dnes${uz ? ' · nahradí dřívější záznam' : ''}`;
-    el.className = 'kod-shoda dobre';
+    el.className = 'kod-shoda' + (vstup.value.trim() && !p ? ' spatne' : '');
+    el.textContent = !vstup.value.trim() ? '' : !p ? 'Kód nepatří žádnému pacientovi na oddělení.'
+      : `${p.jmeno}, pokoj ${p.pokoj} · ${NAZVY[j.kdy].toLowerCase()} dnes`;
   }
 
   function ulozKPacientovi(kod) {
@@ -826,154 +910,53 @@
     stav.zaznamy = stav.zaznamy.filter(z => !(z.pacient === p.id && z.den === zaznam.den && z.kdy === zaznam.kdy));
     stav.zaznamy.push(zaznam);
     if (!Uloziste.uloz(stav.zaznamy)) ukazHlasku('Uloženo jen do zavření stránky (prohlížeč nedovolil trvalé uložení).');
-    stav.ulozeno = { pacient: p.id };
-    stav.cerstvy = p.id;
-    vykresliVysledek();
+    stav.pacient = p.id;
+    ukazHlasku(`Uloženo k pacientovi ${p.id}`);
+    location.hash = `#/pacient/${p.id}`;
   }
 
-  /* ================================================================ obrazovka 2: přehled oddělení */
-  function kruh(hodnota, popis, neuplne) {
-    const r = 29, obvod = 2 * Math.PI * r;
-    const v = omez(hodnota, 0, 1);
-    const trida = neuplne ? 'neuplne' : hodnota >= 0.75 ? 'dobre' : 'pod';
-    return `<div class="kruh kruh-${trida}">
-      <svg viewBox="0 0 76 76" width="76" height="76" aria-hidden="true">
-        <circle cx="38" cy="38" r="${r}" class="kruh-stopa"/>
-        ${v > 0.005 ? `<circle cx="38" cy="38" r="${r}" class="kruh-hodnota" stroke-dasharray="${(v * obvod).toFixed(1)} ${obvod.toFixed(1)}" transform="rotate(-90 38 38)"/>` : ''}
-        <line x1="5" y1="38" x2="16" y2="38" class="kruh-zarez"/>
-        <path d="M0 33.2 L5.6 38 L0 42.8 Z" class="kruh-ryska"/>
-      </svg>
-      <span class="kruh-cislo${proc(hodnota) >= 100 ? ' tri' : ''}"><span>${proc(hodnota)}<small>%</small></span></span>
-      <span class="kruh-popis">${popis}</span>
-    </div>`;
-  }
-
-  function trendHtml(t) {
-    const [ikona, text, trida] = t > 0 ? [IKONY.nahoru, 'zlepšuje se', 'nahoru'] : t < 0 ? [IKONY.dolu, 'zhoršuje se', 'dolu'] : [IKONY.rovne, 'stabilní', 'rovne'];
-    return `<span class="trend trend-${trida}">${ikona}${text}</span>`;
-  }
-
-  function dnyHtml(pac) {
-    return `<div class="dny" aria-label="Posledních 7 dní">${pac.dny.map(d => {
-      const t = d.stav === 'nezname' ? `${d.popis}: chybí jídlo, zatím ${proc(d.pctE)}\u00a0% energie`
-        : `${d.popis}: energie ${proc(d.pctE)}\u00a0%, bílkoviny ${proc(d.pctB)}\u00a0%`;
-      return `<span class="den den-${d.stav}" title="${h(t)}"><i></i><b>${h(d.kratce)}</b></span>`;
-    }).join('')}</div>`;
-  }
-
-  function upozorneniHtml(u) {
-    const dodatek = u.uroven === 'vysoka' && u.kratce ? ` <span class="sipka-k">→</span> ${h(u.kratce)}` : '';
-    return `<span class="stitek stitek-${u.uroven}">${h(u.text)}${dodatek}</span>`;
-  }
-
-  function vykresliOddeleni() {
-    const pacienti = vsichniPacienti();
-    const naEffort = pacienti.filter(p => p.v.serie >= 5).length;
-    const pod = pacienti.filter(p => p.v.posledni && p.v.posledni.stav === 'pod').length;
-    const ceka = pacienti.reduce((a, p) => a + p.dny[6].ceka.length, 0);
-    const upoz = pacienti.filter(p => p.v.upozorneni.length).length;
-
-    const karty = pacienti.map((p, poradi) => {
-      const dnes = p.dny[6];
-      const neuplne = dnes.stav === 'nezname';
-      const cekaText = dnes.ceka.length ? `<span class="stitek stitek-ceka">${dnes.ceka.map(k => NAZVY[k]).join(', ')} čeká na snímání</span>` : '';
-      const serie = p.v.serie;
-      return `<li><a class="pacient-karta${stav.cerstvy === p.id ? ' cerstvy' : ''}${p.v.upozorneni.some(u => u.uroven === 'vysoka') ? ' riziko-vysoke' : ''}" href="#/pacient/${h(p.id)}">
-        <div class="pk-kdo">
-          <span class="pk-poradi" aria-hidden="true">${poradi + 1}</span>
-          <div><h2>${h(p.jmeno)}</h2>
-          <p class="drobne">${p.vek} let · ${p.kg} kg · pokoj ${h(p.pokoj)} · lísteček ${h(p.id)}</p>
-          <p class="drobne">cíl ${cislo(p.cil_kcal)}\u00a0kcal · ${p.cil_b}\u00a0g bílkovin</p></div>
-        </div>
-        <div class="pk-kruhy" aria-label="Dnes: energie ${proc(dnes.pctE)}\u00a0%, bílkoviny ${proc(dnes.pctB)}\u00a0% cíle${neuplne ? ', chybí jídlo' : ''}">
-          ${kruh(dnes.pctE, neuplne ? 'energie zatím' : 'energie', neuplne)}${kruh(dnes.pctB, neuplne ? 'bílkoviny zatím' : 'bílkoviny', neuplne)}
-        </div>
-        <div class="pk-dny">
-          ${dnyHtml(p)}
-          <p class="pk-serie">${serie ? `<b class="${serie >= 5 ? 'zle' : serie >= 2 ? 'pozor' : ''}">${serie} ${tvar(serie, 'den', 'dny', 'dní')}</b> pod 75 % po sobě` : '<b class="ok">0 dní</b> pod 75 %'}${neuplne ? ' · dnes neúplné' : ''}</p>
-        </div>
-        <div class="pk-stav">
-          ${trendHtml(p.v.trend)}
-          <div class="pk-stitky">${p.v.upozorneni.map(upozorneniHtml).join('')}${cekaText}${!p.v.upozorneni.length && !cekaText ? '<span class="stitek stitek-klid">bez upozornění</span>' : ''}</div>
-        </div>
-        <span class="pk-sipka" aria-hidden="true">${IKONY.sipka}</span>
-      </a></li>`;
+  /* ================================================================ 3 · pacient: co mu chybí → co mu dát */
+  function grafTydne(pac, klic, cil, jednotka) {
+    const max = Math.max(1.25, ...pac.dny.map(d => (klic === 'E' ? d.pctE : d.pctB)));
+    const vyska = 120;
+    const y = v => vyska - (Math.min(v, max) / max) * vyska;
+    const sloupce = pac.dny.map((d, i) => {
+      const v = klic === 'E' ? d.pctE : d.pctB;
+      const trida = d.stav === 'nezname' ? 'nezname' : proc(v) >= 75 ? 'ok' : 'pod';
+      const hodnota = klic === 'E' ? `${kc(d.kcal)} kcal` : `${kc(d.b)} g`;
+      return `<div class="g-sloupec g-${trida}" title="${h(d.popis)}: ${hodnota}, ${proc(v)} % cíle">
+        <span class="g-bar" style="height:${Math.max(2, vyska - y(v)).toFixed(0)}px"></span>
+        <span class="g-den">${i === 6 ? 'dnes' : h(d.kratce)}</span></div>`;
     }).join('');
-
-    $('#obr-oddeleni').innerHTML = `
-      <div class="hlavicka hlavicka-radek">
-        <div><p class="nad">${h(D.ODDELENI)} · ${h(OKNO[6].popis)} ${h(OKNO[6].datumText)}</p>
-          <h1>Přehled oddělení</h1>
-          <p class="pod">Seřazeno podle rizika. Kruhy ukazují dnešní energii a bílkoviny proti cíli, ryska je na 75 %.</p></div>
-        <span class="stitek stitek-ukazka velky" title="Pacienti a jejich jídla jsou vymyšlení. Skutečná je jen analýza fotek a vážení.">Ukázková data</span>
-      </div>
-      <div class="prehled-cisla">
-        <div><b>${pacienti.length}</b><span>pacientů</span></div>
-        <div><b class="${pod ? 'zle' : ''}">${pod}</b><span>${tvar(pod, 'je', 'jsou', 'je')} pod 75 % cíle</span></div>
-        <div><b class="${naEffort ? 'zle' : ''}">${naEffort}</b><span>k nutričnímu terapeutovi</span></div>
-        <div><b>${upoz}</b><span>s upozorněním</span></div>
-        <div><b class="${ceka ? 'ceka' : ''}">${ceka}</b><span>${tvar(ceka, 'podnos čeká', 'podnosy čekají', 'podnosů čeká')} na snímání</span></div>
-      </div>
-      <ul class="pacienti">${karty}</ul>
-      <div class="legenda">
-        <span><i class="tecka dobre"></i>den nad 75 % cíle</span><span><i class="tecka pod"></i>den pod 75 %</span><span><i class="tecka nezname"></i>jídlo čeká, zatím neznámé</span>
-        <button type="button" class="odkaz" data-akce="obnovit">Obnovit ukázková data</button>
-      </div>`;
-    stav.cerstvy = null;
+    return `<div class="graf" role="img" aria-label="${klic === 'E' ? 'Energie' : 'Bílkoviny'} za 7 dní v procentech cíle ${cil} ${jednotka}">
+      <div class="g-plocha" style="height:${vyska}px">
+        <span class="g-linka g-cil" style="bottom:${(vyska - y(1)).toFixed(0)}px"><i>cíl</i></span>
+        <span class="g-linka g-ryska" style="bottom:${(vyska - y(0.75)).toFixed(0)}px"><i>75 %</i></span>
+        ${sloupce}
+      </div></div>`;
   }
 
-  /* ================================================================ obrazovka 3: detail pacienta */
-  function graf(pac, sirka) {
-    const vyska = 250, vlevo = 40, vpravo = 8, nahore = 18, dole = 46;
-    const sirkaPlochy = sirka - vlevo - vpravo, vyskaPlochy = vyska - nahore - dole;
-    const max = Math.max(1.25, Math.ceil(Math.max(...pac.dny.flatMap(d => [d.pctE, d.pctB])) * 4) / 4);
-    const y = v => nahore + vyskaPlochy * (1 - Math.min(v, max) / max);
-    const sirkaDne = sirkaPlochy / 7;
-    const sloupec = Math.min(22, sirkaDne * 0.3), mezera = Math.min(5, sirkaDne * 0.06);
-    const popisky = sirkaDne >= 56;
-    let svg = '';
-    for (const hodnota of [0, 0.5, 1]) {
-      svg += `<line x1="${vlevo}" x2="${sirka - vpravo}" y1="${y(hodnota)}" y2="${y(hodnota)}" class="g-mrizka${hodnota === 1 ? ' g-cil' : ''}"/>`;
-      svg += `<text x="${vlevo - 8}" y="${y(hodnota) + 4}" class="g-osa" text-anchor="end">${proc(hodnota)}\u00a0%</text>`;
-    }
-    svg += `<line x1="${vlevo}" x2="${sirka - vpravo}" y1="${y(0.75)}" y2="${y(0.75)}" class="g-ryska"/>`;
-    svg += `<text x="${vlevo - 8}" y="${y(0.75) + 4}" class="g-osa g-osa-ryska" text-anchor="end">75 %</text>`;
-    pac.dny.forEach((d, i) => {
-      const stred = vlevo + sirkaDne * (i + 0.5);
-      if (d.stav === 'pod') svg += `<rect x="${vlevo + sirkaDne * i + 2}" y="${nahore}" width="${sirkaDne - 4}" height="${vyskaPlochy}" rx="8" class="g-pod"/>`;
-      const tridaDne = d.stav === 'nezname' ? ' g-nezname' : '';
-      [[d.pctE, 'g-energie', -1], [d.pctB, 'g-bilkoviny', 1]].forEach(([v, trida, strana]) => {
-        const x = strana < 0 ? stred - mezera / 2 - sloupec : stred + mezera / 2;
-        const vrch = y(v), vyskaSl = Math.max(0, y(0) - vrch);
-        svg += `<rect x="${x.toFixed(1)}" y="${vrch.toFixed(1)}" width="${sloupec.toFixed(1)}" height="${vyskaSl.toFixed(1)}" rx="${Math.min(5, sloupec / 2).toFixed(1)}" class="${trida}${tridaDne}"><title>${h(d.popis)}: ${trida === 'g-energie' ? 'energie' : 'bílkoviny'} ${proc(v)}\u00a0% cíle</title></rect>`;
-        if (popisky) svg += `<text x="${(x + sloupec / 2).toFixed(1)}" y="${(vrch - 5).toFixed(1)}" class="g-hodnota" text-anchor="middle">${proc(v)}</text>`;
-      });
-      const popis = i === 6 ? 'dnes' : d.kratce;
-      svg += `<text x="${stred}" y="${vyska - dole + 20}" class="g-den${d.stav === 'pod' ? ' g-den-pod' : ''}${i === 6 ? ' g-den-dnes' : ''}" text-anchor="middle">${h(popis)}</text>`;
-      if (sirkaDne >= 44) svg += `<text x="${stred}" y="${vyska - dole + 36}" class="g-datum${d.stav === 'pod' ? ' g-den-pod' : ''}" text-anchor="middle">${d.stav === 'nezname' ? '?' : h(d.datumText)}</text>`;
-    });
-    return `<svg class="graf" width="${sirka}" height="${vyska}" viewBox="0 0 ${sirka} ${vyska}" role="img" aria-label="Energie a bílkoviny za 7 dní v procentech cíle">${svg}</svg>`;
+  function stavPacienta(pac) {
+    const u = pac.v.upozorneni;
+    const vysoke = u.filter(x => x.uroven === 'vysoka');
+    if (vysoke.length) return { barva: 'rajce', text: vysoke[0].text + (vysoke[0].kratce ? ` → ${vysoke[0].kratce}` : '') };
+    if (u.length) return { barva: 'rajce', text: u[0].text };
+    if (pac.dny[6].ceka.length) return { barva: 'seda', text: `${pac.dny[6].ceka.map(k => NAZVY[k]).join(', ')} čeká na snímání` };
+    if (pac.v.vzorce.some(z => z.zle)) return { barva: 'seda', text: pac.v.vzorce.find(z => z.zle).text };
+    return { barva: 'zelena', text: pac.v.vzorce.some(z => z.klic === 'zlepseni') ? 'Příjem se zlepšuje' : 'Jí dobře' };
   }
 
   function jidloHtml(j) {
     if (j.stav === 'ceka') {
-      return `<li class="jidlo jidlo-ceka"><div class="jidlo-hlava"><span class="jidlo-kdy">${NAZVY[j.kdy]}</span><span class="jidlo-nazev">${h(j.nazev)}</span>
-        <span class="stitek stitek-ceka">čeká na snímání</span></div>
-        <p class="drobne">Dokud se podnos nezmeří, počítá se jako neznámé, ne jako nula, a samo nespustí upozornění.</p></li>`;
+      return `<li class="jidlo"><div class="jidlo-hlava"><span class="jidlo-kdy">${NAZVY[j.kdy]}</span><span class="jidlo-nazev">${h(j.nazev)}</span>
+        <span class="jidlo-souhrn sede">čeká na snímání</span></div></li>`;
     }
-    const fotky = j.foto ? `<div class="jidlo-fotky">${j.pred ? `<figure><img src="${h(j.pred)}" alt="Při výdeji" loading="lazy"><figcaption>výdej</figcaption></figure>` : ''}
-      <figure><img src="${h(j.foto)}" alt="Po jídle" loading="lazy"><figcaption>po jídle</figcaption></figure></div>` : '';
-    const zdroj = j.zdroj === 'dosyta'
-      ? `<span class="stitek stitek-dosyta">${j.vaha_g != null ? 'fotka + váha' : 'jen fotka'} · ${casText(j.cas)}${j.rezim === 'ukazka' ? ' · ukázkový režim' : ''}</span>${j.kontrola ? '<span class="stitek stitek-stredni">ke kontrole</span>' : ''}`
-      : '';
     const slozky = j.slozky.map(s => `<li><span class="js-nazev">${h(s.nazev)}</span>${pruh(s.podil_snedeno, s.nazev + ': ')}
-      <span class="js-cisla"><b class="${s.podil_snedeno < 0.5 ? 'zle' : ''}">${proc(s.podil_snedeno)}\u00a0%</b><span class="zbylo">zbylo ${cislo(s.zbylo_g)}\u00a0g</span></span></li>`).join('');
-    return `<li class="jidlo${j.zdroj === 'dosyta' ? ' jidlo-dosyta' : ''}">
-      <div class="jidlo-hlava"><span class="jidlo-kdy">${NAZVY[j.kdy]}</span><span class="jidlo-nazev">${h(j.nazev)}</span>
-        <span class="jidlo-souhrn${j.podil_kcal < 0.5 ? ' zle' : ''}">${proc(j.podil_kcal)}\u00a0% energie</span></div>
-      ${zdroj ? `<div class="jidlo-zdroj">${zdroj}</div>` : ''}
-      <div class="jidlo-telo">${fotky}<ul class="jidlo-slozky">${slozky}</ul></div>
-    </li>`;
+      <span class="js-cisla">${proc(s.podil_snedeno)} %</span></li>`).join('');
+    return `<li class="jidlo">
+      <div class="jidlo-hlava"><span class="jidlo-kdy">${NAZVY[j.kdy]}</span><span class="jidlo-nazev">${h(j.nazev)}${j.zdroj === 'dosyta' ? ' <span class="zmereno">změřeno teď</span>' : ''}</span>
+        <span class="jidlo-souhrn${j.podil_kcal < 0.5 ? ' rajce' : ''}">${proc(j.podil_kcal)} %</span></div>
+      <ul class="jidlo-slozky">${slozky}</ul></li>`;
   }
 
   function vykresliPacienta(id) {
@@ -981,81 +964,115 @@
     const pac = vsichni.find(p => p.id === id);
     const el = $('#obr-pacient');
     if (!pac) {
-      el.innerHTML = `<a class="zpet" href="#/oddeleni">${IKONY.zpet}Přehled oddělení</a><div class="karta"><h1>Pacient nenalezen</h1><p>Kód ${h(id)} na oddělení není.</p></div>`;
+      el.innerHTML = `<header class="titul"><h1>Pacient nenalezen</h1><p class="podtitul">Kód ${h(id)} na oddělení není.</p></header>
+        <a class="tlacitko druhotne" href="#/oddeleni">Oddělení</a>`;
       return;
     }
-    const v = pac.v;
-    const dnes = pac.dny[6];
-    const dnyKZobrazeni = stav.celyTyden ? pac.dny.slice().reverse() : pac.dny.slice(-3).reverse();
-    const jidla = dnyKZobrazeni.map(d => `
-      <section class="den-jidel"><h3>${h(velke(d.popis))}${d.i >= 5 ? ` <span class="drobne">${h(d.datumText)}</span>` : ''}
-        <span class="den-souhrn den-souhrn-${d.stav}">${d.stav === 'nezname' ? 'neúplné' : `${proc(d.pctE)}\u00a0% energie · ${proc(d.pctB)}\u00a0% bílkovin`}</span></h3>
-        <ul class="jidla">${d.jidla.map(jidloHtml).join('')}</ul></section>`).join('');
+    stav.pacient = pac.id;
+    const v = pac.v, ch = chybi(pac);
+    const navrh = navrhJidelnicku(pac, v, 2);
+    const den = navrh[Math.min(stav.denNavrhu, navrh.length - 1)];
+    const dorovnat = navrh[0].pridavky;
 
     const upozorneni = v.upozorneni.length
-      ? `<ul class="upozorneni">${v.upozorneni.map(u => `<li class="upoz upoz-${u.uroven}">${IKONY.pozor}<div><b>${h(u.text)}</b>${u.dodatek ? `<span>${h(u.dodatek)}</span>` : ''}</div></li>`).join('')}</ul>`
-      : '<p class="klid">Bez upozornění.</p>';
-    const doporuceni = v.doporuceni.map((d, i) => `<li class="doporuceni">
-      <h3>${h(d.nazev)}</h3><p class="navrh">${h(d.navrh)}</p><p class="duvod"><span>Proč:</span> ${h(d.duvod)}</p>
-      ${d.akce.length ? `<div class="akce">${d.akce.map(a => {
-        const klic = `${pac.id}|${a}`;
-        const hotovo = stav.zadaneAkce.has(klic);
-        return `<button type="button" class="tlacitko male${hotovo ? ' zadano' : ''}" data-akce-pacienta="${h(klic)}" aria-pressed="${hotovo}">${hotovo ? IKONY.fajfka + 'Zadáno' : h(a)}</button>`;
-      }).join('')}</div>` : ''}</li>`).join('');
-    const vzorce = v.vzorce.length ? v.vzorce.map(z => `<span class="vzorec${z.zle ? ' zle' : ' dobre'}">${h(z.text)}</span>`).join('') : '<span class="drobne">Zatím žádný výrazný vzorec.</span>';
-    const chut = (seznam, zle) => seznam.length
-      ? `<ul class="chute">${seznam.map(c => `<li>${zle ? IKONY.krizek : IKONY.fajfka}<span>${h(velke(c.chut))}</span><b>${proc(c.dil)}\u00a0%</b></li>`).join('')}</ul>`
-      : '<p class="drobne">Nic výrazného.</p>';
-    const navrhy = v.navrhy.length ? v.navrhy.map((n, i) => `<div class="navrh-jidla${i ? ' druhy' : ''}">
-      <p class="nj-nazev">${h(n.nazev)}</p>
-      <p class="nj-cisla"><b>${n.bilkoviny_g}\u00a0g bílkovin</b> · ${n.kcal} kcal${n.uprava ? ` · ${h(n.uprava)}` : ''}</p>
-      <p class="drobne">${n.libi.length ? `Obsahuje, co sní: ${h(n.libi.join(', '))}.` : 'Dost bílkovin.'}${v.chute.nechava.length ? ` Bez toho, co nechává.` : ''}</p></div>`).join('')
-      : '<p class="drobne">V jídelníčku teď není vhodná náhrada.</p>';
-    const posl = posledniJidlo(pac);
+      ? `<ul class="upozorneni">${v.upozorneni.map(u => `<li><i class="tecka rajce"></i><span><b>${h(u.text)}</b>${u.dodatek ? ` → ${h(u.dodatek)}` : ''}</span></li>`).join('')}</ul>` : '';
+
+    const chybiNic = ch.dnesE < 1 && ch.dnesB < 1;
+    const radkyNavrhu = [...den.polozky, ...den.pridavky].map(x => `
+      <li class="${x.slot === 'pridavek' ? 'navic' : ''}">
+        <span class="n-slot">${h(x.popis)}</span>
+        <span class="n-jidlo"><b>${h(x.nazev)}${x.pocet > 1 ? ` ${x.pocet}×` : ''}</b><span>${h(x.duvod)}${x.uprava ? ` · ${h(x.uprava)}` : ''}</span></span>
+        <span class="n-bilk">+${kc(x.expB)} g</span>
+      </li>`).join('');
+    const pokryto = den.covE >= 0.95 && den.covB >= 0.95;
+    const pokryti = (popis, cov) => `<div class="pokryti-radek"><span>${popis}</span>
+      <div class="pokryti-pruh"><span class="${proc(cov) >= 95 ? 'ok' : proc(cov) >= 75 ? 'skoro' : 'pod'}" style="width:${Math.min(100, proc(cov) / 1.3).toFixed(1)}%"></span><i style="left:${(100 / 1.3).toFixed(1)}%"></i></div>
+      <b>${proc(cov)} %</b></div>`;
+
+    const doporuceni = v.doporuceni.map(d => `<li><b>${h(d.nazev)}</b><span>${h(d.navrh)}</span><span class="duvod">${h(d.duvod)}</span>
+      ${d.akce.length ? `<span class="akce">${d.akce.map(a => {
+        const klic = `${pac.id}|${a}`, hotovo = stav.zadaneAkce.has(klic);
+        return `<button type="button" class="tlacitko text male${hotovo ? ' zadano' : ''}" data-akce-pacienta="${h(klic)}">${hotovo ? IKONY.fajfka + 'Zadáno' : h(a)}</button>`;
+      }).join('')}</span>` : ''}</li>`).join('');
+    const chutRadek = (seznam, zle) => seznam.length ? seznam.map(c => `<span>${h(c.chut)} <b>${proc(c.dil)} %</b></span>`).join('') : '<span class="sede">nic výrazného</span>';
 
     el.innerHTML = `
-      <a class="zpet" href="#/oddeleni">${IKONY.zpet}Přehled oddělení</a>
-      <div class="hlavicka hlavicka-radek">
-        <div><p class="nad">Lísteček ${h(pac.id)} · pokoj ${h(pac.pokoj)} · dieta 3</p>
-          <h1>${h(pac.jmeno)}</h1>
-          <p class="pod">${pac.vek} let · ${pac.kg} kg · cíl ${cislo(pac.cil_kcal)}\u00a0kcal a ${pac.cil_b}\u00a0g bílkovin denně
-            <span class="drobne">(výchozí odhad podle ESPEN: 27 kcal a 1 g bílkovin na kg, upraví terapeut)</span></p></div>
-        <div class="hlavicka-akce"><span class="stitek stitek-ukazka velky">Ukázková data</span>
-          <button type="button" class="tlacitko druhotne" data-akce="fhir" ${posl ? '' : 'disabled'}>Export FHIR</button></div>
+      <header class="titul titul-pacient">
+        <p class="krok">Krok 3 ze 3 · co z toho má lékař a terapeut</p>
+        <h1>${h(pac.jmeno)}</h1>
+        <p class="podtitul">Lísteček ${h(pac.id)} · pokoj ${h(pac.pokoj)} · ${pac.vek} let · ${pac.kg} kg · cíl ${kc(pac.cil_kcal)} kcal a ${pac.cil_b} g bílkovin <span class="ukazkova">Ukázková data</span></p>
+      </header>
+      ${upozorneni}
+      <div class="pacient-mrizka">
+        <section class="sekce sekce-chybi" aria-labelledby="h-chybi">
+          <h2 id="h-chybi">Co mu chybí</h2>
+          ${chybiNic ? `<p class="obri-radek"><span class="obri zelene">0</span><span class="jednotka">dnes nic nechybí</span></p>` : `
+          <p class="cap">${ch.neuplne ? 'Dnes zatím chybí' : 'Dnes chybí'}</p>
+          <div class="obri-radek">
+            <span><span class="obri rajce">${kc(ch.dnesE)}</span><span class="jednotka">kcal</span></span>
+            <span><span class="obri rajce">${kc(ch.dnesB)}</span><span class="jednotka">g bílkovin</span></span>
+          </div>`}
+          <p class="pod-cislem">${ch.dnu ? `Posledních ${ch.dnu} ${tvar(ch.dnu, 'den', 'dny', 'dní')} průměrně ${kc(ch.prumE)} kcal a ${kc(ch.prumB)} g denně.` : ''}${ch.neuplne ? ` ${pac.dny[6].ceka.map(k => NAZVY[k]).join(', ')} čeká na snímání.` : ''}</p>
+          <div class="grafy">
+            <div><h3>Energie</h3>${grafTydne(pac, 'E', pac.cil_kcal, 'kcal')}</div>
+            <div><h3>Bílkoviny</h3>${grafTydne(pac, 'B', pac.cil_b, 'g')}</div>
+          </div>
+          ${dorovnat.length ? `<p class="dorovnat"><b>Dorovnat:</b> ${dorovnat.map(x => `${h(x.nazev.replace(' mezi jídly', ''))}${x.pocet > 1 ? ` ${x.pocet}×` : ''} (+${kc(x.kcal * x.pocet)} kcal, +${kc(x.bilkoviny_g * x.pocet)} g)`).join(', ')}</p>`
+            : '<p class="dorovnat"><b>Dorovnat:</b> není potřeba, jídelníček cíl pokryje.</p>'}
+        </section>
+        <section class="sekce sekce-dat" aria-labelledby="h-dat">
+          <div class="sekce-hlava"><h2 id="h-dat">Co mu dát</h2>
+            <div class="segment" role="tablist" aria-label="Den návrhu">${navrh.map((d, i) => `<button type="button" role="tab" aria-selected="${i === stav.denNavrhu}" data-den="${i}">${d.popis}</button>`).join('')}</div></div>
+          <p class="cap">Jídelníček z jídel FNUSA podle toho, co sní</p>
+          <ul class="skupina navrh">${radkyNavrhu}</ul>
+          <div class="pokryti">${pokryti('Energie', den.covE)}${pokryti('Bílkoviny', den.covB)}</div>
+          <p class="pokryti-text ${pokryto ? 'zelene' : 'rajce'}">${pokryto ? 'Návrh pokryje cíl.' : `Ještě chybí ${den.chybiE >= 1 ? `${kc(den.chybiE)} kcal` : ''}${den.chybiE >= 1 && den.chybiB >= 1 ? ' a ' : ''}${den.chybiB >= 1 ? `${kc(den.chybiB)} g bílkovin` : ''}${Math.min(den.covE, den.covB) < 0.75 && v.serie >= 5 ? '. Zvážit výživu sondou (EFFORT).' : '.'}`}</p>
+          <p class="rozhoduje">Návrh je podklad, rozhoduje nutriční terapeut. Hodnoty jídel: ukázková data.</p>
+        </section>
       </div>
-      <div class="detail">
-        <div class="detail-hlavni">
-          <section class="karta k-graf">
-            <div class="karta-hlava"><h2>Posledních 7 dní</h2>
-              <div class="legenda-grafu"><span><i class="l-energie"></i>energie</span><span><i class="l-bilkoviny"></i>bílkoviny</span><span><i class="l-ryska"></i>75 % cíle</span></div></div>
-            <div class="graf-obal" id="graf-obal"></div>
-            <p class="drobne pod-grafem">Dnes ${dnes.stav === 'nezname' ? 'zatím' : ''} ${proc(dnes.pctE)}\u00a0% energie (${cislo(dnes.kcal)}\u00a0kcal) a ${proc(dnes.pctB)}\u00a0% bílkovin (${cislo(dnes.b)}\u00a0g).${dnes.ceka.length ? ` ${dnes.ceka.map(k => NAZVY[k]).join(', ')} čeká na snímání.` : ''}</p>
-          </section>
-          <section class="karta k-jidla">
-            <div class="karta-hlava"><h2>Jídla a zbytky</h2>
-              <button type="button" class="odkaz" data-akce="tyden">${stav.celyTyden ? 'Jen poslední 3 dny' : 'Celý týden'}</button></div>
-            ${jidla}
-          </section>
-        </div>
-        <aside class="detail-bok">
-          <section class="karta karta-upozorneni"><h2>Upozornění</h2>${upozorneni}
-            <div class="vzorce"><h3>Vzorce z talířů</h3><div class="vzorce-seznam">${vzorce}</div></div></section>
-          <section class="karta k-navrhy"><h2>Návrhy pro terapeuta</h2><ul class="doporuceni-seznam">${doporuceni}</ul>
-            <p class="rozhoduje">Návrh je podklad, ne rozhodnutí. Rozhoduje nutriční terapeut nebo lékař.</p></section>
-          <section class="karta k-profil"><h2>Profil chutí</h2>
-            <div class="profil"><div><h3 class="sni">Sní</h3>${chut(v.chute.sni, false)}</div><div><h3 class="nechava">Nechává</h3>${chut(v.chute.nechava, true)}</div></div>
-            <h3 class="mezititulek">Návrh z jídelníčku</h3>${navrhy}</section>
-        </aside>
-      </div>`;
-    vykresliGraf(pac);
+
+      <section class="sekce" aria-labelledby="h-proc">
+        <h2 id="h-proc">Proč</h2>
+        <ul class="skupina proc">${doporuceni}</ul>
+        <div class="chute"><p><span class="chute-popis zelene">Sní</span>${chutRadek(v.chute.sni)}</p><p><span class="chute-popis rajce">Nechává</span>${chutRadek(v.chute.nechava, true)}</p></div>
+      </section>
+
+      <div class="dalsi">
+        <button type="button" class="tlacitko druhotne" data-akce="fhir">Zapsat do systému nemocnice (FHIR)</button>
+        <a class="tlacitko hlavni" href="#/oddeleni">Celé oddělení ${IKONY.vpred}</a>
+      </div>
+
+      <details class="sekce tyden">
+        <summary>Jídla a zbytky za týden</summary>
+        ${pac.dny.slice().reverse().map(d => `<h3>${h(velke(d.popis))} <span class="sede">${d.stav === 'nezname' ? 'neúplné' : `${proc(d.pctE)} % energie · ${proc(d.pctB)} % bílkovin`}</span></h3>
+          <ul class="skupina jidla">${d.jidla.map(jidloHtml).join('')}</ul>`).join('')}
+      </details>`;
     el.dataset.pacient = pac.id;
   }
 
-  function vykresliGraf(pac) {
-    const obal = $('#graf-obal');
-    if (!obal) return;
-    const sirka = Math.max(280, Math.floor(obal.clientWidth));
-    obal.innerHTML = graf(pac, sirka);
+  /* ================================================================ oddělení: čistý seznam */
+  function vykresliOddeleni() {
+    const pacienti = vsichniPacienti();
+    const radky = pacienti.map(p => {
+      const dnes = p.dny[6];
+      const nizsi = Math.min(dnes.pctE, dnes.pctB);
+      const co = dnes.pctE <= dnes.pctB ? 'energie' : 'bílkoviny';
+      const st = stavPacienta(p);
+      return `<li><a href="#/pacient/${h(p.id)}">
+        <i class="tecka ${st.barva}" aria-hidden="true"></i>
+        <span class="r-kdo"><b>${h(p.jmeno)}</b><span>${h(st.text)}</span></span>
+        <span class="r-cislo ${dnes.stav === 'nezname' ? 'sede' : proc(nizsi) < 75 ? 'rajce' : ''}">${proc(nizsi)}<small> %</small><span>${dnes.stav === 'nezname' ? 'zatím' : co}</span></span>
+        <span class="r-sipka">${IKONY.vpred}</span>
+      </a></li>`;
+    }).join('');
+    $('#obr-oddeleni').innerHTML = `
+      <header class="titul">
+        <h1>Oddělení</h1>
+        <p class="podtitul">${h(D.ODDELENI)} · ${h(OKNO[6].popis)} ${h(OKNO[6].datumText)} · seřazeno podle rizika <span class="ukazkova">Ukázková data</span></p>
+      </header>
+      <ul class="skupina seznam">${radky}</ul>
+      <p class="poznamka-pod">Číslo je dnešní příjem proti cíli (nižší z energie a bílkovin). Červená tečka: upozornění, šedá: čeká nebo sledovat, zelená: v pořádku.</p>
+      <p class="poznamka-pod"><button type="button" class="tlacitko text male" data-akce="obnovit">Obnovit ukázková data</button></p>`;
   }
 
   /* ---------- FHIR ---------- */
@@ -1063,10 +1080,9 @@
     const pac = vsichniPacienti().find(p => p.id === pacId);
     const posl = pac && posledniJidlo(pac);
     if (!posl) return;
-    const json = JSON.stringify(fhirZaznam(pac, posl.den, posl.j), null, 2);
     const dlg = $('#fhir');
     $('#fhir-popis').textContent = `${NAZVY[posl.j.kdy]} ${posl.den.popis} · ${posl.j.nazev}${posl.j.zdroj === 'dosyta' ? ' · změřeno Dosytou' : ' · ukázková data'}`;
-    $('#fhir-json').textContent = json;
+    $('#fhir-json').textContent = JSON.stringify(fhirZaznam(pac, posl.den, posl.j), null, 2);
     dlg.dataset.soubor = `NutritionIntake-${pac.id}-${posl.den.iso}-${posl.j.kdy}.json`;
     $('#fhir-kopirovat').textContent = 'Kopírovat';
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
@@ -1079,25 +1095,27 @@
     el.textContent = text;
     el.hidden = false;
     clearTimeout(hlaskaCasovac);
-    hlaskaCasovac = setTimeout(() => { el.hidden = true; }, 4200);
+    hlaskaCasovac = setTimeout(() => { el.hidden = true; }, 3200);
   }
 
   let aktualniObrazovka = null;
   function trasa() {
-    const hash = location.hash || '#/snimani';
-    const shoda = hash.match(/^#\/pacient\/([\w-]+)/);
-    const obrazovka = shoda ? 'pacient' : hash.startsWith('#/oddeleni') ? 'oddeleni' : 'snimani';
+    const hash = location.hash || '#/stanice';
+    const shoda = hash.match(/^#\/pacient(?:\/([\w-]+))?/);
+    const obrazovka = shoda ? 'pacient' : hash.startsWith('#/oddeleni') ? 'oddeleni' : hash.startsWith('#/snimani') ? 'snimani' : 'stanice';
     OKNO = okno();
-    for (const o of ['snimani', 'oddeleni', 'pacient']) $(`#obr-${o}`).hidden = o !== obrazovka;
+    for (const o of ['stanice', 'snimani', 'pacient', 'oddeleni']) $(`#obr-${o}`).hidden = o !== obrazovka;
     if (obrazovka === 'oddeleni') vykresliOddeleni();
-    if (obrazovka === 'pacient') { stav.celyTyden = false; vykresliPacienta(shoda[1]); }
-    document.querySelectorAll('[data-nav]').forEach(a => {
-      const aktivni = a.dataset.nav === (obrazovka === 'pacient' ? 'oddeleni' : obrazovka);
-      if (aktivni) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (obrazovka === 'pacient') vykresliPacienta((shoda && shoda[1]) || vychoziPacient());
+    $$('[data-nav]').forEach(a => {
+      if (a.dataset.nav === obrazovka) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.dataset.nav === 'pacient') a.setAttribute('href', `#/pacient/${vychoziPacient()}`);
     });
-    document.title = obrazovka === 'snimani' ? 'Snímání · Dosyta' : obrazovka === 'oddeleni' ? 'Oddělení · Dosyta' : 'Pacient · Dosyta';
-    if (aktualniObrazovka !== null && (aktualniObrazovka !== obrazovka || obrazovka === 'pacient')) window.scrollTo(0, 0);
+    document.title = { stanice: 'Stanice', snimani: 'Snímání', pacient: 'Pacient', oddeleni: 'Oddělení' }[obrazovka] + ' · Dosyta';
+    if (aktualniObrazovka !== null && aktualniObrazovka !== obrazovka) window.scrollTo(0, 0);
+    if (obrazovka === 'pacient' && aktualniObrazovka === 'pacient') window.scrollTo(0, 0);
     aktualniObrazovka = obrazovka;
+    window.dispatchEvent(new CustomEvent('dosyta:obrazovka', { detail: obrazovka }));
   }
 
   function napojUdalosti() {
@@ -1110,8 +1128,7 @@
         const u = D.UKAZKY.find(x => x.id === stav.foto.ukazka);
         if (u && u.jidlo !== stav.jidloId) { stav.foto = null; vykresliFoto(); nastavVahu(null); }
       }
-      vymazVysledek();
-      aktualizujTlacitko();
+      zpetNaVstup();
     });
     $('#vstup-foto').addEventListener('change', e => { nahrajSoubor(e.target.files && e.target.files[0]); e.target.value = ''; });
     $('#ukazkova-foto').addEventListener('click', () => {
@@ -1120,7 +1137,7 @@
     });
     $('#ukazky').addEventListener('click', e => { const b = e.target.closest('[data-ukazka]'); if (b) pouzijUkazku(b.dataset.ukazka); });
     $('#foto').addEventListener('click', e => {
-      if (e.target.closest('#zrusit-foto')) { stav.foto = null; vykresliFoto(); vymazVysledek(); aktualizujTlacitko(); }
+      if (e.target.closest('#zrusit-foto')) { stav.foto = null; vykresliFoto(); zpetNaVstup(); }
     });
 
     let vahaCasovac = null;
@@ -1130,17 +1147,12 @@
       const n = t === '' ? null : Number(t);
       if (n != null && (!isFinite(n) || n < 0 || n > 5000)) return;
       $('#zdroj-vahy').textContent = '';
-      vahaCasovac = setTimeout(() => {
-        stav.vaha = n == null ? null : Math.round(n);
-        vazit(stav.vaha);
-        if (stav.vysledek) { const { p, j } = podilyVysledku(); prepocitej(p, j); }
-      }, 380);
+      vahaCasovac = setTimeout(() => { stav.vaha = n == null ? null : Math.round(n); vazit(stav.vaha); }, 380);
     });
     $('#bez-vahy').addEventListener('change', e => {
       stav.bezVahy = e.target.checked;
       $('#vstup-vaha').disabled = stav.bezVahy;
       vazit(stav.bezVahy ? null : stav.vaha);
-      if (stav.vysledek) { const { p, j } = podilyVysledku(); prepocitej(p, j); }
     });
     $('#analyzovat').addEventListener('click', () => analyzuj());
 
@@ -1148,11 +1160,12 @@
       const akce = e.target.closest('[data-akce]');
       if (akce && akce.dataset.akce === 'znovu') return analyzuj();
       if (akce && akce.dataset.akce === 'ukazkovy') return analyzuj({ vynutitUkazku: true });
+      if (akce && akce.dataset.akce === 'zpet-vstup') return zpetNaVstup();
       const upravit = e.target.closest('[data-upravit]');
       if (upravit) {
         const id = upravit.dataset.upravit;
         if (stav.otevreneCtvrtiny.has(id)) stav.otevreneCtvrtiny.delete(id); else stav.otevreneCtvrtiny.add(id);
-        return vykresliVysledek();
+        return vykresliSnimani();
       }
       const ctvrtina = e.target.closest('[data-ctvrtina]');
       if (ctvrtina) {
@@ -1170,33 +1183,34 @@
     });
 
     $('#obr-oddeleni').addEventListener('click', e => {
-      const b = e.target.closest('[data-akce="obnovit"]');
-      if (!b) return;
+      if (!e.target.closest('[data-akce="obnovit"]')) return;
       if (!window.confirm('Smazat uložená snímání a vrátit ukázková data?')) return;
       stav.zaznamy = [];
       Uloziste.uloz([]);
-      stav.ulozeno = null;
+      stav.pacient = null;
       vykresliOddeleni();
-      vykresliVysledek();
       ukazHlasku('Ukázková data jsou zpět.');
     });
 
     $('#obr-pacient').addEventListener('click', e => {
       const id = $('#obr-pacient').dataset.pacient;
+      const den = e.target.closest('[data-den]');
+      if (den) { stav.denNavrhu = Number(den.dataset.den); return vykresliPacienta(id); }
       const b = e.target.closest('[data-akce], [data-akce-pacienta]');
       if (!b) return;
       if (b.dataset.akce === 'fhir') return ukazFhir(id);
-      if (b.dataset.akce === 'tyden') { stav.celyTyden = !stav.celyTyden; return vykresliPacienta(id); }
       if (b.dataset.akcePacienta) {
         const klic = b.dataset.akcePacienta;
         if (stav.zadaneAkce.has(klic)) stav.zadaneAkce.delete(klic); else stav.zadaneAkce.add(klic);
+        const otevreno = $('#obr-pacient details.tyden') && $('#obr-pacient details.tyden').open;
         vykresliPacienta(id);
+        if (otevreno) $('#obr-pacient details.tyden').open = true;
         if (stav.zadaneAkce.has(klic)) ukazHlasku('Zadáno (ukázka, nic se neodesílá).');
       }
     });
 
     const dlg = $('#fhir');
-    $('#fhir-zavrit').addEventListener('click', () => dlg.close ? dlg.close() : dlg.removeAttribute('open'));
+    $('#fhir-zavrit').addEventListener('click', () => (dlg.close ? dlg.close() : dlg.removeAttribute('open')));
     dlg.addEventListener('click', e => { if (e.target === dlg && dlg.close) dlg.close(); });
     $('#fhir-kopirovat').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('#fhir-json').textContent); $('#fhir-kopirovat').textContent = 'Zkopírováno'; }
@@ -1210,26 +1224,13 @@
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
-
-    let zmenaVelikosti = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(zmenaVelikosti);
-      zmenaVelikosti = setTimeout(() => {
-        const id = $('#obr-pacient').dataset.pacient;
-        if (!$('#obr-pacient').hidden && id) {
-          const pac = vsichniPacienti().find(p => p.id === id);
-          if (pac) vykresliGraf(pac);
-        }
-      }, 150);
-    });
   }
 
   function init() {
     naplnJidla();
     vykresliFoto();
     vazit(null);
-    vykresliVysledek();
-    aktualizujTlacitko();
+    vykresliSnimani();
     napojUdalosti();
     trasa();
     zjistiRezim();

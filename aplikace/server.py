@@ -49,7 +49,7 @@ SOUBOR_KLICE = os.path.join(KOREN_REPA, '.local', 'anthropic-api-key')
 MODEL = 'claude-opus-5-5'
 MAX_TELO = 16 * 1024 * 1024          # největší přijatý požadavek (fotka v base64)
 MAX_OBRAZEK = 10 * 1024 * 1024       # největší fotka po dekódování
-POVOLENE_PRIPONY = {'.html', '.css', '.js', '.jpg', '.jpeg', '.png', '.svg', '.webp', '.ico', '.json', '.woff2'}
+POVOLENE_PRIPONY = {'.html', '.css', '.js', '.mjs', '.jpg', '.jpeg', '.png', '.svg', '.webp', '.ico', '.json', '.woff2', '.glb'}
 
 
 class ChybaAnalyzy(Exception):
@@ -403,6 +403,8 @@ def over_obrazek(b64):
 
 class Obsluha(SimpleHTTPRequestHandler):
     server_version = 'Dosyta/1.0'
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.glb': 'model/gltf-binary', '.mjs': 'text/javascript',
+                      '.js': 'text/javascript', '.woff2': 'font/woff2'}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ZDE, **kwargs)

@@ -129,18 +129,62 @@
         S('pecivo', 'Chléb', 'pecivo', 100, 240, 8, ['pečivo']), S('ovoce', 'Banán', 'ovoce', 120, 110, 1, ['ovoce'])] } },
   ];
 
-  /* ---------- nabídka pro návrh jídla (názvy z jídelníčků FNUSA, hodnoty UKÁZKOVÁ DATA) ---------- */
-  const NABIDKA = [
-    { nazev: 'Tvarohový nákyp s ovocnou omáčkou', kcal: 480, bilkoviny_g: 28, chut: ['tvaroh', 'vejce', 'sladké'] },
-    { nazev: 'Hašé s vejcem, bramborová kaše', kcal: 480, bilkoviny_g: 30, chut: ['mleté maso', 'vejce', 'brambory'], uprava: 'mletá úprava' },
-    { nazev: 'Pečené filé, dýňové pyré, brambory', kcal: 430, bilkoviny_g: 30, chut: ['ryba', 'brambory'] },
-    { nazev: 'Krůtí ragú, jasmínová rýže s pažitkou', kcal: 520, bilkoviny_g: 32, chut: ['drůbež', 'rýže'] },
-    { nazev: 'Gratinované filé, brambory s pažitkou', kcal: 480, bilkoviny_g: 30, chut: ['ryba', 'sýr', 'brambory'] },
-    { nazev: 'Těstoviny s kompotem a tvarohem', kcal: 560, bilkoviny_g: 24, chut: ['tvaroh', 'těstoviny', 'sladké'] },
-    { nazev: 'Sýrový nákyp s uzeným, brambory s máslem', kcal: 560, bilkoviny_g: 30, chut: ['sýr', 'vejce', 'uzenina', 'brambory'] },
-    { nazev: 'Vaječná omeleta, rohlíky', kcal: 420, bilkoviny_g: 22, chut: ['vejce', 'pečivo'] },
-    { nazev: 'Tvaroh, máslo, chléb', kcal: 380, bilkoviny_g: 24, chut: ['tvaroh', 'pečivo'] },
-  ];
+  /* ---------- předpočítané odhady z fotky pro ukázkové fotky (díl porce, který zbyl) ----------
+     Stejné hodnoty, jaké Claude vrátil v testu na těchto fotkách (podklady/test-api/vysledky.json).
+     Používá je ukázkový režim bez serveru (statický web) i server bez klíče. */
+  const UKAZKOVE_ODHADY = {
+    '104437': { podily: { rizoto: 0.40, syr: 0.65 }, jistoty: { rizoto: 'stredni', syr: 'stredni' },
+      poznamka: 'Sýr je rozteklý do rizota, jeho díl je méně jistý.' },
+    '103359': { podily: { frikase: 0.97, specle: 0.98 }, jistoty: { frikase: 'vysoka', specle: 'vysoka' },
+      poznamka: 'Talíř vypadá nedotčeně.' },
+    '103310': { podily: { polevka: 0.97 }, jistoty: { polevka: 'stredni' },
+      poznamka: 'Polévka podle hladiny v misce, skoro plná.' },
+  };
+
+  /* ---------- nabídka pro návrh jídelníčku (názvy z jídelníčků FNUSA, hodnoty UKÁZKOVÁ DATA) ----------
+     chut: první položka nese bílkoviny jídla (podle ní se odhaduje, kolik bílkovin pacient sní). */
+  const N = (nazev, kcal, b, chut, navic) => ({ nazev, kcal, bilkoviny_g: b, chut, ...(navic || {}) });
+  const NABIDKA = {
+    snidane: [
+      N('Vejce, máslo, rohlíky, jablko', 520, 22, ['vejce', 'pečivo', 'ovoce']),
+      N('Tvaroh, džem, rohlíky, jablko', 500, 24, ['tvaroh', 'pečivo', 'sladké']),
+      N('Vaječná omeleta, rohlíky', 460, 20, ['vejce', 'pečivo']),
+      N('Rohlíky, eidam, čaj', 535, 20, ['sýr', 'pečivo']),
+      N('Krůtí šunka, máslo, chléb', 450, 22, ['šunka', 'pečivo']),
+    ],
+    polevka: [
+      N('Bujon s vejcem', 90, 7, ['polévka', 'vejce']),
+      N('Zeleninová polévka', 60, 2, ['polévka']),
+      N('Boršč', 80, 3, ['polévka']),
+    ],
+    obed: [
+      N('Tvarohový nákyp s ovocnou omáčkou', 480, 28, ['tvaroh', 'vejce', 'sladké']),
+      N('Hašé s vejcem, bramborová kaše', 480, 30, ['mleté maso', 'vejce', 'brambory'], { uprava: 'mletá úprava' }),
+      N('Pečené filé, dýňové pyré, brambory', 430, 30, ['ryba', 'brambory']),
+      N('Krůtí ragú, jasmínová rýže s pažitkou', 520, 32, ['drůbež', 'rýže']),
+      N('Sýrový nákyp s uzeným, brambory s máslem', 560, 30, ['sýr', 'uzenina', 'brambory']),
+      N('Kuřecí plátek přírodní, rýže s kukuřicí', 470, 34, ['kuřecí', 'rýže']),
+      N('Vepřová pečeně, brambory, kapusta', 630, 34, ['vepřové', 'brambory', 'zelenina']),
+    ],
+    svacina: [
+      N('Šlehaný jogurt s tvarohem a kompotem', 220, 14, ['tvaroh', 'jogurt', 'sladké']),
+      N('Jogurt bílý', 120, 6, ['jogurt']),
+      N('Rohlík, mléko', 280, 12, ['mléko', 'pečivo']),
+      N('Tvarohové koláče, jogurtové mléko', 420, 16, ['tvaroh', 'sladké', 'jogurt']),
+    ],
+    vecere: [
+      N('Tvaroh, máslo, chléb', 400, 24, ['tvaroh', 'pečivo']),
+      N('Hermelín, máslo, špaldový chléb', 640, 28, ['sýr', 'pečivo']),
+      N('Penne se sušenými rajčaty a kuřecím masem', 560, 28, ['kuřecí', 'těstoviny']),
+      N('Zapečené brambory s masem a špenátem', 480, 24, ['vepřové', 'brambory']),
+      N('Pomazánka z rybího filé, toust', 380, 18, ['ryba', 'pomazánka', 'pečivo']),
+      N('Vaječná omeleta, rohlíky', 460, 20, ['vejce', 'pečivo']),
+    ],
+    pridavek: [
+      N('Sipping 200 ml mezi jídly', 300, 12, ['sipping'], { sipping: true }),
+      N('Šlehaný tvaroh na II. večeři', 150, 14, ['tvaroh']),
+    ],
+  };
 
   /* ---------- pacienti (UKÁZKOVÁ DATA) ----------
      profil: kolik z každé složky sní (0–1). Pozdější položka s „od“ (den) přepíše dřívější.
@@ -172,5 +216,5 @@
       profil: [{ od: 0, zaklad: 0.97 }] },
   ];
 
-  window.DOSYTA_DATA = { JIDLA, UKAZKY, JIDELNICEK, NABIDKA, PACIENTI, SIPPING, ODDELENI: 'Interna · oddělení B' };
+  window.DOSYTA_DATA = { JIDLA, UKAZKY, UKAZKOVE_ODHADY, JIDELNICEK, NABIDKA, PACIENTI, SIPPING, ODDELENI: 'Interna · oddělení B' };
 })();
