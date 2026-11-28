@@ -1,56 +1,85 @@
-/* 10 · Snědl půlku? Teď to víme. (Ondra). Obří text vlevo nad 3D videem, pilot a tým menší dole, Dosyta jako poslední prvek.
-   Barvy z css/00-tema.css. Prvky přicházejí na stisk (data-krok, odhaluje deck), video řídí js/s10-konec.js. */
-#s-konec { padding: 0; }
-
-/* vrstvy: video ze společného 3D světa, jemný porcelánový přechod pod textem vlevo a pod nápisem vpravo dole */
-#s-konec .svet-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; transition: opacity 300ms var(--ven); }
-#s-konec .svet-video.nacteno { opacity: 1; }
-#s-konec .svet-zavoj {
-  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 94%, transparent) 0%, color-mix(in srgb, var(--porcelan) 82%, transparent) 32%, transparent 58%),
-    radial-gradient(ellipse 560px 260px at 1640px 990px, color-mix(in srgb, var(--porcelan) 80%, transparent), transparent),
-    linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 88%, transparent) 0%, transparent 150px);
+/* 10 · Konec: kruh talíře se stane logem (Ondra). Barvy z css/00-tema.css, prolínačky jen přes porcelán, nikdy přes černou.
+   Tady jsou klidové a konečné stavy. Pohyb 10.2 (přiblížení, prolnutí, kolečko, vybarvení, let do „o“) přehrává js/s10-konec.js
+   přes Web Animations nad těmito stavy, takže skok, cesta zpět a tisk jsou rovnou konečný stav (třída .ko-logo-hotovo). */
+@property --ko-uhel { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+#s-konec {
+  padding: 0;
+  --ko-tisk: #b9b0a2;            /* tištěná kolečka na archu sestry (slajd 2, .ni-tisk) */
+  /* kolečko v „o“ loga: JS ho změří a přepíše, tohle je jen záloha pro písmo SF Pro Rounded */
+  --ko-o: translate(553px, 235px) rotate(0deg) scale(0.27, 0.27);
 }
 
-/* až 1,5× (rajčatová = problém) */
-#s-konec .ko-cislo { position: absolute; left: var(--sz-x); top: 70px; }
-#s-konec .ko-cislo .sz-cislo { font-size: 280px; line-height: 0.88; letter-spacing: -0.05em; color: var(--rajce); }
-#s-konec .ko-cislo .sz-cislo small { font-size: 0.36em; }
-#s-konec .ko-cislo .ko-az { margin: 0 0.14em 0 0; }
-#s-konec .ko-popis { margin: 18px 0 0; font: 600 38px/1.18 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); }
+/* záběr: video ze společného světa nad posledním snímkem; přiblížení míří do středu talíře v posledním snímku (1584 × 842) */
+#s-konec .ko-scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 1584px 842px; }
+#s-konec .ko-zaloha, #s-konec .svet-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+#s-konec .ko-zaloha { opacity: 0; }
+#s-konec.ko-bez-videa .ko-zaloha { opacity: 1; }              /* video chybí: místo něj poslední snímek */
+#s-konec .svet-video { opacity: 0; transition: opacity 300ms var(--ven); }
+#s-konec .svet-video.nacteno { opacity: 1; }
 
-/* nadpis: obří, „Teď to víme.“ bylinkově (Dosyta) */
-#s-konec .ko-nadpis { top: 478px; font-size: 116px; line-height: 1.02; letter-spacing: -0.04em; }
+/* jemný porcelánový přechod pod nadpisem vlevo (až od 10.1, v 10.0 vyniká časosběr) */
+#s-konec .svet-zavoj {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 94%, transparent) 0%, color-mix(in srgb, var(--porcelan) 82%, transparent) 32%, transparent 58%);
+}
 
-/* pilot jako časová osa: 4 dílky = 4 týdny, u každého miniatura talíře a váhy (každý den proti váze); dílky po stisku najedou zleva */
-#s-konec .ko-pilot { position: absolute; left: var(--sz-x); top: 742px; }
-#s-konec .ko-pilot-hlava { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 500; color: var(--inkoust); white-space: nowrap; }
-#s-konec .ko-pilot-hlava b { color: var(--bylinka); font-weight: 700; }
-#s-konec .ko-osa { display: flex; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
-#s-konec .ko-osa li { position: relative; width: 210px; height: 150px; padding: 12px 14px; box-sizing: border-box; border-radius: 18px; background: var(--bila);
-  box-shadow: 0 2px 4px rgba(30, 26, 22, 0.08), 0 18px 36px rgba(30, 26, 22, 0.14); border-bottom: 6px solid var(--bylinka);
-  opacity: 0; translate: -24px 0; transition: opacity 400ms var(--ven), translate 500ms var(--ven); }
-#s-konec .ko-pilot.je .ko-osa li { opacity: 1; translate: 0 0; }
-#s-konec .ko-pilot.je .ko-osa li:nth-child(2) { transition-delay: 110ms; } #s-konec .ko-pilot.je .ko-osa li:nth-child(3) { transition-delay: 220ms; }
-#s-konec .ko-pilot.je .ko-osa li:nth-child(4) { transition-delay: 330ms; }
-#s-konec .ko-mini { display: flex; align-items: center; justify-content: space-between; height: 86px; }
-#s-konec .ko-mini-talir { width: 74px; height: 74px; border-radius: 50%; box-shadow: 0 4px 10px rgba(30, 26, 22, 0.16); }
-#s-konec .ko-mini-vaha { width: 106px; height: auto; margin-right: -6px; filter: drop-shadow(0 6px 8px rgba(30, 26, 22, 0.14)); }
-#s-konec .ko-tyden { display: block; margin-top: 6px; font: 700 26px/1 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--inkoust); }
-#s-konec .ko-tym { position: absolute; left: var(--sz-x); top: 962px; margin: 0; font-size: 24px; line-height: 1.3; font-weight: 500; color: var(--inkoust); white-space: nowrap; }
-#s-konec .ko-tym b { font-weight: 700; }
-#s-konec .ko-jmena { color: var(--inkoust-2); }
-
-/* Dosyta: poslední prvek, nápis vpravo dole */
-#s-konec .ko-dosyta { position: absolute; right: var(--sz-x); bottom: 84px; margin: 0; font: 700 136px/1 var(--pismo-nadpis); letter-spacing: -0.045em; color: var(--bylinka); }
-
-/* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
-#s-konec.hned *, #s-konec.ko-ihned * { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { #s-konec * { transition: none !important; } }
-
-/* štítek AI záběru (jako na slajdu 1), vpravo nahoře, text je vlevo */
-#s-konec .ko-ai-stitek { position: absolute; right: var(--sz-x, 150px); top: 44px; margin: 0; padding: 9px 16px 10px; border-radius: 10px; z-index: 3;
+/* 10.0 štítky nahoře: vpravo AI záběr (jako na slajdu 1), vlevo střídmě fakt; oba na stejné výšce */
+#s-konec .ko-ai-stitek { position: absolute; right: var(--sz-x, 150px); top: 44px; margin: 0; padding: 9px 16px 10px; border-radius: 10px;
   background: color-mix(in srgb, var(--bila) 94%, transparent); font-size: 22px; font-weight: 600; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--inkoust); white-space: nowrap; }
-@media print { #s-konec .ko-ai-stitek { display: none; } }
+#s-konec .ko-fakt { position: absolute; left: var(--sz-x); top: 40px; margin: 0; padding: 8px 20px 10px; border-radius: 12px;
+  background: color-mix(in srgb, var(--bila) 94%, transparent); font: 600 32px/1.2 var(--pismo-nadpis); letter-spacing: -0.01em;
+  color: var(--inkoust); white-space: nowrap; }
+#s-konec .ko-fakt b { font-weight: 800; color: var(--rajce); }
+
+/* 10.1 nadpis: obří vlevo, „Teď to víme.“ bylinkově (Dosyta) */
+#s-konec .ko-nadpis { top: 478px; font-size: 116px; line-height: 1.02; letter-spacing: -0.04em; }
+
+/* 10.2 porcelán přes celý záběr */
+#s-konec .ko-porcelan { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--porcelan); pointer-events: none; }
+
+/* logo: velké kulaté písmo nadpisu, „D“ a „syta“ inkoustově, místo „o“ prázdné místo velikosti „o“ (sedí na účaří) */
+#s-konec .ko-logo { position: absolute; left: 0; top: 318px; width: 1920px; margin: 0; text-align: center; white-space: nowrap;
+  font: 700 250px/1 var(--pismo-nadpis); letter-spacing: -0.035em; color: var(--inkoust); }
+/* výchozí rozměry „o“ v tučném SF Pro; JS je přeměří z písma, které prohlížeč opravdu použil (canvas measureText) */
+#s-konec .ko-o-misto { display: inline-block; width: 0.573em; height: 0.545em; margin: 0 -0.035em 0 0; vertical-align: -0.011em; }
+
+/* kolečko: tištěný kruh z archu sestry, dokola se vybarví bylinkovou zelenou od dvanácti hodin (jako vybarvené talíře na archu);
+   prvek má 500 × 500 (čisté kolečko uprostřed), všechny tvary mezi okrajem talíře a „o“ dělá transform */
+#s-konec .ko-kruh { position: absolute; left: 0; top: 0; width: 500px; height: 500px; border-radius: 50%; pointer-events: none;
+  transform: var(--ko-o); }
+#s-konec .ko-kruh::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 5px var(--ko-tisk); }
+#s-konec .ko-kruh::after { content: ''; position: absolute; inset: -1px; border-radius: 50%;
+  /* hrana výseče měkká na půl stupně (bez zubů); při 0° nic, při 360° celý kruh bez mezery */
+  background: conic-gradient(var(--bylinka) calc(var(--ko-uhel) * 1.00139 - 0.5deg), transparent calc(var(--ko-uhel) * 1.00139)); }
+
+/* pilot v jednom čistém řádku pod logem */
+#s-konec .ko-pilot { position: absolute; left: 0; top: 636px; width: 1920px; margin: 0; text-align: center; white-space: nowrap;
+  font: 500 40px/1.25 var(--pismo-nadpis); letter-spacing: -0.012em; color: var(--inkoust); }
+#s-konec .ko-pilot b { font-weight: 700; color: var(--bylinka); }
+
+/* 10.3 tým a poděkování, střídmě dole */
+#s-konec .ko-tym { position: absolute; left: 0; top: 842px; width: 1920px; margin: 0; text-align: center; white-space: nowrap;
+  font-size: 28px; line-height: 1.3; font-weight: 500; color: var(--inkoust-2); }
+#s-konec .ko-tym b { font-weight: 700; color: var(--inkoust); }
+#s-konec .ko-dekujeme { position: absolute; left: 0; top: 896px; width: 1920px; margin: 0; text-align: center;
+  font: 600 44px/1.2 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); transition-delay: 120ms; }
+
+/* stavy: do 10.1 záběr, od 10.2 logo hotové (pohyb mezi tím přehrává JS) */
+#s-konec .ko-porcelan, #s-konec .ko-kruh, #s-konec .ko-pismena, #s-konec .ko-pilot { opacity: 0; }
+#s-konec.ko-logo-hotovo .ko-porcelan, #s-konec.ko-logo-hotovo .ko-kruh, #s-konec.ko-logo-hotovo .ko-pismena, #s-konec.ko-logo-hotovo .ko-pilot { opacity: 1; }
+#s-konec .ko-kruh { --ko-uhel: 0deg; }
+#s-konec.ko-logo-hotovo .ko-kruh { --ko-uhel: 360deg; }
+#s-konec.ko-logo-hotovo .ko-scena { transform: scale(1.6); }
+
+/* okamžitý stav (skok, cesta zpět, tisk) a omezený pohyb: bez přiblížení, jen prolínání */
+#s-konec.hned *, #s-konec.ko-ihned * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #s-konec * { transition: none !important; }
+  #s-konec.ko-logo-hotovo .ko-scena { transform: none; }
+}
+
+/* tisk: konečný stav, bez videa a bez textů z 10.0 a 10.1 */
+@media print {
+  #s-konec .ko-scena, #s-konec .svet-zavoj, #s-konec [data-jen-krok] { display: none !important; }
+}
