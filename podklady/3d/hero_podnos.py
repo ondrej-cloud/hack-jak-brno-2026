@@ -1,0 +1,329 @@
+"""Hero záběry podnosu pro slajd 5 (kolo 3): R7a dnešní podnos shora, R7b kamera odjede na pět podnosů po–pá.
+
+Svět z Ondrova `svet/svet.py` (podnos FNUSA, miska polévky, bílá miska, příbor, lísteček). Talíř je náš
+z `svet/talir-frikase-specle.blend` v zadaném stavu dojedení (jako s06-talir-NN). Cycles s odšuměním.
+
+  "D:\\Tools\\blender-4.5.15\\blender.exe" -b --factory-startup -P podklady\\3d\\hero_podnos.py -- --uloha dnes
+  ... -- --uloha tyden                       # klip s05-tyden.mp4 + s05-tyden.jpg + s05-tyden.json
+  ... -- --uloha tyden --jen-snimky 1,90     # jen vybrané snímky klipu (náhled)
+Výstupy do prezentace/v3/media/: s05-dnes.jpg + s05-dnes.json (elipsy okraje a dna talíře v px).
+"""
+import bpy, sys, os, math, random, time, json, shutil, subprocess, tempfile, argparse
+from mathutils import Vector, Matrix
+from bpy_extras.object_utils import world_to_camera_view
+
+TADY = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(TADY, '..', '..'))
+MEDIA = os.path.join(REPO, 'prezentace', 'v3', 'media')
+BLEND_TALIR = os.path.join(TADY, 'svet', 'talir-frikase-specle.blend')
+sys.path.insert(0, os.path.join(TADY, 'svet'))
+import svet as S  # noqa: E402
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+ap = argparse.ArgumentParser()
+ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden'])
+ap.add_argument('--vzorky', type=int, default=0)
+ap.add_argument('--procenta', type=int, default=100)
+ap.add_argument('--jen-snimky', default='')
+ap.add_argument('--vystup', default=MEDIA)
+ap.add_argument('--expozice', type=float, default=0.6)
+A = ap.parse_args(argv)
+
+W, H = 1920, 1080
+R_OKRAJ, Z_OKRAJ = 0.1368, 0.0238      # vnější hrana talíře (profil v scena_5_7.py)
+R_DNO, Z_DNO = 0.1052, 0.0065          # hrana dna, kde začíná okraj (spočteno v R4)
+TALIR_V_PODNOSU = Vector((0.065, -0.004, 0.0075))
+ROZESTUP = 0.52                        # podnosy 0,47 m + mezera
+# den: (stav talíře jako s06-talir-NN, polévka 0–1, dezert 0–1), zleva po … pá; pátek = R7a v počátku
+DNY = [('po', 5, 0.15, 0.6), ('út', 7, 0.4, 0.0), ('st', 4, 0.1, 0.3), ('čt', 8, 0.3, 0.8), ('pá', 6, 0.22, 0.0)]
+SKLON = math.radians(10)
+LENS = 50.0
+
+
+def vycisti():
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    for c in list(bpy.data.collections):
+        bpy.data.collections.remove(c)
+
+
+def nastav_render(vzorky):
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    try:
+        pr = bpy.context.preferences.addons['cycles'].preferences
+        pr.compute_device_type = 'CUDA'
+        pr.get_devices()
+        for d in pr.devices:
+            d.use = (d.type == 'CUDA')
+        sc.cycles.device = 'GPU'
+    except Exception as e:
+        print('GPU nejde:', e)
+    sc.cycles.samples = vzorky
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = 0.01
+    sc.cycles.use_denoising = True
+    sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+    sc.cycles.max_bounces = 6
+    sc.render.film_transparent = False
+    sc.render.resolution_x, sc.render.resolution_y = W, H
+    sc.render.resolution_percentage = A.procenta
+    sc.render.fps = 30
+    sc.view_settings.view_transform = 'AgX'
+    for lk in ('AgX - Medium High Contrast', 'Medium High Contrast'):
+        try:
+            sc.view_settings.look = lk
+            break
+        except TypeError:
+            pass
+    sc.view_settings.exposure = A.expozice
+    s = sc.render.image_settings
+    s.file_format, s.color_mode, s.color_depth, s.compression = 'PNG', 'RGB', '8', 15
+    return sc
+
+
+def svetlo():
+    w = bpy.data.worlds.new('Den')
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    bg = w.node_tree.nodes['Background']
+    bg.inputs['Color'].default_value = S.lin('#f3efe7')
+    bg.inputs['Strength'].default_value = 0.55
+    # měkké denní světlo z oken zleva shora (slunce s velkým úhlem = měkké stíny, stejné pro všech pět podnosů)
+    L = bpy.data.lights.new('Okno', 'SUN')
+    L.energy = 2.6
+    L.angle = math.radians(22)
+    L.color = S.lin('#fff8ee')[:3]
+    ob = bpy.data.objects.new('Okno', L)
+    bpy.context.scene.collection.objects.link(ob)
+    smer = Vector((-0.5, 0.42, 0.76)).normalized()
+    ob.rotation_euler = (-smer).to_track_quat('-Z', 'Y').to_euler()
+
+
+def nacti_talir(stav):
+    """Náš talíř ve stavu s06-talir-NN: talíř, zbylá třetina, sousta, která ještě nejsou snědená, a drobky po
+    snědených. Převede na sítě a vrátí kolekci k instancování (talíř v počátku, dno talíře na z = 0)."""
+    chci = {'Talir FNUSA', 'Zbyde tretina'} | {'Sousto %02d' % k for k in range(stav + 1, 12)} | \
+           {'Drobky po soustu %02d' % k for k in range(1, stav + 1)}
+    with bpy.data.libraries.load(BLEND_TALIR, link=False) as (src, dst):
+        dst.collections = [c for c in src.collections if c in chci]
+    tmp = bpy.data.collections.new('tmp_talir')
+    bpy.context.scene.collection.children.link(tmp)
+    for c in dst.collections:
+        tmp.children.link(c)
+        for ob in c.all_objects:
+            if ob is None:
+                continue
+            ob.animation_data_clear()
+            ob.hide_render = ob.hide_viewport = False
+            if ob.type == 'META':
+                ob.data.resolution = ob.data.render_resolution = 0.0014
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    kol = bpy.data.collections.new('Talir_stav_%02d' % stav)
+    for c in dst.collections:
+        for ob in c.all_objects:
+            if ob is None or ob.type not in ('MESH', 'CURVE', 'META', 'SURFACE'):
+                continue
+            me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
+            if me is None or len(me.polygons) == 0:
+                if me:
+                    bpy.data.meshes.remove(me)
+                continue
+            nob = bpy.data.objects.new(ob.name + '_s%02d' % stav, me)
+            # šmouhy jsou jednotkové roviny zmenšené měřítkem objektu, proto přenést polohu, rotaci a měřítko
+            nob.location, nob.rotation_euler, nob.scale = ob.location.copy(), ob.rotation_euler.copy(), ob.scale.copy()
+            kol.objects.link(nob)
+    for c in dst.collections:
+        for ob in [o for o in c.all_objects if o is not None]:
+            bpy.data.objects.remove(ob, do_unlink=True)
+        bpy.data.collections.remove(c)
+    bpy.data.collections.remove(tmp)
+    for m in bpy.data.materials:   # porcelán s jemným odleskem glazury, omáčka lehce lesklá
+        if m.name.startswith('Porcelan') and m.node_tree:
+            m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.16
+        if m.name.startswith('Omacka') and m.node_tree:
+            m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.28
+    print('[hero] talíř stav %02d: %d dílů' % (stav, len(kol.objects)))
+    return kol
+
+
+def potomci(ob):
+    out = []
+    for ch in ob.children:
+        out.append(ch)
+        out.extend(potomci(ch))
+    return out
+
+
+def podnos_dne(den, x, stav, polevka, dezert, kol, koren, M, seed):
+    g = S.podnos('podnos_' + den, kol, koren, (x, 0.0, 0.0), 0, M, stav='zbytky', detail=True, seed=seed)
+    # talíř a jídlo světa pryč, místo nich náš talíř ve stavu dojedení
+    tg = next(ch for ch in g.children if ch.name.startswith('talir_s_jidlem'))
+    for ob in reversed(potomci(tg)):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    # polévka: hladina podle toho, kolik zbylo (miska ze svet.miska, plna 0,25 = výchozí)
+    for ob in potomci(g):
+        if ob.name.startswith('polevka'):
+            if polevka <= 0:
+                bpy.data.objects.remove(ob, do_unlink=True)
+                break
+            h0 = 0.008 + 0.042 * 0.25
+            r0 = 0.046 + 0.013 * min(1, h0 / 0.05)
+            h = 0.008 + 0.042 * polevka
+            r = 0.046 + 0.013 * min(1, h / 0.05)
+            ob.location.z += h - h0
+            ob.scale = (r / r0, r / r0, 1)
+            break
+    if dezert > 0:   # trochu tvarohového dezertu v malé bílé misce
+        S.hromadka('dezert_' + den, 0.026 * (0.5 + 0.5 * dezert), 0.004 + 0.008 * dezert, M['dezert'], kol,
+                   Vector((-0.165, -0.098, 0.0075 + 0.008)), g, sx=1.15, sy=0.85, seed=seed + 9, hrb=0.3)
+    bpy.context.view_layer.update()
+    talir = bpy.data.objects.new('talir_' + den, None)
+    talir.instance_type = 'COLLECTION'
+    talir.instance_collection = nacti_talir(stav)
+    kol.objects.link(talir)
+    talir.matrix_world = g.matrix_world @ Matrix.Translation(TALIR_V_PODNOSU)
+    return talir
+
+
+def postav(dny):
+    vycisti()
+    M = S.materialy()
+    M['podnos'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.62
+    # vstupní barva tmavší, aby po AgX a světlejší expozici vyšel podnos na obrázku jako #5f7a97
+    M['podnos'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = S.lin('#4d6886')
+    M['porcelan'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.16
+    M['dezert'] = S.material('dezert', '#f3e4cf', 0.55)
+    M['laminat'] = S.material_skvrny('laminat', '#f3efe7', '#eee9e0', 180.0, 0.6, drsnost=0.62)
+    kol = S.kolekce('Hero')
+    koren = S.skupina('Hero', kol, None, (0, 0, 0))
+    S.kvadr('stul_deska', (7.0, 3.0, 0.03), (-1.5, 0.3, -0.015), M['laminat'], kol, koren, zkoseni=0.004)
+    talire = {}
+    for i, (den, stav, pol, dez) in enumerate(dny):
+        x = (i - (len(dny) - 1)) * ROZESTUP          # pátek v počátku, ostatní dny vlevo
+        talire[den] = podnos_dne(den, x, stav, pol, dez, kol, koren, M, seed=3 + i)
+    svetlo()
+    return talire
+
+
+def kamera(cil, vzdal, fokus):
+    cd = bpy.data.cameras.get('Kamera') or bpy.data.cameras.new('Kamera')
+    ob = bpy.data.objects.get('Kamera')
+    if ob is None:
+        ob = bpy.data.objects.new('Kamera', cd)
+        bpy.context.scene.collection.objects.link(ob)
+    bpy.context.scene.camera = ob
+    cd.lens, cd.sensor_width, cd.sensor_fit = LENS, 36, 'HORIZONTAL'
+    cd.dof.use_dof = True
+    cd.dof.aperture_fstop = 2.4
+    cd.dof.focus_distance = fokus
+    ob.location = cil + Vector((0, -math.sin(SKLON), math.cos(SKLON))) * vzdal
+    ob.rotation_euler = (SKLON, 0, 0)
+    return ob
+
+
+def poza_dnes():
+    """R7a: podnos vpravo (střed x ~ 1350 px), ~2100 px/m v rovině stolu, talíř ~575 px."""
+    vzdal = (W / 2100.0) / 2 / (18 / LENS)
+    return Vector((-0.186, 0.0, 0.0)), vzdal
+
+
+def poza_tyden():
+    rada = 5 * 0.47 + 4 * (ROZESTUP - 0.47)
+    sirka = rada / 0.9                            # řada zabere ~90 % šířky
+    vzdal = sirka / 2 / (18 / LENS)
+    stred_rady = -2 * ROZESTUP
+    return Vector((stred_rady + 0.02, -0.04, 0.0)), vzdal
+
+
+def elipsa(sc, cam, stred, r, z):
+    xs, ys = [], []
+    for k in range(144):
+        a = 2 * math.pi * k / 144
+        p = world_to_camera_view(sc, cam, stred + Vector((r * math.cos(a), r * math.sin(a), z)))
+        xs.append(p.x * W)
+        ys.append((1 - p.y) * H)
+    return [round((min(xs) + max(xs)) / 2, 1), round((min(ys) + max(ys)) / 2, 1),
+            round((max(xs) - min(xs)) / 2, 1), round((max(ys) - min(ys)) / 2, 1)]
+
+
+def uloz_jpg(png, jpg, limit_kb):
+    ff = shutil.which('ffmpeg')
+    for q in (2, 3, 4, 5, 6):
+        subprocess.run([ff, '-y', '-loglevel', 'error', '-i', png, '-q:v', str(q), jpg], check=True)
+        if os.path.getsize(jpg) <= limit_kb * 1000:
+            break
+    print('[hero] %s  %d kB (q %d)' % (jpg, os.path.getsize(jpg) // 1000, q))
+
+
+def main():
+    t0 = time.time()
+    dny = DNY[-1:] if A.uloha == 'dnes' else DNY
+    talire = postav(dny)
+    sc = nastav_render(A.vzorky or 160)
+    cil, vzdal = poza_dnes()
+    cam = kamera(cil, vzdal, vzdal)
+    pa = talire['pá'].matrix_world.translation.copy()
+    cam.data.dof.focus_distance = (cam.location - (pa + Vector((0, 0, 0.02)))).length
+    print('[hero] scéna %.1f s' % (time.time() - t0))
+    os.makedirs(A.vystup, exist_ok=True)
+    if A.uloha == 'dnes':
+        png = os.path.join(tempfile.gettempdir(), 'hero-s05-dnes.png')
+        sc.render.filepath = png
+        t = time.time()
+        bpy.ops.render.render(write_still=True)
+        print('[hero] render %.1f s' % (time.time() - t))
+        uloz_jpg(png, os.path.join(A.vystup, 's05-dnes.jpg'), 450)
+        bpy.context.view_layer.update()
+        data = {'talir': {'okraj': elipsa(sc, cam, pa, R_OKRAJ, Z_OKRAJ), 'dno': elipsa(sc, cam, pa, R_DNO, Z_DNO)}}
+        with open(os.path.join(A.vystup, 's05-dnes.json'), 'w', encoding='utf-8') as f:
+            json.dump(data, f)
+        print('[hero] json', data)
+        return
+    # R7b: kamera odjede nahoru a doleva, posledních 0,6 s stojí
+    SNIMKU, POHYB = 90, 72
+    c0, d0 = poza_dnes()
+    c1, d1 = poza_tyden()
+    f0 = cam.data.dof.focus_distance
+    for f in range(1, SNIMKU + 1):
+        t = min(1.0, (f - 1) / (POHYB - 1))
+        t = t * t * t * (t * (6 * t - 15) + 10)
+        c = c0.lerp(c1, t)
+        d = d0 + (d1 - d0) * t
+        cam.location = c + Vector((0, -math.sin(SKLON), math.cos(SKLON))) * d
+        cam.keyframe_insert('location', frame=f)
+        cam.data.dof.focus_distance = f0 + (d - d0)
+        cam.data.dof.keyframe_insert('focus_distance', frame=f)
+    sc.frame_start, sc.frame_end = 1, SNIMKU
+    if A.jen_snimky:
+        for f in [int(x) for x in A.jen_snimky.split(',')]:
+            sc.frame_set(f)
+            sc.render.filepath = os.path.join(A.vystup, 'tyden-%04d.png' % f)
+            t = time.time()
+            bpy.ops.render.render(write_still=True)
+            print('[hero] snímek %d  %.1f s' % (f, time.time() - t))
+    else:
+        adr = os.path.join(tempfile.gettempdir(), 'dosyta-s05-tyden')
+        shutil.rmtree(adr, ignore_errors=True)
+        os.makedirs(adr)
+        sc.render.filepath = os.path.join(adr, 'f_####')
+        t = time.time()
+        bpy.ops.render.render(animation=True)
+        print('[hero] %d snímků  %.1f s' % (SNIMKU, time.time() - t))
+        ff = shutil.which('ffmpeg')
+        subprocess.run([ff, '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(adr, 'f_%04d.png'),
+                        '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p',
+                        '-movflags', '+faststart', '-an', os.path.join(A.vystup, 's05-tyden.mp4')], check=True)
+        uloz_jpg(os.path.join(adr, 'f_%04d.png' % SNIMKU), os.path.join(A.vystup, 's05-tyden.jpg'), 450)
+        print('[hero] snímky v', adr)
+    sc.frame_set(SNIMKU)
+    bpy.context.view_layer.update()
+    data = [{'den': den, 'okraj': elipsa(sc, cam, talire[den].matrix_world.translation, R_OKRAJ, Z_OKRAJ)}
+            for den, *_ in DNY]
+    with open(os.path.join(A.vystup, 's05-tyden.json' if not A.jen_snimky else 'tyden.json'), 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+    print('[hero] json', data)
+
+
+main()
