@@ -134,20 +134,24 @@ input:disabled { background: var(--ovladac); color: var(--text-2); }
 .scena-platno canvas:active { cursor: grabbing; }
 .scena-stitky { position: absolute; inset: 0; pointer-events: none; }
 .stitek3d {
-  position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 22px)); white-space: nowrap;
+  position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - var(--vodic, 22px))); white-space: nowrap;
   background: var(--plocha); color: var(--text); font-size: 15px; font-weight: 600; padding: 6px 11px; border-radius: 9px;
   transition: opacity 200ms;
 }
 .stitek3d span { font-weight: 500; color: var(--text-2); }
-.stitek3d::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 16px; background: var(--text); transform: translateX(-50%); }
-.stitek3d::before { content: ""; position: absolute; left: 50%; top: calc(100% + 16px); width: 8px; height: 8px; border-radius: 50%; background: var(--text); transform: translate(-50%, -2px); }
+.stitek3d::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: calc(var(--vodic, 22px) - 6px); background: var(--text); transform: translateX(-50%); }
+.stitek3d::before { content: ""; position: absolute; left: 50%; top: calc(100% + var(--vodic, 22px) - 6px); width: 8px; height: 8px; border-radius: 50%; background: var(--text); transform: translate(-50%, -2px); }
 .stitek3d.vaha-stitek { font-family: var(--pismo-cisla); }
 .stitek3d .lcd-stitek { background: var(--lcd-pozadi); color: var(--lcd); padding: 2px 7px; border-radius: 5px; margin-left: 6px; font-size: 13px; font-weight: 600; }
 .stitek3d .lcd-stitek .d, .lcd-mini .d { font-family: "DSEG7", var(--pismo-cisla); font-style: normal; font-weight: 700; }
-.stitek3d.dole { transform: translate(-50%, 22px); }
-.scena-stitky.uzke .stitek3d > span { display: none; }
+.stitek3d.dole { transform: translate(-50%, var(--vodic, 22px)); }
+.st-cislo { display: none; }
+.scena-stitky.uzke .st-text { display: none; }
+.scena-stitky.uzke .st-cislo { display: inline; font-size: 15px; }
+.scena-stitky.uzke .stitek3d { padding: 3px 9px; }
+.scena-legenda { display: none; }
 .stitek3d.dole::after { top: auto; bottom: 100%; }
-.stitek3d.dole::before { top: auto; bottom: calc(100% + 16px); transform: translate(-50%, 2px); }
+.stitek3d.dole::before { top: auto; bottom: calc(100% + var(--vodic, 22px) - 6px); transform: translate(-50%, 2px); }
 .scena-nahradni { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; color: var(--text-2); padding: 24px; }
 .scena-nahradni b { color: var(--text); font-size: 22px; }
 .scena-ovladani { position: absolute; left: 20px; bottom: 18px; display: flex; align-items: center; gap: 14px; }
@@ -357,11 +361,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
   .titul { margin-bottom: 26px; }
   .titul h1 { font-size: 38px; }
   .podtitul { font-size: 19px; }
-  .scena { aspect-ratio: 4 / 4.2; max-height: none; border-radius: 18px; }
+  .scena { aspect-ratio: 4 / 3.7; max-height: none; border-radius: 18px; }
   .stitek3d { font-size: 13px; padding: 5px 8px; }
   .scena-ovladani { left: 14px; bottom: 14px; }
   .scena-napoveda { display: none; }
   .tok { grid-template-columns: 1fr; gap: 18px; }
+  .scena-legenda { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; list-style: none; margin: 16px 0 0; padding: 0; font-size: 16px; }
+  .scena-legenda li { display: flex; align-items: center; gap: 8px; }
+  .scena-legenda b { font-weight: 700; color: var(--zelena); min-width: 14px; }
+  .scena-legenda .lcd-mini { font-size: 13px; padding: 4px 6px; white-space: nowrap; }
   .obri { font-size: 60px; }
   .jednotka { font-size: 18px; }
   .velka-cisla { grid-template-columns: 1fr 1fr; gap: 20px; }

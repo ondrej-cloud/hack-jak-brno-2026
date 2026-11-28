@@ -1,7 +1,7 @@
 # Dosyta · aplikace
 
 Průvodce ukázkou ve třech krocích, k tomu přehled oddělení:
-1. **Stanice:** 3D model stanice v jídelně se štítky a tlačítkem Přehrát.
+1. **Stanice:** 3D linka v jídelně (vozík, stanice s kamerou a čtečkou, stůl, koš na zbytky na váze) se štítky a tlačítkem Přehrát.
 2. **Snímání:** fotka a váha, výsledek po složkách, uložení k pacientovi.
 3. **Pacient:** co mu chybí (dnes a za poslední dny), co mu dát (jídelníček z jídel FNUSA podle chutí, přídavek), proč, export FHIR.
 
@@ -36,7 +36,7 @@ Do Clauda jde jen fotka jídla a složky z jídelníčku. Kód z lístečku a ú
   - FHIR R5 NutritionIntake,
   - rozhraní.
 - `data.js`: jídla ve stanici, ukázkové fotky a jejich odhady, jídelník na 7 dní, nabídka jídel FNUSA pro návrh a ukázkoví pacienti. Všechno jsou UKÁZKOVÁ DATA kromě oběda 23. 11. a fotek s vážením.
-- `stanice3d.js`: 3D stanice z `modely/stanice.glb` (export z `podklady/3d/svet/svet.py`).
+- `stanice3d.js`: 3D linka v jídelně z `modely/stanice.glb` (export z `podklady/3d/svet/svet.py`). Přehrát (asi 8 s): podnos z vozíku → projede stanicí (sken, čtečka blikne, lísteček do koše, víko na hromádku) → položí se na stůl → stěrka seškrábne zbytky do koše na váze → displej 0 → 108 g. Na telefonu čísla u věcí a legenda.
 - `vendor/three-0.160.0/`: three.js (MIT, licence v `LICENSE`).
 - `fonts/DSEG7Classic-Bold.woff2`: sedmisegmentové písmo jen pro displej váhy (OFL, `DSEG-LICENSE.txt`).
 - `ukazky/`: fotky z měření 28. 11.
