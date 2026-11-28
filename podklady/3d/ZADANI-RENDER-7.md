@@ -1,0 +1,86 @@
+# Zadání pro render, kolo 7: kotevní snímky pro AI záběry a noční fronta (Honza, noc 28.–29. 11.)
+
+Navazuje na kolo 6 (`ZADANI-RENDER-6.md`, teplý vzhled). Styl celého decku se jmenuje **Teplé odpoledne**: dokumentární realita, kamera je pacient, nízké teplé slunce z okna. Pravidla kola 6 (světlo, barvy, materiály, žádné figuríny v testech) platí dál.
+
+**Pořadí:**
+1. Dokonči testovací snímky T1–T5 z kola 6.
+2. Hned k nim přidej snímky z části A.
+3. Pushni a **počkej na schválení**. Napíšu ti zprávou, pak spusť noční frontu B.
+
+## A · kotevní snímky pro AI záběry (hned s T1–T5)
+AI video (Higgsfield, model Hailuo 2.3) dostane **první i poslední snímek** z Blenderu a dopočítá jen pohyb mezi nimi.
+
+**Proto u každé dvojice musí platit:**
+- naprosto stejná kamera, světlo, materiály a čas slunce,
+- liší se jen to, co je v tabulce,
+- v záběru žádné lidi, texty ani loga,
+- formát: 1920 × 1080 JPG, kvalita 92, nejvýš 600 kB, složka `podklady/3d/teply/`.
+
+| Soubor | Co v něm je |
+|---|---|
+| `test-1-jip-podnos.jpg` (z kola 6, doplnit) | **konec AI úvodu:** podnos FNUSA s celým obědem na stolku přes lůžko. Úpravy oproti kolu 6 viz pod tabulkou. |
+| `test-1a-jip-prazdny.jpg` | **začátek AI úvodu:** totéž co `test-1`, jen stolek přes lůžko je **prázdný** (bez podnosu). Do tohoto snímku AI vloží sestru, která podnos nese. |
+| `test-2b-stanice-konec.jpg` | **konec záběru stanice:** stejná kamera jako `test-2-jidelna-stanice.jpg`, ale ve stavu z konce Danova klipu 4: podnos pod 3D kamerou, zbytky vyškrabané v koši na váze. Displej váhy může ukazovat číslo, jinak žádný text. |
+
+**Úpravy `test-1` oproti kolu 6:**
+- Kamera je **stejná jako na začátku Ondrova klipu `svet-uvod`**; najdeš ji v `svet/svet.py`, soubor neměň. Střih z AI úvodu (krok 1.0) do `svet-uvod` (krok 1.1) tak zůstane na místě.
+- Spodních zhruba 12 % záběru tvoří **modrá deka přes nohy a okraj lůžka**, ať je jasné, že se díváme očima pacienta.
+- Pokud už je `test-1` hotový bez deky, přerenderuj ho. Je to jen snímek.
+
+## B · noční fronta (až po schválení A a T1–T5)
+Ve vzhledu z kola 6, **se stejnými kamerami, délkami, fps, výstupy a JSON jako dosud**. Na kamerách závisí překryvy v prezentaci, proto je neměň. Postupuj v tomto pořadí a po každé skupině pushni.
+
+1. **Slajdy 5–7:**
+   - R7a, R7b a R7c,
+   - R10,
+   - klip kuchyně R5,
+   - snímky talíře `s06-talir-00…11` a servírování,
+   - R11.
+
+   Je to stejný seznam jako v kole 6.
+2. **Danovy klipy, které prezentace opravdu používá:**
+   - `pribeh_2_odnasi`, `pribeh_3_papir` (slajd 2),
+   - `pribeh_4_stanice`, `pribeh_5_data` (slajd 4),
+   - nakonec `pribeh_1_prinasi` jako **záloha** za AI úvod.
+
+   Figurína:
+   - matná keramika v teplém tónu, uniforma tlumeně modrozelená,
+   - držet ji v měkké ostrosti nebo na kraji záběru,
+   - nikdy detail obličeje.
+
+   Klip 6 (myčka) **vynech**, prezentace ho nikde nepoužívá.
+3. **Ondrovy klipy:**
+   - `svet-uvod`, `svet-konec` a `svet-stanice`,
+   - včetně plakátů `svet-uvod.jpg`, `svet-uvod-zacatek.jpg`, `svet-konec.jpg`, `svet-stanice.jpg`,
+   - a `svet-stanice.json` (kamera beze změny).
+
+   Výstup jde **do `podklady/3d/teply/svet/` pod stejnými názvy**. Do `prezentace/v3/media/` nesahej, výměnu udělá Ondra po svém souhlasu. Zdroj je `svet/svet.py` beze změny plus `teply_vzhled.py`.
+
+**Když nebude čas:** nejdřív vynech skupinu 3, potom zálohu `pribeh_1_prinasi`. Skupiny 1 a 2 mají přednost.
+
+## Styl pro nové a volné záběry
+Platí jen tam, kde kamera není daná dřívějším renderem.
+- **Pokoj:** objektiv 35 mm ve výšce očí pacienta.
+- **Detail jídla:** 85 mm, clona kolem f/2.8, ostrost na jídle.
+- **Pohyb:** jeden pomalý pohyb na záběr (nájezd nebo jemný posun), žádné kroužení ani průlety.
+- **Konec záběru:** poslední snímek drž aspoň 1 s. Z něj je plakát.
+- **Prolínačky:** přes porcelán `#f6f2ea`, nikdy přes černou.
+- **Jemné zrno na všechny výsledné MP4 klipy příběhu a světa:**
+  ```
+  ffmpeg -i vstup.mp4 -vf "noise=alls=4:allf=t" -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -an vystup.mp4
+  ```
+  - Stejný filtr dostanou i AI klipy, aby obojí mělo stejnou texturu.
+  - Plakáty (poslední a první snímky) vytáhni až z klipu se zrnem.
+  - Statické snímky s JSON překryvy (R7a, R10, R11, talíře) **bez zrna**.
+
+## Pro všechny
+- **Fotky FNUSA:** z `podklady/fotky-fnusa/` jsou jen předloha, nikam je nenahrávej.
+- **svet.py:** Ondrův `svet/svet.py` neměň.
+- **Commity:**
+  - Commituj jen výstupy do `podklady/3d/teply/` a skripty do `podklady/3d/`.
+  - Před pushem `git pull --rebase`, push do `honza`.
+  - Po každé hotové skupině připiš sem dolů jeden řádek: co je hotové a v jakém commitu.
+- **Nastavení:** oprávnění ani bezpečnostní pravidla neměň.
+
+## Hotovo
+<!-- render PC: sem jeden řádek na každou hotovou skupinu -->
