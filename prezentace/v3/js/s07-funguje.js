@@ -110,6 +110,44 @@
     behy.set(r, requestAnimationFrame(tik));
   }
 
+  /* 3D varianta (render R11: s07-stul.jpg + s07-stul.json): stolek shora s vytištěnou fotkou z vážení, talíř A „jen fotka“
+     a talíř B na váze; řádky s displeji pod talíře, na kroku řádku se u talíře rozsvítí jeho obrys */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const ar3d = [];                                          // [prvek, krok] pro rozsvícení podle kroku
+  function postav3d(g) {
+    const svg = s.querySelector('.p7-3d-ar');
+    const prvek = (jm, atr) => { const e = document.createElementNS(SVGNS, jm); Object.entries(atr).forEach(([a, v]) => e.setAttribute(a, v)); return e; };
+    const rFotka = s.querySelector('.p7-fotka'), rVaha = s.querySelector('.p7-vaha');
+    const kA = rFotka ? +rFotka.dataset.krok : 1, kB = rVaha ? +rVaha.dataset.krok : 2;
+    if (g.talirA) {                                         // hledáček: čtyři rohy kolem talíře A, obrysy složek čárkovaně
+      const [cx, cy, rx, ry] = g.talirA, x0 = cx - rx * 1.12, x1 = cx + rx * 1.12, y0 = cy - ry * 1.12, y1 = cy + ry * 1.12, d = 64;
+      const sk = prvek('g', { class: 'p7-ar' });
+      [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([x, y, sx, sy]) =>
+        sk.appendChild(prvek('path', { d: `M${x + sx * d} ${y} L${x} ${y} L${x} ${y + sy * d}`, class: 'p7-ar-roh' })));
+      svg.appendChild(sk); ar3d.push([sk, kA]);
+      const ob = prvek('g', { class: 'p7-ar p7-ar-obrysy' });
+      Object.values(g.slozkyA || {}).forEach(([ex, ey, erx, ery]) => ob.appendChild(prvek('ellipse', { cx: ex, cy: ey, rx: erx + 10, ry: ery + 10, class: 'p7-ar-obrys' })));
+      svg.appendChild(ob); ar3d.push([ob, kA]);
+      if (rFotka) { rFotka.style.left = cx + 'px'; rFotka.style.top = Math.min(cy + ry * 1.12 + 8, 890) + 'px'; }
+    }
+    if (g.talirB) {                                         // váha: bylinkový kruh kolem talíře na váze
+      const [cx, cy, rx, ry] = g.talirB;
+      const kr = prvek('ellipse', { cx, cy, rx: rx + 20, ry: ry + 20, class: 'p7-ar p7-ar-vaha' });
+      svg.appendChild(kr); ar3d.push([kr, kB]);
+      const dole = Math.min(g.displej ? g.displej[1] + g.displej[3] + 4 : cy + ry * 1.12 + 8, 890);
+      if (rVaha) { rVaha.style.left = cx + 'px'; rVaha.style.top = dole + 'px'; }
+    }
+    s.querySelector('.p7-3d-stul').src = 'media/s07-stul.jpg';
+    s.classList.add('p7-hero');
+    rozsvit(+(s.dataset.k || 0));
+  }
+  function rozsvit(k) { ar3d.forEach(([el, kk]) => el.classList.toggle('je-krok', k >= kk)); }
+  s.addEventListener('krok', e => rozsvit(e.detail.k));
+  fetch('media/s07-stul.json').then(o => o.ok ? o.json() : Promise.reject(o.status)).then(g => {
+    if (!g || !g.talirA || !g.talirB) return;
+    const zk = new Image(); zk.onload = () => postav3d(g); zk.src = 'media/s07-stul.jpg';
+  }).catch(() => { /* render ještě není: zůstane fotka a řádky */ });
+
   /* 7.3 dopředu: po ustálení displeje „s váhou“ jednou pulzne rámeček kolem skutečné váhy na fotce */
   const pravda = s.querySelector('.p7-pravda');
   const bezPulsu = () => pravda.classList.remove('p7-puls');
