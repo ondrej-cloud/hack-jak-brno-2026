@@ -6,8 +6,8 @@ Modul pro klipy `pribeh-1-prinasi`, `pribeh-2-odnasi` a `pribeh-3-papir`.
 - Načte hliněné figuríny z `figuriny.blend`: sestru v bílém s kostrou a akcemi, pacienta v lůžku.
 - Ručí za stejné světlo, barvy a render jako Ondrovy klipy.
 
-Test: `blender -b -P podklady/3d/pribeh/pribeh_spolecne.py -- --test`. Uloží dva stilly do `vyroba/3d/pribeh/spolecne/`.
-Blender vždy pouštěj přes `node nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P …`.
+Test: `blender -b -P podklady/3d/pribeh/pribeh_spolecne.py -- --test`. Uloží dva stilly do `podklady/3d/pribeh/_prace/spolecne/`.
+Spouštění a cesty: viz README.md v této složce (Blender spouštěj přímo, z kořene repa). Zmínky o `vyroba/` níž jsou ze stavby na Danově PC.
 
 ## Kostra skriptu klipu
 

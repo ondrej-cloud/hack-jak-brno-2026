@@ -13,14 +13,16 @@ až je karta od nich daleko. Kamera zleva od sestry (hlava a rameno mimo záběr
 Světlo je o kus studenější a „unavené“ (méně slunce, chladnější bílá), pořád ale světlé a porcelánové.
 Levá třetina obrazu (x < 640) zůstává klidná.
 
-Spuštění (VŽDY přes frontu GPU, z kořene hack-jak-brno-2026):
-  node nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
-       -P repo-dan/podklady/3d/pribeh/pribeh_3_papir.py -- --nahled
-  … -- --nahled          poslední snímek 960 x 540 -> podklady/3d/pribeh/nahled-3.jpg (+ kopie do vyroba/3d/pribeh/klip3)
-  … -- --animatik        celý klip 960 x 540 s málo vzorky -> vyroba/3d/pribeh/klip3/animatik.mp4
+Spuštění z kořene repa (Blender: Mac /opt/homebrew/bin/blender,
+Windows "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"):
+  blender -b -P podklady/3d/pribeh/pribeh_3_papir.py -- --nahled
+  … -- --nahled          poslední snímek 960 x 540 -> podklady/3d/pribeh/nahled-3.jpg (+ kopie do _prace/pribeh-3-papir/nahled)
+  … -- --animatik        celý klip 960 x 540 s málo vzorky -> _prace/pribeh-3-papir/animatik.mp4
   … -- --final           1920 x 1080 -> prezentace/v3/media/pribeh-3-papir.mp4 + .jpg a podklady/3d/pribeh/nahled-3.jpg
-  … -- --jen-snimky 1,90,150,210 [--procenta 50] [--vzorky 16]   vybrané snímky do vyroba/3d/pribeh/klip3/snimky
-Další volby: --vzorky N, --procenta P, --vystup ADRESAR, --engine CYCLES, --blend.
+  … -- --blend [CESTA]   scéna s dějem (bez renderu) -> podklady/3d/pribeh/sceny/pribeh-3-papir.blend
+  … -- --jen-snimky 1,90,150,210 [--procenta 50] [--vzorky 16]   vybrané snímky do _prace/pribeh-3-papir/snimky
+Další volby: --prace ADRESAR (výchozí podklady/3d/pribeh/_prace/pribeh-3-papir), --vzorky N, --procenta P,
+--vystup ADRESAR, --engine CYCLES.
 
 Děj (30 fps) je funkce času; délka se spočítá z délky šraf (konstanty F_* a RYCHLOST_SRAF níž), vychází 235 snímků = 7,83 s.
 """
@@ -44,7 +46,7 @@ import pribeh_spolecne as ps  # noqa: E402  (společný modul klipů 1–3, impo
 
 svet = ps.svet
 NAZEV = 'pribeh-3-papir'
-PRACE = os.path.join(ps.PRACE, 'klip3')
+PRACE = ps.prace(NAZEV)          # přepíše --prace
 MEDIA = ps.MEDIA
 DELKA = 228                      # přepočítá se v animuj() z délky šraf (konec kamery + 0,8 s stání)
 
@@ -830,16 +832,24 @@ def render_anim(adr):
 
 
 def main():
+    global PRACE
     a = ps.argumenty()
-    if not (a.nahled or a.animatik or a.final or a.jen_snimky):
+    PRACE = ps.prace(NAZEV, a.prace)
+    if a.blend:                       # scéna jako ve finálu: 1920 x 1080, 64 vzorků
+        a.nahled = a.animatik = a.final = False
+        a.jen_snimky = ''
+        a.vzorky = a.vzorky or 64
+        a.procenta = a.procenta or 100
+    elif not (a.nahled or a.animatik or a.final or a.jen_snimky):
         a.nahled = True
     t0 = time.time()
     sv = postav(a)
     print('[klip3] stavba %.1f s' % (time.time() - t0))
     animuj(sv)
+    if a.blend:                       # celý děj je v klíčích (tahy, IK cíle, karta, kamera), bez renderu
+        ps.uloz_scenu(ps.cesta_blendu(a.blend, NAZEV), NAZEV, 1, DELKA, kvalita=94)
+        return
     os.makedirs(PRACE, exist_ok=True)
-    if '--blend' in sys.argv:
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PRACE, 'klip3.blend'))
     if a.jen_snimky:
         snimky = [DELKA if x.strip() in ('-1', 'konec') else int(x) for x in a.jen_snimky.split(',')]
         render_snimky(snimky, a.vystup or os.path.join(PRACE, 'snimky'))
@@ -847,8 +857,9 @@ def main():
         sc = bpy.context.scene
         cesta = render_snimky([DELKA], a.vystup or os.path.join(PRACE, 'nahled'))[0]
         cil = os.path.join(TU, 'nahled-3.jpg')
-        if sc.render.resolution_percentage == 50:
-            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', cesta, '-q:v', '2', cil], check=True)
+        ff = ps.najdi_ffmpeg()
+        if sc.render.resolution_percentage == 50 and ff:
+            subprocess.run([ff, '-y', '-loglevel', 'error', '-i', cesta, '-q:v', '2', cil], check=True)
         else:
             ps.zmensi(cesta, cil, 960, 540, 90)
         print('[klip3] náhled', cil)
