@@ -1,0 +1,156 @@
+<!-- 08n · Kde to uvidí (Ondra). Hned po slajdu 8 (datová cesta). Vše na stisk (data-kroky="1"), nic podle času:
+     8n.0 obří „Rovnou v NISu.“ a obrazovka nemocničního informačního systému v rámečku monitoru: lišta s menu, vlevo pacienti oddělení,
+          karta pacienta, záložka „Výživa · Dosyta“ (jídla za dnešek a včerejšek po složkách, energie a bílkoviny proti cíli, červený řádek) ·
+     8n.1 monitor ustoupí doleva, zprava najede telefon s aplikací pro pacienta, nadpis se doplní „… a pacient to vidí taky.“
+     NIS je generický: žádné logo ani název skutečného výrobce, nic nenapodobuje konkrétní produkt. Pacient je smyšlený.
+     Čísla jsou z ukázkových dat aplikace (aplikace/data.js, Jaroslav N., lísteček 4127, cíl 2 000 kcal a 74 g bílkovin) ve stavu po ukázce
+     na slajdu 7 (dnešní oběd = 3D talíř, váha 108 g): dnes 1 477 kcal (74 %) a 66 g bílkovin (90 %), 5. den pod 75 %, maso 52 %, brambory 79 %. -->
+<section class="slajd" id="s-nis" data-nazev="Kde to uvidí" data-kroky="1">
+  <p class="sz-nad">Kde to uvidí</p>
+  <h1 class="sz-nadpis nis-nadpis">Rovnou v&nbsp;NISu.</h1>
+  <p class="nis-pod" data-jen-krok="0">U&nbsp;karty pacienta: co jedl a&nbsp;co nejedl.</p>
+  <p class="nis-pod2" data-krok="1">… a&nbsp;pacient to vidí taky.</p>
+
+  <!-- monitor s NISem; vnější obal dostává vstup slajdu, vnitřní ustupuje v kroku 1 -->
+  <div class="nis-obal">
+    <div class="nis-monitor">
+      <div class="nis-obrazovka" role="img" aria-label="Nemocniční informační systém, karta pacienta Jaroslav N., záložka Výživa · Dosyta: jídla za dnešek a včerejšek po složkách, energie 74 % a bílkoviny 90 % cíle, 5. den pod 75 % cíle, ukázková data">
+        <div class="nis-titulek">
+          <span class="nis-app"><i aria-hidden="true"></i>NIS · Nemocniční informační systém</span>
+          <span>II. interní klinika</span>
+          <span class="nis-titulek-vpravo">lékař oddělení · ne 29. 11. 2026 · 19:05</span>
+        </div>
+        <div class="nis-menu">
+          <span>Pacient</span><span>Dekurz</span><span>Medikace</span><span>Laboratoř</span><span class="nis-aktivni">Výživa</span>
+          <span class="nis-hledat">Hledat pacienta…</span>
+        </div>
+        <div class="nis-telo">
+          <!-- pacienti oddělení (ukázková data aplikace, příznak podle upozornění) -->
+          <div class="nis-oddeleni">
+            <p class="nis-odd-hlava"><b>II. interní · odd. B</b><span>7 pacientů</span></p>
+            <ul class="nis-pacienti">
+              <li><span class="nis-luzko">7/1</span><b>Marie K.</b><span class="nis-vek">84</span><i class="nis-vlajka nis-v-rajce"></i></li>
+              <li><span class="nis-luzko">9/2</span><b>Karel B.</b><span class="nis-vek">89</span><i class="nis-vlajka nis-v-rajce"></i></li>
+              <li><span class="nis-luzko">10/1</span><b>Jana P.</b><span class="nis-vek">75</span></li>
+              <li><span class="nis-luzko">10/2</span><b>Eva S.</b><span class="nis-vek">66</span></li>
+              <li><span class="nis-luzko">12/1</span><b>Miroslav T.</b><span class="nis-vek">81</span></li>
+              <li class="nis-vybrany"><span class="nis-luzko">12/3</span><b>Jaroslav N.</b><span class="nis-vek">78</span><i class="nis-vlajka nis-v-rajce"></i></li>
+              <li><span class="nis-luzko">14/2</span><b>Zdeněk H.</b><span class="nis-vek">71</span><i class="nis-vlajka nis-v-maslo"></i></li>
+            </ul>
+            <p class="nis-odd-legenda"><i class="nis-vlajka nis-v-rajce"></i>výživa: terapeut <i class="nis-vlajka nis-v-maslo"></i>sledovat</p>
+          </div>
+
+          <div class="nis-karta">
+            <div class="nis-pacient">
+              <span class="nis-avatar" aria-hidden="true">JN</span>
+              <div class="nis-pacient-text">
+                <p class="nis-jmeno">Jaroslav N.</p>
+                <p class="nis-udaje">78 let · muž · 74 kg · II. interní, pokoj 12, lůžko 3 · 7. den hospitalizace · dieta 3</p>
+              </div>
+              <span class="nis-cip">lísteček 4127</span>
+              <span class="nis-cip nis-cip-ukazka">Ukázková data</span>
+            </div>
+            <div class="nis-zalozky">
+              <span>Nutriční screening</span><span>Dieta</span><span>Sipping</span><span class="nis-aktivni">Výživa · Dosyta</span>
+              <span class="nis-puvod">zdroj: Dosyta · FHIR NutritionIntake · 19:02</span>
+            </div>
+
+            <div class="nis-obsah">
+              <p class="nis-alarm"><i aria-hidden="true">!</i><b>5. den pod 75&nbsp;% cíle → nutriční terapeut</b><span class="nis-alarm-pozn">protokol EFFORT</span><span class="nis-tlacitko">Objednat konzultaci</span></p>
+
+              <div class="nis-mriz">
+                <!-- jídla po složkách: zelená = snědeno, rajčatová = zbylo; % snědeno = podíl energie jídla -->
+                <div class="nis-tab">
+                  <div class="nis-tab-hlava"><span>Jídlo</span><span>Po složkách · snědeno</span><span>Snědeno</span></div>
+
+                  <p class="nis-den">Dnes · ne 29. 11.</p>
+                  <div class="nis-radek">
+                    <p class="nis-jidlo"><b>Snídaně</b><span>Rohlíky, tvarohová pomazánka, kakao</span></p>
+                    <div class="nis-slozky"><span class="nis-sl" style="--p:80"><i>rohlíky</i><b>80 %</b></span><span class="nis-sl" style="--p:90"><i>pomazánka</i><b>90 %</b></span><span class="nis-sl" style="--p:80"><i>kakao</i><b>80 %</b></span></div>
+                    <p class="nis-proc">82&nbsp;%</p>
+                  </div>
+                  <div class="nis-radek">
+                    <p class="nis-jidlo"><b>Oběd</b><span>Vepřová pečeně, brambory, kapusta, polévka</span></p>
+                    <div class="nis-slozky"><span class="nis-sl" style="--p:100"><i>polévka</i><b>100 %</b></span><span class="nis-sl nis-malo" style="--p:52"><i>pečeně</i><b>52 %</b></span><span class="nis-sl" style="--p:79"><i>brambory</i><b>79 %</b></span><span class="nis-sl" style="--p:100"><i>kapusta</i><b>100 %</b></span></div>
+                    <p class="nis-proc">69&nbsp;%</p>
+                  </div>
+                  <div class="nis-radek">
+                    <p class="nis-jidlo"><b>Večeře</b><span>Švédská pomazánka, chléb, banán</span></p>
+                    <div class="nis-slozky"><span class="nis-sl" style="--p:70"><i>pomazánka</i><b>70 %</b></span><span class="nis-sl" style="--p:70"><i>chléb</i><b>70 %</b></span><span class="nis-sl" style="--p:75"><i>banán</i><b>75 %</b></span></div>
+                    <p class="nis-proc">71&nbsp;%</p>
+                  </div>
+
+                  <p class="nis-den">Včera · so 28. 11.</p>
+                  <div class="nis-radek">
+                    <p class="nis-jidlo"><b>Snídaně</b><span>Chléb, eidam, bílá káva</span></p>
+                    <div class="nis-slozky"><span class="nis-sl" style="--p:70"><i>chléb</i><b>70 %</b></span><span class="nis-sl" style="--p:80"><i>eidam</i><b>80 %</b></span><span class="nis-sl" style="--p:70"><i>káva</i><b>70 %</b></span></div>
+                    <p class="nis-proc">72&nbsp;%</p>
+                  </div>
+                  <div class="nis-radek">
+                    <p class="nis-jidlo"><b>Oběd</b><span>Kuřecí plátek, rýže s kukuřicí, čalamáda</span></p>
+                    <div class="nis-slozky"><span class="nis-sl" style="--p:75"><i>polévka</i><b>75 %</b></span><span class="nis-sl nis-malo" style="--p:20"><i>kuřecí</i><b>20 %</b></span><span class="nis-sl" style="--p:85"><i>rýže</i><b>85 %</b></span><span class="nis-sl" style="--p:60"><i>čalamáda</i><b>60 %</b></span></div>
+                    <p class="nis-proc">60&nbsp;%</p>
+                  </div>
+                  <div class="nis-radek">
+                    <p class="nis-jidlo"><b>Večeře</b><span>Bramborový guláš s uzeninou, rohlík</span></p>
+                    <div class="nis-slozky"><span class="nis-sl" style="--p:90"><i>brambory</i><b>90 %</b></span><span class="nis-sl nis-malo" style="--p:15"><i>uzenina</i><b>15 %</b></span><span class="nis-sl nis-malo" style="--p:55"><i>omáčka</i><b>55 %</b></span><span class="nis-sl" style="--p:70"><i>rohlík</i><b>70 %</b></span></div>
+                    <p class="nis-proc">55&nbsp;%</p>
+                  </div>
+                </div>
+
+                <!-- energie a bílkoviny proti cíli, 7 dní -->
+                <div class="nis-kpi">
+                  <div class="nis-kpi-karta">
+                    <p class="nis-kpi-nad">Energie · dnes</p>
+                    <p class="nis-kpi-velke nis-pod-cilem">74&nbsp;%</p>
+                    <p class="nis-kpi-cislo"><b>1&nbsp;477</b> z&nbsp;2&nbsp;000 kcal</p>
+                    <div class="nis-pruh nis-pruh-pod" style="--p:74"><i></i></div>
+                  </div>
+                  <div class="nis-kpi-karta">
+                    <p class="nis-kpi-nad">Bílkoviny · dnes</p>
+                    <p class="nis-kpi-velke">90&nbsp;%</p>
+                    <p class="nis-kpi-cislo"><b>66</b> z&nbsp;74 g</p>
+                    <div class="nis-pruh" style="--p:90"><i></i></div>
+                  </div>
+                  <p class="nis-vzorec"><i aria-hidden="true"></i>Nechává maso 5 dní po sobě</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8n.1 telefon s aplikací pro pacienta (čistý rám bez loga výrobce), obal bez vstupu, ať se neukáže předčasně -->
+  <div class="nis-telefon-obal bez-vstupu">
+    <div class="nis-telefon" role="img" aria-label="Aplikace Dosyta pro pacienta: Dnes jste snědl 52 % masa a 79 % brambor. Chybí vám 8 g bílkovin. Zítra vám navrhujeme tvarohové palačinky, plus 20 g bílkovin.">
+      <div class="tel-displej">
+        <div class="tel-stav"><span>19:05</span><i class="tel-kamera" aria-hidden="true"></i><span class="tel-ikony" aria-hidden="true"><i class="tel-signal"></i><i class="tel-baterie"></i></span></div>
+        <div class="tel-hlava">
+          <svg class="tel-logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M16 7.5a8.5 8.5 0 1 0 8.5 8.5H16Z" fill="currentColor"/></svg>
+          <p><b>Dosyta</b><span>Jaroslav N. · pokoj 12</span></p>
+        </div>
+        <div class="tel-karta">
+          <p class="tel-nad">Oběd · vepřová pečeně</p>
+          <p class="tel-veta">Dnes jste snědl <span class="tel-rajce">52&nbsp;% masa</span> a&nbsp;<span class="tel-zelena">79&nbsp;% brambor</span>.</p>
+        </div>
+        <div class="tel-karta tel-karta-kruh">
+          <p class="tel-veta">Chybí vám <span class="tel-rajce">8&nbsp;g bílkovin</span>.</p>
+          <svg class="tel-kruh" viewBox="0 0 100 100" aria-hidden="true"><circle class="tel-kruh-draha" cx="50" cy="50" r="40" pathLength="100"/><circle class="tel-kruh-snezeno" cx="50" cy="50" r="40" pathLength="100" transform="rotate(-90 50 50)"/><text x="50" y="57">66 g</text></svg>
+        </div>
+        <div class="tel-karta tel-navrh">
+          <p class="tel-nad">Zítra vám navrhujeme</p>
+          <p class="tel-veta">Tvarohové palačinky</p>
+          <p class="tel-plus">+20&nbsp;g bílkovin</p>
+        </div>
+        <div class="tel-tab" aria-hidden="true">
+          <span class="tel-tab-aktivni"><i class="tel-i-dnes"></i>Dnes</span><span><i class="tel-i-tyden"></i>Týden</span><span><i class="tel-i-jidlo"></i>Jídelníček</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="sz-zdroj">NIS a aplikace pro pacienta: ukázka integrace se smyšleným pacientem, ukázková data aplikace Dosyta (Jaroslav N., lísteček 4127), žádný skutečný výrobce NIS.</p>
+  <script type="application/json" class="poznamky-data">["2:34–2:43 · Ondra", "Výsledek se napojí rovnou do NISu, lékař ho otevře u karty pacienta,", "[mezerník] a pacient v aplikaci vidí, co nesnědl a co mu chybí."]</script>
+</section>
