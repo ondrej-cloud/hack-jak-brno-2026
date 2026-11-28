@@ -81,3 +81,7 @@
 #s-funguje.p7-ihned * { transition: none !important; }
 @media print { #s-funguje * { transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { #s-funguje * { transition: none !important; } }
+
+/* od oka: není v gramech (6 z 10 zápisů sedí, Favaretto 2026), pruh jen čárkovaný tužkou */
+#s-funguje .p7-radek.p7-text .p7-pruh { background: none !important; border: 3px dashed var(--tuzka); box-sizing: border-box; }
+#s-funguje .p7-radek.p7-text .lcd-jednotka { font-size: 30px; }

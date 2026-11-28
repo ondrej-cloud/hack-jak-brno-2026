@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const POUZIT = 'api';                // rozhodnuto 28. 11. večer: záloha z testu přes API, řádek od oka se skryje
+  const POUZIT = 'api';                // rozhodnuto 28. 11. večer: záloha z testu přes API; od oka = Favaretto 2026 (6 z 10 zápisů sedí), ne gramy
   const SADY = {
     mereni: {
       od_oka_g: null,          // průměrná chyba odhadu od oka (g)
@@ -18,6 +18,8 @@
     },
     api: {
       od_oka_g: null,
+      od_oka_text: '6/10',     // od oka se v gramech neměřilo: karta sedí s váhou jen u 6 z 10 zápisů (Favaretto 2026)
+      od_oka_jednotka: 'sedí',
       jen_fotka_g: 61,
       s_vahou_g: 0,
       n: 12,
@@ -39,9 +41,9 @@
   /* v testu přes API řádek bez čísla (od oka) není: skrýt ho, zbylé řádky přečíslovat na kroky 1, 2 a posadit pod sebe */
   if (POUZIT === 'api') {
     const vse = Array.from(s.querySelectorAll('.p7-radek[data-klic]'));
-    const zustava = vse.filter(r => je(DATA[r.dataset.klic]));
+    const zustava = vse.filter(r => je(DATA[r.dataset.klic]) || (r.dataset.klic === 'od_oka_g' && DATA.od_oka_text));
     vse.filter(r => !zustava.includes(r)).forEach(r => r.remove());
-    zustava.forEach((r, i) => { r.dataset.krok = String(i + 1); r.style.top = (380 + i * 250) + 'px'; });
+    zustava.forEach((r, i) => { r.dataset.krok = String(i + 1); r.style.top = (zustava.length > 2 ? 350 + i * 225 : 380 + i * 250) + 'px'; });
     s.dataset.kroky = String(zustava.length);
   }
 
@@ -51,8 +53,10 @@
   const max = hodnoty.length ? Math.max(...hodnoty) : 0;
   radky.forEach(r => {
     const v = DATA[r.dataset.klic];
-    r.querySelector('.p7-hodnota').textContent = je(v) ? fmt(v) : 'X';
-    r.classList.toggle('p7-chybi', !je(v));
+    const text = r.dataset.klic === 'od_oka_g' && DATA.od_oka_text;
+    if (text) { r.classList.add('p7-text'); r.querySelector('.lcd-jednotka').textContent = DATA.od_oka_jednotka || ''; r.querySelector('.p7-co').textContent = 'od oka'; r.style.setProperty('--w', '1'); r.querySelector('.p7-hodnota').dataset.duch = ''; }
+    r.querySelector('.p7-hodnota').textContent = je(v) ? fmt(v) : (text || 'X');
+    r.classList.toggle('p7-chybi', !je(v) && !text);
     if (je(v)) r.style.setProperty('--w', max > 0 ? (v / max).toFixed(3) : '0');
   });
 
@@ -64,9 +68,10 @@
   /* řeč: X postupně nahradit čísly (pořadí od oka, fotka, s váhou); v testu přes API je řeč jiná (návrh, Ondra upraví kostru) */
   const pozn = s.querySelector('script.poznamky-data');
   if (POUZIT === 'api') pozn.textContent = JSON.stringify(['1:52–2:12 · Honza',
-    'Včera jsme to s kuchyní FNUSA změřili proti váze, na dvanácti nádobách.',
-    '[mezerník] Samotná fotka se spletla v průměru o ' + fmt(DATA.jen_fotka_g) + ' gramů,',
-    '[mezerník] my s váhou máme gramy přesně.',
+    'Jak přesné je to proti váze?',
+    '[mezerník] Karta od oka sedí s váhou jen u šesti zápisů z deseti.',
+    '[mezerník] Samotná fotka se na našich dvanácti nádobách spletla v průměru o ' + fmt(DATA.jen_fotka_g) + ' gramů,',
+    '[mezerník] s váhou máme celkové gramy zbytků přesně a fotka je jen rozdělí na složky.',
     'Zdroje: test přes Claude API, 12 nádob na kuchyňské váze, 28. 11. 2026 (podklady/test-api/): jen fotka 61 g chyba na nádobu (26 %), s váhou přesné gramy. Odhad od oka v tomhle testu není. Řeč je návrh, v kostře ji upraví Ondra.']);
   else try {
     const p = JSON.parse(pozn.textContent);
@@ -89,7 +94,7 @@
     const v = DATA[r.dataset.klic], cil = r.querySelector('.p7-hodnota'), lcd = r.querySelector('.lcd');
     cancelAnimationFrame(behy.get(r) || 0);
     lcd.classList.remove('stabilni');
-    if (!je(v)) { cil.textContent = 'X'; return; }
+    if (!je(v)) { const t = r.dataset.klic === 'od_oka_g' && DATA.od_oka_text; cil.textContent = t || 'X'; if (t) lcd.classList.add('stabilni'); return; }
     if (hned || REDUKCE) { cil.textContent = fmt(v); lcd.classList.add('stabilni'); return; }
     const t0 = performance.now();
     let posledni = -1;
