@@ -1,0 +1,326 @@
+{
+ "103310": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "polévka (krémová)",
+     "gramy": 120
+    }
+   ],
+   "celkem_g": 120
+  },
+  "B": {
+   "displej_kg": 0.338,
+   "slozky": [
+    {
+     "nazev": "polévka (krémová, světle žlutá)",
+     "gramy": 196
+    }
+   ],
+   "celkem_g": 196
+  }
+ },
+ "103330": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "zbytky polévky (zaschlé kousky na stěnách a dně)",
+     "gramy": 5
+    }
+   ],
+   "celkem_g": 5
+  },
+  "B": {
+   "displej_kg": 0.144,
+   "slozky": [
+    {
+     "nazev": "polévka (zbytky na stěnách misky)",
+     "gramy": 2
+    }
+   ],
+   "celkem_g": 2
+  }
+ },
+ "104708": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "polévka (krémová)",
+     "gramy": 140
+    }
+   ],
+   "celkem_g": 140
+  },
+  "B": {
+   "displej_kg": 0.342,
+   "slozky": [
+    {
+     "nazev": "krémová polévka",
+     "gramy": 200
+    }
+   ],
+   "celkem_g": 200
+  }
+ },
+ "103359": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "kuřecí frikasé se zeleninou",
+     "gramy": 240
+    },
+    {
+     "nazev": "špecle",
+     "gramy": 245
+    }
+   ],
+   "celkem_g": 485
+  },
+  "B": {
+   "displej_kg": 1.366,
+   "slozky": [
+    {
+     "nazev": "kuřecí frikasé se zeleninou",
+     "gramy": 245
+    },
+    {
+     "nazev": "špecle",
+     "gramy": 249
+    }
+   ],
+   "celkem_g": 494
+  }
+ },
+ "103726": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "špecle",
+     "gramy": 100
+    }
+   ],
+   "celkem_g": 100
+  },
+  "B": {
+   "displej_kg": 1.142,
+   "slozky": [
+    {
+     "nazev": "špecle",
+     "gramy": 292
+    }
+   ],
+   "celkem_g": 292
+  }
+ },
+ "104304": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "rizoto (rýže s masem a zeleninou)",
+     "gramy": 400
+    },
+    {
+     "nazev": "sýr (rozpuštěný, posyp)",
+     "gramy": 30
+    }
+   ],
+   "celkem_g": 430
+  },
+  "B": {
+   "displej_kg": 1.224,
+   "slozky": [
+    {
+     "nazev": "rizoto",
+     "gramy": 356
+    },
+    {
+     "nazev": "sýr",
+     "gramy": 30
+    }
+   ],
+   "celkem_g": 386
+  }
+ },
+ "104437": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "rizoto (rýže s masem a zeleninou)",
+     "gramy": 170
+    },
+    {
+     "nazev": "sýr (rozpečený)",
+     "gramy": 20
+    }
+   ],
+   "celkem_g": 190
+  },
+  "B": {
+   "displej_kg": 1.068,
+   "slozky": [
+    {
+     "nazev": "rizoto",
+     "gramy": 208
+    },
+    {
+     "nazev": "sýr",
+     "gramy": 22
+    }
+   ],
+   "celkem_g": 230
+  }
+ },
+ "104600": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "rizoto (zbytky rýže a zeleniny)",
+     "gramy": 9
+    },
+    {
+     "nazev": "sýr",
+     "gramy": 1
+    }
+   ],
+   "celkem_g": 10
+  },
+  "B": {
+   "displej_kg": 0.856,
+   "slozky": [
+    {
+     "nazev": "rizoto (zbytky rýže a kukuřice)",
+     "gramy": 15
+    },
+    {
+     "nazev": "sýr",
+     "gramy": 3
+    }
+   ],
+   "celkem_g": 18
+  }
+ },
+ "104933": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "rizoto (rýže s masem a zeleninou)",
+     "gramy": 180
+    },
+    {
+     "nazev": "sýr (zapečený)",
+     "gramy": 25
+    }
+   ],
+   "celkem_g": 205
+  },
+  "B": {
+   "displej_kg": 1.104,
+   "slozky": [
+    {
+     "nazev": "rizoto",
+     "gramy": 241
+    },
+    {
+     "nazev": "sýr",
+     "gramy": 25
+    }
+   ],
+   "celkem_g": 266
+  }
+ },
+ "105043": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "zbytky rýže",
+     "gramy": 8
+    },
+    {
+     "nazev": "kousek mrkve",
+     "gramy": 1
+    }
+   ],
+   "celkem_g": 9
+  },
+  "B": {
+   "displej_kg": 0.844,
+   "slozky": [
+    {
+     "nazev": "zbytky těstovin / přílohy (drobky)",
+     "gramy": 6
+    }
+   ],
+   "celkem_g": 6
+  }
+ },
+ "112929": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "kuřecí frikasé se zeleninou",
+     "gramy": 235
+    },
+    {
+     "nazev": "špecle",
+     "gramy": 240
+    }
+   ],
+   "celkem_g": 475
+  },
+  "B": {
+   "displej_kg": 1.254,
+   "slozky": [
+    {
+     "nazev": "kuřecí frikasé se zeleninou",
+     "gramy": 200
+    },
+    {
+     "nazev": "špecle",
+     "gramy": 182
+    }
+   ],
+   "celkem_g": 382
+  }
+ },
+ "113031": {
+  "A": {
+   "displej_kg": -1,
+   "slozky": [
+    {
+     "nazev": "kuřecí frikasé se zeleninou",
+     "gramy": 240
+    },
+    {
+     "nazev": "špecle",
+     "gramy": 240
+    }
+   ],
+   "celkem_g": 480
+  },
+  "B": {
+   "displej_kg": 1.21,
+   "slozky": [
+    {
+     "nazev": "kuřecí frikasé se zeleninou",
+     "gramy": 170
+    },
+    {
+     "nazev": "špecle",
+     "gramy": 168
+    }
+   ],
+   "celkem_g": 338
+  }
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "103310": {
+  "popis": "polévka plná, miska",
+  "tara_g": 142,
+  "displej_kg": 0.338,
+  "pravda_g": 196
+ },
+ "103330": {
+  "popis": "miska po polévce",
+  "tara_g": 142,
+  "displej_kg": 0.144,
+  "pravda_g": 2
+ },
+ "104708": {
+  "popis": "polévka",
+  "tara_g": 142,
+  "displej_kg": 0.342,
+  "pravda_g": 200
+ },
+ "103359": {
+  "popis": "frikasé se špeclemi",
+  "tara_g": 872,
+  "displej_kg": 1.366,
+  "pravda_g": 494
+ },
+ "103726": {
+  "popis": "špecle",
+  "tara_g": 850,
+  "displej_kg": 1.142,
+  "pravda_g": 292
+ },
+ "104304": {
+  "popis": "rizoto se sýrem",
+  "tara_g": 838,
+  "displej_kg": 1.224,
+  "pravda_g": 386
+ },
+ "104437": {
+  "popis": "rizoto rozjedené",
+  "tara_g": 838,
+  "displej_kg": 1.068,
+  "pravda_g": 230
+ },
+ "104600": {
+  "popis": "rizoto skoro snědené",
+  "tara_g": 838,
+  "displej_kg": 0.856,
+  "pravda_g": 18
+ },
+ "104933": {
+  "popis": "rizoto",
+  "tara_g": 838,
+  "displej_kg": 1.104,
+  "pravda_g": 266
+ },
+ "105043": {
+  "popis": "talíř po rizotu",
+  "tara_g": 838,
+  "displej_kg": 0.844,
+  "pravda_g": 6
+ },
+ "112929": {
+  "popis": "frikasé se špeclemi, kuchyně",
+  "tara_g": 872,
+  "displej_kg": 1.254,
+  "pravda_g": 382
+ },
+ "113031": {
+  "popis": "frikasé se špeclemi, kuchyně",
+  "tara_g": 872,
+  "displej_kg": 1.21,
+  "pravda_g": 338
+ }
+}
