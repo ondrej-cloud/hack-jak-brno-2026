@@ -33,7 +33,7 @@ W, H = 1920, 1080
 R_OKRAJ, Z_OKRAJ = 0.1368, 0.0238      # vnější hrana talíře (profil v scena_5_7.py)
 R_DNO, Z_DNO = 0.1052, 0.0065          # hrana dna, kde začíná okraj (spočteno v R4)
 TALIR_V_PODNOSU = Vector((0.065, -0.004, 0.0075))
-ROZESTUP = 0.52                        # podnosy 0,47 m + mezera
+ROZESTUP = 0.92                        # podnosy 0,47 m + mezera; čtvrtek musí být celý mimo záběr R7a (levý okraj x = -0,64 m)
 # den: (stav talíře jako s06-talir-NN, polévka 0–1, dezert 0–1), zleva po … pá; pátek = R7a v počátku
 DNY = [('po', 5, 0.15, 0.6), ('út', 7, 0.4, 0.0), ('st', 4, 0.1, 0.3), ('čt', 8, 0.3, 0.8), ('pá', 6, 0.22, 0.0)]
 SKLON = math.radians(10)
@@ -198,7 +198,7 @@ def postav(dny):
     M['laminat'] = S.material_skvrny('laminat', '#f3efe7', '#eee9e0', 180.0, 0.6, drsnost=0.62)
     kol = S.kolekce('Hero')
     koren = S.skupina('Hero', kol, None, (0, 0, 0))
-    S.kvadr('stul_deska', (7.0, 3.0, 0.03), (-1.5, 0.3, -0.015), M['laminat'], kol, koren, zkoseni=0.004)
+    S.kvadr('stul_deska', (12.0, 8.0, 0.03), (-1.9, 0.5, -0.015), M['laminat'], kol, koren, zkoseni=0.004)
     talire = {}
     for i, (den, stav, pol, dez) in enumerate(dny):
         x = (i - (len(dny) - 1)) * ROZESTUP          # pátek v počátku, ostatní dny vlevo
@@ -231,7 +231,7 @@ def poza_dnes():
 
 def poza_tyden():
     rada = 5 * 0.47 + 4 * (ROZESTUP - 0.47)
-    sirka = rada / 0.9                            # řada zabere ~90 % šířky
+    sirka = rada / 0.93                           # řada zabere ~93 % šířky
     vzdal = sirka / 2 / (18 / LENS)
     stred_rady = -2 * ROZESTUP
     return Vector((stred_rady + 0.02, -0.04, 0.0)), vzdal
@@ -304,12 +304,20 @@ def main():
             bpy.ops.render.render(write_still=True)
             print('[hero] snímek %d  %.1f s' % (f, time.time() - t))
     else:
-        adr = os.path.join(tempfile.gettempdir(), 'dosyta-s05-tyden')
-        shutil.rmtree(adr, ignore_errors=True)
-        os.makedirs(adr)
-        sc.render.filepath = os.path.join(adr, 'f_####')
+        adr = os.path.join(tempfile.gettempdir(), 'dosyta-s05-tyden')   # při pádu Blenderu se hotové snímky přeskočí
+        os.makedirs(adr, exist_ok=True)
         t = time.time()
-        bpy.ops.render.render(animation=True)
+        # první a poslední snímek v kvalitě R7a (navazuje na s05-dnes.jpg), pohyb mezi nimi s méně vzorky
+        for f in range(1, POHYB + 1):
+            if os.path.exists(os.path.join(adr, 'f_%04d.png' % f)):
+                continue
+            sc.frame_set(f)
+            sc.cycles.samples = (A.vzorky or 160) if f in (1, POHYB) else 96
+            sc.render.filepath = os.path.join(adr, 'f_%04d.png' % f)
+            bpy.ops.render.render(write_still=True)
+            print('[hero] snímek %d/%d  %.0f s' % (f, POHYB, time.time() - t), flush=True)
+        for f in range(POHYB + 1, SNIMKU + 1):   # kamera stojí: stejný snímek
+            shutil.copyfile(os.path.join(adr, 'f_%04d.png' % POHYB), os.path.join(adr, 'f_%04d.png' % f))
         print('[hero] %d snímků  %.1f s' % (SNIMKU, time.time() - t))
         ff = shutil.which('ffmpeg')
         subprocess.run([ff, '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(adr, 'f_%04d.png'),
