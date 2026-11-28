@@ -165,7 +165,24 @@
      5.2 pět dní pod ryskou: sloupce se postaví jeden po druhém (osa a ryska jsou vidět od začátku) ·
      5.3 lísteček pro terapeuta se vytiskne a spadne na prázdný bodec, který čeká od začátku. -->
 <section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="3">
+  <!-- 3D varianta (render R7a/R7b, když je v media/, zapne ji js/s05-potreba.js třídou .p5-hero): dnešní podnos u lůžka shora
+       přes celý slajd, kruhy energie a bílkovin přímo na okraji talíře v perspektivě; na 5.2 kamera odjede na pět podnosů po–pá.
+       Bez renderu zůstane kreslená varianta níž. -->
+  <div class="p5-scena bez-vstupu" aria-hidden="true">
+    <img class="p5-scena-img" alt="" decoding="async">
+    <video class="p5-scena-klip" muted playsinline preload="auto"></video>
+    <i class="p5-zavoj"></i>
+  </div>
+  <svg class="p5-kruhy3d bez-vstupu" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+
   <h1 class="sz-nadpis p5-nadpis">Víme, co potřebujete.</h1>
+
+  <div class="p5-cile">
+    <p class="p5-cile-nad">cíl pro pacienta 70&nbsp;kg</p>
+    <p class="sz-cislo p5-cil-e">1&nbsp;900<small>&nbsp;kcal</small></p>
+    <p class="sz-cislo p5-cil-b">70<small>&nbsp;g bílkovin</small></p>
+    <p class="p5-cile-pod">příklad podle ESPEN: 27&nbsp;kcal a&nbsp;1&nbsp;g bílkovin na&nbsp;kilo</p>
+  </div>
 
   <!-- dva talíře: dráha = cíl (modrošedě), plnění = dnes snědeno, šrafa = co chybí do 75 % -->
   <figure class="p5-talir p5-t1" style="--p: 58" aria-label="Energie: cíl 1 900 kcal">
