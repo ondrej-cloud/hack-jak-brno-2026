@@ -46,7 +46,7 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 ### 4 · 0:55–1:15 · Dosyta to změří samo (Dan)
 **Obraz:** cesta podnosu ve zkratce: přikrytý podnos s lístečkem → vozík → jídelna → 3D kamera → kbelík na váze → data letí na obrazovku lékaře. Dan může použít svou panoramu ze stávajícího slajdu 4.
 **Na plátně:** **0 psaní**.
-**Řeč:** „Dosyta to změří samo. Sestra podnos jen přikryje jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování.“
+**Řeč:** „Dosyta to změří samo. Sestra podnos jen odnese jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování.“
 
 ### 5 · 1:15–1:30 · Víme, co potřebujete (Honza)
 **Obraz:** obrazovka aplikace: kruhy energie a bílkovin proti cíli s ryskou na 75 %, pět dní pod ryskou, upozornění terapeutovi.

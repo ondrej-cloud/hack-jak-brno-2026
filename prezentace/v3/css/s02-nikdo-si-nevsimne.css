@@ -57,3 +57,9 @@
 #s-nikdo.hned *, #s-nikdo.ni-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-nikdo * { transition: none !important; } }
 @media print { #s-nikdo .ni-srafy path { stroke-dashoffset: 0; } }
+
+/* 2.0 Danův klip (sestra odnáší nedojedený podnos), od 2.1 ztlumený pod kartou */
+#s-nikdo .ni-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; transition: opacity 500ms var(--ven); }
+#s-nikdo .ni-video.nacteno { opacity: 1; }
+#s-nikdo.ni-ztlum .ni-video.nacteno { opacity: 0.12; }
+@media print { #s-nikdo .ni-video { display: none; } }

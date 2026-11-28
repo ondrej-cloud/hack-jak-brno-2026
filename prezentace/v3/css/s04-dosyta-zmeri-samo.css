@@ -29,3 +29,7 @@
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
 #s-samo.hned *, #s-samo.sa-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-samo * { transition: none !important; } }
+
+/* dva klipy: 4.0–4.1 stanice, od 4.2 data do IRIS (třída .sa-data dává js) */
+#s-samo:not(.sa-data) .svet-video.sa-v2 { opacity: 0; }
+#s-samo.sa-data .svet-video.sa-v1 { opacity: 0; }

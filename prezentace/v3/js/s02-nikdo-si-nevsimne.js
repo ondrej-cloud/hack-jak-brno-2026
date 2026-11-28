@@ -12,3 +12,28 @@
     krok = k;
   });
 })();
+
+/* 2.0 Danův klip pod textem: přehraje se při vstupu dopředu, od 2.1 se ztlumí; skok, zpět a tisk = poslední snímek */
+(function () {
+  'use strict';
+  const s = document.getElementById('s-nikdo');
+  const v = s && s.querySelector('.ni-video');
+  if (!v) return;
+  const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let chciKonec = false;
+  const konec = () => { try { v.pause(); if (v.readyState >= 1 && isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 0.05); } catch (e) { /* chybí */ } };
+  v.addEventListener('loadedmetadata', () => { if (chciKonec) konec(); });
+  v.addEventListener('loadeddata', () => v.classList.add('nacteno'));
+  v.addEventListener('error', () => v.classList.remove('nacteno'));
+  const ztlum = k => s.classList.toggle('ni-ztlum', k >= 1);
+  s.addEventListener('vstup', e => {
+    const k = +(s.dataset.k || 0); ztlum(k);
+    if (e.detail && e.detail.dopredu && !REDUKCE && k === 0) {
+      chciKonec = false;
+      try { v.currentTime = 0; } catch (er) { /* chybí */ }
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+    } else { chciKonec = true; konec(); }
+  });
+  s.addEventListener('krok', e => { ztlum(e.detail.k); if (e.detail.hned) { chciKonec = true; konec(); } });
+  s.addEventListener('odchod', () => { try { v.pause(); } catch (e) { /* nic */ } });
+})();

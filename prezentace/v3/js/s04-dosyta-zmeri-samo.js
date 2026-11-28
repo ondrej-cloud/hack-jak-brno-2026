@@ -29,7 +29,8 @@
       stop() { try { v.pause(); } catch (e) { /* nic */ } }
     };
   }
-  const video = svet(s.querySelector('.svet-video'));
+  const v1 = svet(s.querySelector('.sa-v1')), v2 = svet(s.querySelector('.sa-v2'));
+  const data = on => s.classList.toggle('sa-data', on);
 
   /* cesta zpět o krok: deck už přepnul třídy .je, přechody se vypnou ještě před vykreslením, takže je hned konečný stav */
   function bezPrechodu() { s.classList.add('sa-ihned'); s.getBoundingClientRect(); s.classList.remove('sa-ihned'); }
@@ -37,14 +38,19 @@
   let krok = 0;
   s.addEventListener('krok', e => {
     const k = e.detail.k;
-    if (e.detail.hned) video.naKonec();
-    else if (k < krok) bezPrechodu();
+    if (e.detail.hned) { v1.naKonec(); v2.naKonec(); data(k >= 2); }
+    else {
+      if (k >= 2 && krok < 2) { data(true); v1.stop(); if (REDUKCE) v2.naKonec(); else v2.odZacatku(); }
+      else if (k < 2 && krok >= 2) { data(false); v2.stop(); v1.naKonec(); }
+      if (k < krok) bezPrechodu();
+    }
     krok = k;
   });
   s.addEventListener('vstup', e => {
     krok = +(s.dataset.k || 0);
-    if (e.detail && e.detail.dopredu && !REDUKCE) video.odZacatku(); else video.naKonec();
+    data(krok >= 2);
+    if (e.detail && e.detail.dopredu && !REDUKCE && krok < 2) { v2.naKonec(); v1.odZacatku(); } else { v1.naKonec(); v2.naKonec(); }
   });
-  s.addEventListener('odchod', () => video.stop());
-  s.addEventListener('tisk', () => video.naKonec());
+  s.addEventListener('odchod', () => { v1.stop(); v2.stop(); });
+  s.addEventListener('tisk', () => { v1.naKonec(); v2.naKonec(); });
 })();
