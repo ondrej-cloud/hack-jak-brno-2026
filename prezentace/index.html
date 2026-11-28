@@ -26,9 +26,26 @@
   #platno { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
   .slajd {
     position: absolute; inset: 0; background: var(--stranka);
-    padding: 112px 128px 96px; display: none; flex-direction: column;
+    padding: 112px 128px 96px; display: flex; flex-direction: column;
   }
-  .slajd.aktivni { display: flex; }
+
+  /* Přechody (převzaté ze Světla na míru): odcházející slajd zhasne za 260 ms, nový se rozsvítí za 400 ms
+     a jeho části nastoupí po 70 ms (třídu .vstup přidává skript jen při cestě vpřed). Kresby přes plátno jsou v prechody.js. */
+  :root { --ven: cubic-bezier(0.16, 1, 0.3, 1); }
+  .slajd { opacity: 0; visibility: hidden; transform: translateY(14px);
+    transition: opacity 400ms var(--ven), transform 400ms var(--ven), visibility 0s linear 400ms; }
+  .slajd.aktivni { opacity: 1; visibility: visible; transform: none; z-index: 2;
+    transition: opacity 400ms var(--ven), transform 400ms var(--ven); }
+  .slajd.odchazi { transform: none; transition: opacity 260ms var(--ven), visibility 0s linear 260ms; }
+  .slajd.zpet { transform: translateY(-14px); transition: none; }
+  .slajd.hned { transition: none !important; }
+  .vstup { animation: vstup 640ms var(--ven) var(--zpozdeni, 0ms) both; }
+  @keyframes vstup { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+  #prechod { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 10; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .slajd, .slajd.zpet { transform: none; }
+    .vstup { animation: none; }
+  }
 
   .stitek { font-size: 26px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 28px; }
   h1 { font-size: 104px; line-height: 1.02; font-weight: 700; letter-spacing: -.035em; }
@@ -42,11 +59,10 @@
   /* Místo pro čísla, která doplníme po sobotním měření */
   .x { display: inline-block; min-width: 1.1em; padding: 0 .12em; border: 3px dashed currentColor; border-radius: .14em; opacity: .55; text-align: center; }
 
-  .paticka { position: absolute; left: 128px; right: 128px; bottom: 40px; display: flex; justify-content: space-between; font-size: 20px; color: var(--text3); }
+  .paticka { position: absolute; z-index: 5; left: 128px; right: 128px; bottom: 40px; display: flex; justify-content: space-between; font-size: 20px; color: var(--text3); }
 
   /* 1 · Talíř */
-  .s1 { grid-template-columns: 760px 1fr; gap: 104px; align-items: center; }
-  .s1.aktivni { display: grid; }
+  .s1 { display: grid; grid-template-columns: 760px 1fr; gap: 104px; align-items: center; }
   .fotka { width: 100%; border-radius: 28px; display: block; box-shadow: 0 24px 60px rgba(0,0,0,.12); }
   .dvojice { display: flex; gap: 88px; margin-top: 64px; }
   .dvojice .cislo { font-size: 200px; white-space: nowrap; }
@@ -87,8 +103,7 @@
   .pilulka { align-self: flex-start; margin-top: 56px; background: var(--zelena-svetla); color: var(--zelena); font-size: 30px; font-weight: 600; padding: 18px 34px; border-radius: 999px; }
 
   /* 4 · Ukázka */
-  .s4 { grid-template-columns: 1fr 820px; gap: 96px; align-items: center; }
-  .s4.aktivni { display: grid; }
+  .s4 { display: grid; grid-template-columns: 1fr 820px; gap: 96px; align-items: center; }
   .vysledek { background: var(--karta); border-radius: 36px; padding: 56px; box-shadow: 0 24px 60px rgba(0,0,0,.08); }
   .vysledek .hlava { font-size: 28px; color: var(--text3); font-weight: 600; margin-bottom: 36px; }
   .radek { display: grid; grid-template-columns: 220px 1fr 130px; align-items: center; gap: 24px; font-size: 36px; font-weight: 500; margin-bottom: 26px; }
@@ -110,8 +125,7 @@
   .pruh.zeleny b { color: var(--zelena); }
 
   /* 8 · Soukromí */
-  .s6 { grid-template-columns: 640px 1fr; gap: 104px; align-items: center; }
-  .s6.aktivni { display: grid; }
+  .s6 { display: grid; grid-template-columns: 640px 1fr; gap: 104px; align-items: center; }
   .orez { position: relative; }
   .orez .rozmazani { position: absolute; left: 22.5%; top: 72%; width: 25.5%; height: 18.5%; border-radius: 14px; background: rgba(29,29,31,.86); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; }
   .body { list-style: none; margin-top: 64px; }
@@ -133,9 +147,11 @@
     @page { size: 1920px 1080px; margin: 0; }
     html, body { background: #fff; overflow: visible; height: auto; }
     #platno { position: static; transform: none !important; width: 1920px; height: auto; }
-    .slajd { position: relative; display: flex !important; width: 1920px; height: 1080px; page-break-after: always; break-after: page; }
+    .slajd { position: relative; display: flex !important; width: 1920px; height: 1080px; page-break-after: always; break-after: page;
+      opacity: 1 !important; visibility: visible !important; transform: none !important; transition: none !important; }
     .s1, .s4, .s6 { display: grid !important; }
-    .poznamky, .paticka { display: none !important; }
+    .vstup { animation: none !important; }
+    .poznamky, .paticka, #prechod { display: none !important; }
     .slajd:last-of-type { page-break-after: auto; break-after: auto; }
   }
 </style>
@@ -144,10 +160,10 @@
 <div id="platno">
 
   <!-- 1 -->
-  <section class="slajd s1">
+  <section class="slajd s1" id="s-talir">
     <img class="fotka" src="img/podnos-23-11-dieta3.jpg" alt="Podnos z kuchyně FNUSA: vepřová pečeně, brambory, kapusta a polévka">
     <!-- TODO: až budou data, vyměnit za fotku po jídle, kde zůstalo maso -->
-    <div>
+    <div class="rozbal">
       <div class="stitek">Výzva 01 · Kolik toho pacient snědl</div>
       <h1>Snědl půlku.<br><span class="tlumene">Od oka.</span></h1>
       <div class="dvojice">
@@ -160,7 +176,7 @@
   </section>
 
   <!-- 2 -->
-  <section class="slajd">
+  <section class="slajd" id="s-dnes">
     <div class="stitek">Dnes</div>
     <h1>Nepřesné. Navíc. Nezměřené.</h1>
     <div class="tri">
@@ -173,7 +189,7 @@
   </section>
 
   <!-- 3 · Proč na tom záleží -->
-  <section class="slajd">
+  <section class="slajd" id="s-proc">
     <div class="stitek">Proč na tom záleží</div>
     <h1>Nepřesný zápis = pozdní pomoc.</h1>
     <div class="retez">
@@ -188,8 +204,8 @@
     <aside class="poznamky">Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.</aside>
   </section>
 
-  <!-- 3 -->
-  <section class="slajd">
+  <!-- 4 · Řešení -->
+  <section class="slajd" id="s-reseni">
     <div class="stitek">Dojezeno pro nemocnici</div>
     <h1>Dvě fotky. Žádné psaní.</h1>
     <div class="kroky">
@@ -202,9 +218,9 @@
     <aside class="poznamky">Jsme tým Dojezeno. Před měsícem jsme na Hack Prague vyhráli s měřením zbytků ve školní jídelně. Tady jsme to postavili pro nemocnici. Kuchyně vyfotí podnos při výdeji, sestra nebo sanitář při odnášení. Nic nepíšou. AI pozná, kolik zmizelo z masa, z přílohy i z polévky, a z receptury kuchyně dopočítá energii a bílkoviny.</aside>
   </section>
 
-  <!-- 4 -->
-  <section class="slajd s4">
-    <div>
+  <!-- 5 · Ukázka -->
+  <section class="slajd s4" id="s-ukazka">
+    <div class="rozbal">
       <div class="stitek">Ukázka</div>
       <h1>Za <span class="x">X</span> s<br>po složkách.</h1>
       <div class="popis slabe" style="margin-top:48px">Živě v telefonu. Záloha: video.</div>
@@ -222,8 +238,8 @@
     <aside class="poznamky">Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.</aside>
   </section>
 
-  <!-- 5 -->
-  <section class="slajd">
+  <!-- 6 · Proti váze -->
+  <section class="slajd" id="s-vaha">
     <div class="stitek">Měření s kuchyní FNUSA</div>
     <h1>Proti váze.</h1>
     <div class="srovnani">
@@ -235,7 +251,7 @@
   </section>
 
   <!-- 7 · Co s tím číslem -->
-  <section class="slajd">
+  <section class="slajd" id="s-adresat">
     <div class="stitek">Co s tím číslem</div>
     <h1>Každé číslo má adresáta.</h1>
     <div class="tri">
@@ -248,13 +264,13 @@
     <aside class="poznamky">A co s tím číslem? Každý den ho porovnáme s cílem pacienta. Když pět dní nedosáhne tří čtvrtin, nutriční terapeut ví, že má výživu posílit. Tohle pravidlo používala studie EFFORT. Podle složek ví i čím: nechává maso, chybí bílkoviny. Do screeningu a zprávy se příjem propíše sám. A kuchyně vidí, co se vrací.</aside>
   </section>
 
-  <!-- 8 -->
-  <section class="slajd s6">
+  <!-- 8 · Soukromí -->
+  <section class="slajd s6" id="s-soukromi">
     <div class="orez">
       <img class="fotka" src="img/podnos-23-11-dieta3.jpg" alt="Stejný podnos se zakrytým štítkem">
       <div class="rozmazani">štítek oříznut</div>
     </div>
-    <div>
+    <div class="rozbal">
       <div class="stitek">Soukromí</div>
       <h1>Ven jde jen<br>fotka jídla.</h1>
       <ul class="body">
@@ -265,8 +281,8 @@
     <aside class="poznamky">Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu.</aside>
   </section>
 
-  <!-- 9 -->
-  <section class="slajd s7">
+  <!-- 9 · Závěr -->
+  <section class="slajd s7" id="s-zaver">
     <h1>Přesnější než od oka.<br><span class="zelena">A sestra nepíše nic.</span></h1>
     <div class="pilulka">Pilot: 1 oddělení · 4 týdny · každý den proti váze</div>
     <div class="popis slabe" style="margin-top:48px">Tým Dojezeno · <span class="x">jména</span></div>
@@ -276,23 +292,110 @@
   <div class="paticka"><span>Dojezeno · Hack jak Brno 2026 · výzva 01</span><span id="cislo-slajdu"></span></div>
 </div>
 
+<script src="prechody.js"></script>
 <script>
   // Ovládání: šipky, mezerník, kliknutí (levá/pravá půlka), F = celá obrazovka, N = poznámky řečníka.
+  // Přechody: nový slajd se rozsvítí a jeho části nastoupí po 70 ms. Mezi vybranými slajdy navíc přejde přes plátno
+  // kresba z prechody.js (jen vpřed na následující slajd). Stisk během přechodu ho dokončí.
+  // ?prechody=0 vypne kresby, systémové „Omezit pohyb“ vypne pohyb úplně.
+  // Ladění: ?prechod=zaverka&u=0.3 nakreslí stojící snímek kresby přes její slajd.
   const slajdy = [...document.querySelectorAll('.slajd')];
   const platno = document.getElementById('platno');
   const pocitadlo = document.getElementById('cislo-slajdu');
-  let i = 0;
+  const dotaz = new URLSearchParams(location.search);
+  const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KRESBY = dotaz.get('prechody') === '0' ? {} : (window.PRECHODY || {});
+  const kp = document.createElement('canvas');
+  kp.id = 'prechod'; kp.width = 1920; kp.height = 1080; platno.appendChild(kp);
+  const g = kp.getContext('2d');
+  let i = -1, beh = null;
 
   function prizpusob() {
     const s = Math.min(innerWidth / 1920, innerHeight / 1080);
     platno.style.transform = `translate(-50%, -50%) scale(${s})`;
   }
-  function ukaz(n) {
-    i = Math.max(0, Math.min(slajdy.length - 1, n));
-    slajdy.forEach((s, k) => s.classList.toggle('aktivni', k === i));
-    pocitadlo.textContent = `${i + 1} / ${slajdy.length}`;
-    history.replaceState(null, '', '#' + (i + 1));
+
+  /* Části slajdu, které nastupují postupně: přímé děti slajdu. Obaly (.rozbal a mřížky karet) se rozbalí na své děti. */
+  const OBALY = '.rozbal, .tri, .retez, .kroky, .srovnani, .dvojice, .body, .vysledek';
+  function casti(s) {
+    const out = [];
+    const pridej = e => {
+      if (e.matches('aside, script, style')) return;
+      if (e.matches(OBALY)) [...e.children].forEach(pridej); else out.push(e);
+    };
+    [...s.children].forEach(pridej);
+    return out;
   }
+  function nastup(s) {
+    if (REDUKCE) return;
+    const c = casti(s);
+    c.forEach((e, n) => { e.classList.remove('vstup'); e.style.setProperty('--zpozdeni', (60 + n * 70) + 'ms'); });
+    void s.offsetWidth;
+    c.forEach(e => e.classList.add('vstup'));
+    clearTimeout(s._uklid);
+    s._uklid = setTimeout(() => c.forEach(e => e.classList.remove('vstup')), 60 + c.length * 70 + 760);
+  }
+  function zrusNastup(s) { clearTimeout(s._uklid); s.querySelectorAll('.vstup').forEach(e => e.classList.remove('vstup')); }
+
+  /* Samotná výměna slajdů. hned = bez prolínání (pod zakrývající kresbou). */
+  function prepni(n, dopredu, hned) {
+    const byl = slajdy[i], s = slajdy[n];
+    if (byl && byl !== s) {
+      zrusNastup(byl);
+      byl.classList.remove('aktivni');
+      if (hned) byl.classList.add('hned');
+      else { byl.classList.add('odchazi'); setTimeout(() => byl.classList.remove('odchazi'), 420); }
+    }
+    s.classList.remove('odchazi');
+    if (hned) s.classList.add('hned');
+    else if (!dopredu && !REDUKCE) { s.classList.add('zpet'); void s.offsetWidth; }
+    s.classList.add('aktivni');
+    s.classList.remove('zpet');
+    if (hned) { void s.offsetWidth; s.classList.remove('hned'); if (byl) byl.classList.remove('hned'); }
+    i = n;
+    pocitadlo.textContent = `${i + 1} / ${slajdy.length}`;
+    history.replaceState(null, '', location.search + '#' + (i + 1));
+    if (dopredu) nastup(s); else zrusNastup(s);
+  }
+
+  /* poloha prvku v plátně 1920 × 1080, bez transformací (ty se během přechodu mění) */
+  function poloha(el) {
+    let x = 0, y = 0;
+    for (let e = el; e && e !== platno; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+
+  /* Kresba přes plátno. P.kryje = v jaké části přechodu je plátno zakryté a slajdy se vymění; jinak se vymění hned. */
+  function prehraj(P, n) {
+    const cil = slajdy[n], t0 = performance.now();
+    const kontext = P.priprav ? P.priprav(cil, poloha) : {};
+    const stav = { drzi: !!P.kryje };
+    let prepnuto = false;
+    const prepniTed = () => { if (prepnuto) return; prepnuto = true; stav.drzi = false; prepni(n, true, !!P.kryje); };
+    stav.dokonci = () => { if (beh === stav) beh = null; g.clearRect(0, 0, 1920, 1080); prepniTed(); };
+    beh = stav;
+    if (!P.kryje) prepniTed();
+    const tik = now => {
+      if (beh !== stav) return;
+      const u = Math.max(0, (now - t0) / P.ms);
+      if (P.kryje && u >= P.kryje) prepniTed();
+      if (u >= 1) { stav.dokonci(); return; }
+      g.clearRect(0, 0, 1920, 1080);
+      P.kresli(g, u, kontext);
+      requestAnimationFrame(tik);
+    };
+    requestAnimationFrame(tik);
+  }
+
+  function ukaz(n) {
+    n = Math.max(0, Math.min(slajdy.length - 1, n));
+    if (beh) { const drzel = beh.drzi; beh.dokonci(); if (drzel) return; }   /* zakrytý přechod jen dokončí, jinak jde dál */
+    if (n === i) return;
+    const dopredu = n > i;
+    const P = dopredu && n === i + 1 && !REDUKCE ? KRESBY[slajdy[n].id] : null;
+    if (P) prehraj(P, n); else prepni(n, dopredu);
+  }
+
   addEventListener('keydown', e => {
     if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); ukaz(i + 1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); ukaz(i - 1); }
@@ -303,8 +406,16 @@
   });
   addEventListener('click', e => ukaz(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
   addEventListener('resize', prizpusob);
+  addEventListener('beforeprint', () => { if (beh) beh.dokonci(); g.clearRect(0, 0, 1920, 1080); });
   prizpusob();
-  ukaz((parseInt(location.hash.slice(1), 10) || 1) - 1);
+
+  const ladeni = dotaz.get('prechod'), ladeniU = parseFloat(dotaz.get('u'));
+  const ladeniN = ladeni ? slajdy.findIndex(s => KRESBY[s.id] && KRESBY[s.id].nazev === ladeni) : -1;
+  if (ladeniN >= 0 && isFinite(ladeniU)) {
+    const P = KRESBY[slajdy[ladeniN].id];
+    prepni(ladeniN, false, true);
+    P.kresli(g, ladeniU, P.priprav ? P.priprav(slajdy[ladeniN], poloha) : {});
+  } else prepni(Math.max(0, Math.min(slajdy.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1)), true);
 </script>
 </body>
 </html>
