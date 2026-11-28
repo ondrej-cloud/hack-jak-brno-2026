@@ -28,7 +28,10 @@
 
   /* škálování plochy 1920 × 1080 na okno */
   function meritko() {
-    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const obsah = Math.min(innerWidth / 1920, innerHeight / 1080), kryt = Math.max(innerWidth / 1920, innerHeight / 1080);
+    /* 16:10 (MacBook na celou obrazovku) bez bílých pruhů: plochu zvětšit až o 12 % a oříznout kousek po stranách
+       (na 16:10 asi 96 px plochy na každé straně, obsah drží okraj 150 px). Jinde (16:9 projektor) beze změny. */
+    const s = kryt / obsah <= 1.12 ? kryt : obsah;
     plocha.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
     /* kolikrát zvětšit vrstvu, aby pokryla celé okno i mimo 16:9 (úvodní film bez pruhů na 16:10) */
     plocha.style.setProperty('--kryti', Math.max(innerWidth / 1920, innerHeight / 1080) / s);
