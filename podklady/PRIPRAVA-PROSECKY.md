@@ -15,8 +15,9 @@ Proseckému patří **výzva 01** a **zítra mezi 11:00 a 12:30 sám vybere vít
 1. **Podle čeho zítra vybírá vítěze výzvy?** Funkční demo, přesnost, nasaditelnost, nebo kombinace? Chce vidět něco konkrétního?
 2. **Stanice vs. telefon:** v zadání chtěl „aplikaci do mobilu, dvě fotky“, my stavíme stanici s váhou (lístečky navrhl on).
    - Vadí mu to, nebo je to plus?
-   - Kde přesně se zbytky vysypávají (jídelna oddělení, nebo centrálně u myčky)?
-   - Kdo to dělá a kolik podnosů projde za hodinu?
+   - **Víme:** jídelna je jedna centrální pro celou FNUSA, vozíky se vracejí tam a tam se škrábou zbytky. Proto stačí **jedna stanice pro celou nemocnici** (asi 600 porcí denně).
+   - Ověřit: kolik podnosů se po obědě vrací za hodinu a kolik lidí škrábe? Stanice přidá k dnešnímu škrábání jen sken a fotku, tempo dál určuje škrábání. Při velkém provozu se dají dát dvě stanice vedle sebe.
+   - Ověřit: je u místa, kde se škrábe, prostor a zásuvka pro váhu pod koš a rameno s kamerou?
 3. **Cloud:** na svém slajdu má „open-source model, lokálně, bez cloudu“, ústně nám dovolil Clauda s výřezem talíře.
    - Potvrdí to **písemně na Slacku**?
    - Stačí mu věta „ven jde jen výřez talíře bez štítku a metadat, s pacientem spojí nemocnice“?
