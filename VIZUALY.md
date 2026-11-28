@@ -9,6 +9,26 @@ Stav 28. 11. odpoledne. Řeč je v `KOSTRA-PREZENTACE.md` a ve v2 (`<aside class
 - **3D kamera (LiDAR) je návrh stanice**, ne funkční ukázka. Na slajdech se štítkem MODEL · ilustrace principu. Vizuálně: nad talířem se rozprostře jemná síť bodů, která obkreslí objem jídla.
 - **Pravidla:** předrenderované obrázky a krátké klipy, žádné živé 3D. Každý slajd má klidnou statickou podobu. Animace jedou pod řečí, nejvýš 2–3 s na krok. Čísla jen z `data/*.js` nebo z kostry. Oranžová = problém, zelená = náš výsledek. Žádní skuteční pacienti, obličeje ani čitelná jména.
 
+## Styl animací: jako úvodní film Světla na míru
+Předloha: `podklady/styl/svetlo-uvodni-film.jpg` (Danův úvodní film Světla). Takhle má vypadat celá prezentace:
+- **Zjednodušené 3D bez textur,** budovy, nábytek a figurky jako z hlíny, ale **filmové světlo**: světla svítí v jemné mlze, lesklá podlaha je odráží, okolí je v šeru.
+- **Noc nebo šero,** chladná modrá tma a teplá světla. Svítí jen to podstatné: lampička nad lůžkem, podnos, karta, kamera stanice, displej váhy, obrazovka aplikace.
+- **Hloubka ostrosti** (popředí a dálka rozostřené), **pomalá jízda kamery**, filmové černé pruhy nahoře a dole.
+- **Jeden svět, jedna jízda kamery přes celou prezentaci:**
+
+| # | Záběr |
+|---|---|
+| 1 | Budova FNUSA v noci jako ulice ve Světle, kamera najede k oknu do pokoje na JIP. Pacient, podnos pod lampičkou, sestra ho odnáší. |
+| 2 | Stejný pokoj, za oknem se střídá den a noc, karta na stolku. |
+| 3 | Pokoj ztmavne, svítí jen talíř, přes to velká čísla. |
+| 4 | Chodba s lesklou podlahou, vozík s přikrytými podnosy odjíždí. Jídelna: kužel světla kamery, body LiDARu na talíři, svítící displej váhy. |
+| 5–7 | Obrazovka aplikace na tabletu nebo telefonu v šeru, její světlo dopadá na okolí. Na 7 video z měření v rámečku. |
+| 8 | Jídelna zblízka. Výřez talíře odletí oknem do noci jako bod světla (VEN), lísteček zůstane na pultu. |
+| 9 | Kamera vystoupá nad noční mapu, stanice se rozsvěcují v dalších nemocnicích a školách jako světla města ve Světle. |
+| 10 | Body světla z talíře se složí v nápis Dojezeno. |
+
+- **Výroba:** Dan renderuje v Blenderu stejně jako úvodní film Světla. Ke každému záběru krátký klip (2–6 s) a jeho poslední snímek jako statická záloha (Safari v úsporném režimu videa nespouští). Honza a Ondra si záběry pro svoje slajdy řeknou Danovi a texty, čísla a obrazovky aplikace dávají přes ně.
+
 ## Jednotný vzhled: styl jako první slajdy Světla na míru (povinné pro všechny)
 **Vzor:** https://svetlo-na-miru.vercel.app slajdy 1 a 2 (úvod a titul). Kód je v repu `ondrej-cloud/hackathon-upol-2026`, složka `prezentace/deck/`: barvy `css/00-tema.css`, písmo a velikosti `css/00-sazba.css`, titul `slajdy/01-titul.html` + `css/s01-titul.css`. Každý dá svému Claudovi screenshot těchhle dvou slajdů a ty soubory se zadáním: „můj slajd musí vypadat stejně“.
 
