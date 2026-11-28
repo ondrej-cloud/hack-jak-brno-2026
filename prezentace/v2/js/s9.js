@@ -10,7 +10,9 @@
               V obou platí: když MERENI tvrzení vyvrátí, nadpis nemá žádnou zelenou.
      s9pohyb: 'rec'    (výchozí, podle řeči z kostry: zelený řádek přijde šedý a rozsvítí se na svých slovech,
                         pilot přijde na „Chceme to vyzkoušet…“, tým na „Děkujeme.“)
-              'klid'   (vše přijde rovnou v konečných barvách a do 2 s stojí) */
+              'klid'   (vše přijde rovnou v konečných barvách a do 2 s stojí)
+     s9karta: 'html'   (výchozí, DAN-s9: prázdná karta sestry stejná jako na s1, na ní zavřené pero z renderu)
+              'model'  (karta s linkami a pero v renderu img/s9-podnos-prazdny.webp) */
 (function () {
   'use strict';
 
@@ -21,21 +23,28 @@
   //        „…a sestra nepíše nic.“ ≈ 2,2 s, „Chceme to vyzkoušet…“ ≈ 4,4 s, „Děkujeme.“ ≈ 11,5 s.
   //        Tým přijde v 11,0 s (Režie s9.3, vlna 2; dřív 12,2 s), aby jména dosedla (11,5–11,7 s) do „Děkujeme“,
   //        ne až po něm. Ladí se po zkoušce s řečí na stopky (K2), jen tato čísla, bez renderu.
+  // DAN-s9 (28. 11. odpoledne, VIZUALY.md „Závěr“): model podnosu (prázdný talíř, prázdná karta) je vidět od vstupu,
+  // kruh kolem talíře se zavírá spolu s rozsvícením zeleného řádku „A sestra nepíše nic.“ (2,2–3,5 s) a pak vznikne
+  // nápis Dojezeno (3,3 s), ještě před pilotem na „Chceme to vyzkoušet…“ (4,4 s). 'klid': vše stojí do 2 s.
   var OSY = {
-    rec:  { nadpis: 420, rozsvit_r1: 1400, rozsvit_r2: 2200, pilot: 4400, tym: 11000 },
-    klid: { nadpis: 420, pilot: 1080, tym: 1540 }
+    rec:  { nadpis: 420, rozsvit_r1: 1400, rozsvit_r2: 2200, pilot: 4400, tym: 11000, model: 0, kruh: 2200, znacka: 3300 },
+    klid: { nadpis: 420, pilot: 1080, tym: 1540, model: 0, kruh: 500, znacka: 1300 }
   };
+  var KRUH_MS = 1300, ZNACKA_MS = 700, MODEL_MS = 1600;
   // SESTRA-s9 (28. 11.): s 3D klipem s9-3d (odjezd od okna pokoje nad areál FNUSA, 8 s) přijde text až na čistou stránku.
   // Svět se ze zóny nadpisu rozplyne ve f56–84 (maska_s9.mjs), nadpis tedy v 3,5 s (SHOTLIST s9: řečník počká ≈ 3 s);
   // ostatní časy 'rec' posunuté o stejných 3,08 s. Zóny pilotu a týmu jsou čisté od 7,1 s (f170).
+  // (DAN-s9: klip s9-3d už ve snímku není, film() vrací false; časy zůstávají jen pro případný návrat klipu.)
   var OSY_FILM = {
-    rec:  { nadpis: 3500, rozsvit_r1: 4480, rozsvit_r2: 5280, pilot: 7480, tym: 14080 },
-    klid: { nadpis: 3500, pilot: 7500, tym: 7960 }
+    rec:  { nadpis: 3500, rozsvit_r1: 4480, rozsvit_r2: 5280, pilot: 7480, tym: 14080, model: 0, kruh: 5280, znacka: 6380 },
+    klid: { nadpis: 3500, pilot: 7500, tym: 7960, model: 0, kruh: 3500, znacka: 4300 }
   };
   var PRICHOD = { opacity: 0, translate: '0 18px' };  // „odkud“ jako ctx.K.textPrichod; konec = stav v CSS
   var KRIVKA = 'cubic-bezier(.16, 1, .3, 1)';         // --krivka-prichod
   var KRIVKA_PRESUN = 'cubic-bezier(.65, 0, .35, 1)'; // --krivka-presun (prolnutí barvy)
   var SIRKA = 1664;                                   // užitná šířka mřížky (bible kap. 2)
+  // DAN-s9: vpravo stojí model podnosu, text vlevo má užší sloupec (kruh od x ≈ 1271, karta od x 982)
+  var SIRKA_NADPIS = 1100, SIRKA_PILOT = 1080, SIRKA_JMENA = 770;   // jména končí nejdál na x 898, karta začíná na x ≈ 930
 
   // Levá boční mezera prvního znaku v jednotkách písma (2048/em), Inter 4.1 Variable,
   // instance wght/opsz tak, jak je Chrome vykreslí (font-optical-sizing: auto → opsz = min(px, 32)).
@@ -172,6 +181,8 @@
     else barvy = 'tym';
     S.dataset.barvy = barvy;
     S.dataset.tvrzeni = t.stav;
+    // DAN-s9: karta sestry jako na s1 v HTML (výchozí 'html'), nebo karta s perem v renderu ('model')
+    S.dataset.karta = N.s9karta === 'model' ? 'model' : 'html';
     pripravRozsviceni(S, ctx);
 
     // Odznak pro režim zkouška (v prezentaci se nezobrazí, CSS).
@@ -221,28 +232,28 @@
     if (!S.getClientRects().length) return;
     var J = S.querySelector('.s9-jmena');
     J.classList.remove('s9-mensi', 's9-zalom');
-    if (J.scrollWidth > SIRKA) {
+    if (J.scrollWidth > SIRKA_JMENA) {
       J.classList.add('s9-mensi');
-      if (J.scrollWidth > SIRKA) J.classList.add('s9-zalom');
+      if (J.scrollWidth > SIRKA_JMENA) J.classList.add('s9-zalom');
     }
     var K = S.querySelector('.s9-kontakt');
     K.style.removeProperty('--s9-px');
-    if (K.dataset.stav === 'vyplneno' && K.scrollWidth > SIRKA) {   // nejméně 36 px: text nesoucí význam (Režie G1.4)
-      K.style.setProperty('--s9-px', Math.max(36, Math.floor(44 * SIRKA / K.scrollWidth)) + 'px');
+    if (K.dataset.stav === 'vyplneno' && K.scrollWidth > SIRKA_JMENA) {   // nejméně 36 px: text nesoucí význam (Režie G1.4)
+      K.style.setProperty('--s9-px', Math.max(36, Math.floor(44 * SIRKA_JMENA / K.scrollWidth)) + 'px');
     }
     S.querySelectorAll('.s9-r').forEach(function (r) {
       r.style.removeProperty('--s9-px');
-      if (r.scrollWidth > SIRKA + 24) {                        // jiné znění z ZAVER nebo nenačtené písmo
-        var px = Math.floor(156 * SIRKA / r.scrollWidth) + 'px';
+      if (r.scrollWidth > SIRKA_NADPIS + 24) {                 // jiné znění z ZAVER nebo nenačtené písmo
+        var px = Math.floor(parseFloat(getComputedStyle(r).fontSize) * SIRKA_NADPIS / r.scrollWidth) + 'px';
         r.style.setProperty('--s9-px', px);
-        console.warn('s9: řádek nadpisu je širší než mřížka, zmenšen na ' + px);
+        console.warn('s9: řádek nadpisu by vjel pod model podnosu, zmenšen na ' + px);
       }
     });
-    // Pilot je vždy jeden řádek: delší znění (texty:'navrh') nebo záložní písmo se zmenší do mřížky.
+    // Pilot je vždy jeden řádek: delší znění (texty:'navrh') nebo záložní písmo se zmenší do sloupce vlevo od modelu.
     S.querySelectorAll('.s9-pilot').forEach(function (p) {
       p.style.removeProperty('--s9-px');
-      if (!p.getClientRects().length || p.scrollWidth <= SIRKA) return;   // skrytá varianta textu nemá rozměry
-      p.style.setProperty('--s9-px', Math.floor(parseFloat(getComputedStyle(p).fontSize) * SIRKA / p.scrollWidth) + 'px');
+      if (!p.getClientRects().length || p.scrollWidth <= SIRKA_PILOT) return;   // skrytá varianta textu nemá rozměry
+      p.style.setProperty('--s9-px', Math.max(36, Math.floor(parseFloat(getComputedStyle(p).fontSize) * SIRKA_PILOT / p.scrollWidth)) + 'px');
     });
   }
 
@@ -263,6 +274,19 @@
     });
   }
 
+  // Kruh kolem prázdného talíře: tah od 12 hodin po směru hodin (circle má rotate(-90)), konec = celý kruh z CSS.
+  function kruh(ctx, delay) {
+    var o = { delay: delay, duration: KRUH_MS, easing: KRIVKA_PRESUN };
+    if (ctx && typeof ctx.kresli === 'function') { ctx.kresli('.s9 .s9-kruh-tah', o); return; }
+    document.querySelectorAll('.s9 .s9-kruh-tah').forEach(function (el) {   // bez enginu (samostatný náhled)
+      el.setAttribute('pathLength', '1');
+      var a = el.animate([{ strokeDasharray: '1 2', strokeDashoffset: 1.002 }, { strokeDasharray: '1 2', strokeDashoffset: 0 }],
+        { duration: o.duration, delay: o.delay, easing: o.easing, fill: 'backwards' });
+      var uklid = function () { el.removeAttribute('pathLength'); };
+      a.finished.then(uklid, uklid);
+    });
+  }
+
   // Klip platí podle data-kdyz na <video> stejně jako v enginu (klipPlati): výchozí s9film:'ano', záloha 'ne' = bez klipu.
   function film(ctx) {
     var S = sekce(), v = S && S.querySelector('video.klip[data-klip="s9-3d"]');
@@ -277,6 +301,14 @@
     var S = sekce(), druh = pohyb(ctx), sFilmem = film(ctx), osa = (sFilmem ? OSY_FILM : OSY)[druh];
     if (sFilmem && ctx && typeof ctx.video === 'function') ctx.video('s9-3d').hraj(0);   // jednou, konec = -konec.webp
     var prichod = (ctx && ctx.K && ctx.K.textPrichod) || PRICHOD;
+    // DAN-s9: model podnosu se ukáže a usadí (1,025 → 1 kolem středu talíře), kruh se zavře, vznikne nápis Dojezeno.
+    if (S.querySelector('.s9-model')) {
+      animuj(ctx, '.s9 .s9-model', { opacity: 0 }, osa.model, 0, { duration: 500 });
+      animuj(ctx, '.s9 .s9-model', { scale: '1.025' }, osa.model, 0, { duration: MODEL_MS });
+      animuj(ctx, '.s9 .s9-model-stitek', { opacity: 0 }, osa.model + 300, 0, { duration: 500 });
+      kruh(ctx, osa.kruh);
+      animuj(ctx, '.s9 .s9-znacka', { opacity: 0, scale: '.94' }, osa.znacka, 0, { duration: ZNACKA_MS });
+    }
     animuj(ctx, '.s9 .s9-r', prichod, osa.nadpis, 70);
     if (druh === 'rec') {
       // Zelený řádek přijde šedý a na svých slovech se rozsvítí: šedá kopie drží, zelený text se nad ní prolne.

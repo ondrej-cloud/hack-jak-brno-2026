@@ -28,11 +28,10 @@
 /* ---------- nadpis: rámeček zůstává jako na ostatních snímcích (top 152, účaří 250), kvůli sdílenému přechodu ---------- */
 .s3 .s3-nadpis { text-indent: -5px; }      /* optický okraj „N“ při 112 px; 1 554 px < 1 664 px, zůstane na 1 řádku */
 
-/* ---------- svět FNUSA (SESTRA-s3): klip s3-3d přes celé plátno POD veškerým textem ----------
-   Klip je jen pod pásem nadpisu (maska zony.py s3, přechod y 330 → 450) a končí čistou stránkou, řetěz přijde až po něm
-   (s3.js, SVET.ms). z-index −1: i záloha H.264 (složená na barvu stránky) zůstane pod štítkem a nadpisem. */
+/* ---------- vrstva světa: od 28. 11. odpoledne jen štítek MODEL řady 9 dní (blok DAN-s3 dole) ----------
+   Dřívější klip s3-3d (SESTRA-s3) nahradila řada dní, <video> ze sekce zmizel a soubory jsou jen v gitu. */
 .s3 .s3-svet { z-index: -1; overflow: hidden; }
-/* štítek MODEL jen po dobu, kdy je svět vidět (animace v s3.js); konečný stav = čistá stránka bez štítku */
+/* štítek MODEL: bez řady dní skrytý (s3dny 'ne' nemá 3D), s řadou vpravo nahoře (blok DAN-s3) */
 .s3 .s3-model { position: absolute; right: 128px; left: auto; top: 955px; margin: 0; opacity: 0; }
 
 /* ---------- vrstvy ---------- */
@@ -190,6 +189,58 @@
 .s3.k2 .s3-studie { opacity: 1; }
 .s3[data-s3kroky="2"].k2 .s3-retez,
 .s3[data-s3kroky="1"][data-s3studie="cas"].k1 .s3-retez { opacity: var(--s3-ztlumeni); }
+
+/* ---------- DAN-s3 (28. 11., VIZUALY.md ř. 3): řada 9 dní nad řetězem ----------
+   Klíč s3dny 'ano' (výchozí, nastaví js/s3.js) | 'ne' (dosavadní snímek bez řady). Řadu staví s3.js (pripravit).
+   Den = karta s nakreslenou ½ (talíř, vybarvená půlka, stejná všech 9 dní) + porcelánový podnos (MODEL, img/s3-denN.webp,
+   den po dni plnější). Oranžová výseč v kartě = mezera mezi zápisem (½) a tím, co skutečně snědl (½ → ¼).
+   Pod podnosy jen „1. den“, „včas“ (3. den, barva studie), „pozdě“ (8. den, barva problému) a „9. den“.
+   Řetěz i studie zůstávají slovo od slova ve své sazbě, jen se jako celek zmenší na 0,82 a posunou pod řadu:
+   horní hrana písma řetězu y 400 → 578, účaří zdroje studie y 936 → 1017,5 (zdroje 23 px). Jiný text nepřibyl.
+   Štítek MODEL je v řadě vpravo nahoře na účaří štítku snímku (dole by narazil na popis studie). */
+/* karta je papír jako karta na snímku 1 (--na-fotce v obou tématech), proto má vlastní pevné barvy inkoustu */
+.s3 { --s3-karta: var(--na-fotce); --s3-k-ink: #1D1D1F; --s3-k-ink-2: #48484A; --s3-k-problem: #C8581A; }
+.s3 .s3-dny { display: none; }
+.s3[data-s3dny="ano"] .s3-dny {
+  display: block; position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+}
+.s3 .s3-den { position: absolute; top: 0; width: 184.889px; height: 1080px; }   /* left z s3.js: 128 + (d − 1) · 1664/9 */
+.s3 .s3-den-karta {
+  position: absolute; left: 50%; top: 288px; margin-left: -60px;
+  display: block; width: 120px; height: 56px; overflow: visible;
+  rotate: -2deg;                                   /* jako karta na snímku 1, všech 9 stejně */
+  filter: drop-shadow(0 3px 5px var(--stin-barva));
+}
+.s3 .s3-k-ram { fill: var(--s3-karta); stroke: var(--linka); stroke-width: 1px; }
+.s3 .s3-k-pul { fill: var(--s3-k-ink-2); }
+.s3 .s3-k-mezera { fill: var(--s3-k-problem); }
+.s3 .s3-k-talir { fill: none; stroke: var(--s3-k-ink-2); stroke-width: 2px; }
+.s3 .s3-k-osa { fill: none; stroke: var(--s3-k-ink-2); stroke-width: 2px; stroke-linecap: round; }
+.s3 .s3-k-znak { font-size: 34px; font-weight: 600; fill: var(--s3-k-ink); }
+.s3 .s3-den-podnos {
+  position: absolute; left: 50%; top: 352px; margin-left: -73px;
+  display: block; width: 146px; height: auto;
+}
+.s3 .s3-den-popis {
+  position: absolute; left: 0; top: 540px; width: 100%;
+  text-align: center;
+  font-size: 26px; font-weight: 500; line-height: 1;
+  color: var(--inkoust-2);
+  white-space: nowrap;
+}
+.s3 .s3-den-popis.s3-vcas,
+.s3 .s3-den-popis.s3-pozde { font-weight: 600; }
+.s3 .s3-den-popis.s3-vcas { color: var(--studie); }
+.s3 .s3-den-popis.s3-pozde { color: var(--problem); }
+/* značka nad slovem: krátká svislá čárka v barvě slova, ukazuje na podnos toho dne */
+.s3 .s3-vcas::before,
+.s3 .s3-pozde::before {
+  content: ""; position: absolute; left: 50%; top: -14px;
+  width: 3px; height: 10px; margin-left: -1.5px; border-radius: 1.5px;
+  background: currentColor;
+}
+.s3[data-s3dny="ano"] .s3-obsah { transform-origin: 128px 400px; transform: translateY(178px) scale(.82); }
+.s3[data-s3dny="ano"] .s3-model { opacity: 1; top: 111px; }
 
 /* tisk a PDF: řetěz vždy plně, ztlumení je jen režie promítání */
 @media print {

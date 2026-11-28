@@ -249,15 +249,61 @@ html[data-rezim="zkouska"] .s2 .s2-citat[data-prilis-dlouhy]::after {
   color: var(--inkoust-2);
 }
 
-/* ---------- 3D svět „zápis od oka“ (SESTRA-s2, 28. 11.) ----------
-   Klip s2-3d (1920 × 1080, VP9 s alfou, 3,0 s) leží POD textem přes celé plátno. Svět je jen pod pásem nadpisu (maska
-   y 330 → 450) a f40–66 (1,7–2,75 s) se rozplyne do stránky; zůstane vlys tří vrácených podnosů vpravo dole
-   (x ≈ 1060–1905, y ≈ 880–1075, pod sloupci 2 a 3, vpravo od řádku zdroje; vedoucí 11:09: hrdinské měřítko).
-   Konečný stav = poslední snímek klipu (engine: .klip-konec). Štítek MODEL stojí nad vlysem vpravo (účaří 846, konec x 1792).
-   Záloha bez 3D (NASTAVENI.s2svet = 'typo'): vrstva i štítek se neukážou, časy příchodů jsou původní (s2.js). */
-.s2 .s2-svet { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
-.s2 .s2-svet-stitek { position: absolute; left: auto; right: 116px; top: 817px; margin: 0; }   /* čip: text končí na x 1792, účaří 846, nad vlysem */
-.s2:not(.s2-3d) .s2-svet,
+/* ---------- Obrázky nad sloupci (DAN-s2, 28. 11. odpoledne) ----------
+   Ve 3D (výchozí, NASTAVENI.s2svet = '3d') má každý sloupec nad sebou obrázek v pásu y 336–572 (236 px, šířka sloupce):
+     61 %   mřížka 100 nakreslených talířů 10 × 10 (SVG, kreslí js/s2.js): 61 inkoustem, 39 oranžově = zápis nesedí s váhou.
+            Proto je ve 3D i číslo 61 % inkoustem (jako varianta s2barva 'pruh'): jediná oranžová je chybějících 39.
+            Mřížka nahrazuje pruh 0–100 %.
+     Ručně  hromádka karet s od oka nakreslenými talíři (3D still img/s2-karty.webp, 1066 × 472, MODEL).
+     ?      přikrytý podnos zajede do vozíku a dvířka se zavřou (klip s2-vozik 1066 × 472, 2,33 s, MODEL; vozík je model
+            stavitele DAN-vozik, stejný jako na s4); dolní okraj vozíku ořízne snímek, proto se spodních 28 % rozplyne do stránky.
+   Čísla a velká slova sjedou pod pás: účaří 780 (dřív 604), popisy 852 (dřív 732). Štítek MODEL stojí na účaří zdroje
+   (984) u levé hrany obrázku ve sloupci 3 (x 1258), vpravo od řádku zdroje.
+   Záloha NASTAVENI.s2svet = 'typo': obrázky se neukážou a snímek je přesně dnešní typografický (čísla 604, pruh). */
+.s2.s2-3d {
+  --s2-uc-cislo: 780px;
+  --s2-uc-popis: 852px;
+  --s2-obr-y: 336px;
+  --s2-obr-h: 236px;
+}
+.s2 .s2-obr {
+  position: absolute;
+  top: var(--s2-obr-y, 336px);
+  width: var(--s2-w);
+  height: var(--s2-obr-h, 236px);
+  pointer-events: none;
+}
+.s2 .s2-obr1 { left: var(--s2-x1); }
+/* render má kolem modelu průhledný okraj: obal se posune doleva, aby levá hrana hromádky / vozíku lícovala se sloupcem
+   (změřeno na alfě: karty od x 42 px, vozík od x 150 px obalu) */
+.s2 .s2-obr2 { left: calc(var(--s2-x2) - 36px); }
+.s2 .s2-obr3 { left: calc(var(--s2-x3) - 146px); }
+.s2:not(.s2-3d) .s2-obr,
 .s2:not(.s2-3d) .s2-svet-stitek { display: none; }
-/* návrh textů má delší řádek zdroje: ve 3D ho zalomit vlevo od vlysu (jinak by vjel do podnosů) */
-html[data-texty="navrh"] .s2.s2-3d .zdroj { right: auto; max-width: 900px; }   /* vlys začíná na x ≈ 1068 */
+.s2.s2-3d .s2-pruh { display: none; }
+.s2.s2-3d .s2-c61 { color: var(--inkoust); }
+
+/* mřížka 10 × 10 nakreslených talířů: kroužek a vybarvená výseč jako na kartě (od oka), barva přes currentColor */
+.s2 .s2-mrizka { position: absolute; left: 0; top: 0; width: var(--s2-obr-h, 236px); height: var(--s2-obr-h, 236px); overflow: visible; }
+.s2 .s2-t { color: var(--inkoust); transform-box: fill-box; transform-origin: 50% 50%; }
+.s2 .s2-t.s2-t-chybi { color: var(--problem); }
+.s2 .s2-t circle { fill: none; stroke: currentColor; stroke-width: 2.2px; }
+.s2 .s2-t path { fill: currentColor; }
+
+/* hromádka karet (still) a vozík (klip): obrázek přes celý pás, renderovaný 2× */
+.s2 .s2-karty { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+.s2 .s2-obr3 {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+
+/* štítek MODEL: na účaří zdroje u levé hrany obrázku ve sloupci 3, bez podkladu čipu (leží na stránce, ne na fotce) */
+.s2 .s2-svet-stitek { position: absolute; left: var(--s2-x3); right: auto; top: 962px; margin: 0; padding: 0; background: none; }
+/* návrh textů má delší řádek zdroje: ve 3D ho zalomit před sloupcem 3 (jinak by vjel do štítku MODEL) */
+html[data-texty="navrh"] .s2.s2-3d .zdroj { right: auto; max-width: 1098px; }
+
+/* citát sestry (nepovinný, data/citat-s2.js): ve 3D by pod popisem sjel na řádek zdroje, proto když je vyplněný,
+   stojí v pásu obrázků sloupce 2 místo hromádky karet (obojí říká „ručně“) */
+.s2.s2-3d { --s2-uc-citat: 420px; }
+.s2.s2-3d:has(.s2-citat:not([data-prazdny]):not([data-prilis-dlouhy])) .s2-obr2 { display: none; }
+html[data-rezim="zkouska"] .s2.s2-3d .s2-citat[data-prazdny] { display: none; }

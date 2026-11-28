@@ -1,6 +1,8 @@
 // s8.js — snímek 7 „Ven jde jen fotka jídla.“ (TS7). Smlouva: zdroj/sablona/sN.js, spec skládání kap. 5.3.
 // Jeden krok (vstup na snímek). Konečný stav je v css/s8.css (.s8.k1), tady je jen pohyb do něj (ctx.animuj)
 // a geometrie: umístění fotky na spad, tvar výřezu, cíl a dráha letu se počítají do proměnných --s8-* na sekci.
+// Obraz zóny NEMOCNICE (NASTAVENI.s8obraz): 'stanice' (výchozí od 28. 11. odpoledne, DAN-s8) = 3D stanice v jídelně
+// (img/s8-stanice.webp) místo fotky, se stejnou mechanikou řezu a letu; 'foto' = fotka podnosu (záloha).
 //
 // Rozvržení (NASTAVENI.s8rozvrzeni, režie s8.1–s8.3):
 //   'zed' = hranice je pravá hrana fotky (čárkovaná linka x 1000, y 112–984); NEMOCNICE = fotka (čip vlevo nahoře,
@@ -60,7 +62,20 @@
   var M3 = D.model || (D.model = {
     klip: 's8-3d', vyrez: 3300, let: 900, objev: 160, x: 1040, y: 540, d: 73, draha: [0.45, 0.25, 0.8, 0.75],
     model: 0, modelDelka: 400, stitek: 400,
-    vychozi: 'model'         // bez klíče s8obraz ('foto' = záloha: dosavadní fotka podnosu)
+    vychozi: 'stanice'       // bez klíče s8obraz (DAN-s8 28. 11. odpoledne); 'model' jen s klipem s8-3d, 'foto' = záloha
+  });
+  // obraz 'stanice' (výchozí; DAN-s8 28. 11. odpoledne, VIZUALY.md ř. 8): 3D stanice v jídelně místo fotky podnosu.
+  // Stejná stanice jako snímek 4 (jidelna.blend, DAN-jidelna): pult v jídelně, odkrytý podnos pod telefonem na stojanu,
+  // poklop vedle. Render vyroba/3d/svet/s8stanice/zaber_s8_jidelna.py ve 3× rámu fotky (2973 × 3303, průhledné pozadí),
+  // geometrie je ve stejných px fotky 991 × 1101, takže dál platí celá mechanika fotky (řez, ztlumení, let do VEN).
+  // talir = elipsa okraje talíře z kamery Blenderu + 5 px, listek = lísteček s kódem (zůstane v nemocnici, ztlumení ho
+  // obejde), cocka = objektiv telefonu (záblesk `zablesk` ms před linkou řezu).
+  var ST = D.stanice || (D.stanice = {
+    obr: 'img/s8-stanice.webp',
+    talir: { cx: 503.3, cy: 415.3, rx: 106.6, ry: 92.6, uhel: -0.2 },
+    listek: [[438.4, 521.6], [504.9, 532.5], [495.0, 582.7], [427.3, 571.4]],
+    cocka: [521.0, 140.4],
+    zablesk: 500
   });
 
   var geo = null;
@@ -219,6 +234,67 @@
     return { x: x, y: y, s: s };
   }
 
+  // ---------- obraz 'stanice' ----------
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function cestaMnohouhelniku(b) {
+    return 'M' + b.map(function (q) { return cislo(q[0]) + ' ' + cislo(q[1]); }).join('L') + 'Z';
+  }
+  // mnohoúhelník rozšířený od těžiště o d px (lísteček je skoro obdélník)
+  function rozsir(b, d) {
+    var cx = 0, cy = 0;
+    b.forEach(function (q) { cx += q[0] / b.length; cy += q[1] / b.length; });
+    return b.map(function (q) {
+      var dx = q[0] - cx, dy = q[1] - cy, l = Math.sqrt(dx * dx + dy * dy) || 1;
+      return [q[0] + dx / l * d * 1.41, q[1] + dy / l * d * 1.41];
+    });
+  }
+  // kužel záběru: od čočky k tečnám elipsy talíře a po vzdálenější straně okraje zpět (jeden obrys, bez díry)
+  function cestaKuzele() {
+    var e = ST.talir, u = e.uhel * Math.PI / 180, c = Math.cos(u), s = Math.sin(u), o = ST.cocka, N = 120, b = [];
+    for (var i = 0; i < N; i++) {
+      var t = i / N * 2 * Math.PI, ex = e.rx * Math.cos(t), ey = e.ry * Math.sin(t);
+      b.push([e.cx + ex * c - ey * s, e.cy + ex * s + ey * c]);
+    }
+    var uh = b.map(function (q) { return Math.atan2(q[1] - o[1], q[0] - o[0]); });
+    var iMin = 0, iMax = 0;
+    uh.forEach(function (a, i) { if (a < uh[iMin]) iMin = i; if (a > uh[iMax]) iMax = i; });
+    function oblouk(krok) {
+      var r = [], i = iMin;
+      for (var k = 0; k <= N; k++) { r.push(b[i]); if (i === iMax) break; i = (i + krok + N) % N; }
+      return r;
+    }
+    function vzd(r) { var v = 0; r.forEach(function (q) { v += Math.hypot(q[0] - o[0], q[1] - o[1]); }); return v / r.length; }
+    var a1 = oblouk(1), a2 = oblouk(-1);
+    return cestaMnohouhelniku([o].concat(vzd(a1) > vzd(a2) ? a1 : a2));
+  }
+  function pripravStanici(ctx) {
+    // render stanice místo fotky podnosu (fotka zůstává v HTML jako záloha 'foto')
+    ctx.$$('.s8-foto, .s8-vyrez').forEach(function (i) { if (i.getAttribute('src') !== ST.obr) i.setAttribute('src', ST.obr); });
+    // ztlumená kopie má díru na lísteček: lísteček s kódem zůstane plný, zůstává v nemocnici
+    var tl = ctx.$('.s8-tlumena');
+    if (tl) tl.style.clipPath = 'path(evenodd, "M0 0H' + D.foto.w + 'V' + D.foto.h + 'H0Z' + cestaMnohouhelniku(rozsir(ST.listek, 3)) + '")';
+    var svg = ctx.$('.s8-stopa');
+    if (!svg || svg.querySelector('.s8-listek')) return;
+    // kužel záběru a záblesk kamery (jen průchod, konečný stav = nic), obrys lístečku (konečný stav, s řádkem nemocnice)
+    var kuzel = document.createElementNS(SVGNS, 'path');
+    kuzel.setAttribute('class', 's8-kuzel');
+    kuzel.setAttribute('d', cestaKuzele());
+    svg.insertBefore(kuzel, svg.firstChild);
+    var li = document.createElementNS(SVGNS, 'path');
+    li.setAttribute('class', 's8-listek');
+    li.setAttribute('d', cestaMnohouhelniku(rozsir(ST.listek, 9)));
+    svg.appendChild(li);
+    var zab = document.createElementNS(SVGNS, 'g');
+    zab.setAttribute('class', 's8-zablesk');
+    [[44, 's8-zablesk-zare'], [12, 's8-zablesk-jadro']].forEach(function (k) {
+      var c = document.createElementNS(SVGNS, 'circle');
+      c.setAttribute('cx', ST.cocka[0]); c.setAttribute('cy', ST.cocka[1]); c.setAttribute('r', k[0]);
+      c.setAttribute('class', k[1]);
+      zab.appendChild(c);
+    });
+    svg.appendChild(zab);
+  }
+
   (window.SNIMKY = window.SNIMKY || {}).s8 = {
     kroky: 1,
     media: [],
@@ -237,13 +313,18 @@
       // ve 'zed' leží řádky nemocnice na místě talíře: díra v barvě pozadí by jim vzala kontrast, platí jen obrys
       sekce.setAttribute('data-s8stopa', n.s8stopa === 'dira' && !zed ? 'dira' : 'obrys');
       sekce.setAttribute('data-s8pohyb', n.s8pohyb === 'zvednuti' ? 'zvednuti' : 'posun');
-      // obraz zóny NEMOCNICE (SESTRA-s8, 28. 11.): 'model' = 3D areál FNUSA, klip s8-3d (výchozí, když klíč chybí),
-      // 'foto' = dosavadní fotka podnosu se štítkem (záloha). Model jen v 'zed' a s videem ve fragmentu, jinak fotka.
-      var obraz = (n.s8obraz || M3.vychozi) === 'model' ? 'model' : 'foto';
+      // obraz zóny NEMOCNICE: 'stanice' = 3D stanice v jídelně (výchozí, když klíč chybí; DAN-s8 28. 11. odpoledne),
+      // 'model' = 3D areál FNUSA s klipem s8-3d (jen když je klip ve fragmentu), 'foto' = fotka podnosu se štítkem (záloha).
+      var obraz = n.s8obraz || M3.vychozi;
+      if (obraz !== 'model' && obraz !== 'foto') obraz = 'stanice';
       if (obraz === 'model' && (!zed || !sekce.querySelector('video.klip[data-klip="' + M3.klip + '"]'))) {
-        ctx.log('s8: s8obraz model jen v rozvržení zed s klipem ' + M3.klip + ', beru foto'); obraz = 'foto';
+        ctx.log('s8: s8obraz model jen v rozvržení zed s klipem ' + M3.klip + ', beru stanici'); obraz = 'stanice';
       }
+      if (obraz === 'stanice' && !zed) { ctx.log('s8: s8obraz stanice jen v rozvržení zed, beru foto'); obraz = 'foto'; }
       sekce.setAttribute('data-s8obraz', obraz);
+      if (!D._talirFoto) D._talirFoto = D.talir;
+      D.talir = obraz === 'stanice' ? ST.talir : D._talirFoto;
+      if (obraz === 'stanice') pripravStanici(ctx);
 
       var talir = cestaElipsy(D.talir), miska = obrysMisky();
       var tvar = D.vyrez === 'talir' ? talir : talir + miska;
@@ -291,6 +372,17 @@
         ctx.animuj('.s8 .s8-model', K.prolnuti, { delay: M3.model, duration: M3.modelDelka, easing: K.presun });
         ctx.video(M3.klip).hraj(M3.model);
         ctx.animuj('.s8 .s8-model-stitek', K.textPrichod, { delay: M3.stitek });
+      }
+      if (sekce.getAttribute('data-s8obraz') === 'stanice') {
+        // 3D stanice: štítek MODEL; kamera nad podnosem blikne (kužel záběru a záblesk) těsně před linkou řezu kolem talíře
+        ctx.animuj('.s8 .s8-model-stitek', K.textPrichod, { delay: M3.stitek });
+        var tz = Math.max(0, T.rez - ST.zablesk);
+        ctx.animuj('.s8 .s8-zablesk', [{ opacity: 0 }, { opacity: 1, offset: 0.22 }, { opacity: 0 }],
+          { delay: tz, duration: 560, easing: 'linear' });
+        ctx.animuj('.s8 .s8-kuzel', [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }],
+          { delay: tz, duration: 1000, easing: 'linear' });
+        // lísteček s kódem zůstane v nemocnici: obrys přijde s řádkem „S pacientem ji spojí nemocnice / podle kódu podnosu“
+        ctx.animuj('.s8 .s8-listek', K.prolnuti, { delay: T.bod2, duration: K.d.text, easing: K.prichod });
       }
 
       // 0 ms: štítek a nadpis, pak se nakreslí hranice; ve 'pas' přijdou popisky pásem v 500 ms

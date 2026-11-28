@@ -18,19 +18,75 @@
      s3studie_ms 16500 (výchozí; „A když se nutriční podpora…“ začíná při 2,17 slova/s v 17,1 s)
    Časová osa: pole OSA níže (bible kap. 7.7). Časy uzlů se počítají z polohy pera, ladí se jen PERO a odstupy.
 
-   Svět FNUSA (SESTRA-s3, 28. 11., SHOTLIST v5 s3 `s3-dny`): při vstupu hraje přes celé plátno pod textem klip
-   video/s3-3d.* (3,0 s, 72 snímků při 24 fps, MODEL): pokoj FNUSA, deska přes lůžko, za 2,25 s proběhnou 2 dny
-   a 4 podnosy, pak se svět rozplyne do čisté stránky (konec klipu = konečný stav snímku = dnešní obraz).
-   Svět drží jen pod pásem nadpisu (maska zony.py s3), řetěz a studie přijdou až po klipu (posun SVET.ms),
-   takže se text a svět nikdy nepřekryjí. Klíč s3svet: '3d' (výchozí, tady) | 'ne' (dosavadní snímek bez světa,
-   řetěz hned při vstupu). Varianta s3studie 'cas' má čas od vstupu, ten se neposouvá. */
+   Řada 9 dní (DAN-s3, 28. 11. odpoledne, VIZUALY.md ř. 3) nahradila klip světa video/s3-3d.* (pokoj, 2 dny za 3 s;
+   soubory jsou z v2 pryč, zůstaly v gitu). Klíč s3dny: 'ano' (výchozí) = řada nad řetězem, řetěz začne v DNY.ms;
+   'ne' = dosavadní snímek bez řady, řetěz hned při vstupu. Kód klipu (SVET, s3svet) zůstal: bez <video> se nespustí.
+   Varianta s3studie 'cas' má čas od vstupu, ten se neposouvá. */
 (function () {
   'use strict';
 
   // výchozí hodnota klíče s3svet, dokud ho TSK-A nepřidá do data/nastaveni.js (engine čte NASTAVENI až ve start())
   if (window.NASTAVENI && typeof window.NASTAVENI === 'object' && !('s3svet' in window.NASTAVENI)) window.NASTAVENI.s3svet = '3d';
+  // DAN-s3 (28. 11., VIZUALY.md ř. 3): řada 9 dní nad řetězem. 'ano' (výchozí) | 'ne' = dosavadní snímek bez řady.
+  if (window.NASTAVENI && typeof window.NASTAVENI === 'object' && !('s3dny' in window.NASTAVENI)) window.NASTAVENI.s3dny = 'ano';
   var SVET = { klip: 's3-3d', ms: 3100 };   // klip 3,0 s + rezerva na rozběh videa: řetěz kreslí až na čisté stránce
   function svetHraje(n) { return !!n && n.s3svet === '3d' && n.video !== 'staticke'; }
+
+  /* Řada 9 dní (DAN-s3). Den d: karta s nakreslenou ½ (talíř s vybarvenou půlkou, stejná všech 9 dní)
+     a porcelánový podnos img/s3-den{d}.webp (MODEL, vyroba/3d/svet/s3_dny.py: podnos_stav.nastav(t, t, t, 0),
+     t = 1 − (d − 1) · 0,75/8, hmota jídla #C4CAD2 kvůli čitelnosti v 146 px; 1. den = podnos ze snímku 1 po obědě,
+     maso zůstalo, den po dni plnější). Oranžová výseč v kartě = mezera mezi zápisem ½ a tím,
+     co skutečně snědl: ½ → ¼ porce (9. den = „¼ porce“ u 2×). Pod podnosy 1. den, „včas“ (3.), „pozdě“ (8.), 9. den.
+     Pohyb: dny přijíždějí zleva po DNY.krok ms (karta, pak podnos, pak výseč), řetěz začne kreslit v DNY.ms. */
+  var DNY = {
+    pocet: 9, krok: 80, ms: 400, vcas: 3, pozde: 8,          // řada stojí za 1,4 s, celý snímek za 3,0 s
+    snedl: function (d) { return 0.5 - (d - 1) / 32; },      // podíl talíře: 1. den ½, 9. den ¼
+    obr: function (d) { return 'img/s3-den' + d + '.webp'; }
+  };
+  function dnyZapnute(n) { return !n || n.s3dny !== 'ne'; }
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  function vysec(cx, cy, r, a0, a1) {                         // výseč a0 → a1 ve stupních, po směru hodin od 12 h
+    function bod(a) { var u = (a - 90) * Math.PI / 180; return (cx + r * Math.cos(u)).toFixed(2) + ' ' + (cy + r * Math.sin(u)).toFixed(2); }
+    return 'M' + cx + ' ' + cy + ' L' + bod(a0) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + bod(a1) + ' Z';
+  }
+  function postavDny(sekce) {
+    var box = sekce.querySelector('.s3-dny');
+    if (!box || box.childElementCount) return;
+    var P = 1664 / DNY.pocet;
+    for (var d = 1; d <= DNY.pocet; d++) {
+      var den = document.createElement('div');
+      den.className = 's3-den s3-den' + d;
+      den.style.left = (128 + (d - 1) * P).toFixed(3) + 'px';
+      var karta = document.createElementNS(SVG_NS, 'svg');
+      karta.setAttribute('class', 's3-den-karta');
+      karta.setAttribute('viewBox', '0 0 120 56');
+      karta.setAttribute('width', '120');
+      karta.setAttribute('height', '56');
+      karta.setAttribute('aria-hidden', 'true');
+      var e = DNY.snedl(d) * 360;
+      karta.innerHTML = '<rect class="s3-k-ram" x="0.75" y="0.75" width="118.5" height="54.5" rx="6"/>' +
+        '<path class="s3-k-pul" d="' + vysec(34, 28, 19, 0, e) + '"/>' +
+        '<path class="s3-k-mezera" d="' + (e < 179.9 ? vysec(34, 28, 19, e, 180) : 'M34 28') + '"/>' +
+        '<circle class="s3-k-talir" cx="34" cy="28" r="19"/>' +
+        '<path class="s3-k-osa" d="M34 9 V47"/>' +
+        '<text class="s3-k-znak" x="66" y="40">½</text>';
+      den.appendChild(karta);
+      var img = document.createElement('img');
+      img.className = 's3-den-podnos';
+      img.src = DNY.obr(d);
+      img.alt = '';
+      img.draggable = false;
+      den.appendChild(img);
+      var text = d === 1 || d === DNY.pocet ? d + '. den' : d === DNY.vcas ? 'včas' : d === DNY.pozde ? 'pozdě' : '';
+      if (text) {
+        var p = document.createElement('span');
+        p.className = 's3-den-popis' + (d === DNY.vcas ? ' s3-vcas' : d === DNY.pozde ? ' s3-pozde' : '');
+        p.textContent = text;
+        den.appendChild(p);
+      }
+      box.appendChild(den);
+    }
+  }
 
   var KRIVKA = {
     prichod: 'cubic-bezier(.16, 1, .3, 1)',
@@ -156,9 +212,11 @@
 
   (window.SNIMKY = window.SNIMKY || {}).s3 = {
     kroky: pocetKroku,
-    media: ['s3-3d'],
+    media: [],
     svet: SVET,
     svetHraje: svetHraje,
+    dny: DNY,
+    dnyZapnute: dnyZapnute,
     osa: osa,
     pero: PERO,
     rezimStudie: rezimStudie,
@@ -172,21 +230,41 @@
       // konečný stav varianty 'cas' (řetěz 40 %, studie plně) drží CSS přes tento atribut
       s.setAttribute('data-s3studie', rezimStudie(ctx.nastaveni) === 'cas' ? 'cas' : 'vstup');
       if (k === 2) oznacPoznamky(s);
+      var dny = dnyZapnute(ctx.nastaveni);
+      s.setAttribute('data-s3dny', dny ? 'ano' : 'ne');
+      if (dny) postavDny(s);
     },
 
     vstup: function (krok, ctx) {
       var n = ctx.nastaveni;
-      var svet = krok === 1 && svetHraje(n) && !!ctx.video && !!(ctx.el || document).querySelector('video.klip[data-klip="' + SVET.klip + '"]');
+      var dny = krok === 1 && dnyZapnute(n) && !!(ctx.el || document).querySelector('.s3-dny .s3-den');
+      var svet = krok === 1 && !dny && svetHraje(n) && !!ctx.video && !!(ctx.el || document).querySelector('video.klip[data-klip="' + SVET.klip + '"]');
       var klip = svet ? ctx.video(SVET.klip) : null;
       if (ctx.okamzite) { if (klip) klip.hraj(0); return; }   // skok: konečný stav platí v CSS, klip ukáže svůj konec (čistá stránka)
       var K = ctx.K || {};
       var rezim = pocetKroku(n) === 2 ? 'krok' : rezimStudie(n);
       var nRetez = osaRetezu().length;
       var prvni = null;
+      if (dny) {
+        // řada 9 dní: karta, podnos, výseč mezery; „včas“ a „pozdě“ s podnosem svého dne. Konec = stav v CSS.
+        var prichod = K.prichod || KRIVKA.prichod, presun = K.presun || KRIVKA.presun;
+        var zvednuti = K.textPrichod || NAHORU;
+        ctx.animuj('.s3-model', PROLNUTI, { delay: 200, duration: 320, easing: presun });
+        for (var d = 1; d <= DNY.pocet; d++) {
+          var t = 60 + (d - 1) * DNY.krok, sel = '.s3-den' + d + ' ';
+          ctx.animuj(sel + '.s3-den-karta', zvednuti, { delay: t, duration: BLOK_MS, easing: prichod });
+          ctx.animuj(sel + '.s3-den-podnos', zvednuti, { delay: t + 50, duration: BLOK_MS, easing: prichod });
+          if (d > 1) ctx.animuj(sel + '.s3-k-mezera', PROLNUTI, { delay: t + 420, duration: 300, easing: presun });
+          if (d === 1 || d === DNY.pocet || d === DNY.vcas || d === DNY.pozde) {
+            ctx.animuj(sel + '.s3-den-popis', DOLU, { delay: t + 300, duration: BLOK_MS, easing: prichod });
+          }
+        }
+      }
+      var odstup = svet ? SVET.ms : dny ? DNY.ms : 0;
       osa(pocetKroku(n), n).forEach(function (a, i) {
         if (a.krok !== krok) return;
-        // se světem: řetěz (a studie při vstupu) až po klipu; 'cas' a krok 2 mají vlastní čas
-        var posun = svet && (i < nRetez || rezim === 'vstup') ? SVET.ms : 0;
+        // se světem nebo řadou dní: řetěz (a studie při vstupu) až po nich; 'cas' a krok 2 mají vlastní čas
+        var posun = odstup && (i < nRetez || rezim === 'vstup') ? odstup : 0;
         var kf = a.kf === NAHORU && K.textPrichod ? K.textPrichod : a.kf;
         var l = ctx.animuj(a.sel, kf, {
           delay: a.t_ms + posun,
