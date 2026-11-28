@@ -48,6 +48,12 @@ def svetla(smer, sila=4.5, uhel=3.0, obloha=0.35, okna=0.5, ostatni=0.12):
     L.energy = sila
     L.angle = math.radians(uhel)
     L.color = K_SLUNCE
+    for atr, hod in (('use_shadow_jitter', True), ('shadow_jitter_overblur', 0.0),
+                     ('shadow_maximum_resolution', 0.0004), ('shadow_filter_radius', 1.5)):
+        try:                                   # EEVEE: měkké stíny slunce přes jitter, jemné rozlišení stínů
+            setattr(L, atr, hod)
+        except Exception:
+            pass
     ob = bpy.data.objects.new('Slunce_teple', L)
     bpy.context.scene.collection.objects.link(ob)
     ob.rotation_euler = (-Vector(smer)).to_track_quat('-Z', 'Y').to_euler()
@@ -109,6 +115,14 @@ def zaluzie_propustne(podil=0.6):
         nt = m.node_tree
         out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
         src = out.inputs['Surface'].links[0].from_socket
+        # lamely proti slunci teple prosvítají (průsvitnost, platí v Cycles i EEVEE)
+        tl = nt.nodes.new('ShaderNodeBsdfTranslucent')
+        tl.inputs['Color'].default_value = lin('#f3e4cc')
+        mt = nt.nodes.new('ShaderNodeMixShader')
+        mt.inputs['Fac'].default_value = 0.3
+        nt.links.new(src, mt.inputs[1])
+        nt.links.new(tl.outputs[0], mt.inputs[2])
+        src = mt.outputs[0]
         lp = nt.nodes.new('ShaderNodeLightPath')
         tr = nt.nodes.new('ShaderNodeBsdfTransparent')
         mx = nt.nodes.new('ShaderNodeMixShader')
@@ -120,15 +134,22 @@ def zaluzie_propustne(podil=0.6):
         nt.links.new(mx.outputs[0], out.inputs['Surface'])
 
 
-def okno_gobo(cil, smer, vzdal=1.6, sirka=0.5, z0=0.55, z1=1.55, prycka=0.035, kol=None):
-    """Neviditelná stěna s oknem mezi sluncem a stolem (stolové scény bez místnosti): slunce vrhne měkký pruh
-    světla ve tvaru okna se stínem příčky. Kameře neviditelná."""
+def okno_gobo(cil, smer, vzdal=1.6, sirka=0.5, z0=0.55, z1=1.55, prycka=0.035, kol=None, okna_x=(0.0,)):
+    """Neviditelná stěna s oknem (nebo řadou oken se středy okna_x) mezi sluncem a stolem (stolové scény bez
+    místnosti): slunce vrhne měkké pruhy světla ve tvaru oken se stínem příček. Kameře neviditelná."""
     h = Vector((smer.x, smer.y, 0)).normalized()
     stred = Vector((cil.x, cil.y, 0)) + h * vzdal
     bm = bmesh.new()
-    W, H = 6.0, 4.0
-    kusy = [(-W / 2, -sirka / 2, 0, H), (sirka / 2, W / 2, 0, H), (-sirka / 2, sirka / 2, 0, z0), (-sirka / 2, sirka / 2, z1, H),
-            (-prycka / 2, prycka / 2, z0, z1), (-sirka / 2, sirka / 2, z0 + (z1 - z0) * 0.62, z0 + (z1 - z0) * 0.62 + prycka)]
+    W, H = 12.0, 4.0
+    xs = sorted(okna_x)
+    kusy, x = [], -W / 2
+    for xc in xs:
+        kusy.append((x, xc - sirka / 2, 0, H))
+        kusy += [(xc - sirka / 2, xc + sirka / 2, 0, z0), (xc - sirka / 2, xc + sirka / 2, z1, H),
+                 (xc - prycka / 2, xc + prycka / 2, z0, z1),
+                 (xc - sirka / 2, xc + sirka / 2, z0 + (z1 - z0) * 0.62, z0 + (z1 - z0) * 0.62 + prycka)]
+        x = xc + sirka / 2
+    kusy.append((x, W / 2, 0, H))
     for xa, xb, za, zb in kusy:
         vs = [bm.verts.new((xa, 0, za)), bm.verts.new((xb, 0, za)), bm.verts.new((xb, 0, zb)), bm.verts.new((xa, 0, zb))]
         bm.faces.new(vs)
@@ -360,6 +381,25 @@ def materialy(steny='salvej', podlaha='linoleum'):
             lesk(m, 0.4, 0.45, sytost=1.12)
         elif n in ('maso', 'hrasek', 'mrkev', 'fazolka', 'fazolky', 'salat', 'jahoda', 'merunka', 'vejce'):
             lesk(m, None, 0.5, sytost=1.12)
+        # figuríny (Danův příběh): matná keramika v teplém tónu, uniforma tlumeně modrozelená
+        elif n == 'fig_kuze':
+            barva(m, '#c99c78', 0.72, 0.35)
+        elif n in ('fig_halena', 'fig_kalhoty'):
+            barva(m, '#6e958e', 0.8, 0.3)
+        elif n == 'fig_kapsa':
+            barva(m, '#5f857e', 0.8, 0.3)
+        elif n == 'fig_boty':
+            barva(m, '#ddd8cf', 0.6, 0.35)
+        elif n == 'fig_vlasy':
+            barva(m, '#7d6a56', 0.8, 0.3)
+        elif n == 'fig_vlasy_pacient':
+            barva(m, '#8e7d69', 0.8, 0.3)
+        elif n == 'fig_pyzamo':
+            barva(m, '#a9c1d8', 0.8, 0.3)
+        elif n == 'fig_prikryvka':
+            barva(m, '#3b78b8', 0.85, 0.3)
+        elif n == 'fig_povlak':
+            barva(m, '#efe8dc', 0.85, 0.3)
     return hotove
 
 
@@ -421,10 +461,39 @@ def rostlina(kol, loc, vyska=0.55, sem=3, kvetinac='#c8714a'):
 
 
 # ---------------------------------------------------------------- render
+def eevee(sc, vzorky):
+    """EEVEE (Next ve 4.5) co nejblíž Cycles: raytracing SCREEN, globální osvětlení, AO, měkké stíny."""
+    polozky = [e.identifier for e in sc.render.bl_rna.properties['engine'].enum_items]
+    sc.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in polozky else 'BLENDER_EEVEE'
+    ee = sc.eevee
+    for a, v in (('taa_render_samples', vzorky), ('use_raytracing', True), ('ray_tracing_method', 'SCREEN'),
+                 ('use_shadows', True), ('shadow_ray_count', 3), ('shadow_step_count', 12), ('shadow_resolution_scale', 1.0),
+                 ('use_fast_gi', True), ('fast_gi_method', 'GLOBAL_ILLUMINATION'), ('fast_gi_distance', 3.0),
+                 ('fast_gi_resolution', '2'), ('fast_gi_step_count', 10), ('fast_gi_ray_count', 4),
+                 ('use_gtao', True), ('gtao_distance', 0.9), ('gtao_quality', 0.6), ('horizon_bias', 0.0),
+                 ('light_threshold', 0.005), ('use_volumetric_shadows', False)):
+        try:
+            setattr(ee, a, v)
+        except Exception:
+            pass
+    try:
+        o = ee.ray_tracing_options
+        o.resolution_scale = '1'
+        o.use_denoise = True
+        o.denoise_spatial = o.denoise_temporal = o.denoise_bilateral = True
+        o.trace_max_roughness = 0.6
+        o.screen_trace_quality = 0.5
+        o.screen_trace_thickness = 0.2
+    except Exception as e:
+        print('[teply] ray tracing volby:', e)
+
+
 def render(engine='CYCLES', vzorky=192, expozice=0.0, look='Punchy', procenta=100):
     sc = bpy.context.scene
-    sc.render.engine = 'CYCLES' if engine == 'CYCLES' else sc.render.engine
+    if engine == 'EEVEE':
+        eevee(sc, vzorky)
     if engine == 'CYCLES':
+        sc.render.engine = 'CYCLES'
         try:
             pr = bpy.context.preferences.addons['cycles'].preferences
             pr.compute_device_type = 'CUDA'
@@ -460,6 +529,8 @@ def aplikuj(misto='jip', slunce=(0.0, 30.0), sila=4.5, uhel=3.0, obloha=0.35, ok
             steny='salvej', podlaha='linoleum', zaluzie=0.6, engine='CYCLES', vzorky=192, expozice=0.0, look='Punchy',
             procenta=100):
     smer = smer_slunce(*slunce)
+    if engine == 'EEVEE' and misto != 'stul':
+        obloha *= 0.4          # EEVEE obloze uvnitř místnosti nezaclání tolik jako Cycles: méně plošného jasu
     materialy(steny, podlaha)
     svetla(smer, sila, uhel, obloha, okna, ostatni)
     if zaluzie:

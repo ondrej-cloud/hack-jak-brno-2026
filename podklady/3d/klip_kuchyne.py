@@ -182,7 +182,8 @@ def main():
         TV.zaluzie_vytahnout(2.3)
         # kuchyňská stropní světla svítí i ve dne (výplň čela vozíku, které je proti slunci)
         TV.aplikuj('kuchyne', slunce=(-10.0, 30.0), sila=10.0, uhel=2.5, obloha=0.6, okna=0.06, ostatni=0.18,
-                   steny='krem', podlaha='terrazzo', zaluzie=0.65, vzorky=A.vzorky if A.vzorky != 32 else 256,
+                   steny='krem', podlaha='terrazzo', zaluzie=0.65, engine=A.engine,
+                   vzorky=A.vzorky if A.vzorky != 32 else (256 if A.engine == 'CYCLES' else 64),
                    expozice=A.expozice_teply, procenta=A.procenta)
     sc = bpy.context.scene
     animuj_kameru()
