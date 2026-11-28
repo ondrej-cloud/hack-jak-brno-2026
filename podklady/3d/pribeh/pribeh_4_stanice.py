@@ -66,6 +66,7 @@ X_E = -0.98                                   # vjezd do brány (už ve výšce 
 X_D = -0.30                                   # místo, kde figurína bere talíř (podnos přes konec stanice a začátek stolu)
 DELKA_PODNOSU = 0.47                          # vlak podnosů na desce: další podnos dotlačí předchozí o délku podnosu
 KOS_DNO = 0.13                                # kam dopadnou zbytky v koši (nad obsahem)
+HALENA_POSUN = 0.004                          # posun haleny po normálách za Corrective Smooth (m)
 
 
 def z_patra(i):
@@ -287,6 +288,11 @@ def postav_scenu(a):
                 cs.iterations = 6
                 cs.rest_source = 'ORCO'
                 cs.smooth_type = 'LENGTH_WEIGHTED'
+                # halena o pár mm silnější (po normálách), ať vyhlazená halena nepropustí kůži (tečky na ramenou)
+                dp = ob.modifiers.new('halena_silnejsi', 'DISPLACE')
+                dp.direction = 'NORMAL'
+                dp.mid_level = 0.0
+                dp.strength = HALENA_POSUN
                 print('[klip4] corrective smooth na', ob.name, [m.type for m in ob.modifiers])
             except Exception as e:
                 print('[klip4] corrective smooth nejde:', ob.name, e)
@@ -626,7 +632,8 @@ def ruka(st, t):
         w1 = faze(u, u0, u0 + 0.20)
         w2 = faze(u, u0 + 0.12, -0.03)
         p_ = rel.lerp(klid, w1).lerp(konec, w2)
-        return p_ + Vector((0, 0, 0.05 * math.sin(math.pi * w2)))
+        # nejdřív nad hranu desky (ruka nesmí projít deskou stanice), pak obloukem do vozíku
+        return p_ + Vector((0, 0, 0.08 * math.sin(math.pi * w1) * (1 - w2) + 0.05 * math.sin(math.pi * w2)))
     if u < F_SKLON[0]:
         return konec
     if u < F_SKLON[1]:
@@ -641,7 +648,8 @@ def ruka(st, t):
         return na_talir            # ruce doprovodí talíř až dolů na podnos (bez skoku na začátku F_PUST)
     if k == len(PODNOSY) - 1:
         w = faze(u, F_PUST[1], F_PUST[1] + 0.5)
-        return na_talir.lerp(klid, w) + Vector((0, 0, 0.03 * math.sin(math.pi * w)))
+        # obloukem nad hranou desky k tělu
+        return na_talir.lerp(klid, w) + Vector((0, 0, 0.10 * math.sin(math.pi * w)))
     return _uvolneni(st, k)
 
 
@@ -1082,13 +1090,18 @@ def main():
         print('[klip4] náhled', cil)
         return
     if a.animatik or a.final:
-        adr = os.path.join(PRACE, 'final' if a.final else 'animatik')
+        adr = a.vystup or os.path.join(PRACE, 'final' if a.final else 'animatik')
         shutil.rmtree(adr, ignore_errors=True)
         os.makedirs(adr, exist_ok=True)
         sc.frame_start, sc.frame_end = a.od, f1
         sc.render.filepath = os.path.join(adr, 'f_####')
         sc.render.image_settings.quality = 95 if a.final else 88
         t1 = time.time()
+        if a.final:
+            # kontrolní stilly hned na začátku (ať se dá posoudit, než doběhne celý klip): figurína zepředu a poslední snímek
+            for fk in (42, f1):
+                ps.render_still(os.path.join(adr + '-kontrola', 'kontrola_%04d.jpg' % fk), f=fk)
+            sc.render.filepath = os.path.join(adr, 'f_####')
         bpy.ops.render.render(animation=True)
         print('[klip4] render %d snímků %.1f s' % (f1 - a.od + 1, time.time() - t1))
         if a.final:

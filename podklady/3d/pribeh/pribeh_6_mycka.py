@@ -991,7 +991,7 @@ class Fronta:
 # ---------------------------------------------------------------- render
 def nastav(args, rezim):
     if rezim == 'final':
-        rozl, proc, vz = '1920x1080', 100, 64
+        rozl, proc, vz = '1920x1080', 100, 96      # finál 28. 11. 20:02 renderován s 96 vzorky (~3 s na snímek)
     elif rezim == 'animatik':
         rozl, proc, vz = '1920x1080', 50, 10
     else:
