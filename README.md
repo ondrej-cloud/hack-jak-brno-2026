@@ -3,6 +3,7 @@
 > **POZOR, ZMĚNA STYLU (28. 11. odpoledne): Dosyta má vlastní vzhled z jídla, ne tmavý vzhled Světla na míru.**
 > Světlé porcelánové pozadí, rajčatová červená = zbytky, bylinková zelená = snězeno a Dosyta, modrošedá podnosů FNUSA, čísla jako displej kuchyňské váhy (`.lcd`). Žádná tma, žádná zářící světla, žádné animace Světla.
 > **Celý příběh se odehrává v prostředí, které jsme nafotili ve FNUSA:** pokoj na JIP → podnos na stolku u lůžka → vozík na chodbě → jídelna oddělení se stanicí (váha, kbelík, 3D kamera) → kuchyně. Pozadí slajdů jsou rendery tohohle prostředí, ne abstraktní plochy. Společné 3D modely a záběry staví Ondra do `podklady/3d/svet/` (průběžně). Kdo potřebuje záběr, vezme ho odtud. Honzovy rendery talíře a váhy (`podklady/3d/ZADANI-RENDER.md`) jsou detaily ve stejném stylu.
+> **Slajdy 1–4 od 18:00 předělává Ondra** (styl Dosyty nad 3D světem, jméno Dosyta, kroky na stisk). Dane, na soubory slajdů 1–4 už prosím nesahej, ať nevzniknou konflikty. Tvoje 3D záběry zůstávají v repu.
 > **Velký text, jen to podstatné.** Na slajdu jen to, co je v `KOSTRA-PREZENTACE.md` u „Na plátně“, obří čísla a nadpisy čitelné z konce sálu. Žádné dlouhé popisky, seznamy s podtitulky ani drobné ilustrace okolo.
 > **Prezentace stojí na 3D světě FNUSA** (videa a záběry `prezentace/v3/media/svet-*`, staví Ondra), text jen přes video. Kde se 3D nehodí, nemusí být. **Začátek a konec ale musí být ve 3D, úderně:**
 > - slajd 1 (Dan): `media/svet-uvod.mp4`, pohled pacienta z lůžka na JIP na napůl snědený oběd, přes něj obří „½“ a „28 % bílkovin“,
