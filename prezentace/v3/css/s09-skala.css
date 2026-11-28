@@ -1,47 +1,75 @@
-/* 09 · Škálovatelnost (Ondra). Barvy z css/00-tema.css; displej jako modře podsvícená váha ESW z kuchyně FNUSA. */
+/* 09 · Škálovatelnost (Ondra). Tři sloupce zleva doprava: jedna stanice a ~600 porcí → FHIR jako zástrčka do různých systémů → mapa Česka.
+   Barvy z css/00-tema.css: modrošedá = nemocnice a data (podnosy, FHIR, systémy), bylinková = Dosyta (nemocnice na mapě), porcelán.
+   Displej jako modře podsvícená váha ESW z kuchyně FNUSA. Polohy v pixelech plochy 1920 × 1080. */
 #s-skala {
   padding: 0;
   --panel-vahy: #1d2228; --displej-vahy: #a6d8f2; --displej-cislice: #11293f;
 }
-#s-skala .sk-mapa { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+#s-skala .sk-nadpis { font-size: 116px; line-height: 1.02; letter-spacing: -0.04em; }
+#s-skala .sk-stanice, #s-skala .sk-fhir, #s-skala .sk-mapa-obal { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 
-/* obří nadpis */
-#s-skala .sk-nadpis { font-size: 124px; line-height: 1.02; letter-spacing: -0.04em; }
+/* 9.1 stanice v kroužku (výřez záběru media/svet-stanice.jpg) a do ní tok podnosů */
+#s-skala .sk-kruh { position: absolute; left: 340px; top: 290px; width: 260px; height: 260px; border-radius: 50%;
+  background: #eef0f2 url(../media/svet-stanice.jpg) -227px -49px / 624px 351px no-repeat; box-shadow: var(--stin-j), 0 0 0 6px var(--bila); }
+#s-skala .sk-podnosy i { position: absolute; top: 396px; width: 64px; height: 46px; border-radius: 9px; background: color-mix(in srgb, var(--podnos) 66%, #fff);
+  box-shadow: 0 2px 4px rgba(30, 26, 22, 0.14); transition: translate 700ms cubic-bezier(0.25, 0.75, 0.3, 1); }
+#s-skala .sk-podnosy i::before { content: ""; position: absolute; left: 20px; top: 8px; width: 30px; height: 30px; border-radius: 50%; background: var(--bila); }
+#s-skala .sk-podnosy i::after { content: ""; position: absolute; left: 6px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #243553; }
+#s-skala .sk-podnosy i:nth-child(1) { left: 150px; } #s-skala .sk-podnosy i:nth-child(2) { left: 226px; } #s-skala .sk-podnosy i:nth-child(3) { left: 302px; }
+/* po stisku se podnosy posunou o jedno místo ke stanici (tok), pak stojí */
+#s-skala .sk-podnosy i { translate: -76px 0; }
+#s-skala .sk-stanice.je .sk-podnosy i { translate: 0 0; }
+#s-skala .sk-stanice.je .sk-podnosy i:nth-child(2) { transition-delay: 90ms; } #s-skala .sk-stanice.je .sk-podnosy i:nth-child(3) { transition-delay: 180ms; }
 
-/* Česko jako modrošedá plocha podnosu */
-#s-skala .sk-cesko { fill: var(--podnos-svetle); stroke: color-mix(in srgb, var(--podnos) 45%, #fff); stroke-width: 2.5; stroke-linejoin: round; }
-
-/* porcelánové talířky: nemocnice velký se zeleným okrajem, domov střední, škola malý (třídy bez předka, jsou i ve vzorech) */
-.sk-t-fnusa { fill: var(--bila); stroke: var(--bylinka); stroke-width: 5; }
-.sk-t-velky { fill: var(--bila); stroke: var(--bylinka); stroke-width: 3.5; }
-.sk-t-stredni { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 1.5; }
-.sk-t-maly { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 1.2; }
-.sk-t-stred { fill: none; stroke: var(--linka-j); stroke-width: 1.5; }
-#s-skala .sk-pop { transform-box: fill-box; transform-origin: center; }
-
-/* jediný popisek na mapě */
-#s-skala .sk-fnusa { position: absolute; left: 1500px; top: 726px; margin: 0; padding: 5px 14px 7px; border-radius: 999px;
-  background: var(--bila); box-shadow: var(--stin-j); font: 700 26px/1.2 var(--pismo-nadpis); color: var(--inkoust); white-space: nowrap; }
-
-/* ~600 jako displej váhy: černý panel, modrý displej, tmavé číslice */
-#s-skala .sk-cislo { position: absolute; left: var(--sz-x); top: 330px; }
+/* ~600 jako displej váhy */
+#s-skala .sk-cislo { position: absolute; left: var(--sz-x); top: 632px; }
 #s-skala .sk-lcd {
-  position: relative; margin-left: 14px; margin-top: 14px; padding: 16px 34px 40px 30px; border-radius: 12px; gap: 0;
+  position: relative; margin-left: 12px; padding: 12px 28px 34px 24px; border-radius: 10px; gap: 0;
   background: var(--displej-vahy); color: var(--displej-cislice);
-  box-shadow: inset 0 0 0 2px #84bcdc, 0 0 0 14px var(--panel-vahy), var(--stin-j);
+  box-shadow: inset 0 0 0 2px #84bcdc, 0 0 0 12px var(--panel-vahy), var(--stin-j);
 }
-#s-skala .sk-lcd .lcd-cislo { position: relative; font-size: 156px; font-weight: 600; letter-spacing: -0.03em; }
+#s-skala .sk-lcd .lcd-cislo { position: relative; font-size: 112px; font-weight: 600; letter-spacing: -0.03em; }
 #s-skala .sk-lcd .lcd-cislo::before { content: attr(data-duch); position: absolute; right: 0; opacity: 0.07; }   /* nesvítící segmenty */
-#s-skala .sk-lcd .lcd-stav { position: absolute; left: 30px; bottom: 12px; font-size: 18px; letter-spacing: 0.1em; color: var(--displej-cislice); opacity: 0.18; }
+#s-skala .sk-lcd .lcd-stav { position: absolute; left: 24px; bottom: 9px; font-size: 16px; letter-spacing: 0.1em; color: var(--displej-cislice); opacity: 0.18; }
 #s-skala .sk-lcd .lcd-stav::before { content: "▼ "; }
 #s-skala .sk-lcd.stabilni .lcd-stav { opacity: 1; }
-#s-skala .sk-popis { margin: 44px 0 0; font: 600 42px/1.18 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); }
+#s-skala .sk-popis { margin: 30px 0 0; font: 600 34px/1.15 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); }
 
-/* tři typy jedním slovem pod mapou */
-#s-skala .sk-typy { position: absolute; left: 1010px; top: 918px; display: flex; gap: 52px; margin: 0; padding: 0; list-style: none; }
-#s-skala .sk-typy li { display: flex; align-items: center; gap: 12px; font: 600 30px/1.2 var(--pismo-nadpis); color: var(--inkoust); white-space: nowrap; }
-#s-skala .sk-vzor { width: 44px; height: 44px; overflow: visible; filter: drop-shadow(0 1.5px 1.5px rgba(30, 26, 22, 0.2)); }
+/* 9.2 FHIR: kabel ze stanice, zástrčka, tři různé systémy se stejnou zdířkou */
+#s-skala .sk-fhir-svg { position: absolute; left: 600px; top: 250px; width: 560px; height: 380px; overflow: visible; }
+#s-skala .sk-kabel { fill: none; stroke: var(--podnos); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 450ms cubic-bezier(0.65, 0, 0.35, 1) 150ms; }
+#s-skala .sk-kabel-2 { transition-delay: 650ms; transition-duration: 600ms; }
+#s-skala .sk-fhir.je .sk-kabel { stroke-dashoffset: 0; }
+#s-skala .sk-zastrcka rect { fill: var(--podnos); }
+#s-skala .sk-kolik { stroke: var(--podnos); stroke-width: 6; stroke-linecap: round; }
+#s-skala .sk-zastrcka-text { font: 800 22px var(--pismo); letter-spacing: 0.06em; fill: var(--bila); text-anchor: middle; }
+#s-skala .sk-ram { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 1.5; filter: drop-shadow(0 6px 10px rgba(30, 26, 22, 0.08)); }
+#s-skala .sk-plocha { fill: var(--linka-j); }
+#s-skala .sk-sys-b .sk-plocha:first-of-type { fill: var(--podnos-svetle); }
+#s-skala .sk-zdirka { fill: var(--podnos); }
+#s-skala .sk-system { opacity: 0; transition: opacity 400ms var(--ven) 900ms; }
+#s-skala .sk-fhir.je .sk-system { opacity: 1; }
+#s-skala .sk-titulek { position: absolute; left: 700px; top: 650px; margin: 0; }
+#s-skala .sk-titulek b { display: block; font: 700 40px/1.15 var(--pismo-nadpis); letter-spacing: -0.02em; color: var(--inkoust); }
+#s-skala .sk-titulek span { display: block; margin-top: 6px; font-size: 26px; font-weight: 500; color: var(--tuzka); }
+
+/* 9.3 mapa: Česko jako modrošedá plocha podnosu, talířky (třídy bez předka, jsou i ve vzorech) */
+#s-skala .sk-mapa { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+#s-skala .sk-cesko { fill: var(--podnos-svetle); stroke: color-mix(in srgb, var(--podnos) 45%, #fff); stroke-width: 2; stroke-linejoin: round; }
+.sk-t-fnusa { fill: var(--bila); stroke: var(--bylinka); stroke-width: 3.5; }
+.sk-t-velky { fill: var(--bila); stroke: var(--bylinka); stroke-width: 2.5; }
+.sk-t-stredni { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 1.2; }
+.sk-t-maly { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 1; }
+.sk-t-stred { fill: none; stroke: var(--linka-j); stroke-width: 1.2; }
+#s-skala .sk-pop { transform-box: fill-box; transform-origin: center; }
+#s-skala .sk-fnusa { position: absolute; left: 1598px; top: 558px; margin: 0; padding: 4px 11px 5px; border-radius: 999px;
+  background: var(--bila); box-shadow: var(--stin-j); font: 700 20px/1.2 var(--pismo-nadpis); color: var(--inkoust); white-space: nowrap; }
+#s-skala .sk-typy { position: absolute; left: 1200px; top: 690px; display: flex; gap: 30px; margin: 0; padding: 0; list-style: none; }
+#s-skala .sk-typy li { display: flex; align-items: center; gap: 8px; font: 600 28px/1.2 var(--pismo-nadpis); color: var(--inkoust); white-space: nowrap; }
+#s-skala .sk-vzor { width: 32px; height: 32px; overflow: visible; filter: drop-shadow(0 1px 1.2px rgba(30, 26, 22, 0.2)); }
 
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
-#s-skala.hned *, #s-skala.sk-ihned, #s-skala.sk-ihned * { transition: none !important; }
+#s-skala.hned *, #s-skala.sk-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-skala * { transition: none !important; } }
+@media print { #s-skala .sk-kabel { stroke-dashoffset: 0; } #s-skala .sk-system { opacity: 1; } #s-skala .sk-podnosy i { translate: 0 0; } }

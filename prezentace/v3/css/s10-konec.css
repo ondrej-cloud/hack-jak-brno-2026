@@ -14,22 +14,31 @@
 }
 
 /* až 1,5× (rajčatová = problém) */
-#s-konec .ko-cislo { position: absolute; left: var(--sz-x); top: 92px; }
+#s-konec .ko-cislo { position: absolute; left: var(--sz-x); top: 70px; }
 #s-konec .ko-cislo .sz-cislo { font-size: 280px; line-height: 0.88; letter-spacing: -0.05em; color: var(--rajce); }
 #s-konec .ko-cislo .sz-cislo small { font-size: 0.36em; }
 #s-konec .ko-cislo .ko-az { margin: 0 0.14em 0 0; }
-#s-konec .ko-popis { margin: 22px 0 0; font: 600 38px/1.18 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); }
+#s-konec .ko-popis { margin: 18px 0 0; font: 600 38px/1.18 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); }
 
 /* nadpis: obří, „Teď to víme.“ bylinkově (Dosyta) */
-#s-konec .ko-nadpis { top: 520px; font-size: 116px; line-height: 1.02; letter-spacing: -0.04em; }
+#s-konec .ko-nadpis { top: 478px; font-size: 116px; line-height: 1.02; letter-spacing: -0.04em; }
 
-/* pilot a tým menší dole */
-#s-konec .ko-pilot {
-  position: absolute; left: var(--sz-x); top: 812px; margin: 0; padding: 14px 28px 16px; border-radius: 999px;
-  background: var(--bila); box-shadow: var(--stin-j); font-size: 28px; line-height: 1.2; font-weight: 500; color: var(--inkoust); white-space: nowrap;
-}
-#s-konec .ko-pilot b { color: var(--bylinka); font-weight: 700; }
-#s-konec .ko-tym { position: absolute; left: calc(var(--sz-x) + 28px); top: 900px; margin: 0; font-size: 26px; line-height: 1.3; font-weight: 500; color: var(--inkoust); white-space: nowrap; }
+/* pilot jako malá časová osa: 4 dílky = 4 týdny, u každého značka váhy */
+#s-konec .ko-pilot { position: absolute; left: var(--sz-x); top: 770px; }
+#s-konec .ko-pilot-hlava { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 500; color: var(--inkoust); white-space: nowrap; }
+#s-konec .ko-pilot-hlava b { color: var(--bylinka); font-weight: 700; }
+#s-konec .ko-osa { display: flex; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+#s-konec .ko-osa li { display: flex; align-items: center; gap: 10px; width: 176px; height: 52px; padding: 0 16px; box-sizing: border-box;
+  background: var(--bila); box-shadow: var(--stin-j); font: 600 24px/1 var(--pismo-nadpis); color: var(--inkoust); white-space: nowrap;
+  border-bottom: 5px solid var(--bylinka); opacity: 0; translate: 0 8px; transition: opacity 350ms var(--ven), translate 350ms var(--ven); }
+#s-konec .ko-osa li:first-child { border-radius: 14px 0 0 14px; } #s-konec .ko-osa li:last-child { border-radius: 0 14px 14px 0; }
+#s-konec .ko-pilot.je .ko-osa li { opacity: 1; translate: 0 0; }
+#s-konec .ko-pilot.je .ko-osa li:nth-child(2) { transition-delay: 120ms; } #s-konec .ko-pilot.je .ko-osa li:nth-child(3) { transition-delay: 240ms; }
+#s-konec .ko-pilot.je .ko-osa li:nth-child(4) { transition-delay: 360ms; }
+#s-konec .ko-osa svg { width: 26px; height: 22px; flex: none; }
+#s-konec .ko-osa svg rect { fill: var(--tuzka); } #s-konec .ko-osa svg .d { fill: var(--displej-vahy, #a6d8f2); }
+#s-konec .ko-pilot-pod { margin: 10px 0 0; font-size: 24px; font-weight: 500; color: var(--tuzka); }
+#s-konec .ko-tym { position: absolute; left: var(--sz-x); top: 952px; margin: 0; font-size: 24px; line-height: 1.3; font-weight: 500; color: var(--inkoust); white-space: nowrap; }
 #s-konec .ko-tym b { font-weight: 700; }
 #s-konec .ko-jmena { color: var(--inkoust-2); }
 

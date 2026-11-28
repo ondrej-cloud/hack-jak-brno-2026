@@ -322,62 +322,164 @@
   <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Včera jsme to s kuchyní FNUSA změřili proti váze.", "[mezerník] Odhad od oka se spletl o X gramů,", "[mezerník] samotná fotka o X,", "[mezerník] my s váhou o X.", "Zdroje: dnešní měření (čísla doplňuje Honza v js/s07-funguje.js, SADY.mereni). Záloha: test přes Claude API, 12 nádob, jen fotka 61 g na nádobu (podklady/test-api/)."]</script>
 </section>
 
-<!-- 08 · Jak to děláme (Ondra). Nad 3D videem stanice v jídelně (media/svet-stanice.mp4, staví se ve společném světě).
-     Vše na stisk (data-kroky="4"): 8.0 obří nadpis „Kamera, váha, paměť.“, video se pustí · 8.1 štítek 3D kamera · 8.2 štítek váha ·
-     8.3 štítek InterSystems IRIS · 8.4 místo nadpisu a štítků obří „Ven jde jen talíř. Pacienta zná jen nemocnice.“
-     Štítky jsou malé, s tenkou linkou přímo u věcí v obraze. Video řídí js/s08-jak.js (při vstupu od začátku, při skoku, cestě zpět
-     a tisku poslední snímek); když video chybí, zůstane porcelánové pozadí. -->
+<!-- 08 · Jak to děláme (Ondra). Datová cesta jednoho podnosu na porcelánovém pozadí (video stanice je už na slajdu 4).
+     Vše na stisk (data-kroky="4"):
+     8.0 nadpis · 8.1 3D kamera: talíř shora (media/s08-talir.jpg z aplikace), obrysy složek se dokreslí, „maso · zbylo 40 %“, „brambory · zbylo 18 %“ ·
+     8.2 váha: displej dováží 108 g a STABILNÍ, pak se obojí spojí do řádků (60 g × 1,2 = 72 g, 30 g × 1,2 = 36 g), čísla přiletí z fotky a z displeje ·
+     8.3 InterSystems IRIS: záznam podnosu odjede do IRIS k dřívějším podnosům, z IRIS tenká linka FHIR k lékaři a terapeutovi, lísteček se jménem u IRIS ·
+     8.4 soukromí: všechno se stáhne doleva za čárkovanou hranici NEMOCNICE, ven projede jen kruhový výřez talíře, obří věta.
+     Pohyb: CSS přechody na .je a data-k, lety čísel a záznamu v js/s08-jak.js (jen jako reakce na stisk). -->
 <section class="slajd" id="s-jak" data-nazev="Jak to děláme" data-kroky="4">
-  <div class="jak-pozadi bez-vstupu" aria-hidden="true"></div>
-  <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-stanice.mp4" aria-hidden="true"></video>
-  <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
-
-  <!-- štítky u věcí v obraze: polohy (bod, ke kterému linka míří) jsou v css/s08-jak.css, doladit podle hotového videa -->
-  <div class="jak-stitky bez-vstupu" aria-hidden="true">
-    <p class="jak-stitek jak-st-kamera bez-posunu" data-jen-krok="1,2,3"><i></i><span>3D kamera</span></p>
-    <p class="jak-stitek jak-st-vaha dolu bez-posunu" data-jen-krok="2,3"><i></i><span>váha</span></p>
-    <p class="jak-stitek jak-st-iris bez-posunu" data-jen-krok="3"><i></i><span>InterSystems IRIS</span></p>
-  </div>
-
   <p class="sz-nad">Jak to děláme</p>
-  <h1 class="sz-nadpis jak-nadpis bez-posunu" data-jen-krok="0,1,2,3">Kamera,<br>váha,<br>paměť.</h1>
+  <h1 class="sz-nadpis jak-nadpis bez-posunu" data-jen-krok="0,1,2,3">Kamera, váha, paměť.</h1>
   <div class="jak-veta" data-krok="4">
-    <p class="jak-v1">Ven jde<br>jen talíř.</p>
-    <p class="jak-v2">Pacienta zná<br>jen nemocnice.</p>
+    <p class="jak-v1">Ven jde jen talíř.</p>
+    <p class="jak-v2">Pacienta zná jen nemocnice.</p>
   </div>
 
-  <p class="sz-zdroj">MODEL · ilustrace principu, čísla ilustrační. 3D kamera (LiDAR) je navržená do stanice, ukázka běží s fotkou a váhou.</p>
+  <div class="jak-diagram">
+    <!-- 8.1 3D kamera: fotka řekne co -->
+    <div class="jak-kamera" data-krok="1">
+      <div class="jak-talir">
+        <img src="media/s08-talir.jpg" alt="Talíř shora: maso a brambory" width="400" height="400" decoding="async">
+        <svg viewBox="0 0 900 900" width="400" height="400" aria-hidden="true">
+          <defs>
+            <mask id="jak-m-maso" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="900"><path class="jak-odhal" pathLength="1" d="M322 400C310 290 440 196 605 196C720 198 790 320 790 455C792 540 705 580 560 580C420 586 330 512 322 400Z"/></mask>
+            <mask id="jak-m-bramb" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="900"><path class="jak-odhal jak-odhal-2" pathLength="1" d="M148 585C140 515 240 492 320 505C380 515 370 580 395 610C440 660 420 760 325 760C255 764 228 715 205 672C160 650 150 620 148 585Z"/></mask>
+          </defs>
+          <path class="jak-obrys" mask="url(#jak-m-maso)" d="M322 400C310 290 440 196 605 196C720 198 790 320 790 455C792 540 705 580 560 580C420 586 330 512 322 400Z"/>
+          <path class="jak-obrys" mask="url(#jak-m-bramb)" d="M148 585C140 515 240 492 320 505C380 515 370 580 395 610C440 660 420 760 325 760C255 764 228 715 205 672C160 650 150 620 148 585Z"/>
+          <ellipse class="jak-kontura" cx="560" cy="390" rx="140" ry="92" transform="rotate(-15 560 390)"/>
+          <ellipse class="jak-kontura" cx="262" cy="590" rx="52" ry="40"/>
+        </svg>
+      </div>
+      <p class="jak-stitek jak-st-maso">maso · zbylo 40&nbsp;%</p>
+      <p class="jak-stitek jak-st-bramb">brambory · zbylo 18&nbsp;%</p>
+      <p class="jak-popis jak-pop-a"><b>3D kamera</b><span>fotka řekne co</span></p>
+    </div>
+
+    <!-- 8.2 váha: váha řekne kolik -->
+    <div class="jak-vaha" data-krok="2">
+      <div class="lcd jak-lcd" aria-label="Displej váhy 108 g"><span class="lcd-cislo" data-duch="888">108</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+      <p class="jak-popis jak-pop-b"><b>Váha</b><span>váha řekne kolik</span></p>
+    </div>
+    <div class="jak-radky" data-krok="2">
+      <div class="jak-radek"><span class="jr-co">maso</span><span class="jr-foto">60&nbsp;g</span><span class="jr-krat">×&nbsp;1,2</span><span class="jr-rovno">=</span><span class="jr-vysl">72&nbsp;g</span></div>
+      <div class="jak-radek"><span class="jr-co">brambory</span><span class="jr-foto">30&nbsp;g</span><span class="jr-krat">×&nbsp;1,2</span><span class="jr-rovno">=</span><span class="jr-vysl">36&nbsp;g</span></div>
+      <p class="jak-vysvetleni">1,2 = 108 g z váhy ÷ 90 g podle fotky</p>
+    </div>
+
+    <!-- 8.3 InterSystems IRIS: paměť zvážených podnosů, FHIR k lékaři a terapeutovi -->
+    <div class="jak-iris" data-krok="3">
+      <svg class="jak-iris-svg" viewBox="1060 250 720 420" width="720" height="420" aria-hidden="true">
+        <g class="jak-predchozi">
+          <rect x="1215" y="222" width="160" height="104" rx="10"/><rect x="1200" y="236" width="160" height="104" rx="10"/>
+          <rect x="1185" y="250" width="160" height="104" rx="10"/><rect x="1170" y="264" width="160" height="104" rx="10"/>
+        </g>
+        <g class="jak-zaznam">
+          <rect x="1155" y="278" width="160" height="104" rx="10"/>
+          <text x="1171" y="306" class="jz-hlava">PODNOS 23</text>
+          <text x="1171" y="332" class="jz-radek">maso 72 g</text>
+          <text x="1171" y="356" class="jz-radek">brambory 36 g</text>
+        </g>
+        <path class="jak-valec" d="M1150 420V600A100 26 0 0 0 1350 600V420"/>
+        <ellipse class="jak-valec-vrch" cx="1250" cy="420" rx="100" ry="26"/>
+        <path class="jak-valec-pas" d="M1150 480A100 26 0 0 0 1350 480M1150 540A100 26 0 0 0 1350 540"/>
+        <path class="jak-fhir-cara" pathLength="1" d="M1350 510H1450C1500 510 1510 434 1566 434M1450 510C1500 510 1510 582 1566 582"/>
+        <g class="jak-listecek" transform="translate(1078 548) rotate(-6)">
+          <rect width="96" height="62" rx="6"/>
+          <path class="jl-kod" d="M12 12v26M17 12v26M23 12v26M27 12v26M33 12v26M38 12v26"/>
+          <rect x="48" y="14" width="36" height="8" rx="4" class="jl-jmeno"/><rect x="48" y="28" width="26" height="8" rx="4" class="jl-jmeno"/>
+        </g>
+      </svg>
+      <p class="jak-maly jak-listecek-popis">lísteček · jméno</p>
+      <p class="jak-fhir">FHIR</p>
+      <p class="jak-cil jak-cil-lekar">lékař</p>
+      <p class="jak-cil jak-cil-terapeut">terapeut</p>
+      <p class="jak-popis jak-pop-c"><b>InterSystems IRIS</b><span>každý zvážený podnos<br>zpřesní další odhad</span></p>
+    </div>
+  </div>
+
+  <!-- 8.4 soukromí: hranice NEMOCNICE | VEN a výřez talíře venku -->
+  <div class="jak-hranice" data-krok="4" aria-hidden="true">
+    <i></i>
+    <p class="jak-zona jak-zona-nem">Nemocnice</p>
+    <p class="jak-zona jak-zona-ven">Ven</p>
+  </div>
+  <div class="jak-vyrez" data-krok="4">
+    <div class="jak-vyrez-kruh"><img src="media/s08-talir.jpg" alt="Kruhový výřez talíře" width="280" height="280" decoding="async"></div>
+    <p class="jak-maly">jen výřez talíře<br>bez lístečku a jména</p>
+  </div>
+
+  <p class="sz-zdroj">MODEL · ilustrace principu, čísla ilustrační (příklad 108 g). 3D kamera (LiDAR) je navržená do stanice.</p>
   <script type="application/json" class="poznamky-data">["2:12–2:34 · Ondra", "Technicky:", "[mezerník] 3D kamera změří objem,", "[mezerník] váha gramy", "[mezerník] a každý zvážený podnos si pamatuje InterSystems IRIS, takže se odhad zpřesňuje.", "[mezerník] Ven jde jen anonymní výřez talíře. S pacientem ho spojí až nemocnice uvnitř, podle kódu z lístečku."]</script>
 </section>
 
-<!-- 09 · Škálovatelnost (Ondra). Vše na stisk (data-kroky="3"): 9.0 obří „1 stanice = 1 jídelna“ · 9.1 ~600 porcí denně jako displej váhy
-     (dováží, pak STABILNÍ) · 9.2 mapa Česka jako modrošedá plocha podnosu, talířky vlnou od Brna (nemocnice velký se zeleným okrajem,
-     domovy střední, školy malý; popisek jen FNUSA Brno) · 9.3 Nemocnice · Domovy · Školy. Obrys Česka: Natural Earth 50m (volné dílo).
-     Talířky skládá js/s09-skala.js, rozmístění je ilustrační. -->
+<!-- 09 · Škálovatelnost (Ondra). Proč to jde snadno, zleva doprava, vše na stisk (data-kroky="3"):
+     9.0 obří „1 stanice = 1 jídelna“ · 9.1 jedna stanice (výřez media/svet-stanice.jpg v kroužku), do ní tok podnosů, displej ~600 porcí denně ·
+     9.2 FHIR jako zástrčka: ze stanice jedna zástrčka FHIR do zdířek tří různých nemocničních systémů (obecné obdélníky, žádná loga) ·
+     9.3 mapa Česka (modrošedá plocha podnosu), talířky vlnou od Brna, pod ní Nemocnice · Domovy · Školy.
+     Obrys Česka: Natural Earth 50m (volné dílo). Talířky skládá js/s09-skala.js, rozmístění je ilustrační. -->
 <section class="slajd" id="s-skala" data-nazev="Škálovatelnost" data-kroky="3">
-  <svg class="sk-mapa bez-posunu" data-krok="2" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
-    <defs>
-      <filter id="sk-stin-mapa" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#1e1a16" flood-opacity="0.08"/></filter>
-      <filter id="sk-stin-talir" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#1e1a16" flood-opacity="0.2"/></filter>
-    </defs>
-    <path class="sk-cesko" filter="url(#sk-stin-mapa)" d="M1816 666L1812 666L1803 670L1791 671L1779 671L1769 677L1760 688L1750 695L1745 702L1742 708L1710 727L1706 735L1702 746L1698 774L1693 781L1676 787L1671 790L1668 797L1647 817L1626 828L1604 832L1575 828L1558 824L1549 828L1538 843L1526 868L1521 887L1517 882L1510 862L1491 857L1483 854L1466 843L1457 839L1447 838L1436 845L1429 853L1406 853L1381 849L1344 823L1335 822L1325 824L1309 817L1278 800L1263 796L1254 798L1246 802L1240 803L1237 797L1225 790L1214 790L1210 794L1207 832L1203 845L1187 845L1169 870L1166 887L1145 884L1134 880L1126 883L1115 893L1088 892L1066 886L1056 864L1046 856L1029 846L1022 835L1009 820L987 800L970 800L964 796L954 775L946 766L937 763L923 751L905 727L888 710L872 710L862 701L851 689L843 678L831 650L823 635L816 625L808 617L805 610L822 583L825 577L825 573L816 558L805 547L788 537L777 523L772 504L764 496L758 482L758 474L760 472L765 472L772 477L781 488L788 503L792 497L800 481L816 462L830 452L844 451L855 448L864 442L880 445L892 448L896 446L904 428L930 424L939 407L943 408L949 405L954 399L960 396L964 400L970 401L975 397L984 379L988 376L1011 373L1042 362L1058 353L1073 348L1089 338L1116 329L1117 325L1105 316L1101 310L1098 304L1102 298L1108 296L1115 298L1137 302L1144 306L1146 316L1151 324L1156 325L1154 340L1161 345L1171 349L1178 349L1183 343L1185 339L1198 338L1212 332L1213 322L1212 304L1214 301L1234 306L1255 314L1258 333L1270 350L1277 354L1288 354L1316 365L1329 368L1343 375L1355 383L1364 384L1368 393L1373 399L1382 394L1416 388L1428 397L1437 408L1431 422L1428 426L1416 430L1404 444L1408 452L1417 457L1424 458L1426 464L1448 487L1465 518L1472 522L1478 523L1485 519L1494 509L1504 502L1527 490L1527 484L1515 464L1508 447L1509 444L1525 446L1552 456L1593 485L1601 485L1616 483L1631 478L1639 473L1641 475L1644 491L1640 500L1620 509L1622 513L1627 519L1635 523L1645 534L1653 546L1659 551L1666 554L1683 547L1688 542L1689 538L1693 539L1699 545L1701 549L1717 556L1733 568L1740 564L1766 571L1774 576L1776 586L1774 591L1779 606L1812 641Z"/>
-    <g class="sk-talire" filter="url(#sk-stin-talir)"></g>
-  </svg>
-  <p class="sk-fnusa bez-posunu" data-krok="2">FNUSA Brno</p>
-
   <p class="sz-nad">Škálovatelnost</p>
   <h1 class="sz-nadpis sk-nadpis">1 stanice = 1 jídelna</h1>
 
-  <div class="sk-cislo" data-krok="1">
-    <div class="lcd sk-lcd" aria-label="Asi 600 porcí denně"><span class="lcd-cislo" data-duch="~888">~600</span><span class="lcd-stav">STABILNÍ</span></div>
-    <p class="sk-popis">porcí pro pacienty denně<br>jen ve&nbsp;FNUSA</p>
+  <!-- 9.1 jedna stanice, tok podnosů, ~600 porcí -->
+  <div class="sk-stanice" data-krok="1">
+    <div class="sk-podnosy" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="sk-kruh" role="img" aria-label="Stanice v jídelně: kamera, váha a koš"></div>
+    <div class="sk-cislo">
+      <div class="lcd sk-lcd" aria-label="Asi 600 porcí denně"><span class="lcd-cislo" data-duch="~888">~600</span><span class="lcd-stav">STABILNÍ</span></div>
+      <p class="sk-popis">porcí pro pacienty denně<br>jen ve&nbsp;FNUSA</p>
+    </div>
   </div>
 
-  <ul class="sk-typy" data-krok="3" aria-label="Kde všude">
-    <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="15" class="sk-t-velky"/><circle r="9" class="sk-t-stred"/></svg>Nemocnice</li>
-    <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="10" class="sk-t-stredni"/><circle r="6" class="sk-t-stred"/></svg>Domovy</li>
-    <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="6" class="sk-t-maly"/></svg>Školy</li>
-  </ul>
+  <!-- 9.2 FHIR jako zástrčka do tří různých systémů -->
+  <div class="sk-fhir" data-krok="2">
+    <svg class="sk-fhir-svg" viewBox="600 250 560 380" width="560" height="380" aria-hidden="true">
+      <path class="sk-kabel" pathLength="1" d="M612 420H700"/>
+      <path class="sk-kabel sk-kabel-2" pathLength="1" d="M800 420C850 420 840 306 902 306M800 420H902M800 420C850 420 840 534 902 534"/>
+      <g class="sk-zastrcka">
+        <rect x="700" y="392" width="92" height="56" rx="14"/>
+        <path d="M792 408h12M792 432h12" class="sk-kolik"/>
+        <text x="746" y="429" class="sk-zastrcka-text">FHIR</text>
+      </g>
+      <g class="sk-system sk-sys-a">
+        <rect x="910" y="262" width="230" height="88" rx="12" class="sk-ram"/>
+        <rect x="910" y="262" width="230" height="22" rx="12" class="sk-plocha"/><rect x="924" y="298" width="120" height="10" rx="5" class="sk-plocha"/><rect x="924" y="318" width="170" height="10" rx="5" class="sk-plocha"/>
+        <rect x="900" y="290" width="14" height="32" rx="5" class="sk-zdirka"/>
+      </g>
+      <g class="sk-system sk-sys-b">
+        <rect x="910" y="376" width="230" height="88" rx="12" class="sk-ram"/>
+        <rect x="910" y="376" width="54" height="88" rx="12" class="sk-plocha"/><rect x="978" y="392" width="70" height="24" rx="6" class="sk-plocha"/><rect x="1058" y="392" width="70" height="24" rx="6" class="sk-plocha"/><rect x="978" y="426" width="150" height="24" rx="6" class="sk-plocha"/>
+        <rect x="900" y="404" width="14" height="32" rx="5" class="sk-zdirka"/>
+      </g>
+      <g class="sk-system sk-sys-c">
+        <rect x="910" y="490" width="230" height="88" rx="12" class="sk-ram"/>
+        <rect x="926" y="504" width="56" height="16" rx="8" class="sk-plocha"/><rect x="988" y="504" width="56" height="16" rx="8" class="sk-plocha"/><rect x="926" y="532" width="198" height="32" rx="8" class="sk-plocha"/>
+        <rect x="900" y="518" width="14" height="32" rx="5" class="sk-zdirka"/>
+      </g>
+    </svg>
+    <p class="sk-titulek"><b>žádné propojení na míru</b><span>výstup ve standardu FHIR</span></p>
+  </div>
+
+  <!-- 9.3 mapa Česka a talířky -->
+  <div class="sk-mapa-obal" data-krok="3">
+    <svg class="sk-mapa" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+      <defs>
+        <filter id="sk-stin-mapa" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1e1a16" flood-opacity="0.08"/></filter>
+        <filter id="sk-stin-talir" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#1e1a16" flood-opacity="0.2"/></filter>
+      </defs>
+      <path class="sk-cesko" filter="url(#sk-stin-mapa)" d="M1767.8 532.2L1765.7 532.2L1760.9 534.3L1754.4 534.9L1748.0 534.9L1742.6 538.1L1737.7 544.0L1732.4 547.8L1729.7 551.5L1728.1 554.8L1710.8 565.0L1708.7 569.3L1706.5 575.2L1704.4 590.3L1701.7 594.0L1692.6 597.3L1689.9 598.9L1688.3 602.6L1677.0 613.4L1665.7 619.3L1653.8 621.5L1638.3 619.3L1629.1 617.2L1624.3 619.3L1618.4 627.4L1611.9 640.8L1609.2 651.0L1607.1 648.3L1603.3 637.6L1593.1 634.9L1588.8 633.3L1579.6 627.4L1574.8 625.2L1569.4 624.7L1563.5 628.4L1559.7 632.7L1547.4 632.7L1533.9 630.6L1514.0 616.6L1509.2 616.1L1503.8 617.2L1495.2 613.4L1478.5 604.2L1470.5 602.1L1465.6 603.2L1461.3 605.3L1458.1 605.9L1456.5 602.6L1450.0 598.9L1444.1 598.9L1442.0 601.0L1440.4 621.5L1438.2 628.4L1429.6 628.4L1419.9 641.9L1418.3 651.0L1407.0 649.4L1401.1 647.3L1396.8 648.9L1390.9 654.3L1376.4 653.7L1364.5 650.5L1359.2 638.7L1353.8 634.4L1344.7 629.0L1340.9 623.1L1333.9 615.0L1322.1 604.2L1312.9 604.2L1309.7 602.1L1304.3 590.8L1300.0 586.0L1295.2 584.3L1287.7 577.9L1278.0 565.0L1268.8 555.8L1260.2 555.8L1254.8 551.0L1248.9 544.6L1244.6 538.6L1238.2 523.6L1233.9 515.5L1230.1 510.1L1225.8 505.8L1224.2 502.1L1233.3 487.6L1235.0 484.3L1235.0 482.2L1230.1 474.1L1224.2 468.2L1215.1 462.8L1209.1 455.3L1206.5 445.1L1202.2 440.8L1198.9 433.2L1198.9 428.9L1200.0 427.9L1202.7 427.9L1206.5 430.6L1211.3 436.5L1215.1 444.5L1217.2 441.3L1221.5 432.7L1230.1 422.5L1237.6 417.1L1245.2 416.6L1251.1 415.0L1255.9 411.7L1264.5 413.3L1271.0 415.0L1273.1 413.9L1277.4 404.2L1291.4 402.1L1296.3 392.9L1298.4 393.5L1301.6 391.8L1304.3 388.6L1307.5 387.0L1309.7 389.2L1312.9 389.7L1315.6 387.5L1320.5 377.9L1322.6 376.2L1335.0 374.6L1351.6 368.7L1360.2 363.9L1368.3 361.2L1376.9 355.8L1391.4 351.0L1392.0 348.8L1385.5 344.0L1383.4 340.8L1381.8 337.5L1383.9 334.3L1387.1 333.2L1390.9 334.3L1402.7 336.5L1406.5 338.6L1407.6 344.0L1410.3 348.3L1412.9 348.8L1411.9 356.9L1415.6 359.6L1421.0 361.7L1424.8 361.7L1427.5 358.5L1428.5 356.3L1435.5 355.8L1443.1 352.6L1443.6 347.2L1443.1 337.5L1444.1 335.9L1454.9 338.6L1466.2 342.9L1467.8 353.1L1474.2 362.3L1478.0 364.4L1483.9 364.4L1499.0 370.3L1506.0 371.9L1513.5 375.7L1520.0 380.0L1524.8 380.5L1526.9 385.4L1529.6 388.6L1534.5 385.9L1552.8 382.7L1559.2 387.5L1564.0 393.5L1560.8 401.0L1559.2 403.1L1552.8 405.3L1546.3 412.8L1548.5 417.1L1553.3 419.8L1557.1 420.3L1558.1 423.6L1570.0 435.9L1579.1 452.6L1582.9 454.8L1586.1 455.3L1589.9 453.1L1594.7 447.8L1600.1 444.0L1612.4 437.5L1612.4 434.3L1606.0 423.6L1602.2 414.4L1602.8 412.8L1611.4 413.9L1625.9 419.3L1647.9 434.9L1652.2 434.9L1660.3 433.8L1668.4 431.1L1672.7 428.4L1673.7 429.5L1675.4 438.1L1673.2 442.9L1662.5 447.8L1663.5 449.9L1666.2 453.1L1670.5 455.3L1675.9 461.2L1680.2 467.7L1683.4 470.3L1687.2 472.0L1696.3 468.2L1699.0 465.5L1699.6 463.4L1701.7 463.9L1704.9 467.1L1706.0 469.3L1714.6 473.0L1723.2 479.5L1727.0 477.3L1741.0 481.1L1745.3 483.8L1746.3 489.2L1745.3 491.9L1748.0 499.9L1765.7 518.7Z"/>
+      <g class="sk-talire" filter="url(#sk-stin-talir)"></g>
+    </svg>
+    <p class="sk-fnusa">FNUSA Brno</p>
+    <ul class="sk-typy" aria-label="Kde všude">
+      <li><svg class="sk-vzor" viewBox="-16 -16 32 32" aria-hidden="true"><circle r="10" class="sk-t-velky"/><circle r="6" class="sk-t-stred"/></svg>Nemocnice</li>
+      <li><svg class="sk-vzor" viewBox="-16 -16 32 32" aria-hidden="true"><circle r="7" class="sk-t-stredni"/><circle r="4" class="sk-t-stred"/></svg>Domovy</li>
+      <li><svg class="sk-vzor" viewBox="-16 -16 32 32" aria-hidden="true"><circle r="4.5" class="sk-t-maly"/></svg>Školy</li>
+    </ul>
+  </div>
 
   <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025. Rozmístění talířků je ilustrační.</p>
   <script type="application/json" class="poznamky-data">["2:34–2:46 · Ondra", "A škáluje se to snadno.", "[mezerník] Jedna stanice obslouží celou jídelnu,", "[mezerník] výstup ve standardu FHIR přečte každá nemocnice", "[mezerník] a stejný princip už nasazujeme ve školních jídelnách."]</script>
@@ -385,7 +487,7 @@
 
 <!-- 10 · Snědl půlku? Teď to víme. (Ondra). Nad 3D videem konce (media/svet-konec.mp4: pohled z lůžka, talíř snědený, kamera vyjede
      ven z nemocnice). Vše na stisk (data-kroky="3"): 10.0 video se pustí a „až 1,5×“ s popiskem · 10.1 „Snědl půlku? Teď to víme.“ ·
-     10.2 pilot · 10.3 tým a nápis Dosyta. Video řídí js/s10-konec.js. -->
+     10.2 pilot jako časová osa (4 týdny, každý den proti váze) · 10.3 tým a nápis Dosyta. Video řídí js/s10-konec.js. -->
 <section class="slajd" id="s-konec" data-nazev="Konec" data-kroky="3">
   <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-konec.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
@@ -395,7 +497,14 @@
     <p class="ko-popis">delší pobyt podvyživených<br>pacientů v&nbsp;nemocnici</p>
   </div>
   <h1 class="sz-nadpis ko-nadpis" data-krok="1">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
-  <p class="ko-pilot" data-krok="2"><b>Pilot:</b> 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
+  <!-- pilot jako malá časová osa: 4 týdny = 4 dílky, u každého značka váhy (každý den proti váze) -->
+  <div class="ko-pilot" data-krok="2">
+    <p class="ko-pilot-hlava"><b>Pilot</b> · 1 oddělení II. interní</p>
+    <ol class="ko-osa">
+      <li><svg viewBox="0 0 24 20" aria-hidden="true"><rect x="2" y="2" width="20" height="4" rx="2"/><rect x="4" y="8" width="16" height="10" rx="3"/><rect x="7" y="11" width="10" height="4" rx="1" class="d"/></svg>týden 1</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><rect x="2" y="2" width="20" height="4" rx="2"/><rect x="4" y="8" width="16" height="10" rx="3"/><rect x="7" y="11" width="10" height="4" rx="1" class="d"/></svg>týden 2</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><rect x="2" y="2" width="20" height="4" rx="2"/><rect x="4" y="8" width="16" height="10" rx="3"/><rect x="7" y="11" width="10" height="4" rx="1" class="d"/></svg>týden 3</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><rect x="2" y="2" width="20" height="4" rx="2"/><rect x="4" y="8" width="16" height="10" rx="3"/><rect x="7" y="11" width="10" height="4" rx="1" class="d"/></svg>týden 4</li>
+    </ol>
+    <p class="ko-pilot-pod">každý den proti váze</p>
+  </div>
   <p class="ko-tym" data-krok="3"><b>Tým Dosyta</b> · <span class="ko-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
   <p class="ko-dosyta" data-krok="3">Dosyta</p>
 
