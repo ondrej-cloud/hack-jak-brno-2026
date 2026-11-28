@@ -103,15 +103,35 @@
     pozdeji(() => obal.classList.add('dojedeno'), PRVNI_MS + poradi.length * SOUSTO_MS);
   }
 
+  /* klip kuchyně: když je media/s06-kuchyne.mp4, přehraje se na 6.3 místo statického snímku (pod ním poslední snímek .jpg) */
+  const svet = s.querySelector('.p6-svet'), klip = s.querySelector('.p6-kuchyne-klip'), kuchyne = s.querySelector('.p6-kuchyne');
+  let maKlip = false;
+  const klipNaKonec = () => { if (!maKlip) return; try { klip.pause(); klip.currentTime = Math.max(0, (klip.duration || 3) - 0.05); } catch (e) {} };
+  const klipNaZacatek = () => { if (!maKlip) return; try { klip.pause(); klip.currentTime = 0; } catch (e) {} };
+  const klipHraj = () => {
+    if (!maKlip) return;
+    try { klip.currentTime = 0; const p = klip.play(); if (p && p.catch) p.catch(klipNaKonec); } catch (e) { klipNaKonec(); }
+  };
+  klip.addEventListener('loadeddata', () => {
+    maKlip = true;
+    svet.classList.add('ma-klip');
+    const konec = new Image();
+    konec.onload = () => { kuchyne.src = konec.src; };
+    konec.src = 'media/s06-kuchyne.jpg';
+    if (krok >= KROK_JIDLA) klipNaKonec();
+  }, { once: true });
+  klip.addEventListener('error', () => { klip.removeAttribute('src'); }, { once: true });
+  klip.src = 'media/s06-kuchyne.mp4';
+
   let krok = 0;
   s.addEventListener('krok', e => {
     const k = e.detail.k, rychle = e.detail.hned || REDUKCE || k < krok;
-    if (k < KROK_JIDLA) plny();
-    else if (rychle) dojedeny();
-    else if (krok < KROK_JIDLA) jez();           // 6.3 dopředu: dojíst; 6.4 dopředu: nechat dojet
+    if (k < KROK_JIDLA) { plny(); klipNaZacatek(); }
+    else if (rychle) { dojedeny(); klipNaKonec(); }
+    else if (krok < KROK_JIDLA) { jez(); klipHraj(); }    // 6.3 dopředu: dojíst a pustit kuchyň; 6.4 dopředu: nechat dojet
     if (!e.detail.hned && k < krok) { s.classList.add('p6-ihned'); s.getBoundingClientRect(); requestAnimationFrame(() => s.classList.remove('p6-ihned')); }
     krok = k;
   });
-  s.addEventListener('odchod', () => { if (krok >= KROK_JIDLA) dojedeny(); else zrus(); });
-  s.addEventListener('tisk', dojedeny);
+  s.addEventListener('odchod', () => { if (krok >= KROK_JIDLA) { dojedeny(); klipNaKonec(); } else zrus(); });
+  s.addEventListener('tisk', () => { dojedeny(); klipNaKonec(); });
 })();

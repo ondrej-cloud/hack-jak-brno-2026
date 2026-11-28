@@ -12,6 +12,10 @@
 #s-potreba .p5-talir::before { content: ""; position: absolute; inset: 6px; border-radius: 50%;
   box-shadow: 0 1px 2px rgba(30, 26, 22, 0.07), 0 16px 30px rgba(30, 26, 22, 0.10); }
 #s-potreba .p5-porcelan { fill: var(--bila); stroke: var(--linka-j); stroke-width: 1.5; }
+/* 3D render talíře (když je v media/, vloží ho js/s05-potreba.js): kreslený porcelán a stín se schovají */
+#s-potreba .p5-render { position: absolute; max-width: none; pointer-events: none; }
+#s-potreba .p5-talir.ma-render::before, #s-potreba .p5-talir.ma-render .p5-porcelan, #s-potreba .p5-talir.ma-render .p5-dno { display: none; }
+#s-potreba .p5-talir.ma-render .p5-draha { stroke: color-mix(in srgb, var(--podnos-svetle) 85%, transparent); }
 #s-potreba .p5-dno { fill: none; stroke: var(--linka-j); stroke-width: 3; }
 #s-potreba .p5-draha { fill: none; stroke: var(--podnos-svetle); stroke-width: 30; }
 
@@ -82,8 +86,8 @@
 @keyframes p5-pas { from { opacity: 0; transform: translateX(260px); } to { opacity: 1; transform: none; } }
 @keyframes p5-kutali { from { transform: rotate(70deg); } to { transform: none; } }
 #s-potreba .p5-talir.vstup { animation-name: p5-pas; animation-duration: 900ms; }
-#s-potreba .p5-talir.vstup svg { animation: p5-kutali 900ms var(--ven) var(--zpozdeni, 0ms) both; }
-#s-potreba .p5-t2.vstup, #s-potreba .p5-t2.vstup svg { animation-delay: calc(var(--zpozdeni, 0ms) + 60ms); }
+#s-potreba .p5-talir.vstup svg, #s-potreba .p5-talir.vstup .p5-render { animation: p5-kutali 900ms var(--ven) var(--zpozdeni, 0ms) both; }
+#s-potreba .p5-t2.vstup, #s-potreba .p5-t2.vstup svg, #s-potreba .p5-t2.vstup .p5-render { animation-delay: calc(var(--zpozdeni, 0ms) + 60ms); }
 #s-potreba .p5-listek p { margin: 0; white-space: nowrap; font-family: var(--pismo-nadpis); }
 #s-potreba .p5-l1 { font-size: 56px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: var(--rajce); }
 #s-potreba .p5-l2 { margin-top: 6px; font-size: 42px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: var(--inkoust); }
