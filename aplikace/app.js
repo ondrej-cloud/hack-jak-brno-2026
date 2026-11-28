@@ -863,7 +863,7 @@
       <div class="vys-vstup">${fotoMini}<span class="lcd-mini">${s.vaha_g == null ? 'bez váhy' : `<span class="d">${Math.round(s.vaha_g)}</span> g`}</span>
         <button type="button" class="tlacitko text" data-akce="zpet-vstup">Upravit fotku nebo váhu</button></div>
       <div class="velka-cisla">
-        <div><span class="obri zelene">${kc(s.kcal_snedeno)}</span><span class="jednotka">kcal snědl</span><span class="pod-cislem">z ${kc(s.kcal)} kcal · ${proc(s.podil_kcal || 0)} %</span></div>
+        <div><span class="obri zelene">${kc(s.kcal_snedeno)}</span><span class="jednotka">kcal</span><span class="pod-cislem">snědl z ${kc(s.kcal)} kcal · ${proc(s.podil_kcal || 0)} %</span></div>
         <div><span class="obri zelene">${kc(s.bilkoviny_snedeno_g)}</span><span class="jednotka">g bílkovin</span><span class="pod-cislem">z ${kc(s.bilkoviny_g)} g · ${proc(s.podil_bilkovin || 0)} %</span></div>
         <div><span class="obri rajce">${kc(s.zbylo_g)}</span><span class="jednotka">g zbytků</span><span class="pod-cislem">${s.vaha_g == null ? 'z fotky' : 'z váhy'}</span></div>
       </div>
