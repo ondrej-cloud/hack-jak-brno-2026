@@ -9,50 +9,24 @@ Stav 28. 11. odpoledne. Řeč je v `KOSTRA-PREZENTACE.md` a ve v2 (`<aside class
 - **3D kamera (LiDAR) je návrh stanice**, ne funkční ukázka. Na slajdech se štítkem MODEL · ilustrace principu. Vizuálně: nad talířem se rozprostře jemná síť bodů, která obkreslí objem jídla.
 - **Pravidla:** předrenderované obrázky a krátké klipy, žádné živé 3D. Každý slajd má klidnou statickou podobu. Animace jedou pod řečí, nejvýš 2–3 s na krok. Čísla jen z `data/*.js` nebo z kostry. Oranžová = problém, zelená = náš výsledek. Žádní skuteční pacienti, obličeje ani čitelná jména.
 
-## Slajdy (13 stisků, asi 2:40 i s ukázkou)
+## Slajdy a kdo je dělá (od 28. 11. odpoledne)
+Přesné texty na plátně a řeč jsou v `KOSTRA-PREZENTACE.md`, oddíl „Slajdy a co říkáme“. Kdo staví slajd, přepíše podle kostry i řeč v `<aside class="poznamky">`.
 
-### 1 · Snědl půlku. Od oka. (0:00–0:16, 2 kroky) · Dan
-- **Svět:** pokoj na JIP. Pacient na lůžku, sestra bere podnos, maso na talíři zůstalo.
-- **Na plátně:** nadpis vpravo. „Do karty zakreslí“ → karta s nakresleným talířem se vybarví do půlky, **½**. „Jenže nechal maso“ → kolem talíře se rozsvítí kruh bílkovin a zastaví na **28 %**.
+| # | Slajd | Kdo | Obraz | Velké číslo |
+|---|---|---|---|---|
+| 1 | Představte si | Dan | 3D pokoj na JIP z pohledu pacienta, maso zůstane, sestra zakreslí půlku | **½** a **28 %** bílkovin |
+| 2 | Nikdo si toho nevšimne | Dan | dny se střídají, karta pořád ½, talíř plnější, někdo obrázek přepisuje | **61 %** |
+| 3 | Proč na tom záleží | Dan | ztmavený pokoj | **2×** a **10 % → 7 %** |
+| 4 | Dojezeno to změří samo | Honza | cesta podnosu ve zkratce (lze vzít Danovu panoramu), data letí lékaři | **0 psaní** |
+| 5 | Víme, co potřebujete | Honza | obrazovka aplikace, kruhy proti cíli, 5 dní pod 75 %, upozornění | **1 900 kcal · 70 g** (příklad) |
+| 6 | Víme, co vám chutná | Honza | profil pacienta: vepřové ✗, vejce a tvaroh ✓, návrh jídla, graf kuchyně | **⅓** jídla se vrací |
+| 7 | Funguje to | Ondra | video z měření a záznam aplikace | chyba **od oka · jen fotka · s váhou** |
+| 8 | Jak to děláme | Ondra | 4 ikony (3D kamera, váha, IRIS, kód), talíř přeletí hranici VEN | **Ven jde jen talíř** |
+| 9 | Snědl půlku? Teď to víme. | Ondra | prázdný talíř, kruh se zavře v nápis Dojezeno | **1,5×** delší pobyt |
 
-### 2 · Nepřesné. Navíc. Nezměřené. (0:16–0:34) · Dan
-- **Svět:** kamera vyjede na chodbu, sestra u vozíku kreslí do karty, za ní mizí přikryté podnosy ve vozíku.
-- **Na plátně:** tři slova nadpisu po sobě. **61 %** (mřížka 100 nakreslených talířů, 39 oranžových) · **Ručně** (hromádka karet) · **?** (přikrytý podnos zajede do vozíku).
-
-### 3 · Nepřesný zápis = pozdní pomoc. (0:34–0:55) · Dan
-- **Svět:** pokoj, světlo za oknem se střídá den a noc, dny 1 až 9. Na podnosu zůstává den po dni víc jídla, karta pořád ukazuje „½“.
-- **Na plátně:** počítadlo dní, mezera mezi kartou a skutečností se plní oranžovou. „dvakrát vyšší riziko“ → **2×**. „z deseti na sedm procent“ → **10 % → 7 %**.
-
-### 4 · 3D kamera a váha. Žádné psaní. (0:55–1:22, 3 kroky) · Dan
-- **Krok 1, kuchyně:** podnos jede po tabletovém pásu pod 3D kamerou, síť bodů obkreslí jídlo, nad ním **naloženo 320 g**.
-- **Krok 2, pokoj:** sestra podnos přikryje, lísteček s identifikátorem se rozsvítí, podnos zajede do vozíku. Karta zůstane prázdná.
-- **Krok 3, jídelna:** odkrytí pod 3D kamerou, síť bodů, zbytky do kbelíku, displej **108 g**. Rozdělí se na **maso 72 g · brambory 36 g**. Na konci vedle sebe nakreslená „½“ a gramy.
-- Vlevo zůstává seznam 4 kroků (kód na lístku, 3D při výdeji, 3D po odkrytí, koš na váze). Čísla jsou ilustrační, štítek MODEL.
-
-### 5 · Ukázka: Za X s po složkách. (1:22–1:54) · Honza
-- **Na plátně:** vlevo skutečné video z dnešního měření (podnos pod telefonem, zbytky na kuchyňskou váhu), vpravo záznam aplikace v rámečku telefonu. Stopky v nadpisu, pak procenta po složkách, kruh dne proti cíli, pacient v přehledu zčervená, upozornění. Štítek ZÁZNAM OBRAZOVKY.
-
-### 6 · Proti váze. (1:54–2:12, 2 kroky) · Honza čísla, Dan vzhled
-- **Svět:** jídelna, kbelík na váze.
-- **Na plátně:** tři velká čísla vedle sebe, průměrná chyba **od oka · jen fotka · fotka + váha** (z dnešního měření, `data/mereni.js`), pod tím chyba u bílkovin. Záloha, kdyby oficiální měření nevyšlo: náš test přes API, jen fotka 61 g na nádobu (12 nádob, `podklady/test-api/`).
-
-### 7 · Každé číslo má adresáta. (2:12–2:37) · Honza
-- **Svět:** kamera vyjede z jídelny nahoru, data letí třemi proudy ke třem obrazovkám.
-- **Na plátně:** tři výřezy z aplikace. Terapeut: 5 dní pod ryskou 75 % a upozornění. Lékař: týdenní souhrn pro zprávu. Kuchyně: graf nejčastěji vracených složek. Pod tím „nechává maso → chybí hlavně bílkoviny“. Malý štítek FHIR · InterSystems IRIS.
-
-### 8 · Ven jde jen fotka jídla. (2:37–2:48) · Dan
-- **Svět:** jídelna, kamera vyřízne jen talíř, kruh talíře přeletí čárkovanou hranici VEN, lísteček s identifikátorem zůstane v nemocnici.
-
-### 9 · Přesnější než od oka. A sestra nepíše nic. (2:48–3:00) · Dan
-- **Svět:** prázdný dojezený talíř, kruh kolem něj se zavře a vznikne nápis Dojezeno. Vedle prázdná karta.
-- **Na plátně:** nadpis, pilot (1 oddělení · 4 týdny · každý den proti váze), jména týmu.
-
-## Kdo co
-- **Dan:** svět a slajdy 1, 2, 3, 4, 8, 9 a vzhled šestky. Na slajdu 4 přidat 3D kameru se sítí bodů a „naloženo 320 g“ v kroku 1.
-- **Honza:** aplikace (3 obrazovky podle `APLIKACE.md`), slajdy 5 a 7, čísla na slajd 6. Dnes při měření natočit video a zvážit každou složku zvlášť.
-- **Ondra:** při měření se ptát v jídelně (polévka, pořadí, místo, lísteček), poslat jména, večer třikrát na stopky. Volitelně: naskenovat talíř LiDARem v iPhonu (třeba aplikace na 3D skenování) a dát Danovi jako předlohu sítě bodů.
+Za slajdem 9 jsou **záložní slajdy Z1–Z7** s technikou (stanice, váha + fotka, kolik se naložilo, IRIS a FHIR, soukromí, test přesnosti, zdroje). Jen na otázky, staví Ondra.
 
 ## Kdy
-- **Do 17:00:** Dan slajd 4 s 3D kamerou, Honza aplikace a video.
-- **Do 20:00:** Honza slajdy 5, 6, 7, Dan doladí ostatní.
-- **Do 21:00:** zmrazit, už jen opravy. Neděle ráno jen zkoušení.
+- **Do 18:00:** každý svoje tři slajdy v hrubé podobě.
+- **Do 20:00:** doladit, Honza doplní čísla z měření na slajd 7 Ondrovi.
+- **Do 21:00:** zmrazit. Neděle ráno jen zkoušení.
