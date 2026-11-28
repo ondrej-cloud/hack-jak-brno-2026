@@ -4,6 +4,20 @@
 #s-chut { padding: 0; }
 #s-chut .p6-nadpis { font-size: 124px; line-height: 1.02; letter-spacing: -0.04em; }
 
+/* 6.3 kuchyně ze společného 3D světa: pomalu se prolne a usadí, rozostřená; vlevo a dole porcelánový závoj jako na slajdech 4, 8, 10 */
+#s-chut .p6-svet { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transition: opacity 900ms var(--ven); }
+#s-chut .p6-kuchyne { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover;
+  filter: blur(2.5px) saturate(0.92); transform: scale(1.08); transition: transform 1600ms var(--ven); }
+#s-chut .p6-svet.je .p6-kuchyne { transform: scale(1.02); }
+#s-chut .p6-zavoj { position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 95%, transparent) 0%, color-mix(in srgb, var(--porcelan) 88%, transparent) 42%, color-mix(in srgb, var(--porcelan) 46%, transparent) 62%, color-mix(in srgb, var(--porcelan) 30%, transparent) 100%),
+    linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 90%, transparent) 0%, transparent 150px); }
+
+/* příjezd slajdu: talíř přijede po pásu zprava a dotočí se (jen při vstupu dopředu, deck přidá .vstup) */
+@keyframes p6-pas { from { opacity: 0; transform: translateX(320px) rotate(40deg); } to { opacity: 1; transform: none; } }
+#s-chut .p6-talir-obal.vstup { animation-name: p6-pas; animation-duration: 820ms; }
+
 /* karta z aplikace vlevo: bílá jako v aplikaci, jemný stín. Bílé pozadí roste s obsahem (výšky --h0…--h2 měří js/s06-chut.js),
    ať karta v prvních krocích nemá prázdný spodek. */
 #s-chut .p6-karta { position: absolute; left: var(--sz-x); top: 274px; width: 900px; padding: 30px 46px 40px; isolation: isolate;
@@ -29,8 +43,10 @@
 #s-chut .p6-navrh { margin-top: 28px; }
 #s-chut .p6-navrh-nad { margin: 0; font-size: 28px; font-weight: 600; color: var(--podnos); }
 #s-chut .p6-navrh-jidlo { margin: 8px 0 0; font-family: var(--pismo-nadpis); font-size: 54px; line-height: 1.14; font-weight: 700; letter-spacing: -0.025em; color: var(--inkoust); }
-#s-chut .p6-navrh-jidlo span { -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--maslo) 55%, transparent) 60%, color-mix(in srgb, var(--maslo) 55%, transparent) 92%, transparent 92%); }
+#s-chut .p6-navrh-jidlo span { -webkit-box-decoration-break: clone; box-decoration-break: clone;   /* zvýrazňovač se po stisku přetáhne zleva */
+  background-image: linear-gradient(transparent 60%, color-mix(in srgb, var(--maslo) 55%, transparent) 60%, color-mix(in srgb, var(--maslo) 55%, transparent) 92%, transparent 92%);
+  background-repeat: no-repeat; background-position: 0 0; background-size: 0% 100%; transition: background-size 800ms var(--ven) 280ms; }
+#s-chut .p6-navrh.je .p6-navrh-jidlo span { background-size: 100% 100%; }
 #s-chut .p6-navrh-pod { margin: 10px 0 0; font-size: 32px; line-height: 1.25; font-weight: 500; color: var(--inkoust-2); }
 
 /* 6.2 terapeut */
@@ -54,13 +70,16 @@
 #s-chut .p6-talir-obal.dojedeno .p6-drobek { opacity: 0.7; }
 
 /* 6.4 ⅓ přes talíř: talíř ustoupí, číslo rajčatově uprostřed */
-#s-chut[data-k="4"] .p6-talir-obal { opacity: 0.3; }
+#s-chut .p6-talir-obal { transition: opacity 480ms var(--ven), filter 600ms var(--ven); }
+#s-chut[data-k="4"] .p6-talir-obal { filter: saturate(0.2) contrast(0.62) brightness(1.14); }   /* talíř zůstane neprůhledný, jen zbledne */
 #s-chut .p6-tretina { position: absolute; left: 1130px; top: 296px; width: 640px; height: 640px; margin: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#s-chut .p6-tretina[data-krok] { transform: scale(1.2); transition: opacity 360ms var(--ven), transform 700ms cubic-bezier(0.2, 1.3, 0.35, 1); }   /* dopadne jako razítko */
+#s-chut .p6-tretina[data-krok].je { transform: none; }
 #s-chut .p6-tretina .sz-cislo { font-size: 400px; line-height: 0.8; letter-spacing: -0.04em; color: var(--rajce); }
 #s-chut .p6-tretina-popis { margin: 34px 0 0; font: 700 50px/1.1 var(--pismo-nadpis); letter-spacing: -0.02em; color: var(--inkoust); white-space: nowrap; }
 
 /* cesta zpět o krok, tisk: bez přechodů */
 #s-chut.p6-ihned *, #s-chut.p6-ihned .p6-karta::before, #s-chut.hned .p6-talir-obal, #s-chut.hned .p6-karta::before { transition: none !important; }
-@media print { #s-chut *, #s-chut .p6-karta::before { transition: none !important; } #s-chut .p6-talir-obal { opacity: 0.3; } #s-chut .p6-karta::before { height: var(--h2); } }
+@media print { #s-chut *, #s-chut .p6-karta::before { transition: none !important; } #s-chut .p6-talir-obal { filter: saturate(0.2) contrast(0.62) brightness(1.14); } #s-chut .p6-karta::before { height: var(--h2); } }
 @media (prefers-reduced-motion: reduce) { #s-chut * { transition: none !important; } }
