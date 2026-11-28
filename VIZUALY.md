@@ -9,8 +9,23 @@ Stav 28. 11. odpoledne. Řeč je v `KOSTRA-PREZENTACE.md` a ve v2 (`<aside class
 - **3D kamera (LiDAR) je návrh stanice**, ne funkční ukázka. Na slajdech se štítkem MODEL · ilustrace principu. Vizuálně: nad talířem se rozprostře jemná síť bodů, která obkreslí objem jídla.
 - **Pravidla:** předrenderované obrázky a krátké klipy, žádné živé 3D. Každý slajd má klidnou statickou podobu. Animace jedou pod řečí, nejvýš 2–3 s na krok. Čísla jen z `data/*.js` nebo z kostry. Oranžová = problém, zelená = náš výsledek. Žádní skuteční pacienti, obličeje ani čitelná jména.
 
+## Jednotný vzhled (povinné pro všechny)
+Aby to nevypadalo jako tři prezentace, staví všichni ze stejných dílků, které už jsou ve v2.
+
+**Než začneš, dej svému Claudovi tohle:**
+> Přečti `prezentace/v2/JAK-UPRAVIT.md`, `prezentace/v2/css/zaklad.css` a hotové slajdy 1–4 (`index.html`, `css/s1–s4.css`, `js/s1–s4.js`). Můj slajd musí vypadat, jako by ho dělal stejný člověk: jen tokeny a třídy ze `zaklad.css`, stejná mřížka, stejné animace. Nic vlastního nevymýšlej.
+
+**Pravidla:**
+- **Barvy jen z tokenů:** `--inkoust` (text), `--inkoust-2` (druhotný text), `--problem` (oranžová, problém), `--reseni` (zelená, náš výsledek), `--studie` (čísla ze studií), `--pozadi`, `--linka`. Žádná vlastní barva ani přechod.
+- **Písmo a velikosti jen z tokenů:** `--pismo`, nadpis `--t-h1`, velké číslo `--t-cislo`, popis `--t-popis`, zdroj `--t-zdroj`, štítek `--t-stitek`. Žádné jiné písmo ani velikost.
+- **Mřížka a okraje:** `--okraj-x` (128 px), `--okraj-h`, `--okraj-d`, sloupce `--sloupec` a `--zlab`. Nadpis a štítek vždy na stejném místě jako na slajdech 1–4.
+- **Dílky:** `.stitek` (malý štítek nad nadpisem), `h1`, `.cislo` + `.jednotka` (velké číslo s jednotkou), `.zdroj` (zdroj dole), `.stitek-svet` (MODEL · ilustrace principu). Velké číslo vypadá všude stejně.
+- **3D a obrázky jen od Dana** (`img/`, `video/`). Kdo potřebuje scénu, vezme hotovou nebo si řekne Danovi. Žádné fotky z internetu, žádné obrázky z generátorů, žádné vlastní 3D.
+- **Pohyb jako na slajdech 1–4:** stejné křivky a délky z `js/engine.js` (třeba `ctx.vynor`, `K.prichod`), jeden krok nejvýš 2–3 s. Vzor si vezmi z `js/s1.js`.
+- **Dan je art director.** Když si někdo není jistý, zeptá se Dana. Ve 20:00 Ondra udělá náhled všech slajdů vedle sebe a Dan řekne, co srovnat.
+
 ## Volnost a co je povinné
-- **Vzhled je na každém.** Sloupec „Obraz“ je jen základní myšlenka, jak to bude vypadat, si každý vymyslí sám. Klidně líp, než je tady napsané.
+- **Nápad je na každém, styl ne.** Sloupec „Obraz“ je jen základní myšlenka, co na slajdu bude, si každý vymyslí sám. Jak to vypadá, určují pravidla výš.
 - **Povinný je obsah:** texty a čísla na plátně, řeč a zdroje přesně podle `KOSTRA-PREZENTACE.md`. Čísla neměnit a nepřidávat nová bez zdroje.
 - Každý slajd musí sedět do svého času z kostry a navazovat na sousední (jeden svět, stejný podnos a postavy).
 
