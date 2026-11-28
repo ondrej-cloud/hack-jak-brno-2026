@@ -44,7 +44,10 @@
       dr.appendChild(d);
     }
   }
-  const obal = s.querySelector('.p6-talir-obal'), render = s.querySelector('.p6-render'), svg = s.querySelector('.p6-talir');
+  const obal = s.querySelector('.p6-talir-obal'), svg = s.querySelector('.p6-talir');
+  const render = document.createElement('img');           // obrázek renderu vznikne jen tehdy, když rendery jsou
+  render.className = 'p6-render'; render.alt = ''; render.hidden = true;
+  if (RENDER_SNIMKY) obal.appendChild(render);
   const snimek = n => 'media/s06-talir-' + String(n).padStart(2, '0') + '.png';
   if (RENDER_SNIMKY) { svg.style.display = 'none'; render.hidden = false; render.src = snimek(0); for (let n = 1; n < RENDER_SNIMKY; n++) { const i = new Image(); i.src = snimek(n); } }
 
