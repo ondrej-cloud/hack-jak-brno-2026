@@ -21,7 +21,7 @@ import svet as S  # noqa: E402
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
-ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden'])
+ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden', 'prichod'])
 ap.add_argument('--vzorky', type=int, default=0)
 ap.add_argument('--procenta', type=int, default=100)
 ap.add_argument('--jen-snimky', default='')
@@ -257,9 +257,81 @@ def uloz_jpg(png, jpg, limit_kb):
     print('[hero] %s  %d kB (q %d)' % (jpg, os.path.getsize(jpg) // 1000, q))
 
 
+def prichod(sc, cam, pa):
+    """R7c: kamera ze šikmého pohledu pacienta (35° nad deskou, zleva zepředu) plynule vystoupá a otočí se
+    do přesné kamery R7a. Dráha po oblouku kolem cíle, zaostřeno na talíř, motion blur, posledních 0,4 s stojí."""
+    SNIMKU, POHYB = 90, 78
+    cilE, dE = poza_dnes()
+    el0, elE = math.radians(35), math.radians(90) - SKLON
+    az0, azE = math.radians(-128), math.radians(-90)
+    d0 = 1.6                                   # oči sedícího pacienta ~0,9 m nad deskou
+    cil0 = pa + Vector((-0.40, 0.02, -pa.z))   # cíl vlevo od talíře: podnos vpravo, levých 45 % je stolek
+    ohnisko = pa + Vector((0, 0, 0.02))
+    adr = os.path.join(tempfile.gettempdir(), 'dosyta-s05-prichod')
+    os.makedirs(adr, exist_ok=True)
+    cam.rotation_mode = 'QUATERNION'
+    qE = cam.rotation_euler.to_quaternion() if False else Matrix.Rotation(SKLON, 4, 'X').to_quaternion()
+    locE = cilE + Vector((0, -math.sin(SKLON), math.cos(SKLON))) * dE
+    for f in range(1, SNIMKU + 1):
+        t = min(1.0, (f - 1) / (POHYB - 1))
+        u = t * t * t * (t * (6 * t - 15) + 10)
+        if f >= POHYB:
+            loc, q = locE, qE
+        else:
+            el = el0 + (elE - el0) * u
+            az = az0 + (azE - az0) * u
+            d = d0 + (dE - d0) * u
+            cil = cil0.lerp(cilE, u)
+            loc = cil + Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))) * d
+            q = (cil - loc).to_track_quat('-Z', 'Y')
+        cam.location = loc
+        cam.rotation_quaternion = q
+        cam.keyframe_insert('location', frame=f)
+        cam.keyframe_insert('rotation_quaternion', frame=f)
+        cam.data.dof.focus_distance = (loc - ohnisko).length
+        cam.data.dof.keyframe_insert('focus_distance', frame=f)
+        cam.data.dof.aperture_fstop = 1.8 + (2.4 - 1.8) * u
+        cam.data.dof.keyframe_insert('aperture_fstop', frame=f)
+    for fc in cam.animation_data.action.fcurves:
+        for k in fc.keyframe_points:
+            k.interpolation = 'LINEAR'          # klíče jsou na každém snímku, mezi nimi lineárně (motion blur)
+    sc.frame_start, sc.frame_end = 1, SNIMKU
+    sc.render.use_motion_blur = True
+    sc.render.motion_blur_shutter = 0.5
+    snimky = [int(x) for x in A.jen_snimky.split(',')] if A.jen_snimky else list(range(1, POHYB))
+    t = time.time()
+    for f in snimky:
+        cesta = os.path.join(A.vystup if A.jen_snimky else adr, ('prichod-%04d.png' if A.jen_snimky else 'f_%04d.png') % f)
+        if not A.jen_snimky and os.path.exists(cesta):
+            continue
+        sc.frame_set(f)
+        sc.cycles.samples = 48              # pohyb s motion blur: odšumění stačí
+        sc.render.filepath = cesta
+        bpy.ops.render.render(write_still=True)
+        print('[hero] snímek %d  %.0f s' % (f, time.time() - t), flush=True)
+    if A.jen_snimky:
+        return
+    # konec stojí přesně v kameře R7a: zdrojový render s05-dnes (stejná scéna a kamera), jinak ho vyrenderuj znovu
+    zdroj = os.path.join(tempfile.gettempdir(), 'hero-s05-dnes.png')
+    if not os.path.exists(zdroj):
+        sc.frame_set(SNIMKU)
+        sc.render.use_motion_blur = False
+        sc.cycles.samples = A.vzorky or 160
+        sc.render.filepath = zdroj
+        bpy.ops.render.render(write_still=True)
+    for f in range(POHYB, SNIMKU + 1):
+        shutil.copyfile(zdroj, os.path.join(adr, 'f_%04d.png' % f))
+    print('[hero] %d snímků  %.1f s' % (SNIMKU, time.time() - t))
+    ff = shutil.which('ffmpeg')
+    subprocess.run([ff, '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(adr, 'f_%04d.png'),
+                    '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p',
+                    '-movflags', '+faststart', '-an', os.path.join(A.vystup, 's05-prichod.mp4')], check=True)
+    print('[hero] s05-prichod.mp4  %d kB, snímky v %s' % (os.path.getsize(os.path.join(A.vystup, 's05-prichod.mp4')) // 1000, adr))
+
+
 def main():
     t0 = time.time()
-    dny = DNY[-1:] if A.uloha == 'dnes' else DNY
+    dny = DNY if A.uloha == 'tyden' else DNY[-1:]
     talire = postav(dny)
     sc = nastav_render(A.vzorky or 160)
     cil, vzdal = poza_dnes()
@@ -268,6 +340,9 @@ def main():
     cam.data.dof.focus_distance = (cam.location - (pa + Vector((0, 0, 0.02)))).length
     print('[hero] scéna %.1f s' % (time.time() - t0))
     os.makedirs(A.vystup, exist_ok=True)
+    if A.uloha == 'prichod':
+        prichod(sc, cam, pa)
+        return
     if A.uloha == 'dnes':
         png = os.path.join(tempfile.gettempdir(), 'hero-s05-dnes.png')
         sc.render.filepath = png
