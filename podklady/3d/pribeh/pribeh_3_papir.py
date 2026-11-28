@@ -64,7 +64,7 @@ DOTYK = 0.0004                                             # hrot tužky nad pap
 
 # tužka v pěsti: posun a naklopení objektu PERO vůči palčáku (počítá se v uchop_pera(), drží přes kost PERO celý klip)
 PERO_KOLMO = 0.021        # m: osa tužky ke středu palčáku (násada vchází do palčáku mezi „palec“ a dlaň)
-PERO_DOPREDU = 0.024      # m: tužka víc dopředu po své ose (z pěsti kouká přední kus s hrotem)
+PERO_DOPREDU = 0.050      # m: tužka víc dopředu po své ose (z pěsti kouká přední kus s hrotem)
 PERO_NAKLON = 10.0        # °: strměji k papíru
 
 # ---------------------------------------------------------------- časy (snímky)
@@ -619,7 +619,7 @@ def animuj(sv):
     # IK levé ruky: drží desky v poloze z akce s nepatrným pohupováním (živá ruka, ne stojan),
     # až je karta od desek daleko, spustí je dolů k tělu (za kartou, mimo ni i mimo levou třetinu)
     ik_l, cil_l = s['ik'][0], s['cile'][0]
-    F_DESKY0, F_DESKY1 = F_K0 + 30, F_K0 + 60
+    F_DESKY0, F_DESKY1 = F_K0 + 16, F_K0 + 46
     sc.frame_set(F_DESKY0)
     L0 = rig.matrix_world @ rig.pose.bones['RUKA.L'].head     # akce drží levé zápěstí v 22.-98. snímku na místě
     desky = bpy.data.objects['DESKY']
@@ -627,8 +627,8 @@ def animuj(sv):
     ik_l.influence = 1.0
     ik_l.keyframe_insert('influence', frame=1)
     osy = W().to_3x3()
-    L_mezi = L0 - n_desky * 0.05 + osy @ Vector((0.0, 0.07, -0.05))   # nejdřív za kartu (od ní pryč) a k tělu
-    L1 = wv((0.17, -0.05, 0.84))              # desky dolů k levému boku, pod dolním okrajem záběru
+    L_mezi = L0 - n_desky * 0.07 + osy @ Vector((0.05, 0.03, -0.03))  # nejdřív za kartu (od ní pryč), pak k levému boku
+    L1 = wv((0.21, -0.03, 0.84))              # desky dolů k levému boku, pod dolním okrajem záběru
     for f in range(1, DELKA + 1):
         t = f / 30.0
         hup = osy @ Vector((0.0022 * math.sin(t * 2.1 + 0.4), 0.0015 * math.sin(t * 1.3 + 1.1), 0.0025 * math.sin(t * 1.7)))
@@ -742,12 +742,12 @@ def animuj(sv):
         ruce[f] = stred_palcaku(rig)
         E_pust = E.copy()
     print('[klip3] zapečeno %d snímků za %.1f s' % (DELKA, time.time() - t0))
-    kamera(sv, F_K0, F_K1, {k: (rohy[k] + ruce[k]) / 2 for k in rohy if k in ruce})
+    kamera(sv, F_K0, F_K1, rohy)
     sc.frame_set(DELKA)
     return dict(plan=plan, F_K0=F_K0, F_K1=F_K1, F_PUST=F_PUST)
 
 
-SLEDUJ = 0.7        # jak moc kamera při nesení sleduje roh karty v palčáku (0 = vůbec, 1 = cíl přímo na rohu)
+SLEDUJ = 0.35        # jak moc kamera při nesení sleduje roh karty v palčáku (0 = vůbec, 1 = cíl přímo na rohu)
 
 
 def kamera(sv, F_K0, F_K1, rohy):
@@ -784,7 +784,7 @@ def kamera(sv, F_K0, F_K1, rohy):
         rh = roh_hladky(f)
         if rh is not None and hrb > 0:
             cil = cil.lerp(rh, SLEDUJ * hrb)
-        wl = svet.faze(f, f_jizda0 - 4, F_K1 + 4)
+        wl = svet.faze(f, f_jizda0 - 10, F_K1 - 4)
         lens = A_lens + (B_lens - A_lens) * wl
         ostrost = karta_stred.lerp(hromadka, svet.faze(f, f_jizda0 + 4, F_K1 + 4))
         Lw, Cw = wv(loc), wv(cil)

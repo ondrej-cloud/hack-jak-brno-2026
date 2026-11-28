@@ -62,6 +62,7 @@ MERITKO_CHUZE = 1.25     # plný podnos nese opatrně: akce i dráha 1.25x pomal
 MERITKO_POKLADANI = 1.15  # pokládání o kus klidnější
 NESE_VYS = 0.07          # při chůzi nese podnos o 7 cm výš (dno ~1.07 m), u stolku ho plynule spustí na desku
 RUKA_DOLU = 0.01         # zápěstí na podnosu o 1 cm níž než ps.RUKA_NA_PODNOSU (ruce drží okraj)
+HALENA_REZIM = 'obe'     # Corrective Smooth na zubaté švy haleny: obe (halena i kůže) | halena | bez (--halena …)
 F_KAMERA_STOP = N - 24   # kamera dojede a posledních 0,8 s stojí
 
 # kamera: (poloha, cíl, ohnisko mm) na začátku a na konci jízdy. Konec je výš a blíž (jemný jeřábový nájezd), aby se
@@ -69,7 +70,7 @@ F_KAMERA_STOP = N - 24   # kamera dojede a posledních 0,8 s stojí
 KAMERA_START = ((-1.05, 1.75, 1.62), (1.40, 0.00, 1.06), 25.5)
 # konec spočítaný sondou (vyroba/3d/pribeh/klip1/nastroje/sonda_konec2.py): na talíř 36° shora, talíř ~212 x 124 px
 # (dřív 182 x 51), sestra celá x >= 709, hlava pacienta celá, monitor nad horním okrajem, hrboly pod spodním okrajem
-KAMERA_KONEC = ((0.36, 1.32, 2.34), (1.24, -0.35, 1.17), 34.0)
+KAMERA_KONEC = ((0.36, 1.32, 2.34), (1.24, -0.35, 1.155), 34.0)
 CLONA = 4.5              # jemná hloubka ostrosti (zaostřeno na podnos, čelo lůžka vpředu měkce rozostřené)
 SILA_PRIKRYVKY = 0.85    # jak moc stlačit hrboly přikrývky u nohou (0 = knihovní tvar)
 MONITOR_BARVA = '#7d848c'  # zadní strana monitoru na stropním rameni: matně šedá místo černé (nejtmavší místo obrazu)
@@ -199,8 +200,17 @@ def uhlad_prikryvku(p, c=0.955, sila=0.65, k=0.008):
 def vyhlad_halenu(s, faktor=0.5, opakovani=8):
     """Knihovní halena má na ramenou zubaté švy (vrcholy jsou svařené, zuby dělá deformace kostrou).
     Za Armature dáme Corrective Smooth: vyhladí jen deformaci, klidový tvar haleny zůstane. Jen v tomto klipu."""
+    rezim = _volba('--halena') or HALENA_REZIM     # obe | halena | bez
+    jmena = {'obe': ('SESTRA_HALENA', 'SESTRA_TELO'), 'halena': ('SESTRA_HALENA',), 'bez': ()}.get(rezim, ())
     for ob in s['site']:
-        if not ob.name.startswith('SESTRA_HALENA'):
+        if ob.name.startswith('SESTRA_HALENA'):
+            for sl in ob.material_slots:     # ořez rubu haleny (viz níž), platí ve všech režimech
+                if sl.material is not None:
+                    try:
+                        sl.material.use_backface_culling = True
+                    except Exception:
+                        pass
+        if not jmena or not ob.name.startswith(jmena):
             continue
         if any(m.type == 'CORRECTIVE_SMOOTH' for m in ob.modifiers):
             continue
@@ -211,7 +221,10 @@ def vyhlad_halenu(s, faktor=0.5, opakovani=8):
         m.rest_source = 'ORCO'
         m.use_only_smooth = False
         m.use_pin_boundary = False
-        print('[klip1] halena: Corrective Smooth %.2f x %d za %s' % (faktor, opakovani, [x.type for x in ob.modifiers]))
+        # Samotná halena vyhlazená nad nevyhlazenou kůží = kůže prolézá švem (tečky), proto režim 'obe' vyhladí i kůži.
+        # Halena je navíc uzavřená skořepina s tloušťkou: ořez rubu schová vnitřní plochu, kdyby ji deformace vytlačila.
+        print('[klip1] %s: Corrective Smooth %.2f x %d za %s (režim %s)'
+              % (ob.name, faktor, opakovani, [x.type for x in ob.modifiers], rezim))
 
 
 def uprav_stavu(o, r_max=None):
