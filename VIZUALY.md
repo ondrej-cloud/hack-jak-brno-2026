@@ -8,6 +8,18 @@ Porota uvidí jeden podnos na jeho skutečné cestě po FNUSA. Předlohou jsou f
 2. **S Dojezenem:** sestra podnos jen přikryje, lísteček s identifikátorem pacienta tam je už dnes, a zasune ho do boxu ve vozíku. Vozík jede do jídelny. Tam se podnos odkryje pod kamerou, ta přečte lísteček a vyfotí zbytky. Zbytky se vysypou do kbelíku na váze. Fotka a váha se spojí: maso 72 g, brambory 36 g.
 3. **Pointa:** vedle sebe nakreslený talíř „½“ a přesné gramy po složkách. Automaticky, bez práce navíc, přesněji.
 
+## Jeden svět jako u Světla na míru
+Celá prezentace je jeden 3D svět FNUSA podle fotek z oddělení. Stejně jako sdílené 3D město u Světla: pořád stejné místo, stejný podnos a stejné figurky, mění se jen pohled kamery. Slajd navazuje na slajd, kamera se přesouvá z pokoje přes chodbu s vozíkem do jídelny, žádné skoky mezi různými styly. Texty a velká čísla leží nad tímhle světem.
+
+## Měření dnes (12:00): tři metody proti váze
+U každého podnosu:
+1. fotka před jídlem a po jídle (stejné místo, shora),
+2. člen týmu odhadne od oka po čtvrtinách, váhu nevidí,
+3. zbytky každé složky zvlášť na kuchyňskou váhu (maso, příloha, zelenina, polévka): to je pravda,
+4. pak všechny zbytky dohromady na váhu: to je váha ve stanici.
+
+Z toho vzniknou tři odhady proti pravdě: **od oka**, **jen fotka** (AI z fotky), **fotka + váha** (podíl složek z fotky, přepočtený na celkovou váhu zbytků). Do `data/mereni.js` přibude u podnosu pole `snedeno_fotka_vaha_g`, slajd 6 ukáže tři velká čísla vedle sebe.
+
 ## Pravidla pro všechny
 - Styl: porcelánový model jako dnešní podnos, figurky bez obličeje, štítek MODEL · ilustrace principu.
 - Předrenderované obrázky a krátké klipy, žádné živé 3D. Každý slajd má klidnou statickou podobu.
@@ -40,7 +52,7 @@ Slajd 4 bude mít 3 kroky, celkem 13 stisků. Až bude hotový, přidej do řeč
 1. **Aplikace, 3 obrazovky podle `APLIKACE.md`:** snímání (fotka, váha, výsledek po složkách), přehled oddělení, detail pacienta s doporučením. Kruhy energie a bílkovin stejné jako na slajdech. Vymyšlení pacienti se štítkem UKÁZKOVÁ DATA.
 2. **Při měření dnes:** natočit telefonem skutečné video, jak podnos leží pod telefonem na stojanu a zbytky jdou do misky na kuchyňské váze, a změřit čas na jeden podnos.
 3. **Slajd 5:** vlevo to video, vpravo záznam obrazovky aplikace v rámečku telefonu, asi 30 s. Pacient v přehledu zčervená, v detailu „nechává maso → bílkoviny“. Postup záznamu: `podklady/sobota/SOBOTA.md`, kroky 3 a 4.
-4. **Slajd 6:** čísla z měření do `data/mereni.js` (SOBOTA.md, krok 1).
+4. **Slajd 6:** tři velká čísla vedle sebe: průměrná chyba **od oka**, **jen fotka**, **fotka + váha** (postup měření výš). Data do `data/mereni.js` (SOBOTA.md, krok 1) plus nové pole `snedeno_fotka_vaha_g`. Výpočet třetí chyby a třetí sloupec v `js/s6.js` domluvit s Danem, s6 je jeho engine.
 5. **Slajd 7:** tři výřezy z aplikace místo textu: přehled terapeuta s 5 dny pod 75 % a upozorněním, týdenní souhrn pro lékaře, graf kuchyně s nejčastěji vracenými složkami.
 
 ## Ondra

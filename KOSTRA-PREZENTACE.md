@@ -46,8 +46,8 @@ Platí prezentace `prezentace/v2/` (stav 28. 11. dopoledne). ▸ = stisk klikát
 **Řeč:** „Vyfotíme podnos po jídle.“ *(počkat, až se stopky zastaví a naskočí čísla)* „Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.“
 
 ### 6 · 1:54–2:12 · „Proti váze.“
-**Na plátně:** **Dojezeno X g** průměrná chyba na podnos, u bílkovin X % · **Od oka X g** na stejných podnosech. Zdroj: měření s kuchyní FNUSA 28. 11., n = X podnosů, kuchyňská váha, odhad od oka dělal člen týmu po čtvrtinách na stejných podnosech.
-**Řeč:** „Včera v poledne nás kuchyně změřila proti váze. ▸ Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X gramů. A každý zvážený podnos model dál zpřesní.“
+**Na plátně (cílově):** tři velká čísla, průměrná chyba **od oka X g · jen fotka X g · fotka + váha X g**, u bílkovin X %. **Dnes:** Dojezeno X g a od oka X g. Zdroj: měření s kuchyní FNUSA 28. 11., n = X podnosů, kuchyňská váha, odhad od oka dělal člen týmu po čtvrtinách na stejných podnosech.
+**Řeč:** „Včera v poledne jsme to s kuchyní změřili proti váze. ▸ Odhad od oka se spletl průměrně o X gramů, samotná fotka o X a fotka s váhou o X. U bílkovin jsme se spletli o X procent. A každý zvážený podnos model dál zpřesní.“
 
 ### 7 · 2:12–2:37 · „Každé číslo má adresáta.“
 **Na plátně:** nutriční terapeut **< 75 %** cíle 5 dní po sobě → posílit výživu · lékař **Zpráva**, příjem za týden se do screeningu i zprávy propíše sám · kuchyně **Zbytky**, která jídla a složky se vracejí, bez jmen. Pod tím: podle složek víme i čím pomoct, nechává maso → chybí hlavně bílkoviny.
