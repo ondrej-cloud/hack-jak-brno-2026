@@ -159,163 +159,167 @@
   <script type="application/json" class="poznamky-data">["0:55–1:15 · Dan", "Dosyta to změří samo.", "[mezerník] Sestra podnos jen přikryje jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha", "[mezerník] a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování."]</script>
 </section>
 
-<section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="0">
-  <h1 class="sz-nadpis">Víme, co potřebujete</h1>
+<!-- 05 · Víme, co potřebujete (Honza). Vše na stisk (data-kroky="3"), nic podle času:
+     5.0 nadpis a dva porcelánové talíře shora: okraj talíře je kruh cíle (1 900 kcal, 70 g bílkovin), ryska na 75 % ·
+     5.1 okraje se zaplní tím, co pacient dnes snědl (bylinka); co chybí do 75 %, šrafuje rajče ·
+     5.2 pět dní pod ryskou: sloupce se postaví jeden po druhém · 5.3 lísteček pro terapeuta se vytiskne a napíchne na bodec. -->
+<section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="3">
+  <h1 class="sz-nadpis p5-nadpis">Víme, co potřebujete</h1>
 
-  <!-- co pacient potřebuje: cíl (velké číslo slajdu, příklad podle ESPEN) -->
-  <div class="p5-cil rozbal">
-    <p class="sz-cislo">1&nbsp;900<small>&nbsp;kcal</small></p>
-    <p class="sz-cislo p5-druhe">70<small>&nbsp;g bílkovin</small></p>
-    <p class="sz-popis">cíl pro pacienta 70&nbsp;kg, příklad podle ESPEN:<br>27&nbsp;kcal a&nbsp;1&nbsp;g bílkovin na&nbsp;kilo</p>
+  <!-- dva talíře: dráha = cíl (modrošedě), plnění = dnes snědeno, šrafa = co chybí do 75 % -->
+  <figure class="p5-talir p5-t1" style="--p: 58" aria-label="Energie: cíl 1 900 kcal">
+    <svg viewBox="0 0 420 420" aria-hidden="true">
+      <defs>
+        <pattern id="p5-sraf" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="9" class="p5-sraf-cara"/>
+        </pattern>
+      </defs>
+      <circle class="p5-porcelan" cx="210" cy="210" r="204"/>
+      <circle class="p5-dno" cx="210" cy="210" r="146"/>
+      <circle class="p5-draha" cx="210" cy="210" r="176"/>
+      <g class="p5-snezeno" data-krok="1">
+        <circle class="p5-chybi po-kroku" cx="210" cy="210" r="176" pathLength="100" transform="rotate(-90 210 210)"/>
+        <circle class="p5-plneni po-kroku" cx="210" cy="210" r="176" pathLength="100" transform="rotate(-90 210 210)"/>
+      </g>
+      <line class="p5-ryska" x1="52" y1="210" x2="12" y2="210"/>
+      <text class="p5-ryska-popis" x="-10" y="219">75&nbsp;%</text>
+    </svg>
+    <figcaption class="p5-stred"><span class="p5-cil">cíl</span><b>1&nbsp;900</b><span class="p5-jednotka">kcal</span></figcaption>
+  </figure>
+
+  <figure class="p5-talir p5-t2" style="--p: 46" aria-label="Bílkoviny: cíl 70 g">
+    <svg viewBox="0 0 420 420" aria-hidden="true">
+      <circle class="p5-porcelan" cx="210" cy="210" r="204"/>
+      <circle class="p5-dno" cx="210" cy="210" r="146"/>
+      <circle class="p5-draha" cx="210" cy="210" r="176"/>
+      <g class="p5-snezeno" data-krok="1">
+        <circle class="p5-chybi po-kroku" cx="210" cy="210" r="176" pathLength="100" transform="rotate(-90 210 210)"/>
+        <circle class="p5-plneni po-kroku" cx="210" cy="210" r="176" pathLength="100" transform="rotate(-90 210 210)"/>
+      </g>
+      <line class="p5-ryska" x1="52" y1="210" x2="12" y2="210"/>
+      <text class="p5-ryska-popis" x="-10" y="219">75&nbsp;%</text>
+    </svg>
+    <figcaption class="p5-stred"><span class="p5-cil">cíl</span><b>70</b><span class="p5-jednotka">g bílkovin</span></figcaption>
+  </figure>
+
+  <p class="p5-popis">pacient 70&nbsp;kg, příklad podle ESPEN: 27&nbsp;kcal a&nbsp;1&nbsp;g bílkovin na&nbsp;kilo</p>
+
+  <!-- 5.2 pět dní pod ryskou 75 %: sloupec = snězeno (bylinka), šrafa k rysce = co chybí (rajče) -->
+  <div class="p5-dny bez-posunu" data-krok="2" aria-label="Pět dní po sobě pod 75 % cíle">
+    <svg viewBox="0 0 440 300" aria-hidden="true">
+      <rect class="p5-mezera po-kroku" x="0"   y="40" width="46" height="36"  style="--d: 0ms"/>
+      <rect class="p5-mezera po-kroku" x="72"  y="40" width="46" height="50"  style="--d: 90ms"/>
+      <rect class="p5-mezera po-kroku" x="144" y="40" width="46" height="25"  style="--d: 180ms"/>
+      <rect class="p5-mezera po-kroku" x="216" y="40" width="46" height="73"  style="--d: 270ms"/>
+      <rect class="p5-mezera po-kroku" x="288" y="40" width="46" height="56"  style="--d: 360ms"/>
+      <rect class="p5-sloupec po-kroku" x="0"   y="76"  width="46" height="174" rx="7" style="--d: 0ms"/>
+      <rect class="p5-sloupec po-kroku" x="72"  y="90"  width="46" height="160" rx="7" style="--d: 90ms"/>
+      <rect class="p5-sloupec po-kroku" x="144" y="65"  width="46" height="185" rx="7" style="--d: 180ms"/>
+      <rect class="p5-sloupec po-kroku" x="216" y="113" width="46" height="137" rx="7" style="--d: 270ms"/>
+      <rect class="p5-sloupec po-kroku" x="288" y="96"  width="46" height="154" rx="7" style="--d: 360ms"/>
+      <line class="p5-hranice" x1="-6" y1="40" x2="346" y2="40"/>
+      <text class="p5-hranice-popis" x="358" y="50">75&nbsp;%</text>
+      <line class="p5-osa" x1="-6" y1="250" x2="346" y2="250"/>
+      <text class="p5-den" x="23" y="290">po</text><text class="p5-den" x="95" y="290">út</text><text class="p5-den" x="167" y="290">st</text>
+      <text class="p5-den" x="239" y="290">čt</text><text class="p5-den" x="311" y="290">pá</text>
+    </svg>
   </div>
 
-  <!-- upozornění terapeutovi: lísteček se vytiskne a napíchne na bodec (na druhou větu řeči) -->
-  <div class="p5-bodec bez-vstupu" aria-hidden="true"><i class="p5-tyc"></i><i class="p5-podstava"></i></div>
-  <div class="p5-listek pozde bez-vstupu" data-cas="6000">
-    <p class="p5-listek-text"><span class="p5-problem">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</span> → nutriční terapeut</p>
-    <p class="p5-listek-zdroj">protokol EFFORT</p>
-  </div>
-
-  <!-- tablet s aplikací: cíl a ryska modrošedě (nemocnice, plán), snězeno bylinkově, co chybí rajčatově -->
-  <div class="p5-tablet bez-vstupu" aria-label="Obrazovka aplikace, ukázková data">
-    <div class="p5-displej">
-      <div class="p5-hlava">
-        <span class="p5-pacient">Dnes</span>
-        <span class="p5-ukazka">Ukázková data</span>
-      </div>
-
-      <div class="p5-kruhy">
-        <figure class="p5-kruh" style="--p: 58">
-          <svg viewBox="0 0 240 240" aria-hidden="true">
-            <circle class="p5-draha" cx="120" cy="120" r="92"/>
-            <circle class="p5-plneni" cx="120" cy="120" r="92" pathLength="100" transform="rotate(-90 120 120)"/>
-            <line class="p5-ryska" x1="120" y1="4" x2="120" y2="44" transform="rotate(270 120 120)"/>
-          </svg>
-          <figcaption><b>Energie</b><span>cíl 1&nbsp;900&nbsp;kcal</span></figcaption>
-        </figure>
-        <figure class="p5-kruh" style="--p: 46">
-          <svg viewBox="0 0 240 240" aria-hidden="true">
-            <circle class="p5-draha" cx="120" cy="120" r="92"/>
-            <circle class="p5-plneni" cx="120" cy="120" r="92" pathLength="100" transform="rotate(-90 120 120)"/>
-            <line class="p5-ryska" x1="120" y1="4" x2="120" y2="44" transform="rotate(270 120 120)"/>
-          </svg>
-          <figcaption><b>Bílkoviny</b><span>cíl 70&nbsp;g</span></figcaption>
-        </figure>
-      </div>
-
-      <div class="p5-dny">
-        <p class="p5-dny-popis">5&nbsp;dní pod 75&nbsp;%</p>
-        <svg viewBox="0 0 660 150" aria-hidden="true">
-          <defs>
-            <pattern id="p5-chybi" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="10" class="p5-sraf"/>
-            </pattern>
-          </defs>
-          <rect class="p5-mezera" x="24"  y="34" width="44" height="22"/>
-          <rect class="p5-mezera" x="142" y="34" width="44" height="31"/>
-          <rect class="p5-mezera" x="260" y="34" width="44" height="25"/>
-          <rect class="p5-mezera" x="378" y="34" width="44" height="40"/>
-          <rect class="p5-mezera" x="496" y="34" width="44" height="34"/>
-          <rect class="p5-sloupec" x="24"  y="56" width="44" height="84" rx="6" style="--d: 0ms"/>
-          <rect class="p5-sloupec" x="142" y="65" width="44" height="75" rx="6" style="--d: 90ms"/>
-          <rect class="p5-sloupec" x="260" y="59" width="44" height="81" rx="6" style="--d: 180ms"/>
-          <rect class="p5-sloupec" x="378" y="74" width="44" height="66" rx="6" style="--d: 270ms"/>
-          <rect class="p5-sloupec" x="496" y="68" width="44" height="72" rx="6" style="--d: 360ms"/>
-          <line class="p5-hranice" x1="0" y1="34" x2="566" y2="34"/>
-          <text class="p5-hranice-popis" x="580" y="43">75&nbsp;%</text>
-          <line class="p5-osa" x1="0" y1="140" x2="566" y2="140"/>
-        </svg>
-      </div>
+  <!-- 5.3 upozornění terapeutovi: kuchyňský lísteček se vytiskne a napíchne na bodec -->
+  <div class="p5-alarm bez-posunu" data-krok="3">
+    <i class="p5-tyc" aria-hidden="true"></i><i class="p5-podstava" aria-hidden="true"></i>
+    <div class="p5-listek po-kroku">
+      <p class="p5-l1">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</p>
+      <p class="p5-l2">→ nutriční terapeut</p>
+      <p class="p5-l3">protokol EFFORT</p>
     </div>
   </div>
 
-  <p class="sz-zdroj">Cíl podle ESPEN (Gomes et al., Clin Nutr 2018) · 75&nbsp;% za 5&nbsp;dní: protokol EFFORT (Schuetz et al., Lancet 2019) · obrazovka: ukázková data</p>
+  <p class="sz-zdroj p5-zdroj">Cíl podle ESPEN (Gomes et al., Clin Nutr 2018) · 75&nbsp;% za 5&nbsp;dní: protokol EFFORT (Schuetz et al., Lancet 2019)</p>
+  <p class="sz-zdroj p5-stitek">UKÁZKOVÁ DATA</p>
 
-  <script type="application/json" class="poznamky-data">["1:15–1:30 · Honza", "Zaprvé víme, kolik energie a bílkovin pacient potřebuje a kolik opravdu dostal. Když pět dní po sobě nedosáhne tří čtvrtin, nutriční terapeut to ví hned.", "[lísteček pro terapeuta se vytiskne sám asi po 6 s, na „Když pět dní po sobě…“]", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019)."]</script>
+  <script type="application/json" class="poznamky-data">["1:15–1:30 · Honza", "Zaprvé víme, kolik energie a bílkovin pacient potřebuje", "[mezerník] a kolik opravdu dostal.", "[mezerník] Když pět dní po sobě nedosáhne tří čtvrtin,", "[mezerník] nutriční terapeut to ví hned.", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019). Talíře a sloupce jsou ukázková data."]</script>
 </section>
 
-<section class="slajd" id="s-chut" data-nazev="Víme, co vám chutná" data-kroky="0">
-  <h1 class="sz-nadpis">Víme, co vám chutná</h1>
+<!-- 06 · Víme, co vám chutná (Honza). Vše na stisk (data-kroky="4"), nic podle času:
+     6.0 nadpis, karta z aplikace (z talířů za týden nechává vepřové ✗, sní vejce a tvaroh ✓) a vpravo plný talíř shora ·
+     6.1 návrh z jídelníčku FNUSA · 6.2 → rozhoduje terapeut · 6.3 kuchyně: talíř se po soustech dojí, až zbude třetina
+     (3D render media/s06-talir-00…11.png, dokud není, kreslí talíř js/s06-chut.js) · 6.4 talíř ustoupí, přes něj obří ⅓ jídla se vrací. -->
+<section class="slajd" id="s-chut" data-nazev="Víme, co vám chutná" data-kroky="4">
+  <h1 class="sz-nadpis p6-nadpis">Víme, co vám chutná</h1>
 
-  <!-- profil pacienta z talířů za týden na tabletu -->
-  <div class="p6-tablet bez-vstupu" aria-label="Profil pacienta, ukázková data">
-    <div class="p6-displej">
-      <div class="p6-hlava">
-        <span class="p6-titulek">Z&nbsp;talířů za týden</span>
-        <span class="p6-ukazka">Ukázková data</span>
-      </div>
-      <p class="p6-radek"><span class="p6-co">Nechává:</span> vepřové
-        <svg class="p6-ikona p6-ne" viewBox="0 0 40 40" role="img" aria-label="ne"><path d="M10 10L30 30M30 10L10 30"/></svg></p>
-      <p class="p6-radek"><span class="p6-co">Sní:</span> vejce, tvaroh
-        <svg class="p6-ikona p6-ano" viewBox="0 0 40 40" role="img" aria-label="ano"><path d="M8 21L16 29L32 11"/></svg></p>
-
-      <!-- návrh přijde na „aplikace z jídelníčku navrhne jídlo“, terapeut na „Rozhoduje terapeut.“ -->
-      <div class="p6-navrh pozde" data-cas="5500">
-        <p class="p6-navrh-nad">Návrh z&nbsp;jídelníčku FNUSA</p>
-        <p class="p6-navrh-jidlo"><span>palačinky s&nbsp;ovocným tvarohem</span></p>
-        <p class="p6-navrh-pod">≈ stejně bílkovin jako vepřová pečeně</p>
-        <p class="p6-terapeut pozde" data-cas="10500">→ rozhoduje terapeut</p>
-      </div>
+  <!-- karta z aplikace: profil pacienta z talířů za týden, návrh jídla, terapeut -->
+  <div class="p6-karta" aria-label="Profil pacienta z aplikace, ukázková data">
+    <div class="p6-hlava">
+      <span class="p6-titulek">Z&nbsp;talířů za týden</span>
+      <span class="p6-ukazka">Ukázková data</span>
     </div>
+    <p class="p6-radek p6-r1"><span class="p6-co">Nechává:</span> vepřové
+      <svg class="p6-ikona p6-ne" viewBox="0 0 40 40" role="img" aria-label="ne"><path d="M11 11L29 29M29 11L11 29"/></svg></p>
+    <p class="p6-radek p6-r2"><span class="p6-co">Sní:</span> vejce, tvaroh
+      <svg class="p6-ikona p6-ano" viewBox="0 0 40 40" role="img" aria-label="ano"><path d="M8 21L16 29L32 11"/></svg></p>
+
+    <div class="p6-navrh" data-krok="1">
+      <p class="p6-navrh-nad">Návrh z&nbsp;jídelníčku FNUSA</p>
+      <p class="p6-navrh-jidlo"><span>palačinky s&nbsp;ovocným tvarohem</span></p>
+      <p class="p6-navrh-pod">≈ stejně bílkovin jako vepřová pečeně</p>
+    </div>
+    <p class="p6-terapeut" data-krok="2">→ rozhoduje terapeut</p>
   </div>
 
-  <!-- třetina jídla se vrací: talíř, ze kterého jídlo mizí po soustech, až zbude třetina (výseče kreslí js/s06-chut.js;
-       až budou rendery media/s06-talir-00…11.png, přehraje je místo výsečí) -->
-  <div class="p6-talir-obal pozde bez-vstupu" data-cas="12500">
-    <svg class="p6-talir" viewBox="0 0 400 400" aria-hidden="true">
+  <!-- talíř: od začátku plný, na 6.3 se dojí po soustech, na 6.4 ustoupí a přes něj přijde ⅓ -->
+  <div class="p6-talir-obal" aria-hidden="true">
+    <svg class="p6-talir" viewBox="0 0 400 400">
       <circle class="p6-okraj" cx="200" cy="200" r="190"/>
       <circle class="p6-dno" cx="200" cy="200" r="146"/>
       <g class="p6-jidlo"></g>
       <g class="p6-drobky"></g>
     </svg>
   </div>
-  <div class="p6-tretina pozde bez-vstupu" data-cas="15000">
-    <p class="sz-cislo sz-obri">⅓</p>
-    <p class="sz-popis">jídla se vrací</p>
+  <div class="p6-tretina" data-krok="4">
+    <p class="sz-cislo">⅓</p>
+    <p class="p6-tretina-popis">jídla se vrací</p>
   </div>
 
-  <p class="sz-zdroj">⅓: zadání výzvy (studie z&nbsp;Itálie a&nbsp;Libanonu), Favaretto et al., Nutrients 2026 (31&nbsp;%) · návrh: jídelníček FNUSA 23.–29.&nbsp;11. · profil: ukázková data</p>
+  <p class="sz-zdroj">⅓: zadání výzvy (studie z&nbsp;Itálie a&nbsp;Libanonu), Favaretto et al., Nutrients 2026 (31&nbsp;%) · návrh: jídelníček FNUSA 23.–29.&nbsp;11. · talíř: 3D model</p>
 
-  <script type="application/json" class="poznamky-data">["1:30–1:52 · Honza", "Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní, a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá. Rozhoduje terapeut. A kuchyně vidí, co se vrací. V nemocnicích je to zhruba třetina jídla.", "[návrh jídla přijde sám asi po 5,5 s, „rozhoduje terapeut“ po 10,5 s; talíř se začne dojídat po 12,5 s na „A kuchyně vidí, co se vrací“, ⅓ po 15 s]", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
+  <script type="application/json" class="poznamky-data">["1:30–1:52 · Honza", "Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní,", "[mezerník] a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá.", "[mezerník] Rozhoduje terapeut.", "[mezerník] A kuchyně vidí, co se vrací.", "[mezerník] V nemocnicích je to zhruba třetina jídla.", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
 </section>
 
-<section class="slajd" id="s-funguje" data-nazev="Funguje to" data-kroky="0">
-  <h1 class="sz-nadpis">Funguje to</h1>
+<!-- 07 · Funguje to (Honza). Vše na stisk (data-kroky="3"), nic podle času:
+     7.0 nadpis a skutečná fotka z vážení ve FNUSA · 7.1 od oka · 7.2 jen fotka · 7.3 s váhou.
+     U každého řádku naroste pruh (délka = chyba) a displej jako modře podsvícená váha ESW číslo „dováží“ a naskočí STABILNÍ.
+     Čísla se doplňují jen v js/s07-funguje.js (SADY), v poznámkách se X nahradí samo. -->
+<section class="slajd" id="s-funguje" data-nazev="Funguje to" data-kroky="3">
+  <h1 class="sz-nadpis p7-nadpis">Funguje to</h1>
 
-  <!-- skutečné měření (video, zatím fotka) vlevo; záznam aplikace jako telefon přes roh fotky; zdroje v js/s07-funguje.js (MEDIA) -->
-  <figure class="p7-mereni bez-vstupu">
+  <!-- skutečné měření: fotka (nebo video, viz MEDIA v js) -->
+  <figure class="p7-mereni">
     <img class="p7-foto" src="media/s07-vazeni.jpg" alt="Porce frikasé se špeclemi na kuchyňské váze v kuchyni FNUSA">
     <video class="p7-video" muted playsinline preload="auto" hidden></video>
     <figcaption class="p7-cip"><span class="p7-cip-text">Foto · vážení porce · FNUSA</span></figcaption>
   </figure>
-  <figure class="p7-telefon bez-vstupu" hidden>
-    <video class="p7-zaznam" muted playsinline preload="auto"></video>
-    <figcaption class="p7-cip">Záznam obrazovky</figcaption>
-  </figure>
 
-  <!-- tři chyby proti váze: délka pruhu = chyba, číslo na displeji váhy se „dováží“ a naskočí STABILNÍ; přijdou s řečí (data-cas) -->
-  <div class="p7-srovnani bez-vstupu">
-    <p class="p7-nad">Chyba proti váze</p>
-    <div class="p7-radek p7-oko pozde" data-cas="3800" data-klic="od_oka_g">
-      <p class="p7-co">od oka</p>
-      <span class="p7-pruh"><i></i></span>
-      <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
-    </div>
-    <div class="p7-radek p7-fotka pozde" data-cas="5800" data-klic="jen_fotka_g">
-      <p class="p7-co">jen fotka</p>
-      <span class="p7-pruh"><i></i></span>
-      <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
-    </div>
-    <div class="p7-radek p7-vaha pozde" data-cas="7400" data-klic="s_vahou_g">
-      <p class="p7-co">s&nbsp;váhou</p>
-      <span class="p7-pruh"><i></i></span>
-      <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
-    </div>
+  <p class="p7-nad">Chyba proti váze</p>
+  <div class="p7-radek p7-oko bez-posunu" data-krok="1" data-klic="od_oka_g">
+    <p class="p7-co">od oka</p>
+    <span class="p7-pruh po-kroku"></span>
+    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+  </div>
+  <div class="p7-radek p7-fotka bez-posunu" data-krok="2" data-klic="jen_fotka_g">
+    <p class="p7-co">jen fotka</p>
+    <span class="p7-pruh po-kroku"></span>
+    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+  </div>
+  <div class="p7-radek p7-vaha bez-posunu" data-krok="3" data-klic="s_vahou_g">
+    <p class="p7-co">s&nbsp;váhou</p>
+    <span class="p7-pruh po-kroku"></span>
+    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
   </div>
 
   <p class="sz-zdroj p7-zdroj">Měření proti kuchyňské váze, 28.&nbsp;11.&nbsp;2026</p>
 
-  <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Včera jsme to s kuchyní FNUSA změřili proti váze. Odhad od oka se spletl o X gramů, samotná fotka o X, my s váhou o X.", "[řádky přijdou samy: od oka asi po 3,8 s, jen fotka po 5,8 s, s váhou po 7,4 s; displeje se dováží]", "Zdroje: dnešní měření (čísla doplňuje Honza v js/s07-funguje.js, SADY.mereni). Záloha: test přes Claude API, 12 nádob, jen fotka 61 g na nádobu (podklady/test-api/)."]</script>
+  <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Včera jsme to s kuchyní FNUSA změřili proti váze.", "[mezerník] Odhad od oka se spletl o X gramů,", "[mezerník] samotná fotka o X,", "[mezerník] my s váhou o X.", "Zdroje: dnešní měření (čísla doplňuje Honza v js/s07-funguje.js, SADY.mereni). Záloha: test přes Claude API, 12 nádob, jen fotka 61 g na nádobu (podklady/test-api/)."]</script>
 </section>
 
 <!-- 08 · Jak to děláme (Ondra). Nad 3D videem stanice v jídelně (media/svet-stanice.mp4, staví se ve společném světě).
