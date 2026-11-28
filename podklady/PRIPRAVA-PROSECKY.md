@@ -49,7 +49,9 @@ Proseckému patří **výzva 01** a **zítra mezi 11:00 a 12:30 sám vybere vít
 | Proč ne jen telefon, jak bylo v zadání? | Telefon funguje taky, ale u rozmazaných zbytků se samotná fotka spletla až o 40 %. Váha to vyřeší a sestra nedělá nic navíc. |
 | Kolik to stojí a kdo to obsluhuje? | Kamera, váha a malý počítač na jídelnu. Obsluha jako dnes: vysypat zbytky. Čísla ceny neslibovat, pokud je nemáme. |
 | GDPR? | Čárový kód na víku nese jen ID objednávky, s pacientem ho spojí server nemocnice. Ven jde jen výřez talíře bez štítku a metadat. |
-| Jak se kód přečte, když je podnos přikrytý? | Stanice ho přečte z víka dřív, než se podnos otevře: pevná čtečka čárových kódů na stole (jako u pokladny), nebo kamera, pokud je kód dost velký. Nic se neťuká. |
+| Jak se kód přečte? | Podnos se vrací bez víka a lísteček na něm leží od výdeje. Pracovník s podnosem projede stanicí a čtečka kód přečte jako pokladna zboží. Nic se neťuká ani neodlepuje. |
+| Co s lístečkem potom? | Je samorozpustný (etikety pro jídelny), v myčce zmizí sám. Kuchyně jen vymění roli v tiskárně. Záloha: pracovník ho strhne do koše na papír mimo váhu. Do budoucna trvalý kód přímo na podnosu. |
+| Co když kód nejde přečíst nebo lísteček chybí? | Stanice pípne a pracovník ho naskenuje ruční čtečkou. Bez lístečku jde záznam i s fotkou do „nepřiřazeno“ a oddělení ho přiřadí. |
 | Je to zdravotnický prostředek? | Podpora rozhodování, rozhoduje terapeut. Posouzení podle MDR dělá nemocnice před provozem. Netvrdit třídu. |
 | Co hygiena v jídelně? | Váha omyvatelná (nerez), kamera nad pultem, nic se nedotýká jídla. |
 

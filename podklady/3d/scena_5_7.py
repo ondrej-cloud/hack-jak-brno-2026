@@ -8,6 +8,8 @@ Spuštění (z kořene repa):
   ... -- --uloha r1                 # 12 snímků talíře do prezentace/v3/media/s06-talir-00..11.png
   ... -- --uloha r1 --snimky 0,11   # jen vybrané snímky
   ... -- --uloha r2                 # váha s kbelíkem do prezentace/v3/media/s07-vaha.png + s07-vaha-displej.json
+  ... -- --uloha r4                 # prázdný talíř pro slajd 5: s05-talir-prazdny.png + .json (střed, r_okraj, r_dno v px)
+  ... -- --uloha r6                 # servírování: s06-servirovani-00..06.png, 07 = kopie s06-talir-00.png
   ... -- --uloha blend              # modely jako .blend do podklady/3d/svet/ (talíř po soustech, váha ESW + kbelík)
 Volby: --polovina (poloviční rozlišení), --vzorky N, --expozice X, --ven SLOZKA.
 
@@ -30,7 +32,7 @@ MEDIA = os.path.join(REPO, 'prezentace', 'v3', 'media')
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
-ap.add_argument('--uloha', default='nahled', choices=['nahled', 'r1', 'r2', 'vse', 'blend'])
+ap.add_argument('--uloha', default='nahled', choices=['nahled', 'r1', 'r2', 'r4', 'r6', 'vse', 'blend'])
 ap.add_argument('--snimky', default='vse')
 ap.add_argument('--polovina', action='store_true')
 ap.add_argument('--vzorky', type=int, default=0)
@@ -758,6 +760,156 @@ def render_r1(ven_cesty, snimky, polovina, vzorky, expozice):
     return podil, sirka
 
 
+# ======================================================================= R6 servírování (přechod slajd 5 → 6)
+def stavy_servirovani(prvky):
+    """Snímky 00–06 servírování jako podmnožiny prvků plné porce (07 = plná porce = kopie s06-talir-00):
+    00 prázdný talíř, 01–02 hromádka špeclí roste (vyšší, ke kraji nižší), 03 špecle dosednou (jako plná porce),
+    04 omáčka se rozlije od středu frikasé, 05 celá omáčka + maso a fazolky, 06 + většina mrkve a hrášku."""
+    def tezist(typ):
+        es = [e for e in prvky if e['typ'] == typ]
+        w = sum(e['m'] for e in es)
+        return sum((e['p'] * e['m'] for e in es), Vector((0, 0))) / w
+
+    cs, co = tezist('luzko'), tezist('omacka')
+    specle = [e for e in prvky if e['typ'] in ('luzko', 'nudle')]
+    omacka = [e for e in prvky if e['typ'] == 'omacka']
+    maso = [e for e in prvky if e['typ'] in ('maso', 'fazolka')]
+    rnd = random.Random(5)
+    # bez kousků zapadlých na kraji špeclí (ty mají hmotu přesně 1e-7), ty přibudou až v plné porci
+    zelenina_06 = [e for e in prvky if e['typ'] in ('mrkev', 'hrasek') and e['m'] != 1e-7 and rnd.random() < 0.6]
+
+    def hromadka(podil, vyska):
+        serazene = sorted(specle, key=lambda e: (e['p'] - cs).length)
+        cil, s, vyber = podil * sum(e['m'] for e in specle), 0.0, []
+        for e in serazene:
+            if s >= cil:
+                break
+            vyber.append(e)
+            s += e['m']
+        R = max((e['p'] - cs).length for e in vyber) + 1e-6
+
+        def g(x, y):
+            d = (Vector((x, y)) - cs).length / R
+            return vyska * max(0.35, 1 - 0.55 * d * d)
+
+        out = []
+        for e in vyber:
+            k = dict(e)
+            if e['typ'] == 'luzko':
+                f = g(e['p'].x, e['p'].y)
+                k['z'] = PODLAHA + (e['z'] - PODLAHA) * f
+                k['sz'] = e['sz'] * f
+            else:
+                k['body'] = [(x, y, PODLAHA + (z - PODLAHA) * g(x, y)) for x, y, z in e['body']]
+            out.append(k)
+        return out
+
+    def rozliti(podil):
+        serazene = sorted(omacka, key=lambda e: (e['p'] - co).length)
+        return serazene[:int(round(podil * len(serazene)))]
+
+    return [[], hromadka(0.35, 1.3), hromadka(0.72, 1.12), specle, specle + rozliti(0.55),
+            specle + omacka + maso, specle + omacka + maso + zelenina_06]
+
+
+def render_r6(ven, vzorky, expozice, snimky=None):
+    import shutil
+    sc, _, _ = scena_r1(False, vzorky, expozice)
+    prvky, _, _, _ = pripravit_jidlo()
+    M = materialy_jidla()
+    for n, zde in enumerate(stavy_servirovani(prvky)):
+        if snimky is not None and n not in snimky:
+            continue
+        smaz_jidlo()
+        JIDLO_OBJ.extend(postav_cast(zde, [], M, 0.0014))
+        sc.render.filepath = os.path.join(ven, 's06-servirovani-%02d.png' % n)
+        bpy.ops.render.render(write_still=True)
+        print('Hotovo:', sc.render.filepath)
+    # 07 = plná porce, bajtově stejná jako první snímek dojídání (navazuje bez skoku)
+    shutil.copyfile(os.path.join(ven, 's06-talir-00.png'), os.path.join(ven, 's06-servirovani-07.png'))
+    print('Hotovo: s06-servirovani-07.png = kopie s06-talir-00.png')
+
+
+# ======================================================================= R4 prázdný talíř (slajd 5)
+R4_SMER_SVETLA = (-0.03, 0.025, 1.0)  # skoro svisle (talíř se v prezentaci otáčí, stín má být soustředný), náznak zleva shora
+R4_KONEC_STINU = 575                  # px od středu: stín dožije, 25 px před hranou obrázku
+
+
+def geometrie_talire(sc, talir, cam):
+    """Střed, vnější poloměr okraje a poloměr hrany dna v px obrázku, z vyhodnocené sítě (i se subsurf) a projekce kamery."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = talir.evaluated_get(dg)
+    me = ev.to_mesh()
+    mw = talir.matrix_world
+    body = [(mw @ v.co, (mw.to_3x3() @ v.normal).normalized()) for v in me.vertices]
+    ev.to_mesh_clear()
+    W, H = sc.render.resolution_x, sc.render.resolution_y
+
+    def px(p):
+        u = world_to_camera_view(sc, cam, p)
+        return Vector((u.x * W, (1 - u.y) * H))
+
+    stred = px(Vector((0, 0, PODLAHA)))
+    r_okraj = max((px(p) - stred).length for p, _ in body)
+    # hrana dna: na řezu horní plochou najdi poloměr, kde se dno zvedne o 0,5 mm (tam začíná okraj), lineárně mezi vrcholy
+    rez = sorted((p.x, p.z) for p, n in body if abs(p.y) < 1e-7 and p.x > 0.05 and n.z > 0.2)
+    prah = PODLAHA + 0.0005
+    r_dno_m = None
+    for (r0, z0), (r1, z1) in zip(rez, rez[1:]):
+        if z0 <= prah < z1:
+            r_dno_m = r0 + (r1 - r0) * (prah - z0) / (z1 - z0)
+            break
+    r_dno = (px(Vector((r_dno_m, 0, PODLAHA))) - stred).length
+    return stred, r_okraj, r_dno, r_dno_m
+
+
+def dozni_stin(cesta, stred, r_talir, r_konec):
+    """Vypíše radiální profil alfy mimo talíř a stín měkce dožije do r_konec (jen mimo talíř), ať končí před hranou."""
+    import numpy as np
+    img = bpy.data.images.load(cesta)
+    img.colorspace_settings.name = 'Non-Color'
+    W, H = img.size
+    a = np.empty(W * H * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(H, W, 4)
+    yy, xx = np.mgrid[0:H, 0:W]
+    d = np.hypot(xx + 0.5 - stred.x, (H - 1 - yy) + 0.5 - stred.y)
+    for r in range(int(r_talir) + 10, 600, 10):
+        m = (d >= r) & (d < r + 10)
+        print('  alfa stínu r %d–%d px: max %.3f prům %.4f' % (r, r + 10, a[..., 3][m].max(), a[..., 3][m].mean()))
+    t = np.clip((r_konec - d) / 40.0, 0.0, 1.0)
+    t = t * t * (3 - 2 * t)
+    venku = d > r_talir + 3
+    a[..., 3] = np.where(venku, a[..., 3] * t, a[..., 3])
+    okraj = np.zeros((H, W), bool)
+    okraj[:20, :] = okraj[-20:, :] = okraj[:, :20] = okraj[:, -20:] = True
+    print('  po dožití: max alfa v pásu 20 px u hrany %.4f' % a[..., 3][okraj].max())
+    img.pixels.foreach_set(a.ravel())
+    img.filepath_raw = cesta
+    img.file_format = 'PNG'
+    img.save()
+    bpy.data.images.remove(img)
+
+
+def render_r4(cesta_png, cesta_json, vzorky, expozice):
+    sc, talir, (lapac, svetlo, cam) = scena_r1(False, vzorky, expozice)
+    smer = Vector(R4_SMER_SVETLA).normalized()
+    svetlo.location = smer * 2.2
+    svetlo.rotation_euler = (-smer).to_track_quat('-Z', 'Y').to_euler()
+    svetlo.data.size = 2.0
+    # stejná osvětlenost dna jako na s06-talir (tam dopad cos 0,896), ať porcelán sedí se slajdem 6
+    svetlo.data.energy = 190 * 0.896 / smer.z
+    sc.render.filepath = cesta_png
+    bpy.ops.render.render(write_still=True)
+    stred, r_okraj, r_dno, r_dno_m = geometrie_talire(sc, talir, cam)
+    dozni_stin(cesta_png, stred, r_okraj, R4_KONEC_STINU)
+    data = {'stred': [round(stred.x, 1), round(stred.y, 1)], 'r_okraj': round(r_okraj, 1), 'r_dno': round(r_dno, 1)}
+    with open(cesta_json, 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+    print('Hotovo:', cesta_png, data, '(hrana dna %.4f m)' % r_dno_m)
+    return data
+
+
 # ======================================================================= R2 váha
 D_TELO, W_TELO = 0.200, 0.232
 
@@ -972,6 +1124,14 @@ def main():
         print('SOUHRN: výseč %.1f°, zbyde %.4f; displej %s' % (sirka, podil, rect))
         return
     ven = ven or MEDIA
+    if A.uloha == 'r6':
+        render_r6(ven, vz or 128, A.expozice if A.expozice is not None else -0.3,
+                  None if A.snimky == 'vse' else [int(x) for x in A.snimky.split(',')])
+        return
+    if A.uloha == 'r4':
+        render_r4(os.path.join(ven, 's05-talir-prazdny.png'), os.path.join(ven, 's05-talir-prazdny.json'),
+                  vz or 128, A.expozice if A.expozice is not None else -0.3)
+        return
     if A.uloha in ('r1', 'vse'):
         sn = list(range(12)) if A.snimky == 'vse' else [int(x) for x in A.snimky.split(',')]
         render_r1(lambda n: os.path.join(ven, 's06-talir-%02d.png' % n), sn, A.polovina, vz or 128,

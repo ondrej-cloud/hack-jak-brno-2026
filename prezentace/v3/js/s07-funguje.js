@@ -96,8 +96,17 @@
     behy.set(r, requestAnimationFrame(tik));
   }
 
+  /* 7.3 dopředu: po ustálení displeje „s váhou“ jednou pulzne rámeček kolem skutečné váhy na fotce */
+  const pravda = s.querySelector('.p7-pravda');
+  const bezPulsu = () => pravda.classList.remove('p7-puls');
+  pravda.addEventListener('animationend', bezPulsu);
+
   let krok = 0;
   s.addEventListener('vstup', () => { if (MEDIA.video) { try { video.currentTime = 0; video.play().catch(() => {}); } catch (e) {} } });
+  s.addEventListener('krok', e => {
+    if (e.detail.k === 3 && krok === 2 && !e.detail.hned && !REDUKCE) { bezPulsu(); void pravda.offsetWidth; pravda.classList.add('p7-puls'); }
+    else if (e.detail.k !== krok) bezPulsu();
+  });
   s.addEventListener('krok', e => {
     const k = e.detail.k, rychle = e.detail.hned || REDUKCE || k < krok;
     radky.forEach(r => {
