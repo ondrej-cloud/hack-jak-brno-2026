@@ -7,7 +7,11 @@ Stav 28. 11. dopoledne. Popisuje, co aplikace dělá a pro koho, ne v čem je na
 2. **Vracení:** sestra podnos po jídle přikryje a zasune do vozíku. Lísteček s identifikátorem je na něm už od výdeje. Vozík se vrací do jídelny.
    - **V jídelně jde podnos po lince:** vozík s naskládanými podnosy → stanice (čtečka v desce a 3D kamera nad ní) → pracovní stůl → koš na zemi na podlahové váze.
    - Pracovník vytáhne podnos z vozíku a projede s ním stanicí: čtečka přečte čárový kód na lístečku, víko jde stranou a kamera nasnímá odkrytý talíř. Pak podnos položí na stůl a zbytky seškrábne do koše.
-   - **Lísteček se nesundává.** Stanice ho jen přečte, jako pokladna čte zboží, a nic se neodlepuje ani nepřepisuje. Lísteček odchází s víkem do myčky jako dnes.
+   - **Lísteček stanice jen přečte**, jako pokladna čte zboží. Kvůli čtení se nic neodlepuje ani nepřepisuje.
+   - **Co s lístečkem potom** (ověřit u FNUSA, jak ho sundávají dnes):
+     - *Návrh na teď:* po přečtení ho pracovník strhne do malého koše na papír na stanici. Ten koš stojí mimo váhu, takže papír nezkreslí gramy.
+     - *Lepší:* rozpustné etikety pro jídelny, které se v myčce samy rozpustí bez lepidla. Kuchyně jen vymění roli v tiskárně.
+     - *Do budoucna:* trvalý kód na podnosu (natištěný QR nebo čip). Při výdeji se spojí s objednávkou a papír úplně odpadne.
    - Kód nese jen identifikátor objednávky. S pacientem ho spojí až server nemocnice, ven nejde.
    - Když kód nejde přečíst (zmačkaný, mokrý, odlepený), stanice pípne a pracovník ho naskenuje ruční čtečkou. Když lísteček chybí úplně, záznam jde do „nepřiřazeno“.
 3. **Koš na váze:** zbytky se seškrábnou do koše na podlahové váze. Přírůstek na váze patří poslednímu naskenovanému podnosu. Stanice jede v pořadí: fotka, vysypání, ustálená váha, zelená kontrolka, další podnos. Přírůstek bez skenu jde do fronty „nepřiřazeno“, výměnu kbelíku váha pozná podle velkého poklesu. Polévka se vylije do stejného kbelíku.
