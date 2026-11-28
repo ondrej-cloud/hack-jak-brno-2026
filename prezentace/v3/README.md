@@ -8,10 +8,10 @@ Stav 28. 11. odpoledne. **Starou v2 ani první verzi neberte v úvahu, nic z nic
 
 ## Jak to funguje
 Kostra je převzatá ze Světla na míru. Každý slajd jsou tři vlastní soubory, takže se nikdo nikomu neplete do práce:
-- `slajdy/NN-nazev.html`: jedna `<section class="slajd" id="s-nazev" data-nazev="…" data-kroky="K">`. Pořadí určuje číslo NN (01–10, záložní 90+ s atributem `data-zaloha`).
+- `slajdy/NN-nazev.html`: jedna `<section class="slajd" id="s-nazev" data-nazev="…" data-kroky="K">`. Pořadí určuje číslo NN (01–10, záložní 90+ s atributem `data-zaloha`; Z na klávesnici skočí na první záložní).
 - `css/sNN-nazev.css`: styl jen pro `#s-nazev`.
 - `js/sNN-nazev.js`: animace. Slajd poslouchá události na své sekci: `vstup` {dopredu}, `krok` {k, hned}, `odchod`.
-- **Kroky:** `data-kroky="2"` znamená stav 0 po příchodu a stav 1 po stisku. Prvek s `data-krok="1"` se objeví od kroku 1, s `data-jen-krok="0"` je vidět jen v kroku 0.
+- **Kroky:** `data-kroky` je **počet stisků uvnitř slajdu**. `data-kroky="0"`: žádný, další stisk jde na další slajd. `data-kroky="1"`: stav 0 po příchodu, stav 1 po prvním stisku, další stisk jde dál. Prvek s `data-krok="1"` se objeví od kroku 1, s `data-jen-krok="0"` je vidět jen v kroku 0.
 - **Řeč řečníka** (klávesa N, se stopkami): na konec sekce dej `<script type="application/json" class="poznamky-data">["0:00–0:20 · Dan", "text řeči z kostry"]</script>`.
 - **Společné soubory** (neměnit bez domluvy): `spolecne/` (ovládání, základní styl, šablona), `css/00-tema.css` (barvy), `css/00-sazba.css` (písmo a dílky), `css/00-pismo.css` a `pisma/` (Inter).
 - **Média** (rendery, klipy od Dana): `media/`.

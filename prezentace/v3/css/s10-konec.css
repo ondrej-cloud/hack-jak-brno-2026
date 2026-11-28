@@ -1,0 +1,13 @@
+/* 10 · Konec. Barvy jen z css/00-tema.css. Prvky přicházejí podle času (js/s10-konec.js přidává třídu .je). */
+#s-konec { padding: 0; background: radial-gradient(ellipse 70% 60% at 62% 48%, var(--noc2), var(--stranka) 72%); }
+#s-konec .konec-cislo { position: absolute; left: var(--sz-x); top: 120px; }
+#s-konec .konec-nadpis { top: 520px; }
+#s-konec .konec-pilot { position: absolute; left: var(--sz-x); top: 650px; margin: 0; padding: 16px 30px; border: 1px solid var(--linka2); border-radius: 999px;
+  font-size: 30px; font-weight: 600; color: var(--svetlo); }
+#s-konec .konec-tym { position: absolute; left: var(--sz-x); top: 770px; margin: 0; font-size: 30px; font-weight: 600; color: var(--text); }
+#s-konec .konec-jmena { color: var(--text3); border-bottom: 2px dashed var(--plan-tlumena); }
+#s-konec .konec-cislo, #s-konec .konec-nadpis, #s-konec .konec-pilot, #s-konec .konec-tym {
+  opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--ven), transform 700ms var(--ven); }
+#s-konec .je { opacity: 1; transform: none; }
+.hned#s-konec .konec-cislo, .hned#s-konec .konec-nadpis, .hned#s-konec .konec-pilot, .hned#s-konec .konec-tym { transition: none; }
+@media print { #s-konec .konec-cislo, #s-konec .konec-nadpis, #s-konec .konec-pilot, #s-konec .konec-tym { opacity: 1; transform: none; } }

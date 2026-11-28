@@ -1,0 +1,27 @@
+<!-- 08 · Jak to děláme (Ondra). Krok 0: podnos složený ze svítících bodů 3D kamery, vedle čtyři části stanice.
+     Krok 1: čárkovaná hranice NEMOCNICE | VEN, přes ni odletí jen talíř, podnos s lístečkem zůstane. Body kreslí js/s08-jak.js. -->
+<section class="slajd" id="s-jak" data-nazev="Jak to děláme" data-kroky="1">
+  <canvas class="platno jak-body bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+  <p class="sz-nad">Jak to děláme</p>
+  <h1 class="sz-nadpis">Kamera, váha, paměť.</h1>
+
+  <ul class="jak-casti" data-jen-krok="0">
+    <li><span class="jak-tecka teple"></span><b>3D kamera</b><span>změří objem každé složky</span></li>
+    <li><span class="jak-tecka teple"></span><b>Váha</b><span>zváží, kolik se vrátilo</span></li>
+    <li><span class="jak-tecka teple"></span><b>InterSystems IRIS</b><span>pamatuje si zvážené podnosy, odhad se zpřesňuje</span></li>
+    <li><span class="jak-tecka chladne"></span><b>Kód z lístečku</b><span>patří pacientovi, zůstává v nemocnici</span></li>
+  </ul>
+
+  <div class="jak-hranice bez-posunu" data-krok="1" aria-hidden="true">
+    <i class="jak-cara"></i>
+    <p class="sz-stitek jak-nem">NEMOCNICE</p>
+    <p class="sz-stitek jak-ven">VEN</p>
+  </div>
+  <div class="jak-veta" data-krok="1">
+    <p class="jak-v1">Ven jde jen talíř.</p>
+    <p class="jak-v2">Pacienta zná jen nemocnice.</p>
+  </div>
+
+  <p class="sz-zdroj">Body z fotky skutečného podnosu z jídelny FNUSA (28. 11. 2026). MODEL · 3D kamera (LiDAR) je navržená do stanice, ukázka běží s fotkou a váhou.</p>
+  <script type="application/json" class="poznamky-data">["2:12–2:34 · Ondra", "Technicky: 3D kamera změří objem, váha gramy a každý zvážený podnos si pamatuje InterSystems IRIS, takže se odhad zpřesňuje.", "[mezerník] Ven jde jen anonymní výřez talíře. S pacientem ho spojí až nemocnice uvnitř, podle kódu z lístečku."]</script>
+</section>

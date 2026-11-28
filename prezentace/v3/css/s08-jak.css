@@ -1,0 +1,19 @@
+/* 08 · Jak to děláme. Barvy jen z css/00-tema.css. */
+#s-jak { padding: 0; background: radial-gradient(ellipse 70% 60% at 32% 58%, var(--noc2), var(--stranka) 70%); }
+#s-jak .jak-casti { position: absolute; left: 1150px; top: 330px; width: 640px; margin: 0; padding: 0; list-style: none; }
+#s-jak .jak-casti li { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; margin-bottom: 44px; }
+#s-jak .jak-casti b { font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -0.015em; color: var(--text); }
+#s-jak .jak-casti span:not(.jak-tecka) { grid-column: 2; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); }
+#s-jak .jak-tecka { width: 14px; height: 14px; margin-top: 16px; border-radius: 50%; }
+#s-jak .jak-tecka.teple { background: var(--svetlo-jadro); box-shadow: 0 0 18px 4px rgba(255, 194, 122, 0.55); }
+#s-jak .jak-tecka.chladne { background: var(--plan); box-shadow: 0 0 14px 2px rgba(198, 205, 217, 0.35); }
+
+/* krok 1: hranice nemocnice a věta */
+#s-jak .jak-hranice { position: absolute; inset: 0; pointer-events: none; }
+#s-jak .jak-cara { position: absolute; left: 1150px; top: 250px; height: 700px; border-left: 3px dashed var(--plan-tlumena); }
+#s-jak .jak-nem { position: absolute; left: 1150px; top: 210px; transform: translateX(calc(-100% - 24px)); color: var(--plan); }
+#s-jak .jak-ven { position: absolute; left: 1178px; top: 210px; color: var(--svetlo); }
+#s-jak .jak-veta { position: absolute; left: 1250px; top: 270px; }
+#s-jak .jak-veta p { margin: 0; font-size: 40px; line-height: 1.25; font-weight: 600; letter-spacing: -0.012em; }
+#s-jak .jak-v1 { color: var(--svetlo-jadro); }
+#s-jak .jak-v2 { color: var(--plan); }

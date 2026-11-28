@@ -1,0 +1,11 @@
+/* 09 · Škálovatelnost. Barvy jen z css/00-tema.css. */
+#s-skala { padding: 0; background: radial-gradient(ellipse 75% 65% at 62% 58%, var(--noc2), var(--stranka) 72%); }
+#s-skala .skala-cislo { position: absolute; left: var(--sz-x); top: 300px; }
+#s-skala .skala-legenda { position: absolute; left: var(--sz-x); top: 640px; width: 560px; margin: 0; padding: 0; list-style: none; }
+#s-skala .skala-legenda li { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: start; margin-bottom: 26px; }
+#s-skala .skala-legenda span { font-size: 26px; line-height: 1.3; font-weight: 500; color: var(--text3); }
+#s-skala .skala-legenda b { display: block; font-size: 30px; font-weight: 700; color: var(--text); }
+#s-skala .skala-legenda i { justify-self: center; margin-top: 12px; border-radius: 50%; background: var(--svetlo-jadro); }
+#s-skala .skala-legenda i.velka { width: 16px; height: 16px; box-shadow: 0 0 20px 6px rgba(255, 194, 122, 0.6); }
+#s-skala .skala-legenda i.stredni { width: 11px; height: 11px; margin-top: 14px; box-shadow: 0 0 14px 4px rgba(255, 194, 122, 0.45); }
+#s-skala .skala-legenda i.mala { width: 7px; height: 7px; margin-top: 16px; box-shadow: 0 0 10px 3px rgba(255, 194, 122, 0.35); }
