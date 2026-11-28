@@ -1,13 +1,37 @@
-/* 10 · Konec. Barvy jen z css/00-tema.css. Prvky přicházejí podle času (js/s10-konec.js přidává třídu .je). */
-#s-konec { padding: 0; background: radial-gradient(ellipse 70% 60% at 62% 48%, var(--noc2), var(--stranka) 72%); }
-#s-konec .konec-cislo { position: absolute; left: var(--sz-x); top: 120px; }
-#s-konec .konec-nadpis { top: 520px; }
-#s-konec .konec-pilot { position: absolute; left: var(--sz-x); top: 650px; margin: 0; padding: 16px 30px; border: 1px solid var(--linka2); border-radius: 999px;
-  font-size: 30px; font-weight: 600; color: var(--svetlo); }
-#s-konec .konec-tym { position: absolute; left: var(--sz-x); top: 770px; margin: 0; font-size: 30px; font-weight: 600; color: var(--text); }
-#s-konec .konec-jmena { color: var(--text3); }
-#s-konec .konec-cislo, #s-konec .konec-nadpis, #s-konec .konec-pilot, #s-konec .konec-tym {
-  opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--ven), transform 700ms var(--ven); }
-#s-konec .je { opacity: 1; transform: none; }
-.hned#s-konec .konec-cislo, .hned#s-konec .konec-nadpis, .hned#s-konec .konec-pilot, .hned#s-konec .konec-tym { transition: none; }
-@media print { #s-konec .konec-cislo, #s-konec .konec-nadpis, #s-konec .konec-pilot, #s-konec .konec-tym { opacity: 1; transform: none; } }
+/* 10 · Snědl půlku? Teď to víme. (Ondra). Obří text vlevo nad 3D videem, pilot a tým menší dole, Dosyta jako poslední prvek.
+   Barvy z css/00-tema.css. Prvky přicházejí podle řeči (js/s10-konec.js); bez skriptu je vidět konečný stav. */
+#s-konec { padding: 0; }
+
+/* vrstvy: video ze společného 3D světa, jemný porcelánový přechod pod textem vlevo a pod nápisem vpravo dole */
+#s-konec .svet-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; transition: opacity 300ms var(--ven); }
+#s-konec .svet-video.nacteno { opacity: 1; }
+#s-konec .svet-zavoj {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 94%, transparent) 0%, color-mix(in srgb, var(--porcelan) 82%, transparent) 32%, transparent 58%),
+    radial-gradient(ellipse 560px 260px at 1640px 990px, color-mix(in srgb, var(--porcelan) 80%, transparent), transparent),
+    linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 88%, transparent) 0%, transparent 150px);
+}
+
+/* až 1,5× (rajčatová = problém) */
+#s-konec .ko-cislo { position: absolute; left: var(--sz-x); top: 92px; }
+#s-konec .ko-cislo .sz-cislo { font-size: 280px; line-height: 0.88; letter-spacing: -0.05em; color: var(--rajce); }
+#s-konec .ko-cislo .sz-cislo small { font-size: 0.36em; }
+#s-konec .ko-cislo .ko-az { margin: 0 0.14em 0 0; }
+#s-konec .ko-popis { margin: 22px 0 0; font: 600 38px/1.18 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); }
+
+/* nadpis: obří, „Teď to víme.“ bylinkově (Dosyta) */
+#s-konec .ko-nadpis { top: 520px; font-size: 116px; line-height: 1.02; letter-spacing: -0.04em; }
+
+/* pilot a tým menší dole */
+#s-konec .ko-pilot {
+  position: absolute; left: var(--sz-x); top: 812px; margin: 0; padding: 14px 28px 16px; border-radius: 999px;
+  background: var(--bila); box-shadow: var(--stin-j); font-size: 28px; line-height: 1.2; font-weight: 500; color: var(--inkoust); white-space: nowrap;
+}
+#s-konec .ko-pilot b { color: var(--bylinka); font-weight: 700; }
+#s-konec .ko-tym { position: absolute; left: calc(var(--sz-x) + 28px); top: 900px; margin: 0; font-size: 26px; line-height: 1.3; font-weight: 500; color: var(--inkoust); white-space: nowrap; }
+#s-konec .ko-tym b { font-weight: 700; }
+#s-konec .ko-jmena { color: var(--inkoust-2); }
+
+/* Dosyta: poslední prvek, nápis vpravo dole */
+#s-konec .ko-dosyta { position: absolute; right: var(--sz-x); bottom: 84px; margin: 0; font: 700 136px/1 var(--pismo-nadpis); letter-spacing: -0.045em; color: var(--bylinka); }

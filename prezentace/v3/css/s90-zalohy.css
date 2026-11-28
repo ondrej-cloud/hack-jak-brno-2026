@@ -1,24 +1,56 @@
-/* Záložní slajdy Z1–Z8 (Ondra): jen na otázky, bez animací. Barvy jen z css/00-tema.css. */
-.slajd.zal { padding: 0; background: var(--stranka); }
-.zal .zal-mriz { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 300px; display: grid; gap: 28px; }
-.zal .zal-karta { background: var(--karta); border: 1px solid var(--linka); border-radius: 18px; padding: 30px 32px; }
-.zal .zal-karta h3 { margin: 0 0 14px; font-size: 32px; line-height: 1.2; font-weight: 700; color: var(--text); }
-.zal .zal-karta p { margin: 0; font-size: 26px; line-height: 1.35; color: var(--text3); }
-.zal .zal-dva { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 280px; display: grid; grid-template-columns: 560px 1fr; gap: 80px; align-items: start; }
-.zal .zal-cisla .sz-popis { white-space: normal; max-width: 520px; }
+/* Záložní slajdy Z1–Z8 (Ondra): jen na otázky, bez animací. Barvy z css/00-tema.css (nové názvy), vzhled jako zbytek decku:
+   porcelánové pozadí, bílé karty s jemným stínem --stin-j, žádné rámečky ani záře. Barvy podle významu: rajčatová = zbytky a chyba,
+   bylinková = změřeno a Dosyta, tužka = dnešní předpoklad (jídelníček, odhad), modrošedá = nemocnice. */
+.slajd.zal { padding: 0; background: var(--porcelan); }
+
+/* karty v mřížce (stanice, IRIS a FHIR) */
+.zal .zal-mriz { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 286px; display: grid; gap: 28px; align-items: stretch; }
+.zal .zal-karta { min-height: 380px; padding: 38px 36px 34px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+.zal .zal-karta h3 { margin: 0 0 16px; font: 700 32px/1.2 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--inkoust); }
+.zal .zal-karta p { margin: 0; font-size: 27px; line-height: 1.42; color: var(--inkoust-2); }
+
+/* číslo vlevo, postup vpravo (váha a fotka, kolik se naložilo, test) */
+.zal .zal-dva { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 286px; display: grid; grid-template-columns: 560px 1fr; gap: 80px; align-items: start; }
+.zal .zal-cisla .sz-popis { white-space: normal; max-width: 520px; color: var(--inkoust-2); }
 .zal .zal-mezera { margin-top: 40px; }
 .zal .zal-rozpad { margin: 24px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
-.zal .zal-kroky { margin: 0; padding-left: 36px; font-size: 30px; line-height: 1.35; color: var(--text); }
+.zal .zal-kroky { margin: 0; padding: 34px 40px 14px 80px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j);
+  font-size: 29px; line-height: 1.38; color: var(--inkoust); }
 .zal .zal-kroky li { margin-bottom: 20px; padding-left: 8px; }
-.zal .zal-kroky b { color: var(--svetlo); }
-.zal .zal-tab { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 300px; border-collapse: collapse; font-size: 28px; }
-.zal .zal-test .zal-tab { position: static; font-size: 24px; }
-.zal .zal-tab th { padding: 0 20px 14px 0; text-align: left; font-size: 20px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo); }
-.zal .zal-tab td { padding: 16px 20px 16px 0; border-top: 1px solid var(--linka); color: var(--text); vertical-align: top; }
+.zal .zal-kroky li::marker { font-weight: 700; color: var(--inkoust-2); }
+.zal .zal-kroky b { color: var(--bylinka); }
+
+/* tabulky na bílé kartě */
+.zal .zal-tab { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 286px; border-collapse: separate; border-spacing: 0;
+  border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); font-size: 28px; overflow: hidden; }
+.zal .zal-tab { width: calc(1920px - 2 * var(--sz-x)); }                  /* absolutní tabulka by se jinak smrskla na obsah */
+.zal .zal-test .zal-tab { position: static; width: 100%; font-size: 24px; }
+.zal .zal-tab th { padding: 26px 20px 14px 0; text-align: left; font-size: 20px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust-2); }
+.zal .zal-tab td { padding: 16px 20px 16px 0; border-top: 1px solid var(--linka-j); color: var(--inkoust); vertical-align: top; }
+.zal .zal-tab tr:last-child td { padding-bottom: 22px; }
+.zal .zal-tab th:first-child, .zal .zal-tab td:first-child { padding-left: 36px; }
+.zal .zal-tab th:last-child, .zal .zal-tab td:last-child { padding-right: 36px; }
 .zal .zal-dvasloupce td:first-child { width: 46%; font-weight: 600; }
 .zal .zal-cislice td:not(:first-child), .zal .zal-cislice th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
-.zal .zal-cislice td { padding: 10px 20px 10px 0; }
-.zal .zal-lisime { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 760px; margin: 0; font-size: 28px; line-height: 1.4; color: var(--text3); }
-.zal .zal-lisime b { color: var(--svetlo); }
-.zal .zal-zdroje { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 270px; margin: 0; padding: 0; list-style: none; font-size: 27px; line-height: 1.35; color: var(--text); }
-.zal .zal-zdroje li { padding: 14px 0; border-top: 1px solid var(--linka); }
+.zal .zal-cislice td { padding-top: 10px; padding-bottom: 10px; }
+.zal .zal-cislice td:last-child, .zal .zal-cislice th:last-child { color: var(--bylinka); font-weight: 600; }
+
+/* čím se lišíme (konkurence): světle bylinková karta */
+.zal .zal-lisime { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 742px; margin: 0; padding: 24px 36px 26px; border-radius: 22px;
+  background: var(--bylinka-svetle); font-size: 28px; line-height: 1.4; color: var(--inkoust); }
+.zal .zal-lisime b { color: var(--bylinka); }
+
+/* zdroje na bílé kartě */
+.zal .zal-zdroje { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 260px; margin: 0; padding: 6px 36px; list-style: none;
+  border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); font-size: 26px; line-height: 1.35; color: var(--inkoust); }
+.zal .zal-zdroje li { padding: 15px 0; border-top: 1px solid var(--linka-j); }
+.zal .zal-zdroje li:first-child { border-top: 0; }
+
+/* barvy čísel podle významu */
+#s-z-vaha .zal-rozpad .teple { color: var(--rajce); }                       /* rozdělené zbytky */
+#s-z-nalozeno .sz-cislo.chladne { color: var(--tuzka); }                   /* porce podle jídelníčku = dnešní předpoklad */
+#s-z-nalozeno .sz-cislo.zal-mezera { color: var(--bylinka); }              /* skutečně naloženo, změřeno */
+#s-z-test .sz-cislo.chladne { color: var(--rajce); }                       /* chyba samotné fotky */
+#s-z-test .zal-rozpad .chladne { color: var(--tuzka); }
+#s-z-test .zal-rozpad .teple { color: var(--bylinka); }
+#s-z-data .zal-tab th:first-child { color: var(--podnos); }                /* zůstává v nemocnici */

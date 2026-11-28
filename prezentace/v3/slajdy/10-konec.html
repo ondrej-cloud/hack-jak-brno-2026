@@ -1,15 +1,19 @@
-<!-- 10 · Snědl půlku? Teď to víme. (Ondra). Jeden krok, vše časované na řeč (asi 2,2 slova za sekundu):
-     1,5× hned, nadpis na „Snědl půlku?“ (3 s), body světla se slétnou do nápisu Dosyta během „Chceme to vyzkoušet…“ (5,2 s),
-     pilot (5,6 s), tým na „Děkujeme“ (10,5 s). Časy jsou v js/s10-konec.js. -->
+<!-- 10 · Snědl půlku? Teď to víme. (Ondra). Nad 3D videem konce (media/svet-konec.mp4: pohled z lůžka, talíř snědený, kamera vyjede
+     ven z nemocnice). Bez kliknutí, časované na řeč (asi 2,2 slova za sekundu): „až 1,5×“ 0,25 s, nadpis na „Snědl půlku?“ 3 s,
+     pilot 5,6 s, tým na „Děkujeme“ 10,5 s a jako poslední nápis Dosyta 11,2 s. Časy a video řídí js/s10-konec.js. -->
 <section class="slajd" id="s-konec" data-nazev="Konec" data-kroky="0">
-  <canvas class="platno konec-body bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
-  <div class="konec-cislo bez-vstupu">
-    <p class="sz-cislo">až 1,5<small>×</small></p>
-    <p class="sz-popis">delší pobyt podvyživených pacientů v nemocnici</p>
+  <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-konec.mp4" aria-hidden="true"></video>
+  <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
+
+  <div class="ko-cislo bez-vstupu">
+    <p class="sz-cislo"><small class="ko-az">až </small>1,5<small>×</small></p>
+    <p class="ko-popis">delší pobyt podvyživených<br>pacientů v&nbsp;nemocnici</p>
   </div>
-  <h1 class="sz-nadpis konec-nadpis bez-vstupu">Snědl půlku? <span class="teple">Teď to víme.</span></h1>
-  <p class="konec-pilot bez-vstupu">Pilot: 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
-  <p class="konec-tym bez-vstupu">Tým Dosyta · <span class="konec-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
+  <h1 class="sz-nadpis ko-nadpis bez-vstupu">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
+  <p class="ko-pilot bez-vstupu"><b>Pilot:</b> 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
+  <p class="ko-tym bez-vstupu"><b>Tým Dosyta</b> · <span class="ko-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
+  <p class="ko-dosyta bez-vstupu">Dosyta</p>
+
   <p class="sz-zdroj">až 1,5× delší pobyt: přehled literatury v úvodu Favaretto et al., Nutrients 2026.</p>
-  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "Podvyživení pacienti leží v nemocnici až o polovinu déle. Snědl půlku? Teď to víme.", "Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze. Děkujeme."]</script>
+  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "Podvyživení pacienti leží v nemocnici až o polovinu déle. Snědl půlku? Teď to víme. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze. Děkujeme.", "[texty přijdou samy: nadpis asi po 3 s, pilot po 5,6 s, tým po 10,5 s, Dosyta jako poslední po 11,2 s]"]</script>
 </section>

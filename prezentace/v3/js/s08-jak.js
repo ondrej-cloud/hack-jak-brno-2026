@@ -1,73 +1,60 @@
-/* 08 · Jak to děláme (Ondra). Skutečný podnos z FNUSA (fotka z 28. 11.) jako svítící body 3D kamery, shora.
-   Body spočítal skript z fotky předem (js/s08-jak-body.js), fotka sama se na web nedává (byl na ní člověk).
-   Vstup: světelná rovina kamery přejede podnos shora dolů a body se za ní rozsvítí (1,7 s), pak obraz stojí (žádná smyčka).
-   Krok 1: talíř se zbytky odletí doprava přes čárkovanou hranici VEN (1,4 s), podnos, polévka a příbor zůstanou.
-   Teplé světlo = jídlo (to se měří), studená bílá = podnos a nádobí. Barvy z css/00-tema.css. */
+/* 08 · Jak to děláme (Ondra). Pod textem běží 3D video stanice (media/svet-stanice.mp4).
+   Vstup dopředu: video od začátku; štítky přicházejí s řečí „3D kamera“ (1 s), „váha“ (2,6 s), „InterSystems IRIS“ (6 s).
+   Krok 1 (stisk): nadpis a štítky odejdou, přijde obří věta (to dělá deck přes data-krok a data-jen-krok).
+   Skok, cesta zpět a tisk: video na posledním snímku, štítky hned vidět. Když video chybí, zůstane porcelán a nic nespadne. */
 (function () {
   'use strict';
   const s = document.getElementById('s-jak');
-  if (!s || !window.S08_BODY) return;
-  const c = s.querySelector('.jak-body'), g = c.getContext('2d');
+  if (!s) return;
   const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const barva = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#fff';
 
-  /* fotka 400 × 300 → plocha: vlevo od textu, x 130–1050, y 235–925 */
-  const X0 = 130, Y0 = 235, K = 2.3;
-  const TALIR_X = X0 + 205.7 * K;                     // střed talíře na ploše (≈ 603)
-  const ODLET = 1500 - TALIR_X;                       // v kroku 1 doletí talíř na x ≈ 1500
-  const body = window.S08_BODY.map(([x, y, typ, jas]) => ({ x: X0 + x * K, y: Y0 + y * K, typ, jas }));
-  const JIDLO = { jt: 1, jm: 1 }, ODLETA = { jt: 1, t: 1 };
-  const YMIN = Y0, YMAX = Y0 + 300 * K;
-
-  function sprite(b, r) {
-    const o = document.createElement('canvas'); o.width = o.height = r * 2;
-    const x = o.getContext('2d'), gr = x.createRadialGradient(r, r, 0, r, r, r);
-    gr.addColorStop(0, b); gr.addColorStop(0.28, b); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = gr; x.fillRect(0, 0, r * 2, r * 2); return o;
+  /* video ze společného 3D světa: od začátku, nebo rovnou poslední snímek (i když se teprve načítá) */
+  function svet(v) {
+    let chci = null;
+    const konec = () => {
+      try { v.pause(); if (v.readyState >= 1 && isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 0.05); } catch (e) { /* video chybí */ }
+    };
+    v.addEventListener('loadedmetadata', () => { if (chci === 'konec') konec(); });
+    v.addEventListener('loadeddata', () => v.classList.add('nacteno'));
+    v.addEventListener('error', () => v.classList.remove('nacteno'));
+    return {
+      odZacatku() {
+        chci = 'start';
+        try { v.currentTime = 0; } catch (e) { /* video chybí */ }
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});                              // chybějící soubor nebo zakázané přehrání: zůstane porcelán
+      },
+      naKonec() { chci = 'konec'; konec(); },
+      stop() { try { v.pause(); } catch (e) { /* nic */ } }
+    };
   }
-  let SP = null;
-  function sprity() { SP = { teple: sprite(barva('--svetlo-jadro'), 4), chladne: sprite(barva('--plan'), 4), podnos: sprite(barva('--plan-tlumena'), 4) }; }
+  const video = svet(s.querySelector('.svet-video'));
 
-  let raf = 0, t0 = 0, rezim = 'klid', dx = 0, sken = 1;
-  const hladce = u => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
-  function kresli() {
-    g.clearRect(0, 0, 1920, 1080);
-    g.globalCompositeOperation = 'lighter';
-    const yS = YMIN - 30 + (YMAX - YMIN + 60) * sken;
-    for (const b of body) {
-      if (b.y > yS) continue;
-      const fade = Math.min(1, (yS - b.y) / 60);
-      const sp = JIDLO[b.typ] ? SP.teple : b.typ === 'p' ? SP.podnos : SP.chladne;
-      g.globalAlpha = b.jas * fade * (JIDLO[b.typ] ? 0.82 : 1);
-      g.drawImage(sp, b.x + (ODLETA[b.typ] ? dx : 0) - sp.width / 2, b.y - sp.height / 2);
-    }
-    if (sken < 1) {                                                        // světelná rovina 3D kamery
-      const gr = g.createLinearGradient(0, yS - 46, 0, yS + 6);
-      gr.addColorStop(0, 'rgba(255,194,122,0)'); gr.addColorStop(1, 'rgba(255,194,122,0.26)');
-      g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(X0 - 30, yS - 46, 300 * K + 60, 52);
-    }
-    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  const STITKY = [['.jak-st-kamera', 1000], ['.jak-st-vaha', 2600], ['.jak-st-iris', 6000]];
+  let animace = [];
+  const zrus = () => { animace.forEach(a => a.cancel()); animace = []; };
+  function stitky(rychle) {
+    zrus();
+    STITKY.forEach(([sel, t]) => {
+      const st = s.querySelector(sel);
+      animace.push(st.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+        { delay: t, duration: 500, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }));
+      animace.push(st.querySelector('i').animate([{ transform: 'scaleY(0)' }, { transform: 'none' }],
+        { delay: t, duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }));
+    });
+    if (rychle || REDUKCE) animace.forEach(a => a.finish());
   }
-  function smycka(now) {
-    const u = now - t0;
-    if (rezim === 'sken') { sken = hladce(u / 1700); if (u >= 1700) { sken = 1; rezim = 'klid'; } }
-    else if (rezim === 'odlet') { dx = ODLET * hladce((u - 150) / 1400); if (u >= 1550) { dx = ODLET; rezim = 'klid'; } }
-    kresli();
-    raf = rezim === 'klid' ? 0 : requestAnimationFrame(smycka);
-  }
-  function spust(r) { cancelAnimationFrame(raf); rezim = r; t0 = performance.now(); raf = requestAnimationFrame(smycka); }
+  s.querySelectorAll('.jak-stitek i').forEach(i => { i.style.transformOrigin = i.parentElement.classList.contains('dolu') ? '50% 0' : '50% 100%'; });
 
-  s.addEventListener('vstup', e => {
-    if (!SP) sprity();
-    dx = (+s.dataset.k || 0) >= 1 ? ODLET : 0;
-    if (e.detail && e.detail.dopredu && !REDUKCE) { sken = 0; spust('sken'); } else { sken = 1; rezim = 'klid'; kresli(); }
-  });
+  /* skok: všechno hned; stisk do kroku 1 nebo zpět do kroku 0: štítky, které ještě nepřišly, se dokončí (zpátky jsou vidět všechny) */
   s.addEventListener('krok', e => {
-    if (!SP) sprity();
-    const k = e.detail.k;
-    if (k >= 1 && !e.detail.hned && !REDUKCE) { sken = 1; spust('odlet'); return; }
-    cancelAnimationFrame(raf); rezim = 'klid'; dx = k >= 1 ? ODLET : 0; sken = 1; kresli();
+    if (e.detail.hned) { stitky(true); video.naKonec(); }
+    else animace.forEach(a => a.finish());
   });
-  s.addEventListener('odchod', () => { cancelAnimationFrame(raf); rezim = 'klid'; });
-  addEventListener('beforeprint', () => { if (!SP) sprity(); sken = 1; dx = 0; kresli(); });
+  s.addEventListener('vstup', e => {
+    if (e.detail && e.detail.dopredu && !REDUKCE) { stitky(false); video.odZacatku(); }
+    else { stitky(true); video.naKonec(); }
+  });
+  s.addEventListener('odchod', () => { animace.forEach(a => a.finish()); video.stop(); });
+  s.addEventListener('tisk', () => { stitky(true); video.naKonec(); });
 })();

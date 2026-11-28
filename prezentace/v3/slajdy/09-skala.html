@@ -1,21 +1,32 @@
-<!-- 09 · Škálovatelnost (Ondra). Noční „mapa“ Česka ze světel: nejdřív FNUSA v Brně, pak se rozsvítí stanice v dalších
-     nemocnicích (velká světla), domovech pro seniory a školních jídelnách (menší). Body kreslí js/s09-skala.js. -->
+<!-- 09 · Škálovatelnost (Ondra). Obří „1 stanice = 1 jídelna“, vlevo ~600 porcí denně jako displej váhy (dováží, pak STABILNÍ),
+     vpravo mapa Česka jako modrošedá plocha podnosu, na kterou se pokládají porcelánové talířky: nejdřív FNUSA Brno (jediný popisek),
+     pak vlnou od Brna nemocnice (velký se zeleným okrajem), domovy (střední) a školy (malý). Pod mapou tři typy jedním slovem.
+     Obrys Česka: Natural Earth 50m (volné dílo). Talířky skládá js/s09-skala.js, rozmístění je ilustrační. -->
 <section class="slajd" id="s-skala" data-nazev="Škálovatelnost" data-kroky="0">
-  <canvas class="platno skala-mapa bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
-  <p class="sz-nad">Škálovatelnost</p>
-  <h1 class="sz-nadpis">Jedna stanice na jídelnu.</h1>
+  <svg class="sk-mapa bez-vstupu" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+    <defs>
+      <filter id="sk-stin-mapa" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#1e1a16" flood-opacity="0.08"/></filter>
+      <filter id="sk-stin-talir" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#1e1a16" flood-opacity="0.2"/></filter>
+    </defs>
+    <path class="sk-cesko" filter="url(#sk-stin-mapa)" d="M1816 666L1812 666L1803 670L1791 671L1779 671L1769 677L1760 688L1750 695L1745 702L1742 708L1710 727L1706 735L1702 746L1698 774L1693 781L1676 787L1671 790L1668 797L1647 817L1626 828L1604 832L1575 828L1558 824L1549 828L1538 843L1526 868L1521 887L1517 882L1510 862L1491 857L1483 854L1466 843L1457 839L1447 838L1436 845L1429 853L1406 853L1381 849L1344 823L1335 822L1325 824L1309 817L1278 800L1263 796L1254 798L1246 802L1240 803L1237 797L1225 790L1214 790L1210 794L1207 832L1203 845L1187 845L1169 870L1166 887L1145 884L1134 880L1126 883L1115 893L1088 892L1066 886L1056 864L1046 856L1029 846L1022 835L1009 820L987 800L970 800L964 796L954 775L946 766L937 763L923 751L905 727L888 710L872 710L862 701L851 689L843 678L831 650L823 635L816 625L808 617L805 610L822 583L825 577L825 573L816 558L805 547L788 537L777 523L772 504L764 496L758 482L758 474L760 472L765 472L772 477L781 488L788 503L792 497L800 481L816 462L830 452L844 451L855 448L864 442L880 445L892 448L896 446L904 428L930 424L939 407L943 408L949 405L954 399L960 396L964 400L970 401L975 397L984 379L988 376L1011 373L1042 362L1058 353L1073 348L1089 338L1116 329L1117 325L1105 316L1101 310L1098 304L1102 298L1108 296L1115 298L1137 302L1144 306L1146 316L1151 324L1156 325L1154 340L1161 345L1171 349L1178 349L1183 343L1185 339L1198 338L1212 332L1213 322L1212 304L1214 301L1234 306L1255 314L1258 333L1270 350L1277 354L1288 354L1316 365L1329 368L1343 375L1355 383L1364 384L1368 393L1373 399L1382 394L1416 388L1428 397L1437 408L1431 422L1428 426L1416 430L1404 444L1408 452L1417 457L1424 458L1426 464L1448 487L1465 518L1472 522L1478 523L1485 519L1494 509L1504 502L1527 490L1527 484L1515 464L1508 447L1509 444L1525 446L1552 456L1593 485L1601 485L1616 483L1631 478L1639 473L1641 475L1644 491L1640 500L1620 509L1622 513L1627 519L1635 523L1645 534L1653 546L1659 551L1666 554L1683 547L1688 542L1689 538L1693 539L1699 545L1701 549L1717 556L1733 568L1740 564L1766 571L1774 576L1776 586L1774 591L1779 606L1812 641Z"/>
+    <g class="sk-talire" filter="url(#sk-stin-talir)"></g>
+  </svg>
+  <p class="sk-fnusa bez-vstupu">FNUSA Brno</p>
 
-  <div class="skala-cislo">
-    <p class="sz-cislo">~600</p>
-    <p class="sz-popis">porcí pro pacienty denně<br>jen ve FNUSA</p>
+  <p class="sz-nad">Škálovatelnost</p>
+  <h1 class="sz-nadpis sk-nadpis">1 stanice = 1 jídelna</h1>
+
+  <div class="sk-cislo">
+    <div class="lcd sk-lcd" aria-label="Asi 600 porcí denně"><span class="lcd-cislo" data-duch="~888">~600</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="sk-popis">porcí pro pacienty denně<br>jen ve&nbsp;FNUSA</p>
   </div>
 
-  <ul class="skala-legenda">
-    <li><i class="velka"></i><span><b>Nemocnice</b> výstup ve standardu FHIR přečte každý nemocniční systém</span></li>
-    <li><i class="stredni"></i><span><b>Domovy pro seniory</b> stejný podnos, stejný problém</span></li>
-    <li><i class="mala"></i><span><b>Školní jídelny</b> tam už měříme s naším projektem Dojezeno</span></li>
+  <ul class="sk-typy rozbal" aria-label="Kde všude">
+    <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="15" class="sk-t-velky"/><circle r="9" class="sk-t-stred"/></svg>Nemocnice</li>
+    <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="10" class="sk-t-stredni"/><circle r="6" class="sk-t-stred"/></svg>Domovy</li>
+    <li><svg class="sk-vzor" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="6" class="sk-t-maly"/></svg>Školy</li>
   </ul>
 
-  <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025. Rozmístění světel je ilustrační.</p>
+  <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025. Rozmístění talířků je ilustrační.</p>
   <script type="application/json" class="poznamky-data">["2:34–2:46 · Ondra", "A škáluje se to snadno. Jedna stanice obslouží celou jídelnu, výstup ve standardu FHIR přečte každá nemocnice a stejný princip už nasazujeme ve školních jídelnách."]</script>
 </section>
