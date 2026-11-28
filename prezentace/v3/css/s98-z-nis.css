@@ -29,6 +29,15 @@
   background: var(--nis-panel); border-bottom: 1px solid var(--nis-linka); font-size: 22px; color: var(--nis-text-2); }
 #s-z-nis .nis-jmeno { font-size: 32px; color: var(--nis-text); }
 #s-z-nis .nis-id { margin-left: auto; padding: 4px 10px; border: 1px solid var(--nis-linka); border-radius: 6px; font: 500 19px/1.2 var(--pismo-lcd); }
+#s-z-nis .nis-flag { padding: 3px 10px; border: 1px solid var(--rajce); border-radius: 6px; color: var(--rajce); font-size: 19px; font-weight: 600; }
+
+/* orientační bilance stravy: volba ¼ / ½ / ¾ / celá jako v NIS, vybraná hodnota je změřená (Dosyta), ne odhad */
+#s-z-nis .nis-porce { display: inline-flex; border: 1px solid var(--nis-linka); border-radius: 7px; overflow: hidden; vertical-align: middle; }
+#s-z-nis .nis-porce i { padding: 4px 12px; font-style: normal; font-size: 20px; color: var(--nis-text-2); border-left: 1px solid var(--nis-linka); }
+#s-z-nis .nis-porce i:first-child { border-left: 0; }
+#s-z-nis .nis-porce i.je-vybrana { background: var(--bylinka); color: var(--bila); font-weight: 700; }
+#s-z-nis .nis-zmereno { margin-left: 10px; padding: 2px 8px; border-radius: 6px; background: var(--bylinka-svetle); color: var(--bylinka);
+  font-size: 15px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: middle; }
 
 /* menu modulů: na 0 vybraný dekurz, od 1 přibude a vybere se Výživa (data-k dává deck) */
 #s-z-nis .nis-menu { display: flex; flex-direction: column; padding: 14px 0; background: var(--nis-menu); border-right: 1px solid var(--nis-linka); font-size: 23px; }
@@ -97,7 +106,7 @@
 #s-z-nis .nis-fhir .k { color: var(--lcd); }
 #s-z-nis .nis-fhir .s { color: var(--maslo); }
 #s-z-nis .nis-fhir .n { color: var(--bylinka-svetle); }
-#s-z-nis .nis-fhir-pod { display: block; margin-top: 18px; font: 600 18px/1.2 var(--pismo-lcd); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lcd-tlumene); }
+#s-z-nis .nis-fhir-pod { display: block; margin-top: 18px; font: 600 18px/1.35 var(--pismo-lcd); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lcd-tlumene); white-space: normal; }
 
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
 #s-z-nis.hned *, #s-z-nis.hned { transition: none !important; }
