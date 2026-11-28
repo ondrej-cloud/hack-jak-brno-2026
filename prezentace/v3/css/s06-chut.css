@@ -94,3 +94,50 @@
   -webkit-mask-image: radial-gradient(circle closest-side, #000 88%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 88%, transparent 100%); }
 #s-chut .p6-nahled-vepr { top: 46px; }
 #s-chut.p6-ma-nahledy .p6-navrh-jidlo { max-width: 560px; }
+
+/* ---- 3D varianta (.p6-hero, zapne js, když je render R10): dva podnosy shora ve stejném světě jako slajd 5 ---- */
+#s-chut .p6-3d, #s-chut .p6-3d-stitek, #s-chut .p6-3d-terapeut, #s-chut .p6-3d-ukazka { display: none; }
+#s-chut.p6-hero .p6-karta { display: none; }
+#s-chut.p6-hero .p6-3d { display: block; position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transition: opacity 650ms var(--ven); }
+#s-chut .p6-3d > img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#s-chut .p6-3d-ar { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+#s-chut .p6-3d-zavoj { position: absolute; left: 0; top: 0; width: 1920px; height: 260px; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--porcelan) 92%, transparent) 0, color-mix(in srgb, var(--porcelan) 70%, transparent) 150px, transparent 260px); }
+
+/* 6.1: podnos s vepřovým odnesou (odjede dolů), návrh přinesou (přijede shora) */
+#s-chut .p6-3d-vepr { transition: transform 850ms cubic-bezier(0.5, 0, 0.75, 0), opacity 500ms var(--ven) 350ms; }
+#s-chut .p6-3d-palac { opacity: 0; transform: translateY(-760px); transition: transform 950ms var(--ven) 380ms, opacity 300ms linear 380ms; }
+#s-chut.p6-hero:not([data-k="0"]) .p6-3d-vepr { transform: translateY(760px); opacity: 0; }
+#s-chut.p6-hero:not([data-k="0"]) .p6-3d-palac { opacity: 1; transform: none; }
+#s-chut.p6-ihned .p6-3d-vepr, #s-chut.p6-ihned .p6-3d-palac, #s-chut.hned .p6-3d-vepr, #s-chut.hned .p6-3d-palac { transition: none; }
+
+/* 6.3 a dál: podnosy ustoupí kuchyni, talíř se dojídá jako dřív */
+#s-chut.p6-hero:is([data-k="3"], [data-k="4"]) .p6-3d { opacity: 0; }
+#s-chut.p6-hero .p6-talir-obal { opacity: 0; }
+#s-chut.p6-hero:is([data-k="3"], [data-k="4"]) .p6-talir-obal { opacity: 1; }
+
+/* rozšířená realita na jídle: čárkované elipsy kolem masa (rajče), dojedeného talíře (bylinka) a návrhu (máslo) */
+#s-chut .p6-ar { fill: none; stroke-width: 5; stroke-dasharray: 14 10; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center;
+  transform: scale(1.12); transition: opacity 380ms var(--ven), transform 600ms cubic-bezier(0.2, 1.3, 0.35, 1); }
+#s-chut .p6-ar-maso { stroke: var(--rajce); }
+#s-chut .p6-ar-talir { stroke: var(--bylinka); }
+#s-chut .p6-ar-jidlo { stroke: var(--maslo); stroke-width: 6; }
+#s-chut.p6-hero[data-k="0"] .p6-ar-maso, #s-chut.p6-hero:is([data-k="0"], [data-k="1"], [data-k="2"]) .p6-ar-talir,
+#s-chut.p6-hero:is([data-k="1"], [data-k="2"]) .p6-ar-jidlo { opacity: 1; transform: none; }
+#s-chut.p6-hero .p6-ar-jidlo { transition-delay: 1000ms; }
+#s-chut.hned .p6-ar, #s-chut.p6-ihned .p6-ar { transition: none; }
+
+/* popisky u podnosů (polohu nastaví js podle JSON) */
+#s-chut.p6-hero .p6-3d-stitek, #s-chut.p6-hero .p6-3d-terapeut { display: block; position: absolute; margin: 0; transform: translateX(-50%); }
+#s-chut .p6-3d-stitek { padding: 14px 28px 16px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); white-space: nowrap;
+  font-family: var(--pismo-nadpis); font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: var(--inkoust); }
+#s-chut .p6-3d-stitek .p6-co { font-weight: 500; color: var(--inkoust-2); }
+#s-chut .p6-3d-stitek .p6-ikona { width: 44px; height: 44px; margin-left: 10px; vertical-align: -6px; }
+#s-chut .p6-st-navrh { padding: 18px 30px 20px; text-align: left; }
+#s-chut .p6-st-navrh .p6-navrh-jidlo { font-size: 46px; }
+#s-chut .p6-st-navrh.je .p6-navrh-jidlo span { background-size: 100% 100%; transition-delay: 1100ms; }
+#s-chut .p6-st-navrh .p6-navrh-pod { font-size: 28px; }
+#s-chut .p6-3d-terapeut { padding: 10px 26px 12px; border: 2.5px solid var(--bylinka); border-radius: 999px; background: var(--bila);
+  font-family: var(--pismo-nadpis); font-size: 34px; font-weight: 700; color: var(--bylinka); white-space: nowrap; }
+#s-chut.p6-hero .p6-3d-ukazka { display: block; position: absolute; right: var(--sz-x); bottom: 34px; margin: 0; z-index: 3;
+  font-size: 20px; letter-spacing: 0.06em; color: var(--inkoust-2); }
