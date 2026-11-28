@@ -1,68 +1,58 @@
-# Vizuály do finále: příběh podnosu (zadání pro Dana a Honzu)
+# Vizuály do finále: jeden 3D svět a co je na každém slajdu
 
-Stav 28. 11. po poledni. Obsah a řeč jsou hotové v `KOSTRA-PREZENTACE.md` a ve v2, neměnit je. Co umí aplikace: `APLIKACE.md`.
+Stav 28. 11. odpoledne. Řeč je v `KOSTRA-PREZENTACE.md` a ve v2 (`<aside class="poznamky">`), neměnit ji. Co umí aplikace: `APLIKACE.md`.
 
-## Příběh
-Porota uvidí jeden podnos na jeho skutečné cestě po FNUSA. Předlohou jsou fotky, které tým nafotil na oddělení: JIP, pokoje, jídelna, tabletový pás, porce, vozík s boxy.
-1. **Dnes:** sestra donese jídlo na pokoj. Po jídle podnos odnese a do karty nakreslí obrázek talíře, kolik pacient snědl: „½“. Ručně, od oka, práce navíc.
-2. **S Dojezenem:** sestra podnos jen přikryje, lísteček s identifikátorem pacienta tam je už dnes, a zasune ho do boxu ve vozíku. Vozík jede do jídelny. Tam se podnos odkryje pod kamerou, ta přečte lísteček a vyfotí zbytky. Zbytky se vysypou do kbelíku na váze. Fotka a váha se spojí: maso 72 g, brambory 36 g.
-3. **Pointa:** vedle sebe nakreslený talíř „½“ a přesné gramy po složkách. Automaticky, bez práce navíc, přesněji.
+## Princip
+- **Jeden 3D svět FNUSA** podle fotek z oddělení, celou prezentaci. Pokoj na JIP, chodba s vozíkem, kuchyně s tabletovým pásem, jídelna s kamerou a kbelíkem na váze. Pořád stejný podnos, stejná sestra a pacient (porcelánové figurky bez obličeje). Mezi slajdy se jen přesouvá kamera, žádný střih do jiného stylu.
+- **Texty a čísla leží nad světem** a objevují se na konkrétní slova v řeči (sloupec „kdy“). Velké číslo = hlavní věc slajdu, zbytek je obraz.
+- **Dva předměty nesou příběh:** karta sestry s nakresleným talířem „½“ (dnes) a 3D kamera s váhou (Dojezeno). Na konci je karta prázdná.
+- **3D kamera (LiDAR) je návrh stanice**, ne funkční ukázka. Na slajdech se štítkem MODEL · ilustrace principu. Vizuálně: nad talířem se rozprostře jemná síť bodů, která obkreslí objem jídla.
+- **Pravidla:** předrenderované obrázky a krátké klipy, žádné živé 3D. Každý slajd má klidnou statickou podobu. Animace jedou pod řečí, nejvýš 2–3 s na krok. Čísla jen z `data/*.js` nebo z kostry. Oranžová = problém, zelená = náš výsledek. Žádní skuteční pacienti, obličeje ani čitelná jména.
 
-## Jeden svět jako u Světla na míru
-Celá prezentace je jeden 3D svět FNUSA podle fotek z oddělení. Stejně jako sdílené 3D město u Světla: pořád stejné místo, stejný podnos a stejné figurky, mění se jen pohled kamery. Slajd navazuje na slajd, kamera se přesouvá z pokoje přes chodbu s vozíkem do jídelny, žádné skoky mezi různými styly. Texty a velká čísla leží nad tímhle světem.
+## Slajdy (13 stisků, asi 2:40 i s ukázkou)
 
-## Měření dnes (12:00): tři metody proti váze
-U každého podnosu:
-1. fotka před jídlem a po jídle (stejné místo, shora),
-2. člen týmu odhadne od oka po čtvrtinách, váhu nevidí,
-3. zbytky každé složky zvlášť na kuchyňskou váhu (maso, příloha, zelenina, polévka): to je pravda,
-4. pak všechny zbytky dohromady na váhu: to je váha ve stanici.
+### 1 · Snědl půlku. Od oka. (0:00–0:16, 2 kroky) · Dan
+- **Svět:** pokoj na JIP. Pacient na lůžku, sestra bere podnos, maso na talíři zůstalo.
+- **Na plátně:** nadpis vpravo. „Do karty zakreslí“ → karta s nakresleným talířem se vybarví do půlky, **½**. „Jenže nechal maso“ → kolem talíře se rozsvítí kruh bílkovin a zastaví na **28 %**.
 
-Z toho vzniknou tři odhady proti pravdě: **od oka**, **jen fotka** (AI z fotky), **fotka + váha** (podíl složek z fotky, přepočtený na celkovou váhu zbytků). Do `data/mereni.js` přibude u podnosu pole `snedeno_fotka_vaha_g`, slajd 6 ukáže tři velká čísla vedle sebe.
+### 2 · Nepřesné. Navíc. Nezměřené. (0:16–0:34) · Dan
+- **Svět:** kamera vyjede na chodbu, sestra u vozíku kreslí do karty, za ní mizí přikryté podnosy ve vozíku.
+- **Na plátně:** tři slova nadpisu po sobě. **61 %** (mřížka 100 nakreslených talířů, 39 oranžových) · **Ručně** (hromádka karet) · **?** (přikrytý podnos zajede do vozíku).
 
-## Pravidla pro všechny
-- Styl: porcelánový model jako dnešní podnos, figurky bez obličeje, štítek MODEL · ilustrace principu.
-- Předrenderované obrázky a krátké klipy, žádné živé 3D. Každý slajd má klidnou statickou podobu.
-- Animace jedou pod řečí, nejvýš 2–3 s na krok, nikdy se na ně nečeká.
-- Čísla jen z `data/*.js` nebo z kostry. Oranžová = problém, zelená = náš výsledek.
-- Každý ve své větvi (`dan`, `honza`) a ve svých souborech slajdů. Před začátkem si stáhnout `main`. Do `main` slučuje Ondra.
-- Na renderech ani ve videu nesmí být skuteční pacienti, obličeje ani čitelná jména z lístečků.
+### 3 · Nepřesný zápis = pozdní pomoc. (0:34–0:55) · Dan
+- **Svět:** pokoj, světlo za oknem se střídá den a noc, dny 1 až 9. Na podnosu zůstává den po dni víc jídla, karta pořád ukazuje „½“.
+- **Na plátně:** počítadlo dní, mezera mezi kartou a skutečností se plní oranžovou. „dvakrát vyšší riziko“ → **2×**. „z deseti na sedm procent“ → **10 % → 7 %**.
 
-## Dan: 3D svět a slajdy 1, 2, 3, 4, 8, 9
-**Scény podle fotek z oddělení** (jedna sada modelů pro všechny slajdy):
-- kuchyně s tabletovým pásem a kamerou nad ním,
-- pokoj na JIP s lůžkem, pacient a sestra jako figurky,
-- vozík s boxy na přikryté podnosy,
-- jídelna: pult, kde se podnosy odkrývají, kamera nad ním, kbelík na váze s displejem.
+### 4 · 3D kamera a váha. Žádné psaní. (0:55–1:22, 3 kroky) · Dan
+- **Krok 1, kuchyně:** podnos jede po tabletovém pásu pod 3D kamerou, síť bodů obkreslí jídlo, nad ním **naloženo 320 g**.
+- **Krok 2, pokoj:** sestra podnos přikryje, lísteček s identifikátorem se rozsvítí, podnos zajede do vozíku. Karta zůstane prázdná.
+- **Krok 3, jídelna:** odkrytí pod 3D kamerou, síť bodů, zbytky do kbelíku, displej **108 g**. Rozdělí se na **maso 72 g · brambory 36 g**. Na konci vedle sebe nakreslená „½“ a gramy.
+- Vlevo zůstává seznam 4 kroků (kód na lístku, 3D při výdeji, 3D po odkrytí, koš na váze). Čísla jsou ilustrační, štítek MODEL.
 
-| # | Slajd | Co uvidí porota |
-|---|---|---|
-| 1 | Snědl půlku | Pokoj: sestra odnáší podnos, maso zůstalo. Do karty kreslí talíř a vybarví půlku. Pak **28 %** bílkovin jako kruh kolem talíře vedle nakresleného „½“. |
-| 2 | Nepřesné. Navíc. Nezměřené. | **61 %:** mřížka nakreslených talířů, 39 ze 100 oranžově (nesedí s váhou). **Ručně:** hromádka karet s kreslenými talíři. **?:** přikrytý podnos zmizí ve vozíku, nikdo neví, co v něm je. |
-| 3 | Pozdní pomoc | Řada 9 dní: v kartě pořád nakreslená „½“, skutečný talíř den po dni plnější (pacient jí čím dál míň). Mezera oranžově. Pomoc „včas“ ve 3. dni, „pozdě“ v 8. dni. Pak **2×** a **10 % → 7 %**. |
-| 4 | Kamera a váha | Panorama po stiscích. **1:** pás v kuchyni, záblesk kamery. **2:** pokoj, sestra podnos přikryje a zasune do boxu, nic nekreslí. Vozík odjede do jídelny. **3:** odkrytí pod kamerou, záblesk, lísteček se rozsvítí, zbytky do kbelíku, váha **108 g**. Fotka a váha se spojí do **maso 72 g · brambory 36 g**. Na konci vedle sebe nakreslený talíř „½“ a gramy. |
-| 8 | Soukromí | Jídelna: kamera vyřízne jen talíř, ten přeletí hranici VEN. Lísteček s identifikátorem zůstane v nemocnici. |
-| 9 | Závěr | Karta je prázdná, sestra nekreslí nic. Kruh kolem prázdného talíře se zavře a vznikne nápis Dojezeno. Pod tím pilot a jména. |
+### 5 · Ukázka: Za X s po složkách. (1:22–1:54) · Honza
+- **Na plátně:** vlevo skutečné video z dnešního měření (podnos pod telefonem, zbytky na kuchyňskou váhu), vpravo záznam aplikace v rámečku telefonu. Stopky v nadpisu, pak procenta po složkách, kruh dne proti cíli, pacient v přehledu zčervená, upozornění. Štítek ZÁZNAM OBRAZOVKY.
 
-Slajd 4 bude mít 3 kroky, celkem 13 stisků. Až bude hotový, přidej do řeči v `index.html` a v kostře značku ▸ před „Sestra ho po jídle přikryje“ a před „V jídelně ho odkryjí“ a smaž tu před „My ale z jídelníčku víme“.
+### 6 · Proti váze. (1:54–2:12, 2 kroky) · Honza čísla, Dan vzhled
+- **Svět:** jídelna, kbelík na váze.
+- **Na plátně:** tři velká čísla vedle sebe, průměrná chyba **od oka · jen fotka · fotka + váha** (z dnešního měření, `data/mereni.js`), pod tím chyba u bílkovin. Záloha, kdyby oficiální měření nevyšlo: náš test přes API, jen fotka 61 g na nádobu (12 nádob, `podklady/test-api/`).
 
-**Pořadí, kdyby nebyl čas:** 4, 1, 9, 3, 2, 8. Slajd 4 je nejdůležitější, bez něj porota nepochopí, jak to funguje.
+### 7 · Každé číslo má adresáta. (2:12–2:37) · Honza
+- **Svět:** kamera vyjede z jídelny nahoru, data letí třemi proudy ke třem obrazovkám.
+- **Na plátně:** tři výřezy z aplikace. Terapeut: 5 dní pod ryskou 75 % a upozornění. Lékař: týdenní souhrn pro zprávu. Kuchyně: graf nejčastěji vracených složek. Pod tím „nechává maso → chybí hlavně bílkoviny“. Malý štítek FHIR · InterSystems IRIS.
 
-## Honza: aplikace a slajdy 5, 6, 7
-1. **Aplikace, 3 obrazovky podle `APLIKACE.md`:** snímání (fotka, váha, výsledek po složkách), přehled oddělení, detail pacienta s doporučením. Kruhy energie a bílkovin stejné jako na slajdech. Vymyšlení pacienti se štítkem UKÁZKOVÁ DATA.
-2. **Při měření dnes:** natočit telefonem skutečné video, jak podnos leží pod telefonem na stojanu a zbytky jdou do misky na kuchyňské váze, a změřit čas na jeden podnos.
-3. **Slajd 5:** vlevo to video, vpravo záznam obrazovky aplikace v rámečku telefonu, asi 30 s. Pacient v přehledu zčervená, v detailu „nechává maso → bílkoviny“. Postup záznamu: `podklady/sobota/SOBOTA.md`, kroky 3 a 4.
-4. **Slajd 6:** tři velká čísla vedle sebe: průměrná chyba **od oka**, **jen fotka**, **fotka + váha** (postup měření výš). Data do `data/mereni.js` (SOBOTA.md, krok 1) plus nové pole `snedeno_fotka_vaha_g`. Výpočet třetí chyby a třetí sloupec v `js/s6.js` domluvit s Danem, s6 je jeho engine.
-5. **Slajd 7:** tři výřezy z aplikace místo textu: přehled terapeuta s 5 dny pod 75 % a upozorněním, týdenní souhrn pro lékaře, graf kuchyně s nejčastěji vracenými složkami.
+### 8 · Ven jde jen fotka jídla. (2:37–2:48) · Dan
+- **Svět:** jídelna, kamera vyřízne jen talíř, kruh talíře přeletí čárkovanou hranici VEN, lísteček s identifikátorem zůstane v nemocnici.
 
-## Ondra
-- Pošli Danovi fotky z oddělení napřímo (AirDrop, Slack), ne do repa. Předtím vyhoď ty, kde jsou pacienti, obličeje nebo čitelná jména.
-- Při měření ve 12:00 se v jídelně zeptej: kam jde polévka, jestli se odkrývá podnos po podnosu, jestli je tam místo a zásuvka pro stanici. Je identifikátor na lístečku tištěný, nebo psaný rukou?
-- Pošli mi jména týmu na závěr.
-- Večer celá prezentace třikrát na stopky.
+### 9 · Přesnější než od oka. A sestra nepíše nic. (2:48–3:00) · Dan
+- **Svět:** prázdný dojezený talíř, kruh kolem něj se zavře a vznikne nápis Dojezeno. Vedle prázdná karta.
+- **Na plátně:** nadpis, pilot (1 oddělení · 4 týdny · každý den proti váze), jména týmu.
+
+## Kdo co
+- **Dan:** svět a slajdy 1, 2, 3, 4, 8, 9 a vzhled šestky. Na slajdu 4 přidat 3D kameru se sítí bodů a „naloženo 320 g“ v kroku 1.
+- **Honza:** aplikace (3 obrazovky podle `APLIKACE.md`), slajdy 5 a 7, čísla na slajd 6. Dnes při měření natočit video a zvážit každou složku zvlášť.
+- **Ondra:** při měření se ptát v jídelně (polévka, pořadí, místo, lísteček), poslat jména, večer třikrát na stopky. Volitelně: naskenovat talíř LiDARem v iPhonu (třeba aplikace na 3D skenování) a dát Danovi jako předlohu sítě bodů.
 
 ## Kdy
-- **Do 15:00:** Dan modely a slajd 4. Honza aplikace a video z měření.
-- **Do 19:00:** Dan slajdy 1, 9, 3. Honza slajdy 5, 6, 7.
-- **Do 21:00:** Dan slajdy 2 a 8. Pak zmrazit, už jen opravy.
-- **Neděle ráno:** nic nového, zkoušení.
+- **Do 17:00:** Dan slajd 4 s 3D kamerou, Honza aplikace a video.
+- **Do 20:00:** Honza slajdy 5, 6, 7, Dan doladí ostatní.
+- **Do 21:00:** zmrazit, už jen opravy. Neděle ráno jen zkoušení.

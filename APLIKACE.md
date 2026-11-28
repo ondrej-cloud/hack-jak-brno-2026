@@ -14,6 +14,9 @@ Stav 28. 11. dopoledne. Popisuje, co aplikace dělá a pro koho, ne v čem je na
 
 Ubrousky, obaly a příbory do koše nepatří, stanice má na ně vlastní místo. Váha potřebuje krok pár gramů, velká skladová váha s krokem 20 g nestačí. Kde stanice není, stačí telefon: fotka před a po, bez váhy, s menší přesností.
 
+## 3D kamera (LiDAR), návrh stanice
+Zpřesní dvě věci, které fotka neumí: kolik se doopravdy naložilo (objem porce na tabletovém pásu, převedený na gramy podle denně vážených vzorových porcí) a jak se zbytky dělí na složky (objem každé složky místo plochy). Do neděle ji nestavíme, ukázka běží s fotkou a váhou.
+
 ## Když něco nesedí
 Nic se tiše nehádá, neznámé je lepší než špatné.
 - **Váha přibude bez skenu:** stanice hned pípne „naskenuj podnos“. Pracovník naskenuje víko podnosu, který právě vysypal, a je to.

@@ -14,7 +14,7 @@ Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 6. **Detaily:** soukromí, provoz, cena.
 
 ## Pravidla pro prezentaci
-- Mluvený text má 315 slov, to je asi 2 min 25 s (při 130 slovech za minutu; při klidnějších 120 asi 2 min 38 s), a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
+- Mluvený text má 317 slov, to je asi 2 min 26 s (při 130 slovech za minutu; při klidnějších 120 asi 2 min 38 s), a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
 - Nadpisy slajdů jsou krátké věty, které obstojí i bez řečníka.
 - Na každém slajdu jedna myšlenka a jedno velké číslo nebo fotka.
 - Ukázka nejvýš 45 s, vždy mít záložní video.
@@ -36,9 +36,9 @@ Platí prezentace `prezentace/v2/` (stav 28. 11. dopoledne). ▸ = stisk klikát
 **Řeč:** „Když karta ukazuje víc, než pacient snědl, zachytíme to pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A včasná nutriční podpora snížila ve švýcarské studii úmrtnost z deseti na sedm procent.“
 *(2× je souvislost z průřezové studie, ne příčina. Neříkat, že aplikace zachraňuje životy.)*
 
-### 4 · 0:55–1:22 · „Kamera a váha. Žádné psaní.“
+### 4 · 0:55–1:22 · „3D kamera a váha. Žádné psaní.“
 **Na plátně (cílově, viz VIZUALY.md):** cesta podnosu jako porcelánové diorama, kamera přejíždí po třech zastávkách: kuchyně, pokoj a vozík, jídelna s kamerou a košem na váze. **Dnes:** 1 Kód na lístku (je na něm už dnes) · 2 Fotka při výdeji (kamera v kuchyni) · 3 Fotka po odkrytí (kamera v jídelně) · 4 Koš na váze (zváží a rozdělí podle fotky). Po stisku se podnos rozloží na složky s hodnotami z receptury: maso 390 kcal · 28 g, brambory 122 kcal · 4 g, kapusta 118 kcal · 2 g, polévka 65 kcal · 5 g. Dole: Tým Dojezeno · 1. místo Hack Prague 2026.
-**Řeč:** „Kuchyně vyfotí podnos na tabletovém pásu. ▸ Sestra ho po jídle přikryje a nalepí lísteček jako dnes. ▸ V jídelně ho odkryjí pod kamerou a zbytky vysypou do koše na váze. Z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit, třeba tři čtvrtiny masa a čtvrtinu brambor.“
+**Řeč:** „Kuchyně podnos na pásu nasnímá 3D kamerou, takže víme, kolik se doopravdy naložilo. ▸ Sestra ho po jídle přikryje a nalepí lísteček jako dnes. ▸ V jídelně ho 3D kamera nasnímá znovu a zbytky se vysypou do koše na váze. Váha řekne kolik, 3D snímek čeho, třeba tři čtvrtiny masa a čtvrtinu brambor.“
 *(Hack Prague zůstává jen na plátně, v řeči šetříme čas. Číslo 30 % řekl MUDr. Prosecký Ondrovi 28. 11. a zaznělo i v jeho úvodní řeči.)*
 
 ### 5 · 1:22–1:54 · Ukázka „Za X s po složkách.“
@@ -94,6 +94,8 @@ Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku 
 30. **Co když se podnos označí ke kontrole, nebo váha přibude bez skenu?** Nic se tiše nehádá. Stanice hned pípne a ukáže, co je špatně: „naskenuj podnos“, nebo „zkontroluj koš“ (většinou ubrousek nebo víčko). Pracovník to opraví na místě. Co se nevyřeší, dostane štítek nejisté: u pacienta se jídlo ukáže jako neznámé, ne jako nula, a samo nespustí upozornění. Do statistik kuchyně se započítá dál. Sken bez váhy a váha bez skenu ze stejné chvíle stanice nabídne spárovat jedním klepnutím.
 31. **Co je na tom nového?** (1) Váha a fotka dohromady: váha dá přesné gramy zbytků, fotka jejich složení. V pilotech ze zadání se buď jen fotí (Bern, Nuvilab), nebo se na kontrolu váží ručně (Padova). (2) Stanice stojí tam, kde se dnes stejně vysypává, takže sestry nedělají nic nového. (3) Nehádáme, co je na talíři, víme to z jídelníčku. (4) Každý zvážený podnos je zároveň kontrola i trénovací příklad, takže se model na jídlech FNUSA zpřesňuje sám, bez ručního značkování. (5) Výstup nekončí číslem, ale návrhem, co změnit.
 32. **Co dalšího z dat?** Porce na míru: kdo tři dny nechává půlku přílohy, tomu aplikace navrhne kuchyni poloviční přílohu a k ní bílkovinu navíc. Méně zbytků a víc bílkovin, první krok podle protokolu EFFORT. Dál náhlý propad příjmu proti vlastnímu průměru pacienta jako důvod podívat se, co se děje. A sipping: lahvičku na podnosu kamera pozná a zbytek se zváží zvlášť (rozšíření, ne do neděle).
+33. **Je ta 3D kamera (LiDAR) hotová?** Ne. Do neděle máme fotku a váhu, 3D kamera je navržená do stanice. Řeší dvě věci, které fotka neumí: kolik se doopravdy naložilo (objem porce na pásu; gramy podle denně vážených vzorových porcí) a jak se zbytky dělí na složky (objem každé složky, ne jen plocha). Zkušenost ze zadání: v Bernu s hloubkovou kamerou chyba živin kolem 15 %. Přesnost u nás ukáže až pilot, neslibovat čísla.
+34. **Kolik se naložilo, když se při výdeji neváží?** Dnes to bereme z jídelníčku, a ten se v našem testu lišil od skutečné porce až o třetinu. Řešení bez práce navíc: kuchyně denně zváží pár vzorových porcí od každého jídla a 3D snímek z pásu odchylku konkrétní porce doladí. Přesnější varianta pro pilot: zvážit celý podnos při výdeji i při vracení, rozdíl je přesně to, co pacient snědl.
 29. **A polévka?** Vylít do stejného kbelíku, pak ji zváží váha. Kdyby šla do výlevky, máme ji jen z fotky podle hladiny v misce.
 26. **Jak přesně spojíte váhu s fotkou?** Z jídelníčku a fotky při výdeji víme, kolik gramů každé složky se naložilo. Z fotky po jídle odhadneme, jaký díl z každé složky zbyl, a z toho čekané gramy zbytků. Váha pak řekne, kolik zbytků opravdu je, a čekané gramy všech složek tím poměrem přepočítáme. Příklad: čekali jsme 60 g masa a 30 g brambor, tedy 90 g, váha ukáže 108 g, takže maso 72 g a brambory 36 g. Dělí se podle hmotnosti, ne podle plochy na fotce, protože čtvrtina talíře masa váží jinak než čtvrtina brambor. Snědeno = naloženo − zbylo, a z receptury energie a bílkoviny.
 27. **Co ubrousky, obaly a příbory?** Do koše nepatří, stanice má na ně vedle vlastní místo. Váha se před každým podnosem vynuluje, takže se počítá jen rozdíl za jeden podnos. Polévka se vylije do stejného koše a zváží se taky. Váha musí mít krok pár gramů, velká skladová váha s krokem 20 g by nestačila.
