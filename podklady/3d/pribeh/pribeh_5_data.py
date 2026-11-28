@@ -4,25 +4,27 @@ Dosyta · příběh, klip 5 „data“ (slajd 4→8). Hack jak Brno 2026, výzva
 
 Navazuje na stanici v jídelně ze společného světa (podklady/3d/svet/svet.py se jen importuje, nemění se).
 Děj (časy v s, celé 7,6 s, 30 fps):
-  0,0–0,35 stanice v jídelně: podnos pod 3D kamerou, talíř se zbytky (pečeně celá, brambory napůl) v zeleném
-           čárkovaném obrysu, displej váhy ukazuje 108 a tečku ustálení. Figurína tu není (jako ve stanice-detail).
-  0,35–1,1 z talíře se zvedne bílý snímek (kotouč velký jako talíř) i s čárkovaným obrysem až pod 3D kameru,
-           tam čárky zmizí.
-  1,1–2,4  snímek se odpoutá od kamery, zploští se do tenké bílé karty („fotka“) a doletí do prostoru před linkou;
-           na kartě se nakreslí obrys talíře, rámeček (podnos) a tenké obrysy masa a brambor v barvách jídla.
+  0,0–0,35 stanice v jídelně: podnos pod 3D kamerou (lísteček leží na podnosu, koš na papír tu není), talíř se
+           zbytky (pečeně celá, brambory napůl) v zeleném čárkovaném obrysu, displej váhy ukazuje 108 a tečku
+           ustálení. Figurína tu není (jako ve stanice-detail).
+  0,35–1,1 z talíře vyroste a zvedne se bílý snímek (kotouč velký jako talíř) i s čárkovaným obrysem až pod
+           3D kameru, tam čárky zmizí.
+  1,1–2,4  snímek se odpoutá od kamery, zploští se do tenké bílé karty („fotka“) a doletí do prostoru nad stanicí;
+           na kartě se nakreslí obrys talíře, rámeček (podnos) a tenké obrysy masa a brambor (nekříží se).
   0,9–2,5  z displeje váhy se vysune tmavý dílek s číslem 108 a doletí vedle fotky.
-  2,4–3,7  z obrysů na fotce vyletí dílky masa (8) a brambor (4), proletí kolem dílku displeje, zvětší se podle
-           gramů (maso 72 g = 8 dílků, brambory 36 g = 4 dílky) a složí se v jeden blok dat 3 × 2 × 2.
-  3,8–4,95 blok odletí do InterSystems IRIS: čistý bílý válec (symbol databáze, dvě jemné drážky, bez loga)
-           v rohu jídelny u průchodu do sesterny. Blok dosedne do horní prohlubně válce a zůstane vidět.
-  4,95–5,9 z IRIS vede tenká linka (bylinka) obloukem na tablet na pultu sesterny.
-  5,7–6,6  displej tabletu se o kousek rozjasní a objeví se přehled pacienta bez textu: kruh (28 % bylinka, zbytek
-           rajče), tři pruhy po složkách (polévka, maso, brambory) a pět teček dnů.
-  6,8–7,6  všechno stojí. Na posledním snímku je vidět foto, displej, blok, IRIS a tablet zvlášť.
-Kamera: začíná v průchodu sesterny těsněji na stanici (44 mm), plynule couvá a oddaluje se na 24 mm,
-odhalí IRIS v rohu a pult sesterny s tabletem. Levá třetina obrazu = levá stěna, okno a dlažba jídelny.
+  2,4–3,7  z obrysů na fotce vyletí malé dílky masa (8) a brambor (4), proletí těsně před dílkem displeje (ten
+           jemně pulzne), teprve za ním dorostou podle gramů (maso 72 g = 8 dílků, brambory 36 g = 4 dílky)
+           a složí se v jeden blok dat 3 × 2 × 2.
+  3,8–4,95 blok odletí do InterSystems IRIS: štíhlý válec ze tří disků ve studené bílé s modrošedými spárami
+           (symbol databáze, bez loga a textu) před pilířem průchodu, 0,6 m od koše. Blok dosedne do horní prohlubně.
+  4,95–5,9 z IRIS vede tenká linka (bylinka) obloukem na tablet na pultu sesterny za prahem.
+  5,95–6,85 displej tabletu se o kousek rozjasní a objeví se přehled pacienta bez textu: kruh (28 % bylinka,
+           zbytek rajče), tři pruhy po složkách (polévka, maso, brambory) a pět teček dnů.
+  6,85–7,6 všechno stojí. Na posledním snímku je vidět foto, displej, blok, IRIS a tablet zvlášť.
+Kamera: začíná v průchodu sesterny na stanici (44 mm, vozík až za levou třetinou), plynule couvá a oddaluje se
+na 24 mm, odhalí IRIS a pult sesterny s tabletem. Levá třetina obrazu = levá stěna, okno a dlažba jídelny.
 Místo: jídelna ze svet.postav_jidelnu beze změny, jen pravá stěna je nahrazená širokým průchodem
-do sesterny (podhled, pilíř u okna, šedá litá podlaha jako na JIP, pult, skříňka, okno se žaluziemi).
+do sesterny (podhled, pilíř u okna, nerezový práh, šedá litá podlaha jako na JIP, pult, skříňka, okno se žaluziemi).
 
 Spuštění (vždy přes frontu GPU), z libovolného adresáře:
   node C:/hackathon-research/hack-jak-brno-2026/nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P C:/hackathon-research/hack-jak-brno-2026/repo-dan/podklady/3d/pribeh/pribeh_5_data.py -- --nahled
@@ -62,20 +64,33 @@ def _cil(loc, yaw, pitch, d=4.9):
     return loc + Vector((d * math.cos(math.radians(yaw)), d * math.sin(math.radians(yaw)), -d * math.tan(math.radians(pitch))))
 
 
-# začátek: těsněji na stanici (delší ohnisko), konec: oddálení do průchodu sesterny, levá třetina = levá stěna jídelny
-K_START = dict(loc=Vector((3.85, -0.80, 2.05)), cil=_cil(Vector((3.85, -0.80, 2.05)), 143.0, 10.5, 5.0), lens=44.0)
+# začátek: stanice s delším ohniskem, natočená tak, aby vozík začínal až za levou třetinou (x ≥ 650) a displej váhy
+# zůstal v obraze; konec: oddálení do průchodu sesterny, levá třetina = levá stěna jídelny
+K_START = dict(loc=Vector((4.17, -1.04, 2.07)), cil=_cil(Vector((4.17, -1.04, 2.07)), 145.5, 10.5, 5.0), lens=44.0)
 K_KONEC = dict(loc=Vector((4.45, -1.45, 2.15)), cil=_cil(Vector((4.45, -1.45, 2.15)), 136.0, 13.5), lens=24.0)
 T_KAMERA = (0.0, 6.8)
 
 # polohy na posledním snímku (px plochy 1920 × 1080, hloubka v m od kamery)
-OBR_FOTO = (850, 390, 4.3)
+OBR_FOTO = (850, 350, 4.3)         # karta visí nad stanicí, pod ní mezera a sloupky brány
 OBR_DISP = (1100, 330, 4.7)
 OBR_BLOK_A = (1000, 560, 3.9)      # kde se blok složí
 
-IRIS_POLOHA = Vector((2.55, 2.55, 0.0))
-IRIS_R, IRIS_H = 0.30, 1.28
-TABLET_POLOHA = Vector((3.85, 0.66, 0.94))
-TABLET_S = 1.35
+# IRIS: štíhlý válec ze tří disků (symbol databáze) 0,6 m od koše na váze, před pilířem průchodu
+IRIS_POLOHA = Vector((2.85, 2.10, 0.0))
+IRIS_R, IRIS_H = 0.24, 1.5
+# tablet na pultu sesterny za prahem průchodu (pult podél osy x, ať je vidět práh a šedá podlaha sesterny)
+TABLET_POLOHA = Vector((3.97, 0.59, 0.94))
+TABLET_S = 1.15
+TABLET_VYSKA = 0.30     # výška desky tabletu nad pultem (vyšší stojan, ať tablet nesedí v rohu obrazu)
+# barvy přehledu na tabletu: tmavší základ, protože obrazovka u stropního a doplňkového světla sesterny je
+# osvětlená asi 2× víc než jídelna; v renderu pak vyjde rajče #d4512b a bylinka #2f7a4c (ověřeno měřením)
+TAB_RAJCE, TAB_BYLINKA = '#9b391d', '#225335'
+BLOK_S = 0.88       # měřítko bloku po dosednutí do IRIS
+
+# obrysy složek na fotce: zmenšené kolem středu a od sebe, ať se čáry nekříží (mezera ≥ 8 mm, uvnitř talíře)
+OBRYS_ZMENSENI = 0.86
+OBRYS_POSUN_MASO = (0.0, -0.008)
+OBRYS_POSUN_BRAMBORY = (-0.012, 0.012)
 
 S_FOTO = 2.3        # zvětšení karty fotky
 S_DISP = 2.3        # zvětšení dílku displeje
@@ -90,7 +105,7 @@ T_DISP = (0.9, 1.45, 2.5)
 T_KOSTKY = (2.4, 3.7)
 T_BLOK = (3.8, 4.95)
 T_LINKA = (4.95, 5.9)
-T_TABLET = (5.7, 6.6)
+T_TABLET = (5.95, 6.85)         # tablet se rozjasní až po doběhnutí linky
 
 D = {}     # objekty klipu
 
@@ -110,7 +125,20 @@ def argumenty():
     p.add_argument('--prace', default=PRACE)
     p.add_argument('--media', default=MEDIA, help='kam --final uloží .mp4, .jpg a .json (zkouška mimo repo)')
     p.add_argument('--nahled-cil', default=os.path.join(TU, 'nahled-5.jpg'))
+    p.add_argument('--tab-barvy', default='', help='kalibrace: poslední snímek pro varianty barev přehledu '
+                                                   '"#rajce,#bylinka;#rajce,#bylinka" do PRACE/tab-N.jpg')
     return p.parse_args(argv)
+
+
+def nastav_barvu(m, barva):
+    """Změní základní barvu materiálu i po svet.pridej_ao (tam je barva v uzlu RGB před AO)."""
+    nt = m.node_tree
+    rgb = next((n for n in nt.nodes if n.type == 'RGB'), None)
+    if rgb is not None:
+        rgb.outputs[0].default_value = lin(barva)
+    bs = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    if not bs.inputs['Base Color'].is_linked:
+        bs.inputs['Base Color'].default_value = lin(barva)
 
 
 # ---------------------------------------------------------------- pomocné
@@ -250,15 +278,16 @@ def postav_sesternu(kol, rodic, M):
     kvadr('pruchod_podhled', (0.32, y1 - y0, 0.16), (3.15, 0, h - 0.08), M['stena'], kol, rodic, zkoseni=0.01)
     kvadr('pruchod_pilir', (0.3, 0.42, h), (3.15, y1 - 0.21, h / 2), M['stena'], kol, rodic, zkoseni=0.01)
     kvadr('pruchod_pilir_sokl', (0.312, 0.432, 0.08), (3.15, y1 - 0.21, 0.04), M['luzko_seda'], kol, rodic)
-    kvadr('pruchod_prah', (0.06, y1 - y0, 0.006), (3.3, 0, 0.003), M['luzko_seda'], kol, rodic)
+    # nerezová prahová lišta mezi dlažbou jídelny a litou podlahou sesterny
+    kvadr('pruchod_prah', (0.08, y1 - y0, 0.008), (3.3, 0, 0.004), M['nerez_mat'], kol, rodic, zkoseni=0.003)
     kvadr('sesterna_soklik_z', (x1 - x0 - 0.2, 0.012, 0.08), ((x0 + x1) / 2 - 0.1, y1 - 0.006, 0.04), M['luzko_seda'], kol, rodic)
-    # pult sesterny čelem do průchodu, skříňka za ním
-    pult = skupina('pult_sesterny', kol, rodic, (3.80, 1.30, 0))
-    kvadr('pult_telo', (0.58, 1.75, 0.9), (0, 0, 0.45), M['skrinka'], kol, pult, zkoseni=0.012)
-    kvadr('pult_deska', (0.66, 1.83, 0.035), (0, 0, 0.92), M['plast'], kol, pult, zkoseni=0.008)
-    kvadr('pult_sokl', (0.5, 1.67, 0.08), (0, 0, 0.04), M['luzko_seda'], kol, pult)
-    for i, yy in enumerate((-0.45, 0.45)):
-        kvadr('pult_dvirka_%d' % i, (0.012, 0.8, 0.62), (-0.295, yy, 0.42), M['skrinka'], kol, pult, zkoseni=0.004)
+    # pult sesterny podél osy x až za prahem (x 3,88–4,68): z kamery je mezi IRIS a pultem vidět práh a šedá podlaha
+    pult = skupina('pult_sesterny', kol, rodic, (4.28, 0.625, 0))
+    kvadr('pult_telo', (0.74, 0.5, 0.9), (0, 0, 0.45), M['skrinka'], kol, pult, zkoseni=0.012)
+    kvadr('pult_deska', (0.8, 0.56, 0.035), (0, 0, 0.92), M['plast'], kol, pult, zkoseni=0.008)
+    kvadr('pult_sokl', (0.66, 0.42, 0.08), (0, 0, 0.04), M['luzko_seda'], kol, pult)
+    for i, xx in enumerate((-0.185, 0.185)):
+        kvadr('pult_dvirka_%d' % i, (0.34, 0.012, 0.62), (xx, -0.255, 0.42), M['skrinka'], kol, pult, zkoseni=0.004)
     svet.skrinka(kol, rodic, (3.95, 2.68, 0), 0, M, sirka=0.9)
     svet.zidle_cerna(kol, rodic, (4.75, 1.3, 0), 90, M)
     svet.hodiny(kol, rodic, (5.0, y1 - 0.02, 2.2), 0, M)
@@ -279,7 +308,14 @@ def uprav_jidelnu(kol):
             ob.hide_render = True
             ob.hide_viewport = True
     L = svet.LINKA
+    svet.linka_stav(2.9)                 # podnos právě pod bránou, lísteček ještě leží na podnosu
+    m_listek = L['listek'].matrix_basis.copy()
     svet.linka_stav(4.2)                 # podnos pod 3D kamerou, talíř v čárkovaném obrysu
+    L['listek'].matrix_basis = m_listek  # lísteček zůstává na podnosu (samorozpouštěcí, nikdo ho nevyhazuje)
+    for ob in list(kol.objects):         # koš na papír u brány tu není (stejně jako v klipu 4)
+        if ob.name.split('.')[0].startswith('kos_papir'):
+            ob.hide_render = True
+            ob.hide_viewport = True
     svet.ukaz_cislo(108)
     L['ustaleno'].scale = (1, 1, 1)
     for ob in L['postava'].values():     # figurína je jinde (stanice stojí jako ve stanice-detail)
@@ -345,18 +381,27 @@ def dilek_displeje(kol, rodic, M):
 
 
 def postav_iris(kol, rodic, M):
-    """InterSystems IRIS jako čistý bílý válec (symbol databáze) s jemnými drážkami, bez loga a textu.
-    Nahoře mělká prohlubeň, do které dosedne blok dat."""
+    """InterSystems IRIS jako symbol databáze: štíhlý válec ze tří zřetelně oddělených disků ve studené bílé,
+    ve spárách mezi nimi jádro v barvě podnosu FNUSA (data), na zapuštěném tmavším soklu. Bez loga a textu.
+    Horní disk má mělkou prohlubeň, do které dosedne blok dat."""
     g = skupina('iris', kol, rodic, tuple(IRIS_POLOHA))
     R, H = IRIS_R, IRIS_H
-    valec('iris_sokl', R - 0.015, 0.04, (0, 0, 0), M['luzko_seda'], kol, g, seg=64, zaobleni=0.01)
-    prof = [(0, 0.03), (R, 0.03), (R, H - 0.035), (R - 0.008, H - 0.01), (R - 0.025, H), (R - 0.06, H), (R - 0.07, H - 0.018),
-            (0, H - 0.018)]
-    rotace('iris_telo', prof, M['iris'], kol, (0, 0, 0), g, seg=96, uhel=50)
-    for i, z in enumerate((0.42, 0.84)):
-        torus('iris_drazka_%d' % i, R + 0.0005, 0.0032, (0, 0, z), M['iris_drazka'], kol, g, seg=96, seg2=8)
+    zs = 0.06                                     # zapuštěný sokl (stínová spára u podlahy)
+    valec('iris_sokl', R - 0.035, zs + 0.01, (0, 0, 0), M['iris_sokl'], kol, g, seg=64, zaobleni=0.006)
+    spara, n, b = 0.016, 3, 0.009                 # spára mezi disky, počet disků, zaoblení hran
+    hd = (H - zs - (n - 1) * spara) / n
+    for i in range(n):
+        za = zs + i * (hd + spara)
+        zb = za + hd
+        prof = [(0, za), (R - b, za), (R - b * 0.3, za + b * 0.3), (R, za + b), (R, zb - b), (R - b * 0.3, zb - b * 0.3), (R - b, zb)]
+        if i < n - 1:
+            prof.append((0, zb))
+        else:
+            prof += [(R - 0.025, zb), (R - 0.03, zb - 0.03), (0, zb - 0.03)]
+        rotace('iris_disk_%d' % i, prof, M['iris'], kol, (0, 0, 0), g, seg=96, uhel=50)
+    valec('iris_jadro', R - 0.012, H - zs - 0.08, (0, 0, zs + 0.04), M['iris_spara'], kol, g, seg=96)
     D['iris'] = g
-    D['iris_vrch'] = IRIS_POLOHA + Vector((0, 0, H - 0.018))
+    D['iris_vrch'] = IRIS_POLOHA + Vector((0, 0, H - 0.03))
     return g
 
 
@@ -397,8 +442,8 @@ def postav_tablet(kol, rodic, M):
     g = skupina('tablet_sesterna', kol, rodic, tuple(TABLET_POLOHA), rotz)
     g.scale = (TABLET_S,) * 3
     valec('tablet_patka', 0.07, 0.012, (0, 0, 0), M['cerna'], kol, g, seg=32, zaobleni=0.004)
-    trubka('tablet_krk', (0, 0.0, 0.01), (0, 0.03, 0.14), 0.01, M['cerna'], kol, g)
-    t = skupina('tablet_deska', kol, g, (0, 0.03, 0.2))
+    trubka('tablet_krk', (0, 0.0, 0.01), (0, 0.03, TABLET_VYSKA - 0.06), 0.01, M['cerna'], kol, g)
+    t = skupina('tablet_deska', kol, g, (0, 0.03, TABLET_VYSKA))
     t.rotation_euler = (math.radians(72), 0, 0)               # lokální +z desky míří k divákovi a mírně nahoru
     kvadr('tablet_ram', (0.27, 0.19, 0.012), (0, 0, 0), M['cerna'], kol, t, zkoseni=0.008)
     kvadr('tablet_obrazovka', (0.25, 0.17, 0.002), (0, 0, 0.0062), M['tab_obrazovka'], kol, t)
@@ -441,12 +486,15 @@ def postav_data(kol, rodic, M):
     obrysy = []
     kruh = [Vector((0.124 * math.cos(2 * math.pi * i / 120), 0.124 * math.sin(2 * math.pi * i / 120), zf)) for i in range(120)]
     obrysy.append(krivka('foto_talir', kruh, 0.0024, M['obrys_talir'], kol, fg, uzavrit=True))
-    # obrysy složek jako segmentace z 3D kamery; na fotce mírně od sebe, ať se čáry nekříží
-    m = obrys_sjednoceni(MASO_ELIPSY, MASO_STRED, okraj=0.004)
-    m = [Vector(((p.x + 0.008) * kk, (p.y - 0.008) * kk, zf)) for p in m]
+    # obrysy složek jako segmentace z 3D kamery: každý zmenšený kolem svého středu a posunutý od druhého,
+    # mezi čarami zůstane ≥ 8 mm a oba leží uvnitř kruhu talíře (spočteno ve vyroba/3d/pribeh/klip5/plan_obrysy.py)
+    def obrys_slozky(elipsy, stred, posun):
+        body = obrys_sjednoceni(elipsy, stred, okraj=0.004)
+        return [Vector(((stred[0] + (p.x - stred[0]) * OBRYS_ZMENSENI + posun[0]) * kk,
+                        (stred[1] + (p.y - stred[1]) * OBRYS_ZMENSENI + posun[1]) * kk, zf)) for p in body]
+    m = obrys_slozky(MASO_ELIPSY, MASO_STRED, OBRYS_POSUN_MASO)
     obrysy.append(krivka('foto_maso', m, 0.0036, M['obrys_maso'], kol, fg, uzavrit=True))
-    b = obrys_sjednoceni(BRAMBORY_ELIPSY, BRAMBORY_STRED, okraj=0.004)
-    b = [Vector(((p.x - 0.014) * kk, (p.y + 0.012) * kk, zf)) for p in b]
+    b = obrys_slozky(BRAMBORY_ELIPSY, BRAMBORY_STRED, OBRYS_POSUN_BRAMBORY)
     obrysy.append(krivka('foto_brambory', b, 0.0036, M['obrys_brambory'], kol, fg, uzavrit=True))
     # rámeček karty (podnos FNUSA = data a struktura)
     a, e = 0.136, 5.5
@@ -478,14 +526,14 @@ def postav_data(kol, rodic, M):
     postav_tablet(kol, rodic, M)
     # tenká linka IRIS → tablet
     a_ = IRIS_POLOHA + Vector((0, 0, IRIS_H - 0.2))
-    tab = TABLET_POLOHA + Vector((0, 0, 0.27 * TABLET_S))
+    tab = TABLET_POLOHA + Vector((0, 0, (TABLET_VYSKA + 0.07) * TABLET_S))
     smer = (tab - a_)
     smer.z = 0
     a_ = a_ + smer.normalized() * (IRIS_R + 0.004)
     tab_bod = tab - smer.normalized() * (0.15 * TABLET_S)
     mid = (a_ + tab_bod) / 2 + Vector((0, 0, 0.42))
     body = [bezier2(a_, mid, tab_bod, i / 80) for i in range(81)]
-    D['linka'] = krivka('linka_iris_tablet', body, 0.0055, M['linka'], kol, None)
+    D['linka'] = krivka('linka_iris_tablet', body, 0.0085, M['linka_data'], kol, None)
     D['linka'].data.bevel_factor_end = 0.0
 
 
@@ -497,11 +545,14 @@ def materialy_klipu(M):
     M['obrys_ram'] = material('obrys_ram', '#5f7a97', 0.6)
     M['blok_maso'] = material('blok_maso', '#8a5232', 0.68, lesk=0.3)
     M['blok_brambory'] = material('blok_brambory', '#e2b33c', 0.62, lesk=0.3)
-    M['iris'] = material('iris', '#fbfaf6', 0.38, lesk=0.45)
-    M['iris_drazka'] = material('iris_drazka', '#d6d2ca', 0.6)
+    M['iris'] = material('iris', '#e6ebef', 0.45, lesk=0.3)            # studenější bílá než teplá stěna
+    M['iris_spara'] = material('iris_spara', '#5f7a97', 0.6, lesk=0.25)  # barva podnosu FNUSA = data
+    M['iris_sokl'] = material('iris_sokl', '#8f979e', 0.6)
     M['tab_obrazovka'] = material('tab_obrazovka', '#e6e8e4', 0.5, emise=0.3)   # síla záře se animuje 0 → 0,3
-    M['tab_bylinka'] = material('tab_bylinka', '#2f7a4c', 0.5, emise=0.22)
-    M['tab_rajce'] = material('tab_rajce', '#d4512b', 0.5, emise=0.22)
+    # přehled bez vlastní záře a lesku, ať drží přesné rajče a bylinku z 00-tema.css
+    M['tab_bylinka'] = material('tab_bylinka', TAB_BYLINKA, 0.9, lesk=0.05)
+    M['tab_rajce'] = material('tab_rajce', TAB_RAJCE, 0.9, lesk=0.05)
+    M['linka_data'] = material('linka_data', '#2f7a4c', 0.9, lesk=0.05)
 
 
 # ---------------------------------------------------------------- děj jako funkce času
@@ -529,7 +580,8 @@ def body_klipu():
     B['foto'] = obraz_na_svet(*OBR_FOTO)
     B['disp'] = obraz_na_svet(*OBR_DISP)
     B['blok_a'] = obraz_na_svet(*OBR_BLOK_A)
-    B['blok_b'] = D['iris_vrch'] + Vector((0, 0, ROZTEC - 0.035))
+    # spodní vrstva dílků dosedne na dno prohlubně v horním disku IRIS (blok je pak ve měřítku BLOK_S)
+    B['blok_b'] = D['iris_vrch'] + Vector((0, 0, 0.5 * (ROZTEC + KOSTKA) * BLOK_S + 0.002))
     return B
 
 
@@ -555,8 +607,8 @@ def stav(t, B, f=None):
         disk = 1.0
     elif t < t1:
         u = faze(t, t0, t1)
-        z = smoother((t - t0) / 0.25)
-        Mf = matice(p0.lerp(p1, u), q_lezi, (0.85 + 0.15 * z, 0.85 + 0.15 * z, max(0.0001, z)))
+        z = smoother((t - t0) / 0.3)          # snímek vyroste ze středu talíře, žádné probliknutí
+        Mf = matice(p0.lerp(p1, u), q_lezi, (0.08 + 0.92 * z, 0.08 + 0.92 * z, max(0.0001, z)))
         disk = 1.0
     else:
         u = faze(t, t1, t2)
@@ -591,8 +643,14 @@ def stav(t, B, f=None):
     else:
         u = faze(t, d1, d2)
         mid = pv + Vector((0.0, -0.25, 0.5))
+        # jemný puls (bez záře), když dílkem displeje proletí první maso a pak první brambory: váha jim dá velikost
+        pulz = 1.0
+        for tp in (T_KOSTKY[0] + 0.31, T_KOSTKY[0] + 8 * 0.06 + 0.31):
+            x = (t - tp) / 0.15
+            if 0.0 < x < 1.0:
+                pulz += 0.05 * math.sin(math.pi * x)
         Mt = matice(bezier2(pv, mid, B['disp'], u), q0.slerp(celem_ke(B['disp'], kl, NAKLON_DISP), faze(t, d1, d2 - 0.2)),
-                    1.0 + (S_DISP - 1.0) * faze(t, d1, d2))
+                    (1.0 + (S_DISP - 1.0) * faze(t, d1, d2)) * pulz)
     nastav(D['disp'], Mt, f)
     # --- dílky dat a blok
     k0, k1 = T_KOSTKY
@@ -610,12 +668,16 @@ def stav(t, B, f=None):
     mid_b = (B['blok_a'] + B['blok_b']) / 2 + Vector((0, 0, 0.42))
     pb = bezier2(B['blok_a'], mid_b, B['blok_b'], u_b)
     qb = q_blok_a.slerp(q_blok_b, u_b)
-    sb = 1.0 - 0.12 * u_b
+    sb = 1.0 - (1.0 - BLOK_S) * u_b
     Mb = matice(pb, qb, sb)
     Mfoto = Mf
     maso_i, bram_i = 0, 0
     kostky = D['kostky']
     poradi = sorted(range(len(kostky)), key=lambda i: (kostky[i]['druh'] != 'maso', i))
+    # dílky proletí těsně před dílkem displeje (4,5 cm ke kameře), každý trochu jinudy přes jeho plochu;
+    # malé (0,3) jsou až k displeji, plnou velikost podle gramů dostanou až za ním (u 0,45–0,7)
+    q_disp = celem_ke(B['disp'], kl, NAKLON_DISP)
+    p_disp0 = B['disp'] + (kl - B['disp']).normalized() * 0.045
     for n_, i in enumerate(poradi):
         ob = kostky[i]
         slot = Vector(ob['slot'])
@@ -629,14 +691,19 @@ def stav(t, B, f=None):
         konec = start + 0.62
         p_src = Mfoto @ Vector((src.x, src.y, 0.01))
         p_slot = B['blok_a'] + q_blok_a @ slot
+        p_disp = p_disp0 + q_disp @ Vector((((n_ % 4) - 1.5) * 0.06, ((n_ // 4) % 3 - 1) * 0.025, 0.0))
         if t < start:
             Mk = matice(p_src, q_celem, 0.0001)
         elif t < konec:
-            u = faze(t, start, konec)
-            p = bezier2(p_src, B['disp'] + Vector((0, 0, -0.12)), p_slot, u)
-            s = 0.25 + 0.4 * min(1.0, u * 2) + 0.35 * faze(t, start + 0.3, konec)
-            q = q_celem.slerp(q_blok_a, u)
-            Mk = matice(p, q, s)
+            tau = (t - start) / (konec - start)
+            # u displeje (u = 0,5) zpomalí, ať je průlet vidět; na koncích plynulý rozjezd a dojezd
+            dve = 0.5 * smoother(2 * tau) if tau < 0.5 else 0.5 + 0.5 * smoother(2 * tau - 1)
+            u = 0.4 * smoother(tau) + 0.6 * dve
+            ridici = p_disp * 2 - (p_src + p_slot) / 2        # kvadratická křivka projde bodem p_disp v u = 0,5
+            p = bezier2(p_src, ridici, p_slot, u)
+            s = 0.3 * faze(u, 0.0, 0.1) + 0.7 * faze(u, 0.45, 0.7)
+            q = q_celem.slerp(q_blok_a, faze(u, 0.3, 0.9))
+            Mk = matice(p, q, max(s, 0.0001))
         else:
             Mk = Mb @ Matrix.Translation(slot)
         nastav(ob, Mk, f)
@@ -651,7 +718,7 @@ def stav(t, B, f=None):
     # --- tablet: rozjasnění a přehled
     a0, a1 = T_TABLET
     bs = next(n for n in D['M']['tab_obrazovka'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    bs.inputs['Emission Strength'].default_value = 0.0 + 0.3 * faze(t, a0 - 0.1, a0 + 0.3)
+    bs.inputs['Emission Strength'].default_value = 0.0 + 0.3 * faze(t, a0 - 0.05, a0 + 0.35)
     if f is not None:
         bs.inputs['Emission Strength'].keyframe_insert('default_value', frame=f)
     for i, ob in enumerate(D['tab_tvary']):
@@ -783,6 +850,17 @@ def main():
         stav(T_KONEC, B)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend))
     sc = bpy.context.scene
+    if args.tab_barvy:
+        render_nastaveni(args, args.vzorky or 32, args.procenta or 100)
+        stav(T_KONEC, B)
+        bpy.context.view_layer.update()
+        for i, par in enumerate(args.tab_barvy.split(';')):
+            r_, b_ = [x.strip() for x in par.split(',')]
+            nastav_barvu(D['M']['tab_rajce'], r_)
+            nastav_barvu(D['M']['tab_bylinka'], b_)
+            render_snimek(os.path.join(args.prace, 'tab-%d.jpg' % i), 95)
+            print('[klip5] tab-%d %s %s' % (i, r_, b_))
+        return
     if args.nahled or args.cas >= 0 or args.jen_snimky:
         render_nastaveni(args, args.vzorky or 64, args.procenta or 50)
         casy = []

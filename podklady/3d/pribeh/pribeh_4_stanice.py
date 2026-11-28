@@ -4,13 +4,16 @@ Dosyta · příběh, klip 4 · pribeh-4-stanice (slajd 4: Dosyta to změří sam
 
 Jídelna oddělení z Ondrova světa (svet.py se jen importuje, nemění se). Linka je kopie svet.postav_linku
 upravená na rychlé pracovní místo pro jednu figurínu:
-  vozík s podnosy (otevřený bok čelem ke stanici) → stanice s bránou (3D kamera a čtečka lístečku) → stůl,
+  vozík s podnosy (otevřený bok čelem ke stanici) → stanice s konzolovou bránou (jen zadní sloupek, příčka nese
+  3D kameru a čtečku lístečku; přední sloupek chybí, ať figurína u brány nenaráží hlavou) → stůl,
   koš na podlahové váze stojí před stanicí po pravé ruce figuríny, displej váhy na sloupku vedle koše.
 Figurína SESTRA_RIG z figuriny.blend (přes pribeh_spolecne.sestra, v bílém) bere tři podnosy bez vík za sebou:
   vytáhne podnos z vozíku → projede s ním bránou (čtečka zeleně blikne, kamera obtáhne talíř čárkovanou linkou)
-  → vezme talíř, otočí se ke koši a zbytky vysype → displej váhy dováží gramy (108, pak další podnosy, váha se
-  mezi podnosy vynuluje) → talíř vrátí a jde pro další podnos. Další podnos při průjezdu bránou dotlačí ty předchozí
+  → vezme talíř, otočí se ke koši a zbytky vysype → displej váhy dováží gramy (váha se mezi podnosy vynuluje:
+  64 → 0 → 162 → 0 → 108) → talíř vrátí a jde pro další podnos. Další podnos při průjezdu bránou dotlačí ty předchozí
   na stůl (vlak podnosů). Cyklus 2,85 s na podnos. Lísteček zůstává na podnosu (rozpustí se v myčce).
+  Náš podnos (pečeně celá, brambory napůl, ps.obed 'po_obede' seed 3) jde jako třetí, poslední: klip končí na
+  displeji „• 108“ s naším prázdným talířem na konci stanice (navazuje slajd 4 a klip 5).
 
 Spuštění (vždy přes frontu GPU):
   node nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
@@ -41,8 +44,8 @@ NAZEV = 'pribeh-4-stanice'
 PRACE = os.path.join(ps.PRACE, 'klip4')
 MEDIA = ps.MEDIA
 FPS = 30
-T_KONEC = 8.8
-N_SNIMKU = int(round(T_KONEC * FPS))          # 264
+T_KONEC = 9.0
+N_SNIMKU = int(round(T_KONEC * FPS))          # 270
 
 # ---------------------------------------------------------------- rozložení linky (souřadnice linky: x podél linky, +y ke stěně)
 L_KOREN = Vector((0.2, 2.45, 0.0))            # stejné místo v jídelně jako u Ondry
@@ -70,30 +73,31 @@ def z_patra(i):
 
 
 PODNOSY = [
-    dict(nazev='nas', stav='po_obede', seed=3, patro=8, gramy=108),      # náš podnos: pečeně celá, brambory napůl
-    dict(nazev='frikase', stav='frikase', seed=7, patro=7, gramy=64),    # frikasé: maso zůstalo, špecle snědené
-    dict(nazev='brambory', stav='brambory', seed=5, patro=6, gramy=162),  # maso snědené, brambory nechané
+    dict(nazev='frikase', stav='frikase', seed=7, patro=8, gramy=64),    # frikasé: maso zůstalo, špecle snědené
+    dict(nazev='brambory', stav='brambory', seed=5, patro=7, gramy=162),  # maso snědené, brambory nechané
+    dict(nazev='nas', stav='po_obede', seed=3, patro=6, gramy=108),      # náš podnos (poslední): pečeně celá, brambory napůl
 ]
 CYKLUS = 2.85
 C0 = -0.45                                    # klip začíná, když figurína první podnos už vytahuje
 
-# fáze cyklu (s od začátku cyklu podnosu)
+# fáze cyklu (s od začátku cyklu podnosu); víc času na výsyp (otočka ke koši, pád zbytků), méně na vytažení a návrat
 F_CHYT = (0.00, 0.12)
-F_VEN = (0.12, 0.50)
-F_SKLON = (0.50, 0.72)       # podnos venku: dolů na desku a do osy brány, ruce přehmátnou na přední hranu
-F_PRUCHOD = (0.72, 1.20)     # bránou až na místo X_D (dotlačí před sebou podnosy, které už jsou na stole)
-F_K_TALIRI = (1.20, 1.36)
-F_NAD_KOS = (1.36, 1.62)
-F_SKLOP = (1.62, 1.78)       # talíř se sklopí ke koši
-F_DRZ = (1.78, 1.86)
-F_ZVEDNI = (1.86, 1.98)
-F_ZPET = (1.98, 2.20)        # talíř zpět na podnos
-F_PUST = (2.20, 2.28)
-F_NAVRAT = (2.28, 2.85)      # ruce a tělo k dalšímu podnosu ve vozíku
-F_ODPAD = (1.70, 1.92)       # zbytky padají do koše
-F_VAHA = (1.90, 2.35)        # displej dováží (od dopadu zbytků)
-F_USTALENO = 2.40
-F_TARA = 1.36                # při zvednutí dalšího talíře se váha vynuluje
+F_VEN = (0.12, 0.42)
+F_SKLON = (0.42, 0.64)       # podnos venku: dolů na desku a do osy brány, ruce přehmátnou na přední hranu
+F_PRUCHOD = (0.64, 1.12)     # bránou až na místo X_D (dotlačí před sebou podnosy, které už jsou na stole)
+F_K_TALIRI = (1.12, 1.28)
+F_NAD_KOS = (1.28, 1.60)
+F_SKLOP = (1.60, 1.76)       # talíř se sklopí ke koši
+F_DRZ = (1.76, 1.90)
+F_ZVEDNI = (1.90, 2.02)
+F_ZPET = (2.02, 2.28)        # talíř zpět na podnos
+F_PUST = (2.28, 2.36)
+F_NAVRAT = (2.36, 2.85)      # ruce a tělo k dalšímu podnosu ve vozíku
+F_ODPAD = (1.68, 2.02)       # zbytky padají do koše (0,34 s, skoro volný pád)
+F_VAHA = (2.00, 2.45)        # displej dováží (od dopadu zbytků)
+F_USTALENO = 2.50
+F_TARA = 1.28                # při zvednutí dalšího talíře se váha vynuluje
+T_MEZI = 2.55                # mezikrok na cestě k vozíku: kolem konce příčky narovnaná (vůle hlavy od brány)
 
 
 def c_k(k):
@@ -162,9 +166,11 @@ def postav_linku(kol, rodic, M):
     # stanice: krátký nerezový stolek, nízká brána s 3D kamerou a čtečkou
     st = svet.skupina('stanice', kol, rodic, (ST_X, 0, 0))
     svet.nerez_stul('stanice_stolek', kol, st, (0, 0, 0), 0, M, delka=0.72, hloubka=0.86, lem=False)
-    for y in (-0.41, 0.41):
+    # konzolová brána: jen zadní sloupek, příčka y −0,27 … 0,43 (nese kameru i čtečku, končí 1 cm za čtečkou),
+    # přední sloupek vynechán: hlava figuríny má při průjezdu vůli aspoň 4 cm
+    for y in (0.41,):
         svet.trubka('brana_sloupek', (0, y, VYSKA), (0, y, VYSKA + 0.62), 0.018, M['nerez'], kol, st)
-    svet.kvadr('brana_pricka', (0.07, 0.88, 0.06), (0, 0, VYSKA + 0.65), M['nerez'], kol, st, zkoseni=0.012)
+    svet.kvadr('brana_pricka', (0.07, 0.70, 0.06), (0, 0.08, VYSKA + 0.65), M['nerez'], kol, st, zkoseni=0.012)
     kam = svet.skupina('kamera', kol, st, (0, PY, VYSKA + 0.6))
     svet.kvadr('kamera_telo', (0.13, 0.04, 0.035), (0, 0, 0), M['cerna'], kol, kam, zkoseni=0.008)
     for i, x in enumerate((-0.045, -0.015, 0.035)):
@@ -206,7 +212,7 @@ def postav_linku(kol, rodic, M):
     carky = []
     for i in range(30):
         a_ = 2 * math.pi * i / 30
-        c = svet.kvadr('sken_carka_%02d' % i, (0.009, 0.02, 0.003), (0.158 * math.cos(a_), 0.158 * math.sin(a_), 0.05),
+        c = svet.kvadr('sken_carka_%02d' % i, (0.014, 0.03, 0.003), (0.165 * math.cos(a_), 0.165 * math.sin(a_), 0.075),
                        M['linka'], kol, sken, rot=(0, 0, math.degrees(a_)))
         c.scale = (0, 0, 0)
         carky.append(c)
@@ -272,6 +278,18 @@ def postav_scenu(a):
     # pohyblivé podnosy, figurína
     L['podnosy'] = [_podnos(kol, lk, M, d) for d in PODNOSY]
     s = ps.sestra(kol, M, loc=(0, 0), rotz=0, nazev='sestra_stanice')
+    # halena se v podpaží netrhá: vyhlazení deformace za Armature (jen v tomhle klipu)
+    for ob in s['site']:
+        if ob.name.startswith(('SESTRA_HALENA', 'SESTRA_KAPSA')):
+            try:
+                cs = ob.modifiers.new('vyhlazeni_deformace', 'CORRECTIVE_SMOOTH')
+                cs.factor = 0.6
+                cs.iterations = 6
+                cs.rest_source = 'ORCO'
+                cs.smooth_type = 'LENGTH_WEIGHTED'
+                print('[klip4] corrective smooth na', ob.name, [m.type for m in ob.modifiers])
+            except Exception as e:
+                print('[klip4] corrective smooth nejde:', ob.name, e)
     svet.pridej_ao()
     S.update(M=M, kol=kol, koren=r, linka=lk, L=L, s=s)
     _priprav_rig(s['rig'])
@@ -335,15 +353,16 @@ def _rot_lok(nazev, osa_arm, uhel):
 
 # --- dráha těla (x, y, yaw ve stupních; yaw 0 = čelem ke stěně +y jako u Ondry)
 STANCE = dict(
-    G=(-1.10, -0.62, 45.0),     # u vozíku, sahá dovnitř
+    G=(-1.08, -0.66, 45.0),     # u vozíku, sahá dovnitř
     G2=(-0.86, -0.64, 22.0),    # vytáhl podnos
     W=(-0.68, -0.63, 4.0),      # u brány
     W2=(-0.50, -0.63, -6.0),    # podnos projel
     T=(-0.42, -0.65, -22.0),    # bere talíř
-    D=(-0.26, -0.72, -70.0),    # nad košem
-    R=(-0.46, -0.66, -12.0),    # konec: stojí a dívá se na podnos
+    D=(-0.31, -0.74, -70.0),    # nad košem (bota mimo rám váhy, boky mimo desku stanice)
+    M=(-0.70, -0.68, 15.0),     # mezikrok na cestě k vozíku: kolem konce příčky narovnaná
+    R=(-0.57, -0.66, -32.0),    # konec: stojí bokem ke kameře, hlava odděleně od čtečky, dívá se na náš podnos
 )
-PREDKLON = dict(G=0.9, G2=0.6, W=0.5, W2=0.45, T=0.45, D=0.35, R=0.08)
+PREDKLON = dict(G=0.78, G2=0.6, W=0.5, W2=0.45, T=0.45, D=0.35, M=0.3, R=0.08)
 
 
 def _klice_tela():
@@ -356,6 +375,8 @@ def _klice_tela():
                   (F_ZPET[1], 'T', True)]
         if posledni:
             seznam += [(F_ZPET[1] + 0.55, 'R', True), (T_KONEC - c + 1.0, 'R', True)]
+        else:
+            seznam += [(T_MEZI, 'M', False)]
         for u, jm, drz in seznam:
             x, y, yaw = STANCE[jm]
             k.append(dict(t=c + u, x=x, y=y, yaw=yaw, lean=PREDKLON[jm], drz=drz))
@@ -500,7 +521,7 @@ def _m_figury(stance):
     return Matrix.Translation(Vector((x, y, 0))) @ _rz(yaw)
 
 
-TALIR_RUKY = {'L': Vector((-0.08, -0.10, 0.018)), 'R': Vector((0.08, -0.10, 0.018))}
+TALIR_RUKY = {'L': Vector((-0.08, -0.10, 0.03)), 'R': Vector((0.08, -0.10, 0.03))}
 OSA_SKLOPENI = Vector((0.0, -0.10, 0.018))
 NAD_KOSEM = Vector((0.0, 0.44, 0.93))
 
@@ -567,7 +588,7 @@ def _talir_v_case(k, t):
 # ---------------------------------------------------------------- ruce, hlava
 KLID = {'L': Vector((-0.21, 0.03, 0.80)), 'R': Vector((0.21, 0.03, 0.80))}
 UCHOP_KONEC = {'L': Vector((0.212, -0.11, 0.03)), 'R': Vector((0.212, 0.11, 0.03))}     # +x konec podnosu (ve vozíku)
-UCHOP_HRANA = {'L': Vector((-0.13, -0.163, 0.03)), 'R': Vector((0.13, -0.163, 0.03))}   # přední hrana podnosu
+UCHOP_HRANA = {'L': Vector((-0.13, -0.163, 0.045)), 'R': Vector((0.13, -0.163, 0.045))}   # přední hrana podnosu
 
 
 def _cyklus(t):
@@ -599,8 +620,13 @@ def ruka(st, t):
         if k == 0:
             return konec
         rel = _uvolneni(st, k - 1)
-        w = faze(u, -(CYKLUS - F_NAVRAT[0]), -0.03)
-        return rel.lerp(konec, w) + Vector((0, 0, 0.07 * math.sin(math.pi * w)))
+        u0 = -(CYKLUS - F_NAVRAT[0])
+        # ruce se od puštěného talíře hned stáhnou k tělu (klid jde s tělem), pak sáhnou do vozíku:
+        # nezaostávají za tělem, když jde k vozíku
+        w1 = faze(u, u0, u0 + 0.20)
+        w2 = faze(u, u0 + 0.12, -0.03)
+        p_ = rel.lerp(klid, w1).lerp(konec, w2)
+        return p_ + Vector((0, 0, 0.05 * math.sin(math.pi * w2)))
     if u < F_SKLON[0]:
         return konec
     if u < F_SKLON[1]:
@@ -611,10 +637,10 @@ def ruka(st, t):
     if u < F_K_TALIRI[1]:
         w = faze(u, *F_K_TALIRI)
         return hrana.lerp(na_talir, w) + Vector((0, 0, 0.03 * math.sin(math.pi * w)))
-    if u < F_PUST[0]:
-        return na_talir
+    if u < F_PUST[1]:
+        return na_talir            # ruce doprovodí talíř až dolů na podnos (bez skoku na začátku F_PUST)
     if k == len(PODNOSY) - 1:
-        w = faze(u, F_PUST[0], F_PUST[0] + 0.5)
+        w = faze(u, F_PUST[1], F_PUST[1] + 0.5)
         return na_talir.lerp(klid, w) + Vector((0, 0, 0.03 * math.sin(math.pi * w)))
     return _uvolneni(st, k)
 
@@ -627,12 +653,16 @@ def pohled(t):
     stred = (a + b) / 2
     if F_NAD_KOS[0] < u < F_ZPET[0]:
         stred = stred.lerp(KOS + Vector((0, 0, 0.7)), 0.4)
+    if k == len(PODNOSY) - 1 and u > F_PUST[0]:
+        # na konci se dívá na náš talíř na konci stanice
+        cil = talir_m(k, t)[0].to_translation() + Vector((0, 0, 0.05))
+        stred = stred.lerp(cil, faze(u, F_PUST[0], F_PUST[0] + 0.5))
     return stred
 
 
 # ---------------------------------------------------------------- kamera
 # kamera pomalu obkrouží linku zepředu zprava (azimut kolem cíle, 0° = +x linky), posledních 0,8 s stojí
-KAM_CIL = (Vector((-1.08, 0.06, 0.66)), Vector((-1.14, 0.05, 0.58)))
+KAM_CIL = (Vector((-1.08, 0.06, 0.66)), Vector((-1.14, 0.05, 0.50)))   # na konci sklopená: rám váhy celý v obraze
 KAM_UHEL = (-31.0, -44.0)
 KAM_R = (3.95, 4.25)
 KAM_Z = (1.82, 1.95)
@@ -691,7 +721,7 @@ def stav(t, f=None):
         if tl is not None and tl <= t < tl + 0.22:
             led = 1.0
         tc = _cas_x(k, ST_X - TALIR.x)             # talíř pod kamerou
-        if tc is not None and tc - 0.05 <= t < tc + 0.62:
+        if tc is not None and tc - 0.05 <= t < tc + 0.80:
             sken_k = k
             sken_v = (t - (tc - 0.05))
     L['led'].scale = (led, led, led)
@@ -702,7 +732,7 @@ def stav(t, f=None):
     for i, c in enumerate(L['carky']):
         v = 0.0
         if sken_k is not None:
-            v = faze(sken_v, i * 0.006, 0.05 + i * 0.006) * (1 - faze(sken_v, 0.46 + i * 0.003, 0.54 + i * 0.003))
+            v = faze(sken_v, i * 0.006, 0.05 + i * 0.006) * (1 - faze(sken_v, 0.62 + i * 0.003, 0.70 + i * 0.003))
         c.scale = (v, v, v)
         _klic_ob(c, f, 'scale')
     # váha: tara při zvednutí talíře, dovážení po dopadu zbytků, tečka ustálení
@@ -962,6 +992,13 @@ def zapec(f0, f1):
     skokove = [L['led'], L['ustaleno']] + [ob for d in L['segmenty'] for ob in d.values()]
     for ob in skokove:
         _konstantni(ob)
+        # přepnutí o půl snímku dřív: padne mimo okno závěrky (f ± 0,175), rozmazání pohybu nesmíchá dvě hodnoty
+        for fc in _krivky(ob):
+            for kp in fc.keyframe_points:
+                kp.co.x -= 0.5
+                kp.handle_left.x -= 0.5
+                kp.handle_right.x -= 0.5
+            fc.update()
     print('[klip4] zapečeno %d snímků za %.1f s' % (f1 - f0 + 1, time.time() - t0))
     if DOSAH_VAROVANI:
         print('[klip4] ruka nedosáhne (t, strana, m):', DOSAH_VAROVANI[:40])
@@ -1058,10 +1095,10 @@ def main():
             mp4 = os.path.join(MEDIA, NAZEV + '.mp4')
             _ffmpeg_video(adr, mp4, crf=20)
             posl = os.path.join(adr, 'f_%04d.jpg' % f1)
-            # poslední snímek jako .jpg (kvalita ~90) a náhled 960 × 540
-            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', posl, '-q:v', '3', os.path.join(MEDIA, NAZEV + '.jpg')], check=True)
-            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', posl, '-vf', 'scale=960:540', '-q:v', '3',
-                            os.path.join(TU, 'nahled-4.jpg')], check=True)
+            # poslední snímek jako .jpg (kvalita 90) a náhled 960 × 540
+            ps.zmensi(posl, os.path.join(MEDIA, NAZEV + '.jpg'), 1920, 1080, 90)
+            ps.zmensi(posl, os.path.join(TU, 'nahled-4.jpg'), 960, 540, 90)
+            print('[klip4] jpg', os.path.join(MEDIA, NAZEV + '.jpg'), 'náhled', os.path.join(TU, 'nahled-4.jpg'))
         else:
             _ffmpeg_video(adr, os.path.join(PRACE, 'animatik.mp4'), crf=23)
 

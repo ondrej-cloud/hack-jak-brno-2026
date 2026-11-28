@@ -8,12 +8,17 @@ bez víka) a položí ho na stolek u lůžka. Pacient polosedí v lůžku a poot
 podívá na pacienta.
 
 Kamera stojí vlevo před nohama lůžka (u okna) a dívá se přes lůžko k pravé stěně. Sestra jde od dveří, které má
-za sebou, podél lůžka ke stolku. Kamera ji pomalu sleduje, otáčí se a najíždí na podnos a pacienta (ease in/out),
-posledních 0,8 s stojí. Levá třetina obrazu (x < 640) zůstává klidná a světlá (bílá stěna, na začátku zavřené dveře,
-na konci rozostřené čelo lůžka dole). Děj je vpravo.
+za sebou, podél lůžka ke stolku. Kamera ji pomalu sleduje a jemným jeřábovým nájezdem se zvedá nad nohy lůžka
+(ease in/out), takže na konci se na podnos dívá 36° shora; posledních 0,8 s stojí. Levá třetina obrazu (x < 640)
+zůstává klidná a světlá (bílá stěna, na začátku zavřené dveře). Děj je vpravo.
 
-Děj (30 fps, 180 snímků): 1–34 sestra nese podnos ke stolku (1.0 m/s), 31–99 pokládá (pustí 64, ruce dole 99),
-pacient otáčí hlavu k podnosu 20–68, sestra se dívá na pacienta 72–104, kamera stojí od 156 do 180.
+Děj (30 fps, 180 snímků): 1–34 sestra nese podnos ke stolku (1.0 m/s, podnos o 7 cm výš než deska), 26–64 ho
+spouští a pokládá (pustí 64, ruce dole 99), pacient otáčí hlavu k podnosu 20–68, sestra se dívá na pacienta 72–104,
+pak přenese váhu a nadechne se (93–148), kamera stojí od 156 do 180 (posledních 24 snímků je statických).
+
+Úpravy podle posudku (jen v tomto klipu, svet.py ani pribeh_spolecne.py se nemění): konec kamery výš a víc shora,
+zadní strana monitoru matně šedá, hrboly přikrývky stlačené víc (0.85), Corrective Smooth na haleně (zubaté švy
+na ramenou), šťáva pod pečení zmenšená do dna talíře, viditelné spuštění podnosu, dech sestry, finál 96 vzorků.
 
 Spuštění (vždy přes frontu GPU, z kořene repa):
   node ../nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
@@ -32,7 +37,7 @@ import sys
 import time
 import shutil
 import subprocess
-from mathutils import Vector, Euler
+from mathutils import Vector, Euler, Quaternion, Matrix
 
 TU = os.path.dirname(os.path.abspath(__file__))
 if TU not in sys.path:
@@ -55,12 +60,20 @@ F_CHUZE = -36            # sestra vyšla od dveří už před začátkem klipu, 
 CESTA = [(2.02, 1.34), (1.77, 0.52), (1.56, -0.15), ps.SESTRA_U_STOLKU[:2]]
 MERITKO_CHUZE = 1.25     # plný podnos nese opatrně: akce i dráha 1.25x pomaleji (1.0 m/s, chodidla neklouzají)
 MERITKO_POKLADANI = 1.15  # pokládání o kus klidnější
+NESE_VYS = 0.07          # při chůzi nese podnos o 7 cm výš (dno ~1.07 m), u stolku ho plynule spustí na desku
+RUKA_DOLU = 0.01         # zápěstí na podnosu o 1 cm níž než ps.RUKA_NA_PODNOSU (ruce drží okraj)
 F_KAMERA_STOP = N - 24   # kamera dojede a posledních 0,8 s stojí
 
-# kamera: (poloha, cíl, ohnisko mm) na začátku a na konci jízdy
+# kamera: (poloha, cíl, ohnisko mm) na začátku a na konci jízdy. Konec je výš a blíž (jemný jeřábový nájezd), aby se
+# na talíř koukalo víc shora, podnos byl větší, hrboly přikrývky u spodního okraje a monitor nad horním okrajem.
 KAMERA_START = ((-1.05, 1.75, 1.62), (1.40, 0.00, 1.06), 25.5)
-KAMERA_KONEC = ((-0.66, 1.30, 1.70), (1.02, -0.36, 1.08), 32.0)
+# konec spočítaný sondou (vyroba/3d/pribeh/klip1/nastroje/sonda_konec2.py): na talíř 36° shora, talíř ~212 x 124 px
+# (dřív 182 x 51), sestra celá x >= 709, hlava pacienta celá, monitor nad horním okrajem, hrboly pod spodním okrajem
+KAMERA_KONEC = ((0.36, 1.32, 2.34), (1.24, -0.35, 1.17), 34.0)
 CLONA = 4.5              # jemná hloubka ostrosti (zaostřeno na podnos, čelo lůžka vpředu měkce rozostřené)
+SILA_PRIKRYVKY = 0.85    # jak moc stlačit hrboly přikrývky u nohou (0 = knihovní tvar)
+MONITOR_BARVA = '#7d848c'  # zadní strana monitoru na stropním rameni: matně šedá místo černé (nejtmavší místo obrazu)
+STAVA_R_MAX = 0.086      # šťáva pod pečení nesmí přesahovat ploché dno talíře (r 0.082), jinak vykukuje pod okrajem
 
 
 def hladce(t):
@@ -81,9 +94,12 @@ def postav(a, vzorky):
     sv = ps.postav_jip_pribeh(engine=a.engine, vzorky=vzorky, procenta=a.procenta or 100)
     M, kol = sv['M'], sv['kol']
     p = ps.pacient(kol, M, 'PACIENT')
-    uhlad_prikryvku(p)
+    uhlad_prikryvku(p, sila=SILA_PRIKRYVKY)
     s = ps.sestra(kol, M)
+    vyhlad_halenu(s)
     o = ps.obed(kol, None, M, 'plny', seed=1, nazev='podnos_obed_plny')
+    uprav_stavu(o)
+    zesvetli_monitor(M)
     v = ps.rychlost_chuze(s, 'nese_podnos') / MERITKO_CHUZE
     d = ps.Drah(CESTA, f0=F_CHUZE, rychlost=v, rotz_konec=ps.SESTRA_U_STOLKU[2])
     f_stop = int(round(d.f1))
@@ -91,18 +107,57 @@ def postav(a, vzorky):
     f_pusti = f_poklada + int(round(29 * MERITKO_POKLADANI))   # poklada_vozik pouští podnos na 30. snímku akce
     ps.akce(s, [('nese_podnos', F_CHUZE, f_stop + 2), ('poklada_vozik', f_poklada)])
     zpomal_akce(s, {'nese_podnos': MERITKO_CHUZE, 'poklada_vozik': MERITKO_POKLADANI}, F_CHUZE, f_stop + 2)
-    ps.zapec(s, F_CHUZE, N, poloha=d.poloha, podnos=o,
-             nese=lambda f: 1 - ps.faze(f, f_pusti - 18, f_pusti),       # podnos dosedne na stolek
-             ruce=lambda f: 1 - ps.faze(f, f_pusti + 1, f_pusti + 11),   # ruce se pustí
-             polozeny=ps.mat_podnosu(*ps.PODNOS_STOLEK))
+    # podnos se nese o NESE_VYS výš než deska a při pokládání ho sestra viditelně spustí (dřív jen 2 cm dosednutí)
+    zapec_vyse(s, F_CHUZE, N, poloha=d.poloha, podnos=o,
+               nese=lambda f: 1 - ps.faze(f, f_pusti - 18, f_pusti),       # podnos dosedne na stolek
+               ruce=lambda f: 1 - ps.faze(f, f_pusti + 1, f_pusti + 11),   # ruce se pustí
+               polozeny=ps.mat_podnosu(*ps.PODNOS_STOLEK),
+               vyska=lambda f: NESE_VYS * (1 - ps.faze(f, f_stop - 8, f_pusti - 2)))
     hlava_pacienta(p, f_stop, N)
     pohled_sestry(s, kol, ps.OCI_PACIENTA + Vector((0.0, 0.05, 0.02)), f_pusti + 8, f_pusti + 40)
+    f_ruce_dole = f_poklada + int(round(59 * MERITKO_POKLADANI))
+    dech_sestry(s, f_ruce_dole - 6, F_KAMERA_STOP)
     nastav_kameru()
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, N
     print('[klip1] sestra dojde %d, pokládá od %d, pustí %d, ruce dole %d, kamera stojí od %d, konec %d'
           % (f_stop, f_poklada, f_pusti, f_poklada + int(round(59 * MERITKO_POKLADANI)), F_KAMERA_STOP, N))
     return dict(sv=sv, M=M, kol=kol, p=p, s=s, o=o, d=d, f_stop=f_stop, f_pusti=f_pusti)
+
+
+def zapec_vyse(s, f0, f1, poloha, podnos, nese, ruce, polozeny, vyska):
+    """Kopie ps.zapec (společný modul se nemění) s navíc vyska(f): o kolik m výš než kost DRZAK_PODNOSU je podnos
+    v rukou. IK cíle rukou jsou na podnosu, takže ruce jdou s ním. Klíč na každém snímku f0..f1."""
+    sc = bpy.context.scene
+    rig = s['rig']
+    pk = podnos['koren'] if isinstance(podnos, dict) else podnos
+    pk.parent = None
+    pk.rotation_mode = 'QUATERNION'
+    ps.drz_podnos(s, pk)
+    for e in s['cile']:              # zápěstí o RUKA_DOLU níž, ať palčáky drží okraj podnosu, ne horní plochu rohů
+        e.location.z -= RUKA_DOLU
+    q_posl = None
+    for f in range(int(f0), int(f1) + 1):
+        x, y, rz = poloha(f)
+        ps.umisti_sestru(s, x, y, rz, f)
+        sc.frame_set(f)
+        drz = rig.pose.bones['DRZAK_PODNOSU'].head.copy()
+        v_rukou = (Matrix.Translation(Vector((0.0, 0.0, vyska(f)))) @ rig.matrix_world @ Matrix.Translation(drz)
+                   @ Matrix.Rotation(math.radians(-90), 4, 'Z'))
+        w = max(0.0, min(1.0, nese(f)))
+        l, q, _ = ps.mezi_matice(polozeny, v_rukou, w).decompose()
+        if q_posl is not None:
+            q.make_compatible(q_posl)
+        q_posl = q.copy()
+        pk.location = l
+        pk.rotation_quaternion = q
+        pk.keyframe_insert('location', frame=f)
+        pk.keyframe_insert('rotation_quaternion', frame=f)
+        r = max(0.0, min(1.0, ruce(f)))
+        for c in s['ik']:
+            c.influence = r
+            c.keyframe_insert('influence', frame=f)
+    sc.frame_set(int(f0))
 
 
 def zpomal_akce(s, meritka, f0_cyklu, f1_cyklu):
@@ -139,6 +194,140 @@ def uhlad_prikryvku(p, c=0.955, sila=0.65, k=0.008):
         w.z -= sila * okno * e
         v.co = inv @ w
     ob.data.update()
+
+
+def vyhlad_halenu(s, faktor=0.5, opakovani=8):
+    """Knihovní halena má na ramenou zubaté švy (vrcholy jsou svařené, zuby dělá deformace kostrou).
+    Za Armature dáme Corrective Smooth: vyhladí jen deformaci, klidový tvar haleny zůstane. Jen v tomto klipu."""
+    for ob in s['site']:
+        if not ob.name.startswith('SESTRA_HALENA'):
+            continue
+        if any(m.type == 'CORRECTIVE_SMOOTH' for m in ob.modifiers):
+            continue
+        m = ob.modifiers.new('vyhlazeni_svu', 'CORRECTIVE_SMOOTH')
+        m.factor = faktor
+        m.iterations = opakovani
+        m.smooth_type = 'LENGTH_WEIGHTED'
+        m.rest_source = 'ORCO'
+        m.use_only_smooth = False
+        m.use_pin_boundary = False
+        print('[klip1] halena: Corrective Smooth %.2f x %d za %s' % (faktor, opakovani, [x.type for x in ob.modifiers]))
+
+
+def uprav_stavu(o, r_max=None):
+    """Hnědá šťáva pod pečení (svet.jidlo_obed) je větší než ploché dno talíře a vykukuje pod jeho okrajem.
+    Ve vlastní scéně ji posuneme kousek ke středu talíře a zmenšíme v XY tak, aby nikde nepřesáhla r_max."""
+    r_max = r_max or STAVA_R_MAX
+    jidlo = o.get('jidlo')
+    if jidlo is None:
+        return
+    for ob in [x for x in jidlo.children if x.name.startswith('stava') and x.type == 'MESH']:
+        st = ob.location.copy()
+        body = [Vector((v.co.x, v.co.y)) for v in ob.data.vertices]
+
+        def r_nejvic(stred, k):
+            return max((Vector((stred.x, stred.y)) + b * k).length for b in body)
+
+        stred = Vector((st.x * 0.55, st.y * 0.55, st.z))        # o 2 cm blíž ke středu talíře (zůstane větší)
+        lo, hi = 0.4, 1.0
+        if r_nejvic(stred, 1.0) <= r_max:
+            k = 1.0
+        else:
+            for _ in range(30):
+                mid = (lo + hi) / 2
+                if r_nejvic(stred, mid) <= r_max:
+                    lo = mid
+                else:
+                    hi = mid
+            k = lo
+        ob.location = stred
+        ob.scale = (k, k, 1.0)
+        print('[klip1] šťáva %s: střed (%.3f, %.3f) -> (%.3f, %.3f), XY %.2f, r max %.3f'
+              % (ob.name, st.x, st.y, stred.x, stred.y, k, r_nejvic(stred, k)))
+
+
+def zesvetli_monitor(M):
+    """Zadní strana monitoru na stropním rameni je černá a je to nejkontrastnější místo obrazu. Ve vlastní scéně
+    dostane matně šedý plast (svet.py se nemění)."""
+    mat = svet.material('monitor_zada_pribeh', MONITOR_BARVA, 0.7, lesk=0.3)
+    n = 0
+    for ob in bpy.data.objects:
+        if ob.type == 'MESH' and ob.name.startswith('monitor_ram'):
+            for sl in ob.material_slots:
+                sl.material = mat
+            n += 1
+    svet.pridej_ao()
+    print('[klip1] monitor: %d rámů v %s' % (n, MONITOR_BARVA))
+
+
+def _akce_s_krivkami(rig, nazev, cesty):
+    """Nová akce (nepřiřazená rigu) s F-křivkami pro dané (cesta, index). Blender 5: slot + vrstva + channelbag."""
+    akce = bpy.data.actions.new(nazev)
+    fcs = {}
+    try:
+        slot = akce.slots.new(id_type='OBJECT', name=rig.name)
+        vrstva = akce.layers.new('dech')
+        pas = vrstva.strips.new(type='KEYFRAME')
+        cb = pas.channelbag(slot, ensure=True)
+        for cesta, i in cesty:
+            fcs[(cesta, i)] = cb.fcurves.new(cesta, index=i)
+    except AttributeError:          # starší Blender bez slotů
+        for cesta, i in cesty:
+            fcs[(cesta, i)] = akce.fcurves.new(cesta, index=i)
+    return akce, fcs
+
+
+def dech_sestry(s, f_od, f_klid, posun=0.012, naklon=1.4, nadech=0.7):
+    """Sestra po položení nestojí jako socha: pomalu přenese váhu (pánev o posun m do strany, hrudník se protikloní
+    o naklon °) a jednou se nadechne (hrudník o nadech °). Hladce od f_od, do f_klid - 8 dozní a od f_klid stojí úplně.
+    Je to horní pás NLA v režimu COMBINE: delta k pózám z akcí (IK nohou drží chodidla na místě)."""
+    rig = s['rig']
+    ad = rig.animation_data
+    kosti = rig.data.bones
+    if 'PANEV' not in kosti or 'HRUDNIK' not in kosti:
+        return
+    cl, cq = 'pose.bones["PANEV"].location', 'pose.bones["HRUDNIK"].rotation_quaternion'
+    akce, fcs = _akce_s_krivkami(rig, s['nazev'] + '_dech', [(cl, i) for i in range(3)] + [(cq, i) for i in range(4)])
+    # směry v prostoru kostry (figurína se dívá do -y, .L je +x) převedené do klidových os kostí
+    inv_p = kosti['PANEV'].matrix_local.to_3x3().inverted()
+    inv_h = kosti['HRUDNIK'].matrix_local.to_3x3().inverted()
+    bok = inv_p @ Vector((1.0, 0.0, 0.0))
+    osa_naklon = (inv_h @ Vector((0.0, 1.0, 0.0))).normalized()
+    osa_nadech = (inv_h @ Vector((1.0, 0.0, 0.0))).normalized()
+    fc_l = [fcs[(cl, i)] for i in range(3)]
+    fc_q = [fcs[(cq, i)] for i in range(4)]
+    f_konec = f_klid - 8
+    for f in range(1, N + 1):
+        w = ps.faze(f, f_od, f_konec)                                  # přenesení váhy (jednou, pak drží)
+        d = math.sin(math.pi * ps.faze(f, f_od + 4, f_konec))          # jeden nádech a výdech
+        l = bok * (posun * w)
+        q = (Quaternion(osa_naklon, math.radians(-naklon) * w) @ Quaternion(osa_nadech, math.radians(-nadech) * d))
+        for i in range(3):
+            fc_l[i].keyframe_points.insert(f, l[i], options={'FAST'})
+        for i in range(4):
+            fc_q[i].keyframe_points.insert(f, q[i], options={'FAST'})
+    for fc in fc_l + fc_q:
+        fc.update()
+    tr = ad.nla_tracks.new()
+    tr.name = '99_dech'
+    st = tr.strips.new('dech', 1, akce)
+    try:
+        if akce.slots and st.action_slot is None:
+            st.action_slot = akce.slots[0]
+    except Exception:
+        pass
+    st.blend_type = 'COMBINE'
+    st.extrapolation = 'HOLD'
+    st.use_auto_blend = False
+    st.blend_in = st.blend_out = 0
+    sc = bpy.context.scene
+    kontrola = []
+    for f in (f_od - 2, (f_od + f_konec) // 2, f_konec, f_klid, N):
+        sc.frame_set(f)
+        kontrola.append('%d: pánev %s hlava %s' % (f, tuple(round(x, 3) for x in rig.matrix_world @ rig.pose.bones['PANEV'].head),
+                                                   tuple(round(x, 3) for x in rig.matrix_world @ rig.pose.bones['HLAVA'].head)))
+    print('[klip1] dech sestry %d -> %d, stojí od %d (pánev %.3f m, hrudník %.1f° / %.1f°)\n   %s'
+          % (f_od, f_konec, f_klid, posun, naklon, nadech, '\n   '.join(kontrola)))
 
 
 def pohled_sestry(s, kol, bod, f_od, f_do, sila=0.75):
@@ -273,14 +462,20 @@ def _volba(jm):
 
 
 def main():
+    global KAMERA_KONEC
     a = ps.argumenty()
     sc = bpy.context.scene
     rozsah = _volba('--rozsah')       # např. 1-60: jen část finálu (fronta GPU se mezi díly uvolní pro ostatní)
+    kk = _volba('--kamera-konec')     # zkouška konce kamery: x,y,z,cx,cy,cz,mm
+    if kk:
+        c = [float(x) for x in kk.split(',')]
+        KAMERA_KONEC = ((c[0], c[1], c[2]), (c[3], c[4], c[5]), c[6])
+        print('[klip1] konec kamery z příkazové řádky', KAMERA_KONEC)
     if '--sloz' in sys.argv:          # jen složit video z hotových snímků (bez GPU)
         sloz_final(a.vystup or os.path.join(PRACE, 'final'))
         return
     if a.final or rozsah:
-        vzorky, procenta = a.vzorky or 64, a.procenta or 100
+        vzorky, procenta = a.vzorky or 96, a.procenta or 100
     elif a.animatik:
         vzorky, procenta = a.vzorky or 12, a.procenta or 50
     else:
