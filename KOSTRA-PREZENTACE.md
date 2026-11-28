@@ -25,7 +25,7 @@ Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 - Jen čísla ze zadání, z dohledaných zdrojů na konci kostry (vždy se zdrojem) a z vlastního měření. Žádné vlastní přepočty na peníze, kila ani zachráněné životy.
 
 ## Slajdy a co říkáme
-Platí od 28. 11. odpoledne. Kdo staví slajd, přepíše podle tohohle i řeč v `<aside class="poznamky">` ve v2. ▸ = stisk klikátka.
+Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prezentace/v3/README.md`). Řeč patří do `<script type="application/json" class="poznamky-data">` na konci sekce slajdu. ▸ = stisk klikátka.
 
 ### 1 · 0:00–0:20 · Představte si (Dan)
 **Obraz:** 3D pokoj na JIP z pohledu pacienta. Přijde oběd, maso zůstane, sestra podnos odnese a do karty zakreslí půlku talíře.
