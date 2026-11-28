@@ -27,6 +27,16 @@
 #s-uvod.hned *, #s-uvod.uv-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-uvod * { transition: none !important; } }
 
-/* dva klipy: 1.0 sestra přináší oběd (Dan), od 1.1 pohled z lůžka; třídu .uv-pov dává js */
+/* dva klipy: 1.0 sestra přináší oběd (AI záběr), od 1.1 pohled z lůžka; třídu .uv-pov dává js */
 #s-uvod:not(.uv-pov) .svet-video.uv-v2 { opacity: 0; }
 #s-uvod.uv-pov .svet-video.uv-v1 { opacity: 0; }
+
+/* 1.0 AI záběr přes celou plochu: porcelánový závoj pod text přijde až s 1.1 */
+#s-uvod .svet-zavoj { transition: opacity 300ms var(--ven); }
+#s-uvod:not(.uv-pov) .svet-zavoj { opacity: 0; }
+
+/* štítek u AI záběru (jen v kroku 1.0), styl jako čip u fotky na slajdu 7 */
+#s-uvod .uv-ai-stitek { position: absolute; left: var(--sz-x); bottom: 44px; margin: 0; padding: 9px 16px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--bila) 94%, transparent); font-size: 22px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--inkoust); white-space: nowrap; }
+@media print { #s-uvod .uv-ai-stitek { display: none; } }
