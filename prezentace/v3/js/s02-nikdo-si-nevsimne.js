@@ -13,27 +13,40 @@
   });
 })();
 
-/* 2.0 Danův klip pod textem: přehraje se při vstupu dopředu, od 2.1 se ztlumí; skok, zpět a tisk = poslední snímek */
+/* Danovy klipy pod textem: 2.0 odnáší podnos, 2.1 kreslí do karty (přehraje se na stisk), od 2.2 ztlumené.
+   Skok, cesta zpět a tisk = poslední snímky. */
 (function () {
   'use strict';
   const s = document.getElementById('s-nikdo');
-  const v = s && s.querySelector('.ni-video');
-  if (!v) return;
+  if (!s) return;
   const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let chciKonec = false;
-  const konec = () => { try { v.pause(); if (v.readyState >= 1 && isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 0.05); } catch (e) { /* chybí */ } };
-  v.addEventListener('loadedmetadata', () => { if (chciKonec) konec(); });
-  v.addEventListener('loadeddata', () => v.classList.add('nacteno'));
-  v.addEventListener('error', () => v.classList.remove('nacteno'));
-  const ztlum = k => s.classList.toggle('ni-ztlum', k >= 1);
+  function klip(v) {
+    let chciKonec = false;
+    const konec = () => { try { v.pause(); if (v.readyState >= 1 && isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 0.05); } catch (e) { /* chybí */ } };
+    v.addEventListener('loadedmetadata', () => { if (chciKonec) konec(); });
+    v.addEventListener('loadeddata', () => v.classList.add('nacteno'));
+    v.addEventListener('error', () => v.classList.remove('nacteno'));
+    return {
+      hraj() { chciKonec = false; try { v.currentTime = 0; } catch (e) { /* chybí */ } const p = v.play(); if (p && p.catch) p.catch(() => {}); },
+      naKonec() { chciKonec = true; konec(); },
+      stop() { try { v.pause(); } catch (e) { /* nic */ } }
+    };
+  }
+  const v1 = s.querySelector('.ni-video:not(.ni-video2)'), v2 = s.querySelector('.ni-video2');
+  if (!v1 || !v2) return;
+  const k1 = klip(v1), k2 = klip(v2);
+  const stav = k => { s.classList.toggle('ni-papir', k >= 1); s.classList.toggle('ni-ztlum', k >= 2); };
+  let krok = 0;
   s.addEventListener('vstup', e => {
-    const k = +(s.dataset.k || 0); ztlum(k);
-    if (e.detail && e.detail.dopredu && !REDUKCE && k === 0) {
-      chciKonec = false;
-      try { v.currentTime = 0; } catch (er) { /* chybí */ }
-      const p = v.play(); if (p && p.catch) p.catch(() => {});
-    } else { chciKonec = true; konec(); }
+    krok = +(s.dataset.k || 0); stav(krok);
+    if (e.detail && e.detail.dopredu && !REDUKCE && krok === 0) { k2.naKonec(); k1.hraj(); } else { k1.naKonec(); k2.naKonec(); }
   });
-  s.addEventListener('krok', e => { ztlum(e.detail.k); if (e.detail.hned) { chciKonec = true; konec(); } });
-  s.addEventListener('odchod', () => { try { v.pause(); } catch (e) { /* nic */ } });
+  s.addEventListener('krok', e => {
+    const k = e.detail.k; stav(k);
+    if (e.detail.hned || REDUKCE) { k1.naKonec(); k2.naKonec(); }
+    else if (k === 1 && krok === 0) { k1.stop(); k2.hraj(); }
+    else if (k < krok) { k1.naKonec(); k2.naKonec(); }
+    krok = k;
+  });
+  s.addEventListener('odchod', () => { k1.stop(); k2.stop(); });
 })();
