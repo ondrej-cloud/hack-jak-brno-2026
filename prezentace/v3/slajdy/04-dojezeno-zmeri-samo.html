@@ -1,0 +1,38 @@
+<section class="slajd" id="s-dojezeno-zmeri-samo" data-nazev="Dojezeno to změří samo" data-kroky="0">
+  <!-- obraz: klip A (chodba, vozík odjíždí) → klip B (jídelna, 3D kamera, LiDAR, váha) → poslední snímek B jako klidný konec -->
+  <div class="s04-obraz bez-vstupu" aria-hidden="true">
+    <img class="s04-konec" src="media/s04-jidelna-konec.webp" alt="" decoding="async">
+    <video class="s04-klip s04-klip-b" muted playsinline preload="auto" poster="media/s04-jidelna-plakat.webp">
+      <source src="media/s04-jidelna.webm" type="video/webm">
+      <source src="media/s04-jidelna.mp4" type="video/mp4">
+    </video>
+    <video class="s04-klip s04-klip-a" muted playsinline preload="auto" poster="media/s04-chodba-plakat.webp">
+      <source src="media/s04-chodba.webm" type="video/webm">
+      <source src="media/s04-chodba.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="s04-stin bez-vstupu" aria-hidden="true"></div>
+  <!-- data letí z talíře na obrazovku lékaře (kreslí js/s04-dojezeno-zmeri-samo.js) -->
+  <canvas class="s04-let bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+  <div class="s04-obrazovka bez-vstupu" aria-hidden="true">
+    <svg viewBox="0 0 400 300" width="400" height="300">
+      <rect class="s04-ram" x="1" y="1" width="398" height="248" rx="18"/>
+      <rect class="s04-zare" x="12" y="12" width="376" height="226" rx="10"/>
+      <circle class="s04-talir" cx="110" cy="125" r="62"/>
+      <rect class="s04-draha" x="206" y="84" width="162" height="14" rx="7"/>
+      <rect class="s04-draha" x="206" y="118" width="162" height="14" rx="7"/>
+      <rect class="s04-draha" x="206" y="152" width="162" height="14" rx="7"/>
+      <rect class="s04-sloupec" x="206" y="84" width="118" height="14" rx="7"/>
+      <rect class="s04-sloupec s04-s2" x="206" y="118" width="58" height="14" rx="7"/>
+      <rect class="s04-sloupec s04-s3" x="206" y="152" width="90" height="14" rx="7"/>
+      <rect class="s04-noha" x="188" y="250" width="24" height="30" rx="3"/>
+      <rect class="s04-noha" x="140" y="280" width="120" height="8" rx="4"/>
+    </svg>
+  </div>
+  <div class="s04-pruh s04-pruh-nahore bez-vstupu" aria-hidden="true"></div>
+  <div class="s04-pruh s04-pruh-dole bez-vstupu" aria-hidden="true"></div>
+  <h1 class="sz-nadpis sz-nad-mestem">Dojezeno to změří samo</h1>
+  <p class="sz-cislo sz-obri sz-nad-mestem s04-nula bez-vstupu">0<small>psaní</small></p>
+  <p class="sz-zdroj s04-model">MODEL · ilustrace principu</p>
+  <script type="application/json" class="poznamky-data">["0:55–1:15 · Dan", "Dojezeno to změří samo. Sestra podnos jen přikryje jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování."]</script>
+</section>
