@@ -14,7 +14,7 @@ Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 6. **Detaily:** soukromí, provoz, cena.
 
 ## Pravidla pro prezentaci
-- Mluvený text má 339 slov, to je asi 2 min 36 s, a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
+- Mluvený text má 315 slov, to je asi 2 min 25 s (při 130 slovech za minutu; při klidnějších 120 asi 2 min 38 s), a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
 - Nadpisy slajdů jsou krátké věty, které obstojí i bez řečníka.
 - Na každém slajdu jedna myšlenka a jedno velké číslo nebo fotka.
 - Ukázka nejvýš 45 s, vždy mít záložní video.
@@ -38,16 +38,16 @@ Platí prezentace `prezentace/v2/` (stav 28. 11. dopoledne). ▸ = stisk klikát
 
 ### 4 · 0:55–1:22 · „Kamera a váha. Žádné psaní.“
 **Na plátně (cílově, viz VIZUALY.md):** cesta podnosu jako porcelánové diorama, kamera přejíždí po třech zastávkách: kuchyně, pokoj a vozík, jídelna s kamerou a košem na váze. **Dnes:** 1 Kód na lístku (je na něm už dnes) · 2 Fotka při výdeji (kamera v kuchyni) · 3 Fotka po odkrytí (kamera v jídelně) · 4 Koš na váze (zváží a rozdělí podle fotky). Po stisku se podnos rozloží na složky s hodnotami z receptury: maso 390 kcal · 28 g, brambory 122 kcal · 4 g, kapusta 118 kcal · 2 g, polévka 65 kcal · 5 g. Dole: Tým Dojezeno · 1. místo Hack Prague 2026.
-**Řeč:** „Kuchyně vyfotí podnos na tabletovém pásu. Sestra ho po jídle přikryje a nalepí lísteček jako dnes. V jídelně ho odkryjí pod kamerou a zbytky vysypou do koše na váze. Z fotky samotné se podle zdejší kliniky správně odhadne jen asi třicet procent. ▸ My ale z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit, třeba tři čtvrtiny masa a čtvrtinu brambor.“
+**Řeč:** „Kuchyně vyfotí podnos na tabletovém pásu. Sestra ho po jídle přikryje a nalepí lísteček jako dnes. V jídelně ho odkryjí pod kamerou a zbytky vysypou do koše na váze. ▸ Z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit, třeba tři čtvrtiny masa a čtvrtinu brambor.“
 *(Hack Prague zůstává jen na plátně, v řeči šetříme čas. Číslo 30 % řekl MUDr. Prosecký Ondrovi 28. 11. a zaznělo i v jeho úvodní řeči.)*
 
 ### 5 · 1:22–1:54 · Ukázka „Za X s po složkách.“
 **Na plátně:** záznam obrazovky aplikace (ne živě), karta: maso, brambory, kapusta, polévka v %, „Dnes X z X kcal · X g bílkovin“, upozornění „Podruhé pod polovinou → sestra a nutriční terapeut“.
-**Řeč:** „Pondělní oběd, dieta tři. Vyfotíme podnos po jídle.“ *(počkat, až se stopky zastaví a naskočí čísla)* „Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.“
+**Řeč:** „Vyfotíme podnos po jídle.“ *(počkat, až se stopky zastaví a naskočí čísla)* „Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.“
 
 ### 6 · 1:54–2:12 · „Proti váze.“
 **Na plátně:** **Dojezeno X g** průměrná chyba na podnos, u bílkovin X % · **Od oka X g** na stejných podnosech. Zdroj: měření s kuchyní FNUSA 28. 11., n = X podnosů, kuchyňská váha, odhad od oka dělal člen týmu po čtvrtinách na stejných podnosech.
-**Řeč:** „Včera v poledne nás kuchyně změřila proti váze. ▸ Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X gramů. Ve stanici zbytky zváží váha a každý zvážený podnos model dál zpřesní.“
+**Řeč:** „Včera v poledne nás kuchyně změřila proti váze. ▸ Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X gramů. A každý zvážený podnos model dál zpřesní.“
 
 ### 7 · 2:12–2:37 · „Každé číslo má adresáta.“
 **Na plátně:** nutriční terapeut **< 75 %** cíle 5 dní po sobě → posílit výživu · lékař **Zpráva**, příjem za týden se do screeningu i zprávy propíše sám · kuchyně **Zbytky**, která jídla a složky se vracejí, bez jmen. Pod tím: podle složek víme i čím pomoct, nechává maso → chybí hlavně bílkoviny.
