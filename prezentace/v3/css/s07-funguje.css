@@ -1,0 +1,46 @@
+/* Slajd 7 · Funguje to (Honza). Barvy jen z 00-tema.css, písmo a dílky z 00-sazba.css.
+   Teplé = změřeno a Dojezeno s váhou, studená bílá = odhad od oka (dnešní stav), šedá = samotná fotka. Hodnoty --sz-* jen záloha (viz s05). */
+#s-funguje { --sz-x: 150px; --sz-nadpis-y: 84px; --sz-nad-y: 44px; --sz-pod-y: 186px; --sz-pod-y2: 267px; --sz-zdroj-dole: 34px; }
+
+/* skutečné měření v rámečku: jediný zdroj světla vlevo */
+#s-funguje .p7-svit {
+  position: absolute; left: 0; top: 380px; width: 1000px; height: 700px; pointer-events: none;
+  background: radial-gradient(ellipse 46% 44% at 45% 45%, color-mix(in srgb, var(--svetlo) 13%, transparent), transparent 72%);
+  filter: blur(20px); opacity: 0; transition: opacity 1600ms var(--ven) 200ms;
+}
+#s-funguje .p7-mereni, #s-funguje .p7-telefon {
+  position: absolute; top: 236px; margin: 0; overflow: hidden;
+  background: var(--karta); border: 1px solid var(--linka2);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--svetlo) 10%, transparent), 0 40px 140px color-mix(in srgb, var(--svetlo) 12%, transparent);
+  opacity: 0; transform: translateY(18px); transition: opacity 900ms var(--ven), transform 900ms var(--ven);
+}
+#s-funguje .p7-mereni { left: var(--okraj-x); width: 540px; height: 720px; border-radius: 26px; }
+#s-funguje .p7-telefon { left: 730px; width: 340px; height: 720px; border-radius: 48px; transition-delay: 250ms; }
+#s-funguje.p7-hotovo .p7-mereni, #s-funguje.p7-hotovo .p7-telefon { opacity: 1; transform: none; }
+#s-funguje.p7-hotovo .p7-svit { opacity: 1; }
+#s-funguje .p7-foto, #s-funguje .p7-video, #s-funguje .p7-zaznam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#s-funguje .p7-cip {
+  position: absolute; left: 18px; bottom: 18px; padding: 7px 14px 8px; border-radius: 10px;
+  font-size: 20px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text);
+  background: color-mix(in srgb, var(--stranka) 72%, transparent);
+}
+
+/* tři chyby vpravo; bez záznamu aplikace se posunou blíž k fotce */
+#s-funguje .p7-cisla { position: absolute; left: 1160px; top: 228px; transition: left 600ms var(--plynule); }
+#s-funguje.p7-bez-zaznamu .p7-cisla { left: 820px; }
+#s-funguje .p7-nad { font-size: 25px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); }
+#s-funguje .p7-radek { margin-top: 26px; }
+#s-funguje .p7-co { font-size: 34px; font-weight: 600; line-height: 1.1; margin-bottom: 4px; }
+#s-funguje .p7-radek .sz-cislo { font-size: 160px; }
+#s-funguje .p7-slabe { color: var(--text3); }
+#s-funguje .p7-radek:last-child .sz-cislo { text-shadow: 0 0 80px color-mix(in srgb, var(--svetlo) 35%, transparent); }
+
+/* číslo, které ještě chybí (null v DATA): čárkované X */
+#s-funguje .p7-x { display: inline-block; min-width: 1.1em; padding: 0 0.1em; border: 3px dashed currentColor; border-radius: 0.12em; text-align: center; opacity: 0.55; line-height: 1; }
+
+/* prvky, které přijdou s řečí (čas v data-cas, js/s07-funguje.js) */
+#s-funguje .pozde { opacity: 0; transform: translateY(14px); transition: opacity 900ms var(--ven), transform 900ms var(--ven); }
+#s-funguje .pozde.je { opacity: 1; transform: none; }
+
+#s-funguje.p7-ihned * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-funguje * { transition: none !important; } }
