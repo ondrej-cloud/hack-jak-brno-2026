@@ -12,8 +12,9 @@ Použití v Blenderu (skript klipu v podklady/3d/pribeh/):
     import pribeh_spolecne as ps
     sv = ps.postav_jip_pribeh(vzorky=64)
     ...
-Test (dva stilly do vyroba/3d/pribeh/spolecne/):
+Test (stilly do podklady/3d/pribeh/_prace/spolecne/), z kořene repa:
     blender -b -P podklady/3d/pribeh/pribeh_spolecne.py -- --test
+Blender: Mac /opt/homebrew/bin/blender, Windows "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe".
 """
 import bpy
 import math
@@ -36,7 +37,8 @@ import svet  # noqa: E402  (Ondrův svět, NEMĚNIT)
 FIGURINY = os.path.join(TU, 'figuriny.blend')
 REPO = svet.REPO
 MEDIA = svet.MEDIA
-PRACE = os.path.abspath(os.path.join(REPO, '..', 'vyroba', '3d', 'pribeh'))
+PRACE = os.path.join(TU, '_prace')        # pracovní složky klipů _prace/<název klipu>/ (v .gitignore)
+SCENY = os.path.join(TU, 'sceny')         # uložené scény --blend
 
 # ---------------------------------------------------------------- souřadnice pokoje JIP (metry, kořen JIP_pokoj = počátek světa)
 # Pokoj: x -2.3 … 2.3, y -3.2 (stěna u vstupu) … 3.0 (stěna se dvěma okny), strop 3.0.
@@ -93,8 +95,95 @@ def argumenty():
     p.add_argument('--vzorky', type=int, default=0)
     p.add_argument('--engine', default='EEVEE', choices=['EEVEE', 'CYCLES'])
     p.add_argument('--jen-snimky', default='')
+    p.add_argument('--prace', default='', help='pracovní složka (výchozí podklady/3d/pribeh/_prace/<název klipu>)')
+    p.add_argument('--blend', nargs='?', const='-', default='',
+                   help='postaví scénu i s dějem a uloží ji (výchozí podklady/3d/pribeh/sceny/<název klipu>.blend)')
     a, _ = p.parse_known_args(argv)
     return a
+
+
+def najdi_ffmpeg():
+    """ffmpeg z PATH, jinak z Homebrew (/opt/homebrew/bin, /usr/local/bin); None, když není."""
+    ff = shutil.which('ffmpeg')
+    if ff:
+        return ff
+    for c in ('/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'):
+        if os.path.exists(c):
+            return c
+    return None
+
+
+def bez_ffmpeg(adr):
+    print('[pribeh] ffmpeg nenalezen (PATH, /opt/homebrew/bin, /usr/local/bin), snímky zůstaly v', adr)
+
+
+def prace(nazev, volba=''):
+    """Pracovní složka klipu: --prace, jinak podklady/3d/pribeh/_prace/<název klipu>."""
+    return os.path.abspath(volba) if volba else os.path.join(PRACE, nazev)
+
+
+def cesta_blendu(volba, nazev):
+    """--blend bez cesty -> podklady/3d/pribeh/sceny/<název klipu>.blend."""
+    return os.path.join(SCENY, nazev + '.blend') if volba in ('-', True, '') else os.path.abspath(volba)
+
+
+def _krivky_akce(ad):
+    fcs = []
+    if not ad or not ad.action:
+        return fcs
+    try:
+        fcs = list(ad.action.fcurves)
+    except Exception:
+        fcs = []
+    if not fcs:
+        try:
+            for lay in ad.action.layers:
+                for st in lay.strips:
+                    for cb in st.channelbags:
+                        if getattr(ad, 'action_slot', None) is None or cb.slot == ad.action_slot:
+                            fcs += list(cb.fcurves)
+        except Exception:
+            pass
+    return fcs
+
+
+def uloz_scenu(cesta, nazev, f0, f1, kvalita=95):
+    """Uloží postavenou scénu s celým dějem v klíčích: snímky f0..f1, 1920 x 1080, 30 fps, výstup relativně
+    //../_prace/<název>/final/f_####.jpg, klíče hide_render zkopíruje i do hide_viewport, odstraní osiřelá data
+    a uloží komprimovaně. Engine a vzorky nastavuje skript klipu (jako ve finálu)."""
+    sc = bpy.context.scene
+    sc.frame_start, sc.frame_end = int(f0), int(f1)
+    sc.render.fps, sc.render.fps_base = 30, 1.0
+    sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+    sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = 'JPEG'
+    sc.render.image_settings.quality = kvalita
+    sc.render.use_file_extension = True
+    sc.render.filepath = '//../_prace/%s/final/f_####' % nazev
+    for ob in bpy.data.objects:
+        fcs = _krivky_akce(ob.animation_data)
+        fr = [fc for fc in fcs if fc.data_path == 'hide_render']
+        if not fr or any(fc.data_path == 'hide_viewport' for fc in fcs):
+            continue
+        for kp in fr[0].keyframe_points:
+            ob.hide_viewport = kp.co[1] > 0.5
+            ob.keyframe_insert('hide_viewport', frame=kp.co[0])
+        for fc in _krivky_akce(ob.animation_data):
+            if fc.data_path == 'hide_viewport':
+                for kp in fc.keyframe_points:
+                    kp.interpolation = 'CONSTANT'
+    sc.frame_set(int(f0))
+    for _ in range(4):
+        try:
+            bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+        except Exception:
+            break
+    os.makedirs(os.path.dirname(cesta), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=cesta, compress=True, relative_remap=True)
+    eng = sc.render.engine
+    vz = sc.cycles.samples if eng == 'CYCLES' else sc.eevee.taa_render_samples
+    print('[pribeh] scéna %s: %d-%d, %s %d vzorků, %.1f MB' % (cesta, f0, f1, eng, vz, os.path.getsize(cesta) / 1e6))
+    return cesta
 
 
 def faze(f, a, b):
@@ -214,9 +303,9 @@ def zmensi(cesta, cil, sirka=960, vyska=540, kvalita=90):
 
 def sloz_video(adr_snimku, mp4, jpg=None, nahled=None, crf=20, vzor='f_%04d.jpg', posledni=None):
     """Snímky z adr_snimku -> H.264 yuv420p 30 fps +faststart bez zvuku; poslední snímek do jpg (q 90) a náhled 960x540."""
-    ff = shutil.which('ffmpeg')
+    ff = najdi_ffmpeg()
     if not ff:
-        print('[pribeh] ffmpeg nenalezen, snímky zůstaly v', adr_snimku)
+        bez_ffmpeg(adr_snimku)
         return None
     os.makedirs(os.path.dirname(mp4), exist_ok=True)
     subprocess.run([ff, '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(adr_snimku, vzor),
@@ -754,8 +843,8 @@ def _test():
     talir = po['talir'].matrix_world.translation
     kamera(talir + Vector((0.16, -0.5, 0.5)), talir + Vector((-0.13, 0.04, -0.03)), lens=42, fstop=4.0)
     render_still(os.path.join(vystup, 'test-talir-po-obede.jpg'), f=1)
-    if '--blend' in sys.argv:
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(vystup, 'test-spolecne.blend'))
+    if a.blend:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(vystup, 'test-spolecne.blend'), compress=True)
 
 
 def _test_bere():

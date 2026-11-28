@@ -26,11 +26,14 @@ na 24 mm, odhalí IRIS a pult sesterny s tabletem. Levá třetina obrazu = levá
 Místo: jídelna ze svet.postav_jidelnu beze změny, jen pravá stěna je nahrazená širokým průchodem
 do sesterny (podhled, pilíř u okna, nerezový práh, šedá litá podlaha jako na JIP, pult, skříňka, okno se žaluziemi).
 
-Spuštění (vždy přes frontu GPU), z libovolného adresáře:
-  node C:/hackathon-research/hack-jak-brno-2026/nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P C:/hackathon-research/hack-jak-brno-2026/repo-dan/podklady/3d/pribeh/pribeh_5_data.py -- --nahled
-  … -- --animatik     celý klip 960 × 540, nízké vzorky → vyroba/3d/pribeh/klip5/animatik.mp4
+Spuštění z kořene repa (Blender: Mac /opt/homebrew/bin/blender,
+Windows "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"):
+  blender -b -P podklady/3d/pribeh/pribeh_5_data.py -- --nahled
+  … -- --animatik     celý klip 960 × 540, nízké vzorky → _prace/pribeh-5-data/animatik.mp4
   … -- --final        1920 × 1080 → prezentace/v3/media/pribeh-5-data.mp4, .jpg, .json a podklady/3d/pribeh/nahled-5.jpg
-Další volby: --vzorky N, --cas T (jeden snímek v čase T do PRACE), --jen-snimky 1,60,228, --blend soubor.blend, --engine CYCLES
+  … -- --blend [CESTA]  scéna s dějem bez renderu → podklady/3d/pribeh/sceny/pribeh-5-data.blend
+Další volby: --prace ADRESAR (výchozí podklady/3d/pribeh/_prace/pribeh-5-data), --vzorky N, --procenta P,
+--cas T (jeden snímek v čase T do PRACE), --jen-snimky 1,60,228, --engine CYCLES
 """
 import bpy
 import bmesh
@@ -46,14 +49,18 @@ from types import SimpleNamespace
 from mathutils import Vector, Matrix, Euler, Quaternion
 
 TU = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True     # import svet nesmí zakládat __pycache__ ve složce světa
 sys.path.insert(0, os.path.abspath(os.path.join(TU, '..', 'svet')))
+if TU not in sys.path:
+    sys.path.insert(0, TU)
 import svet  # noqa: E402
+import pribeh_spolecne as ps  # noqa: E402  (jen cesty, ffmpeg a uložení scény)
 from svet import lin, material, kvadr, valec, rotace, torus, trubka, skupina, kolekce, faze, smoother  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(TU, '..', '..', '..'))
 MEDIA = os.path.join(REPO, 'prezentace', 'v3', 'media')
-PRACE = os.path.abspath(os.path.join(REPO, '..', 'vyroba', '3d', 'pribeh', 'klip5'))
 NAZEV = 'pribeh-5-data'
+PRACE = ps.prace(NAZEV)          # přepíše --prace
 FPS = 30
 SEKUNDY = 7.6
 N = int(round(SEKUNDY * FPS))          # 228 snímků
@@ -120,7 +127,7 @@ def argumenty():
     p.add_argument('--cas', type=float, default=-1.0, help='jeden snímek v čase T (s) do PRACE')
     p.add_argument('--jen-snimky', default='', help='jen vybrané snímky (např. 1,90,228) do PRACE')
     p.add_argument('--procenta', type=int, default=0)
-    p.add_argument('--blend', default='')
+    p.add_argument('--blend', nargs='?', const='-', default='')
     p.add_argument('--engine', default='EEVEE', choices=['EEVEE', 'CYCLES'])
     p.add_argument('--prace', default=PRACE)
     p.add_argument('--media', default=MEDIA, help='kam --final uloží .mp4, .jpg a .json (zkouška mimo repo)')
@@ -487,7 +494,7 @@ def postav_data(kol, rodic, M):
     kruh = [Vector((0.124 * math.cos(2 * math.pi * i / 120), 0.124 * math.sin(2 * math.pi * i / 120), zf)) for i in range(120)]
     obrysy.append(krivka('foto_talir', kruh, 0.0024, M['obrys_talir'], kol, fg, uzavrit=True))
     # obrysy složek jako segmentace z 3D kamery: každý zmenšený kolem svého středu a posunutý od druhého,
-    # mezi čarami zůstane ≥ 8 mm a oba leží uvnitř kruhu talíře (spočteno ve vyroba/3d/pribeh/klip5/plan_obrysy.py)
+    # mezi čarami zůstane ≥ 8 mm a oba leží uvnitř kruhu talíře (spočteno pomocným skriptem mimo repo)
     def obrys_slozky(elipsy, stred, posun):
         body = obrys_sjednoceni(elipsy, stred, okraj=0.004)
         return [Vector(((stred[0] + (p.x - stred[0]) * OBRYS_ZMENSENI + posun[0]) * kk,
@@ -808,7 +815,7 @@ def render_nastaveni(args, vzorky, procenta):
 
 
 def ffmpeg():
-    return shutil.which('ffmpeg')
+    return ps.najdi_ffmpeg()
 
 
 def render_snimek(cesta, kvalita=90):
@@ -846,9 +853,12 @@ def main():
     priprav(args)
     B = body_klipu()
     print('[klip5] scéna postavená za %.1f s' % (time.time() - t_start))
-    if args.blend:
-        stav(T_KONEC, B)
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend))
+    if args.blend:                    # celý děj do klíčů jako ve finálu (64 vzorků, 1920 × 1080), bez renderu
+        render_nastaveni(args, args.vzorky or 64, args.procenta or 100)
+        for f in range(1, N + 1):
+            stav((f - 1) / FPS, B, f)
+        ps.uloz_scenu(ps.cesta_blendu(args.blend, NAZEV), NAZEV, 1, N, kvalita=95)
+        return
     sc = bpy.context.scene
     if args.tab_barvy:
         render_nastaveni(args, args.vzorky or 32, args.procenta or 100)
@@ -907,7 +917,7 @@ def main():
         print('[klip5] snímky %d  %.1f s' % (N, time.time() - t0))
         ff = ffmpeg()
         if not ff:
-            print('[klip5] ffmpeg nenalezen, snímky jsou v', adr)
+            ps.bez_ffmpeg(adr)
             return
         filtr = ['-vf', 'scale=out_range=tv,format=yuv420p', '-color_range', 'tv']
         if final:

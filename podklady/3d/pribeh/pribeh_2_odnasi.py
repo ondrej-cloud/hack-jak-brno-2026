@@ -9,17 +9,18 @@ aby střih 1 -> 2 nebyl skok na místě) pomalu sjede a dojede na talíř v jej�
 kde je zbytek dobře čitelný. Levá třetina (x < 640) je po celou dobu klidná bílá stěna a podlaha.
 Přikrývka pacienta je uhlazená stejně jako v klipu 1 (uhlad_prikryvku, kopie z pribeh_1_prinasi.py).
 
-Spouštění (z kořene repa, vždy přes frontu GPU):
-  node ../nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
-       -P podklady/3d/pribeh/pribeh_2_odnasi.py -- --nahled      # poslední snímek -> podklady/3d/pribeh/nahled-2.jpg
-                                               -- --animatik    # 960x540, málo vzorků -> vyroba/3d/pribeh/klip2/animatik.mp4
-                                               -- --final       # 1920x1080 -> prezentace/v3/media/pribeh-2-odnasi.mp4 + .jpg
-                                               -- --rozsah 1-60 (pak 61-120, 121-180): finál po dílech, ať fronta
-                                                  GPU mezi nimi pustí ostatní; díl s posledním snímkem klip složí
-                                               -- --sloz        # jen složí video a jpg z hotových snímků finálu
-  další volby: --vzorky N, --procenta P, --jen-snimky 1,60,120 (stilly do vyroba/3d/pribeh/klip2/snimky/),
-               --kandidati (poslední snímek z několika kamer), --zacatky [A,B,…] (úvodní záběry ze ZACATKY),
-               --chuze0 N (začátek příchodu), --blend (uloží .blend do klip2)
+Spouštění z kořene repa (Blender: Mac /opt/homebrew/bin/blender,
+Windows "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"):
+  blender -b -P podklady/3d/pribeh/pribeh_2_odnasi.py -- --nahled    # poslední snímek -> podklady/3d/pribeh/nahled-2.jpg
+                                                       -- --animatik  # 960x540, málo vzorků -> _prace/pribeh-2-odnasi/animatik.mp4
+                                                       -- --final     # 1920x1080 -> prezentace/v3/media/pribeh-2-odnasi.mp4 + .jpg
+                                                       -- --blend     # scéna s dějem -> podklady/3d/pribeh/sceny/pribeh-2-odnasi.blend
+                                                       -- --rozsah 1-60 (pak 61-120, 121-180): finál po dílech; díl
+                                                          s posledním snímkem klip složí
+                                                       -- --sloz      # jen složí video a jpg z hotových snímků finálu
+  další volby: --blend CESTA, --prace ADRESAR (výchozí podklady/3d/pribeh/_prace/pribeh-2-odnasi), --vzorky N, --procenta P,
+               --jen-snimky 1,60,120 (stilly do _prace/.../snimky/), --kandidati (poslední snímek z několika kamer),
+               --zacatky [A,B,…] (úvodní záběry ze ZACATKY), --chuze0 N (začátek příchodu)
 svet.py se jen importuje (přes pribeh_spolecne), nemění se.
 """
 import bpy
@@ -39,7 +40,7 @@ import pribeh_spolecne as ps  # noqa: E402
 import svet  # noqa: E402  (Ondrův svět, NEMĚNIT; pribeh_spolecne ho už přidal do sys.path)
 
 NAZEV = 'pribeh-2-odnasi'
-PRACE2 = os.path.join(ps.PRACE, 'klip2')
+PRACE2 = ps.prace(NAZEV)         # přepíše --prace
 NAHLED = os.path.join(TU, 'nahled-2.jpg')
 MEDIA_MP4 = os.path.join(ps.MEDIA, NAZEV + '.mp4')
 MEDIA_JPG = os.path.join(ps.MEDIA, NAZEV + '.jpg')
@@ -101,7 +102,7 @@ def extra_volby():
     ch = None
     if '--chuze0' in argv:
         ch = int(argv[argv.index('--chuze0') + 1])
-    return dict(kandidati='--kandidati' in argv, blend='--blend' in argv, zacatky=z, chuze0=ch)
+    return dict(kandidati='--kandidati' in argv, zacatky=z, chuze0=ch)
 
 
 # ---------------------------------------------------------------- NLA: držení jednoho snímku akce
@@ -309,7 +310,7 @@ def body_v_obraze(scena, f):
 
 # ---------------------------------------------------------------- render
 def ff():
-    return shutil.which('ffmpeg')
+    return ps.najdi_ffmpeg()
 
 
 def render_snimky(adr, kvalita=92, smazat=True):
@@ -347,7 +348,8 @@ def sloz_final(adr):
     if chybi:
         print('[klip2] chybí snímky', chybi[:10], '… celkem', len(chybi))
         return False
-    ps.sloz_video(adr, MEDIA_MP4, crf=20)
+    if ps.sloz_video(adr, MEDIA_MP4, crf=20) is None:
+        return False
     posl = os.path.join(adr, 'f_%04d.jpg' % N)
     uloz_jpg(posl, MEDIA_JPG, 90)
     subprocess.run([ff(), '-y', '-loglevel', 'error', '-i', posl, '-vf', 'scale=960:540:flags=lanczos', '-q:v', '2',
@@ -361,18 +363,19 @@ def _volba(jm):
 
 
 def main():
-    global F_CHUZE0
+    global F_CHUZE0, PRACE2
     a = ps.argumenty()
+    PRACE2 = ps.prace(NAZEV, a.prace)
     x = extra_volby()
     if x['chuze0'] is not None:
         F_CHUZE0 = x['chuze0']
     os.makedirs(PRACE2, exist_ok=True)
-    rozsah = _volba('--rozsah')       # např. 1-60: jen část finálu (fronta GPU mezi díly pustí ostatní klipy)
+    rozsah = _volba('--rozsah')       # např. 1-60: jen část finálu (mezi díly se GPU uvolní pro jiné úlohy)
     adr_final = a.vystup or os.path.join(PRACE2, 'final_snimky')
     if '--sloz' in sys.argv:          # jen složit video z hotových snímků (bez renderu)
         sloz_final(adr_final)
         return
-    if a.final or rozsah:
+    if a.final or rozsah or a.blend:
         vzorky, procenta = a.vzorky or 96, a.procenta or 100
     elif a.animatik:
         vzorky, procenta = a.vzorky or 12, a.procenta or 50
@@ -409,8 +412,9 @@ def main():
     nastav_kameru(scena)
     for f in (1, 40, 90, N):
         print('[klip2] body f%03d' % f, body_v_obraze(scena, f))
-    if x['blend']:
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PRACE2, 'klip2.blend'))
+    if a.blend:                       # scéna s celým dějem (vše je v klíčích a NLA), bez renderu
+        ps.uloz_scenu(ps.cesta_blendu(a.blend, NAZEV), NAZEV, 1, N, kvalita=95)
+        return
 
     if a.jen_snimky:
         adr = os.path.join(PRACE2, 'snimky')

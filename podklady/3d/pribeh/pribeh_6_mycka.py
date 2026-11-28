@@ -22,11 +22,14 @@ Děj po sekundách:
   2,05       pravý lem podnosu je 1,5 cm pod závěsem (v tunelu), talíř 4 cm před ním
   2,30–3,00  vše stojí (poslední snímek = .jpg)
 
-Spuštění (vždy přes frontu GPU):
-  node C:/hackathon-research/hack-jak-brno-2026/nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P podklady/3d/pribeh/pribeh_6_mycka.py -- --nahled
-  … -- --animatik        celý klip 960 × 540, málo vzorků → vyroba/3d/pribeh/klip6/animatik.mp4
+Spuštění z kořene repa (Blender: Mac /opt/homebrew/bin/blender,
+Windows "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"):
+  blender -b -P podklady/3d/pribeh/pribeh_6_mycka.py -- --nahled
+  … -- --animatik        celý klip 960 × 540, málo vzorků → _prace/pribeh-6-mycka/animatik.mp4
   … -- --final           1920 × 1080 → prezentace/v3/media/pribeh-6-mycka.mp4 + .jpg, podklady/3d/pribeh/nahled-6.jpg
-Další volby: --snimky 1,45,90 (jen tyto snímky do klip6/test), --vzorky N, --blend soubor.blend, --engine CYCLES.
+  … -- --blend [CESTA]   scéna s upečeným dějem bez renderu → podklady/3d/pribeh/sceny/pribeh-6-mycka.blend
+Další volby: --jen-snimky 1,45,90 (= --snimky, jen tyto snímky do _prace/pribeh-6-mycka/test), --vzorky N, --procenta P,
+--prace ADRESAR (výchozí podklady/3d/pribeh/_prace/pribeh-6-mycka), --engine CYCLES.
 svet.py se jen importuje, nic se v něm nemění.
 """
 import bpy
@@ -49,10 +52,13 @@ SVET3D = os.path.join(REPO, 'podklady', '3d', 'svet')
 if SVET3D not in sys.path:
     sys.path.insert(0, SVET3D)
 import svet  # noqa: E402
+if TU not in sys.path:
+    sys.path.insert(0, TU)
+import pribeh_spolecne as ps  # noqa: E402  (jen cesty, ffmpeg a uložení scény)
 
 MEDIA = os.path.join(REPO, 'prezentace', 'v3', 'media')
-PRACE = r'C:\hackathon-research\hack-jak-brno-2026\vyroba\3d\pribeh\klip6'
 NAZEV = 'pribeh-6-mycka'
+PRACE = ps.prace(NAZEV)          # přepíše --prace
 FPS = 30
 SEKUNDY = 3.0
 N_SNIMKU = int(round(SEKUNDY * FPS))
@@ -99,13 +105,14 @@ def argumenty():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     p = argparse.ArgumentParser(prog='pribeh_6_mycka.py')
     p.add_argument('--nahled', action='store_true', help='poslední snímek 960 × 540 → podklady/3d/pribeh/nahled-6.jpg')
-    p.add_argument('--animatik', action='store_true', help='celý klip 960 × 540, málo vzorků → klip6/animatik.mp4')
+    p.add_argument('--animatik', action='store_true', help='celý klip 960 × 540, málo vzorků → PRACE/animatik.mp4')
     p.add_argument('--final', action='store_true', help='celý klip 1920 × 1080 → media/pribeh-6-mycka.mp4 + .jpg')
-    p.add_argument('--snimky', default='', help='jen tyto snímky (1–90), např. 1,30,60,90, do klip6/test')
+    p.add_argument('--snimky', '--jen-snimky', dest='snimky', default='', help='jen tyto snímky (1–90), např. 1,30,60,90, do PRACE/test')
+    p.add_argument('--prace', default='')
     p.add_argument('--vzorky', type=int, default=0)
     p.add_argument('--procenta', type=int, default=0)
     p.add_argument('--engine', default='EEVEE', choices=['EEVEE', 'CYCLES'])
-    p.add_argument('--blend', default='')
+    p.add_argument('--blend', nargs='?', const='-', default='')
     p.add_argument('--bez-renderu', action='store_true')
     p.add_argument('--kamery', default='', help='zkouška kamer: "lx,ly,lz,cx,cy,cz,lens;…" (souřadnice myčky), snímek --snimek')
     p.add_argument('--snimek', type=int, default=0, help='pro --kamery: který snímek (výchozí poslední)')
@@ -898,94 +905,64 @@ def kamera(t):
     return cam
 
 
-# ---------------------------------------------------------------- GPU fronta: ustoupit ostatním mezi snímky
-class Fronta:
-    """Klip 6 má nejnižší prioritu: po každém snímku se podívám, jestli na GPU někdo čeká, a když ano,
-    zámek fronty pustím a vezmu si ho zpátky, až bude volno (nejdéle po 120 s se zařadím normálně)."""
+# ---------------------------------------------------------------- --blend: celý děj do klíčů
+def _klice_viditelnosti(ob, f, vid):
+    """Objekt viditelný jen na snímku f (klíče hide_render, CONSTANT)."""
+    for ff_, h in ((f - 1, True), (f, not vid), (f + 1, True)):
+        if 1 <= ff_ <= N_SNIMKU:
+            ob.hide_render = h
+            ob.keyframe_insert('hide_render', frame=ff_)
+    for fc in ps._krivky_akce(ob.animation_data):
+        for kp in fc.keyframe_points:
+            kp.interpolation = 'CONSTANT'
 
-    KONEC_USTUPOVANI = '20:05'      # od té doby (HH:MM) už neustupuji, hotový klip musí být v MEDIA s rezervou
-    MAX_USTUPOVANI_S = 8 * 60       # nejvýš tolik sekund ustupování za celý běh
 
-    def __init__(self):
-        self.fl = None
-        self.ustoupeno = 0.0
-        try:
-            p = r'C:\hackathon-research\hack-jak-brno-2026\vyroba\predani\hq-v3\dispecer\py'
-            if p not in sys.path:
-                sys.path.insert(0, p)
-            import fronta_lock
-            self.fl = fronta_lock
-        except Exception as e:
-            print('[mycka] fronta_lock nenačten (%s), bez ustupování' % e, flush=True)
-
-    def _ceka_nekdo(self):
-        fl = self.fl
-        ja = str(os.getpid())
-        pidy = []
-        try:
-            if time.time() - os.path.getmtime(fl.PROC) < 15:
-                with open(fl.PROC) as fh:
-                    pidy += [p.strip() for p in fh.readline().split(',') if p.strip()]
-        except Exception:
-            pass
-        try:
-            for z in os.listdir(fl.FRONTA):
-                if z.startswith('ceka-'):
-                    pidy.append(z[5:])
-        except Exception:
-            pass
-        return [p for p in set(pidy) if p != ja and fl.zije(p)]
-
-    def mam(self):
-        return self.fl is not None and self.fl._drzitel() == str(os.getpid())
-
-    def vezmi(self):
-        if self.fl is None or self.mam():
-            return
-        self.fl.zamek_tymu()
-
-    def po_snimku(self):
-        fl = self.fl
-        if fl is None or not self.mam():
-            return
-        if time.strftime('%H:%M') >= self.KONEC_USTUPOVANI or self.ustoupeno >= self.MAX_USTUPOVANI_S:
-            return
-        cekaji = self._ceka_nekdo()
-        if not cekaji:
-            return
-        shutil.rmtree(fl.ZAMEK, ignore_errors=True)
-        t0 = time.time()
-        try:
-            self._cekej(fl, t0, cekaji)
-        finally:
-            self.ustoupeno += time.time() - t0
-            print('[mycka] ustupováno celkem %.0f s' % self.ustoupeno, flush=True)
-
-    def _cekej(self, fl, t0, cekaji):
-        print('[mycka] %s GPU pouštím, čeká %s' % (time.strftime('%H:%M:%S'), ','.join(cekaji)), flush=True)
-        volno_od = None
-        limit = max(5.0, min(120.0, self.MAX_USTUPOVANI_S - self.ustoupeno))
-        while time.time() - t0 < limit and time.strftime('%H:%M') < self.KONEC_USTUPOVANI:
-            if os.path.exists(fl.ZAMEK):
-                volno_od = None
-                fl._stary_zamek()
-                time.sleep(0.5)
-                continue
-            if volno_od is None:
-                volno_od = time.time()
-            if time.time() - volno_od < 2.0 or self._ceka_nekdo():
-                time.sleep(0.3)
-                continue
-            try:
-                os.mkdir(fl.ZAMEK)
-            except FileExistsError:
-                volno_od = None
-                continue
-            with open(os.path.join(fl.ZAMEK, 'pid'), 'w') as fh:
-                fh.write(str(os.getpid()))
-            print('[mycka] %s GPU zpátky po %.0f s' % (time.strftime('%H:%M:%S'), time.time() - t0), flush=True)
-            return
-        fl.zamek_tymu()
+def zapec_dej():
+    """Pro --blend: všechno, co stav() a kamera() nastavují snímek po snímku, dostane klíč na každém snímku
+    (polohy, měřítka a natočení kapek, kousků a bublin, podnos, kamera, hodnoty uzlů materiálů). Sítě, které se
+    přepočítávají po snímcích (9 vějířů vody a lísteček: vrcholy, UV a atributy mokro/rozpad), se uloží jako
+    sekvence: kopie objektu se sítí daného snímku v kolekci Mycka_snimky, viditelná jen na svém snímku."""
+    sc = bpy.context.scene
+    M = S['M']
+    t0 = time.time()
+    kol = bpy.data.collections.new('Mycka_snimky')
+    bpy.data.collections['Mycka'].children.link(kol)
+    sekv = [vj['ob'] for vj in S['vejire']] + [S['listek']]
+    obj = [(S['podnos'], ('location',))]
+    obj += [(kp, ('location', 'scale')) for rada in S['odstrik'] for kp in rada]
+    obj += [(kp['ob'], ('location', 'scale')) for kp in S['kapky']]
+    obj += [(k['ob'], ('location', 'rotation_euler', 'scale')) for k in S['kousky']]
+    obj += [(b['ob'], ('location', 'scale')) for b in S['bubliny']]
+    uzly = [(S['pas_mapping'].inputs['Location'], 0), (svet._strom(M['podnos_mokry'])[1].inputs['Roughness'], -1),
+            (svet._strom(M['podnos_misto'])[1].inputs['Roughness'], -1), (S['voda_sila'].outputs[0], -1),
+            (S['voda_cas'].outputs[0], -1)]
+    cam = svet.kamera_obj()
+    for f in range(1, N_SNIMKU + 1):
+        t = (f - 1) / FPS
+        sc.frame_current = f
+        stav(t)
+        kamera(t)
+        for ob, vl in obj:
+            for v in vl:
+                ob.keyframe_insert(v, frame=f)
+        for sock, i in uzly:
+            sock.keyframe_insert('default_value', index=i, frame=f)
+        cam.keyframe_insert('location', frame=f)
+        cam.keyframe_insert('rotation_quaternion', frame=f)
+        cam.data.keyframe_insert('lens', frame=f)
+        cam.data.dof.keyframe_insert('focus_distance', frame=f)
+        for ob in sekv:
+            k = ob.copy()
+            k.data = ob.data.copy()
+            k.name = '%s_f%04d' % (ob.name, f)
+            k.data.name = k.name
+            kol.objects.link(k)
+            _klice_viditelnosti(k, f, not ob.hide_render)
+    for ob in sekv:                     # originály jen jako předloha, renderují se kopie snímků
+        ob.hide_render = True
+        ob.hide_viewport = True
+    print('[mycka] děj upečený: %d snímků, %d objektů s klíči, %d sítí snímků za %.1f s'
+          % (N_SNIMKU, len(obj), len(sekv) * N_SNIMKU, time.time() - t0), flush=True)
 
 
 # ---------------------------------------------------------------- render
@@ -1016,7 +993,7 @@ def nastav(args, rezim):
     print('[mycka] režim %s  %s @ %d %%  vzorky %d' % (rezim, rozl, proc, vz), flush=True)
 
 
-def renderuj_snimky(snimky, adr, fronta):
+def renderuj_snimky(snimky, adr):
     sc = bpy.context.scene
     os.makedirs(adr, exist_ok=True)
     cesty = []
@@ -1032,8 +1009,6 @@ def renderuj_snimky(snimky, adr, fronta):
         bpy.ops.render.render(write_still=True)
         print('[mycka] snímek %d/%d (f %d, t %.2f s)  %.1f s' % (i + 1, len(snimky), f, t, time.time() - t0), flush=True)
         cesty.append(cesta)
-        if i < len(snimky) - 1:
-            fronta.po_snimku()
     print('[mycka] %d snímků za %.0f s' % (len(snimky), time.time() - t_all), flush=True)
     return cesty
 
@@ -1055,9 +1030,9 @@ def uloz_jpg(src, dst, sirka=None, vyska=None, kvalita=90):
 
 
 def slozit_video(adr, video, crf):
-    ff = shutil.which('ffmpeg')
+    ff = ps.najdi_ffmpeg()
     if not ff:
-        print('[mycka] ffmpeg nenalezen, snímky zůstaly v', adr)
+        ps.bez_ffmpeg(adr)
         return False
     os.makedirs(os.path.dirname(video), exist_ok=True)
     cmd = [ff, '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(adr, 'f_%04d.jpg'),
@@ -1069,19 +1044,20 @@ def slozit_video(adr, video, crf):
 
 
 def main():
+    global PRACE
     args = argumenty()
-    rezim = 'final' if args.final else ('animatik' if args.animatik else ('test' if args.snimky else 'nahled'))
+    PRACE = ps.prace(NAZEV, args.prace)
+    rezim = 'final' if (args.final or args.blend) else ('animatik' if args.animatik else ('test' if args.snimky else 'nahled'))
     t0 = time.time()
     postav()
     nastav(args, rezim)
     print('[mycka] scéna postavená za %.1f s' % (time.time() - t0), flush=True)
-    if args.blend:
-        stav((N_SNIMKU - 1) / FPS)
-        kamera((N_SNIMKU - 1) / FPS)
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend))
+    if args.blend:                    # finálové nastavení (96 vzorků), celý děj upečený, bez renderu
+        zapec_dej()
+        ps.uloz_scenu(ps.cesta_blendu(args.blend, NAZEV), NAZEV, 1, N_SNIMKU, kvalita=95)
+        return
     if args.bez_renderu:
         return
-    fronta = Fronta()
     if args.kamery:
         f = args.snimek or N_SNIMKU
         t = (f - 1) / FPS
@@ -1100,16 +1076,16 @@ def main():
         return
     if rezim == 'test':
         snimky = [int(x) for x in args.snimky.split(',') if x.strip()]
-        renderuj_snimky(snimky, os.path.join(PRACE, 'test'), fronta)
+        renderuj_snimky(snimky, os.path.join(PRACE, 'test'))
         return
     if rezim == 'nahled':
         adr = os.path.join(PRACE, 'nahled')
-        cesty = renderuj_snimky([N_SNIMKU], adr, fronta)
+        cesty = renderuj_snimky([N_SNIMKU], adr)
         uloz_jpg(cesty[-1], os.path.join(TU, 'nahled-6.jpg'), 960, 540, 90)
         return
     adr = os.path.join(PRACE, rezim)
     shutil.rmtree(adr, ignore_errors=True)
-    cesty = renderuj_snimky(list(range(1, N_SNIMKU + 1)), adr, fronta)
+    cesty = renderuj_snimky(list(range(1, N_SNIMKU + 1)), adr)
     if rezim == 'animatik':
         slozit_video(adr, os.path.join(PRACE, 'animatik.mp4'), 23)
         uloz_jpg(cesty[-1], os.path.join(PRACE, 'animatik-konec.jpg'), None, None, 90)

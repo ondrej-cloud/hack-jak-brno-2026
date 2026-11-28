@@ -15,14 +15,15 @@ Figurína SESTRA_RIG z figuriny.blend (přes pribeh_spolecne.sestra, v bílém) 
   Náš podnos (pečeně celá, brambory napůl, ps.obed 'po_obede' seed 3) jde jako třetí, poslední: klip končí na
   displeji „• 108“ s naším prázdným talířem na konci stanice (navazuje slajd 4 a klip 5).
 
-Spuštění (vždy přes frontu GPU):
-  node nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
-       -P repo-dan/podklady/3d/pribeh/pribeh_4_stanice.py -- --nahled | --animatik | --final
+Spuštění z kořene repa (Blender: Mac /opt/homebrew/bin/blender,
+Windows "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"):
+  blender -b -P podklady/3d/pribeh/pribeh_4_stanice.py -- --nahled | --animatik | --final | --blend
 Volby: --nahled (poslední snímek 960×540 → podklady/3d/pribeh/nahled-4.jpg), --animatik (celý klip 960×540,
-  málo vzorků → vyroba/3d/pribeh/klip4/animatik.mp4), --final (1920×1080 → prezentace/v3/media/pribeh-4-stanice.mp4/.jpg),
-  --jen-snimky 1,90,180 (jen vybrané snímky do PRACE), --vzorky N, --procenta N, --engine EEVEE|CYCLES,
-  --blend SOUBOR (uloží scénu), --kontrola (vypíše časy dějů, polohy v obraze, dosahy rukou a nejmenší vůli
-  hlavy od brány; nerenderuje), --vystup ADRESÁŘ (kam jdou snímky animatiku nebo finálu).
+  málo vzorků → _prace/pribeh-4-stanice/animatik.mp4), --final (1920×1080 → prezentace/v3/media/pribeh-4-stanice.mp4/.jpg),
+  --blend [CESTA] (scéna s dějem bez renderu → podklady/3d/pribeh/sceny/pribeh-4-stanice.blend),
+  --prace ADRESÁŘ (výchozí podklady/3d/pribeh/_prace/pribeh-4-stanice), --jen-snimky 1,90,180 (jen vybrané snímky),
+  --vzorky N, --procenta N, --engine EEVEE|CYCLES, --kontrola (vypíše časy dějů, polohy v obraze, dosahy rukou a nejmenší
+  vůli hlavy od brány; nerenderuje), --vystup ADRESÁŘ (kam jdou snímky animatiku nebo finálu).
 Finál: 9,0 s (270 snímků), EEVEE jako svet.py, 64 vzorků (--vzorky 64), rozmazání pohybu 0,35; kamera stojí od 8,2 s.
 """
 import bpy
@@ -39,11 +40,12 @@ from mathutils import Vector, Matrix, Quaternion
 TU = os.path.dirname(os.path.abspath(__file__))
 if TU not in sys.path:
     sys.path.insert(0, TU)
+sys.dont_write_bytecode = True
 import pribeh_spolecne as ps  # noqa: E402
 svet = ps.svet
 
 NAZEV = 'pribeh-4-stanice'
-PRACE = os.path.join(ps.PRACE, 'klip4')
+PRACE = ps.prace(NAZEV)          # přepíše --prace
 MEDIA = ps.MEDIA
 FPS = 30
 T_KONEC = 9.0
@@ -131,7 +133,8 @@ def argumenty():
     p.add_argument('--procenta', type=int, default=0)
     p.add_argument('--vzorky', type=int, default=0)
     p.add_argument('--engine', default='EEVEE', choices=['EEVEE', 'CYCLES'])
-    p.add_argument('--blend', default='')
+    p.add_argument('--blend', nargs='?', const='-', default='')
+    p.add_argument('--prace', default='')
     p.add_argument('--od', type=int, default=1)
     p.add_argument('--do', type=int, default=0)
     a, _ = p.parse_known_args(argv)
@@ -284,7 +287,7 @@ def postav_scenu(a):
     s = ps.sestra(kol, M, loc=(0, 0), rotz=0, nazev='sestra_stanice')
     # vyhlazení deformace haleny za Armature (proti „ploutvi“ v podpaží). VYPNUTO: zkouška ve finálu 1920 × 1080
     # ukázala, že Corrective Smooth (i jen v podpaží nebo mírný) dělá na ramenou a hrudi drobné tečky (vypadá to jako
-    # špína na haleně) a posun po normálách je ještě zhorší. Viz vyroba/3d/pribeh/klip4/oprava/kontrola/varianty.jpg.
+    # špína na haleně) a posun po normálách je ještě zhorší. (Srovnání variant bylo v pracovní složce mimo repo.)
     for ob in (s['site'] if HALENA_VYHLAZENI else []):
         if ob.name.startswith(('SESTRA_HALENA', 'SESTRA_KAPSA')):
             try:
@@ -1078,7 +1081,10 @@ def _kontrola_hlavy():
 
 
 def _ffmpeg_video(adr, mp4, crf=20, sirka=None):
-    ff = shutil.which('ffmpeg')
+    ff = ps.najdi_ffmpeg()
+    if not ff:
+        ps.bez_ffmpeg(adr)
+        return False
     vf = 'scale=out_range=tv,format=yuv420p'
     if sirka:
         vf = 'scale=%d:-2:out_range=tv,format=yuv420p' % sirka
@@ -1091,7 +1097,12 @@ def _ffmpeg_video(adr, mp4, crf=20, sirka=None):
 
 
 def main():
+    global PRACE
     a = argumenty()
+    PRACE = ps.prace(NAZEV, a.prace)
+    if a.blend:                       # scéna jako finál v MEDIA: 64 vzorků, rozmazání pohybu 0,35
+        a.final, a.nahled, a.animatik, a.kontrola, a.jen_snimky = True, False, False, False, ''
+        a.vzorky = a.vzorky or 64
     t0 = time.time()
     postav_scenu(a)
     S['detail'] = a.detail
@@ -1099,7 +1110,7 @@ def main():
     if a.rozmazani < 0:
         a.rozmazani = 0.35 if a.final else 0.0
     if a.final:
-        vz, pr = (a.vzorky or 48), (a.procenta or 100)
+        vz, pr = (a.vzorky or 64), (a.procenta or 100)  # finál v media se renderoval se 64 vzorky
     elif a.animatik:
         vz, pr = (a.vzorky or 12), (a.procenta or 50)
     else:
@@ -1108,8 +1119,9 @@ def main():
     f1 = a.do or N_SNIMKU
     zapec(1, f1 if (a.animatik or a.final or a.kontrola or a.jen_snimky) else N_SNIMKU)
     print('[klip4] stavba %.1f s' % (time.time() - t0))
-    if a.blend:
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
+    if a.blend:                       # celý děj je v klíčích (podnosy, figurína, displej, kamera), bez renderu
+        ps.uloz_scenu(ps.cesta_blendu(a.blend, NAZEV), NAZEV, 1, f1, kvalita=95)
+        return
     if a.kontrola:
         kontrola()
         return

@@ -21,15 +21,15 @@ zadní strana monitoru matně šedá, hrboly přikrývky stlačené víc (0.85),
 Corrective Smooth dělal tečky, je jen volba --halena obe|halena), šťáva pod pečení zmenšená do dna talíře,
 viditelné spuštění podnosu, dech sestry, finál 96 vzorků (--final … --vzorky 96 --halena bez).
 
-Spuštění (vždy přes frontu GPU, z kořene repa):
-  node ../nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
-       -P podklady/3d/pribeh/pribeh_1_prinasi.py -- --nahled      # poslední snímek -> podklady/3d/pribeh/nahled-1.jpg
-  ... -- --animatik     # celý klip 960 x 540, málo vzorků -> vyroba/3d/pribeh/klip1/animatik.mp4
-  ... -- --final        # celý klip 1920 x 1080 -> prezentace/v3/media/pribeh-1-prinasi.mp4 + .jpg + nahled-1.jpg
-  ... -- --rozsah 1-60 (pak 61-120, 121-180): finál po dílech, ať fronta GPU mezi nimi pustí ostatní;
-      díl s posledním snímkem klip rovnou složí, jinak -- --sloz (jen ffmpeg, bez renderu)
-Další volby: --jen-snimky 1,60,192 (jen tyto snímky do vyroba/3d/pribeh/klip1/snimky), --vzorky N, --procenta P,
---engine CYCLES, --vystup ADRESAR (pracovní snímky), --blend (uloží scénu do vyroba/3d/pribeh/klip1/klip1.blend).
+Spuštění z kořene repa (Blender: Mac /opt/homebrew/bin/blender,
+Windows "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"):
+  blender -b -P podklady/3d/pribeh/pribeh_1_prinasi.py -- --nahled   # poslední snímek -> podklady/3d/pribeh/nahled-1.jpg
+  blender -b -P podklady/3d/pribeh/pribeh_1_prinasi.py -- --animatik # 960 x 540, málo vzorků -> _prace/pribeh-1-prinasi/animatik.mp4
+  blender -b -P podklady/3d/pribeh/pribeh_1_prinasi.py -- --final    # 1920 x 1080 -> prezentace/v3/media/pribeh-1-prinasi.mp4 + .jpg
+  blender -b -P podklady/3d/pribeh/pribeh_1_prinasi.py -- --blend    # scéna s dějem -> podklady/3d/pribeh/sceny/pribeh-1-prinasi.blend
+Další volby: --blend CESTA, --prace ADRESAR (výchozí podklady/3d/pribeh/_prace/pribeh-1-prinasi), --vzorky N, --procenta P,
+--jen-snimky 1,60,180 (jen tyto snímky do _prace/.../snimky), --rozsah 1-60 (finál po dílech; díl s posledním snímkem
+klip složí), --sloz (jen ffmpeg z hotových snímků), --engine CYCLES, --vystup ADRESAR (pracovní snímky).
 """
 import bpy
 import math
@@ -48,7 +48,7 @@ import pribeh_spolecne as ps  # noqa: E402
 import svet  # noqa: E402  (Ondrův svět, NEMĚNIT)
 
 NAZEV = 'pribeh-1-prinasi'
-PRACE = os.path.join(ps.PRACE, 'klip1')
+PRACE = ps.prace(NAZEV)          # přepíše --prace
 NAHLED = os.path.join(TU, 'nahled-1.jpg')
 MEDIA = ps.MEDIA
 
@@ -64,13 +64,13 @@ MERITKO_POKLADANI = 1.15  # pokládání o kus klidnější
 NESE_VYS = 0.07          # při chůzi nese podnos o 7 cm výš (dno ~1.07 m), u stolku ho plynule spustí na desku
 RUKA_DOLU = 0.01         # zápěstí na podnosu o 1 cm níž než ps.RUKA_NA_PODNOSU (ruce drží okraj)
 HALENA_REZIM = 'bez'     # zubaté švy haleny: stačí ořez rubu (bez). Corrective Smooth (obe | halena) dělal na
-                         # ramenou tmavé tečky, srovnání vyroba/3d/pribeh/klip1/snimky2/srovnani_ramena.png
+                         # ramenou tmavé tečky (srovnání v pracovní složce mimo repo)
 F_KAMERA_STOP = N - 24   # kamera dojede a posledních 0,8 s stojí
 
 # kamera: (poloha, cíl, ohnisko mm) na začátku a na konci jízdy. Konec je výš a blíž (jemný jeřábový nájezd), aby se
 # na talíř koukalo víc shora, podnos byl větší, hrboly přikrývky u spodního okraje a monitor nad horním okrajem.
 KAMERA_START = ((-1.05, 1.75, 1.62), (1.40, 0.00, 1.06), 25.5)
-# konec spočítaný sondou (vyroba/3d/pribeh/klip1/nastroje/sonda_konec2.py): na talíř 36° shora, talíř ~212 x 124 px
+# konec spočítaný sondou (pomocný skript mimo repo): na talíř 36° shora, talíř ~212 x 124 px
 # (dřív 182 x 51), sestra celá x >= 709, hlava pacienta celá, monitor nad horním okrajem, hrboly pod spodním okrajem
 KAMERA_KONEC = ((0.36, 1.32, 2.34), (1.24, -0.35, 1.155), 34.0)
 CLONA = 4.5              # jemná hloubka ostrosti (zaostřeno na podnos, čelo lůžka vpředu měkce rozostřené)
@@ -433,7 +433,10 @@ def render_snimky(adr, snimky=None, smazat=True):
 
 
 def ffmpeg_video(adr, mp4, crf):
-    ff = shutil.which('ffmpeg')
+    ff = ps.najdi_ffmpeg()
+    if not ff:
+        ps.bez_ffmpeg(adr)
+        return False
     os.makedirs(os.path.dirname(mp4), exist_ok=True)
     subprocess.run([ff, '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(adr, 'f_%04d.jpg'),
                     '-frames:v', str(N), '-vf', 'scale=out_range=tv,format=yuv420p', '-color_range', 'tv',
@@ -464,7 +467,8 @@ def sloz_final(adr):
     if chybi:
         print('[klip1] chybí snímky', chybi[:10], '… celkem', len(chybi))
         return False
-    ffmpeg_video(adr, os.path.join(MEDIA, NAZEV + '.mp4'), 20)
+    if ffmpeg_video(adr, os.path.join(MEDIA, NAZEV + '.mp4'), 20) is False:
+        return False
     posl = os.path.join(adr, 'f_%04d.jpg' % N)
     uloz_jpg(posl, os.path.join(MEDIA, NAZEV + '.jpg'), 90)
     ps.zmensi(posl, NAHLED, 960, 540, 90)
@@ -477,10 +481,11 @@ def _volba(jm):
 
 
 def main():
-    global KAMERA_KONEC
+    global KAMERA_KONEC, PRACE
     a = ps.argumenty()
+    PRACE = ps.prace(NAZEV, a.prace)
     sc = bpy.context.scene
-    rozsah = _volba('--rozsah')       # např. 1-60: jen část finálu (fronta GPU se mezi díly uvolní pro ostatní)
+    rozsah = _volba('--rozsah')       # např. 1-60: jen část finálu (mezi díly se GPU uvolní pro jiné úlohy)
     kk = _volba('--kamera-konec')     # zkouška konce kamery: x,y,z,cx,cy,cz,mm
     if kk:
         c = [float(x) for x in kk.split(',')]
@@ -489,7 +494,7 @@ def main():
     if '--sloz' in sys.argv:          # jen složit video z hotových snímků (bez GPU)
         sloz_final(a.vystup or os.path.join(PRACE, 'final'))
         return
-    if a.final or rozsah:
+    if a.final or rozsah or a.blend:
         vzorky, procenta = a.vzorky or 96, a.procenta or 100
     elif a.animatik:
         vzorky, procenta = a.vzorky or 12, a.procenta or 50
@@ -497,9 +502,10 @@ def main():
         vzorky, procenta = a.vzorky or 48, a.procenta or 100
     a.procenta = procenta
     postav(a, vzorky)
+    if a.blend:                       # scéna s celým dějem (vše je v klíčích a NLA), bez renderu
+        ps.uloz_scenu(ps.cesta_blendu(a.blend, NAZEV), NAZEV, 1, N, kvalita=95)
+        return
     os.makedirs(PRACE, exist_ok=True)
-    if '--blend' in sys.argv:
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PRACE, 'klip1.blend'))
     if a.jen_snimky:
         render_snimky(a.vystup or os.path.join(PRACE, 'snimky'), [int(x) for x in a.jen_snimky.split(',')])
         return
