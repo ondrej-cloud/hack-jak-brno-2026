@@ -22,7 +22,7 @@ Spuštění (VŽDY přes frontu GPU, z kořene hack-jak-brno-2026):
   … -- --jen-snimky 1,90,150,210 [--procenta 50] [--vzorky 16]   vybrané snímky do vyroba/3d/pribeh/klip3/snimky
 Další volby: --vzorky N, --procenta P, --vystup ADRESAR, --engine CYCLES, --blend.
 
-Děj (30 fps) je funkce času; délka se spočítá z délky šraf (konstanty F_* a RYCHLOST_SRAF níž), vychází ~7,5 s.
+Děj (30 fps) je funkce času; délka se spočítá z délky šraf (konstanty F_* a RYCHLOST_SRAF níž), vychází 235 snímků = 7,83 s.
 """
 import bpy
 import bmesh

@@ -17,8 +17,9 @@ spouští a pokládá (pustí 64, ruce dole 99), pacient otáčí hlavu k podnos
 pak přenese váhu a nadechne se (93–148), kamera stojí od 156 do 180 (posledních 24 snímků je statických).
 
 Úpravy podle posudku (jen v tomto klipu, svet.py ani pribeh_spolecne.py se nemění): konec kamery výš a víc shora,
-zadní strana monitoru matně šedá, hrboly přikrývky stlačené víc (0.85), Corrective Smooth na haleně (zubaté švy
-na ramenou), šťáva pod pečení zmenšená do dna talíře, viditelné spuštění podnosu, dech sestry, finál 96 vzorků.
+zadní strana monitoru matně šedá, hrboly přikrývky stlačené víc (0.85), ořez rubu haleny (zubaté švy na ramenou;
+Corrective Smooth dělal tečky, je jen volba --halena obe|halena), šťáva pod pečení zmenšená do dna talíře,
+viditelné spuštění podnosu, dech sestry, finál 96 vzorků (--final … --vzorky 96 --halena bez).
 
 Spuštění (vždy přes frontu GPU, z kořene repa):
   node ../nastroje/gpu-fronta.mjs -- "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b \
