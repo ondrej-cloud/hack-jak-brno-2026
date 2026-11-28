@@ -22,9 +22,10 @@ Přesné texty na plátně a řeč jsou v `KOSTRA-PREZENTACE.md`, oddíl „Slaj
 | 6 | Víme, co vám chutná | Honza | profil pacienta: vepřové ✗, vejce a tvaroh ✓, návrh jídla, graf kuchyně | **⅓** jídla se vrací |
 | 7 | Funguje to | Ondra | video z měření a záznam aplikace | chyba **od oka · jen fotka · s váhou** |
 | 8 | Jak to děláme | Ondra | 4 ikony (3D kamera, váha, IRIS, kód), talíř přeletí hranici VEN | **Ven jde jen talíř** |
-| 9 | Snědl půlku? Teď to víme. | Ondra | prázdný talíř, kruh se zavře v nápis Dojezeno | **1,5×** delší pobyt |
+| 9 | Škálovatelnost | Ondra | kamera se z jídelny vzdálí na mapu, stanice se rozsvítí v dalších nemocnicích, domovech pro seniory a školních jídelnách | **1 stanice = 1 jídelna** · **~600 porcí denně** jen ve FNUSA |
+| 10 | Snědl půlku? Teď to víme. | Ondra | prázdný talíř, kruh se zavře v nápis Dojezeno | **1,5×** delší pobyt |
 
-Za slajdem 9 jsou **záložní slajdy Z1–Z7** s technikou (stanice, váha + fotka, kolik se naložilo, IRIS a FHIR, soukromí, test přesnosti, zdroje). Jen na otázky, staví Ondra.
+Za slajdem 10 jsou **záložní slajdy Z1–Z7** s technikou (stanice, váha + fotka, kolik se naložilo, IRIS a FHIR, soukromí, test přesnosti, zdroje). Jen na otázky, staví Ondra.
 
 ## Kdy
 - **Do 18:00:** každý svoje tři slajdy v hrubé podobě.

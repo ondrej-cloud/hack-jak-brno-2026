@@ -14,10 +14,11 @@ Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 6. **Přínos 2:** víme, co mu chutná, a navrhneme jídlo, které bude jíst. Kuchyně ví, co se vrací.
 7. **Důkaz:** měření proti váze a ukázka.
 8. **Technika a soukromí stručně:** 3D kamera, váha, paměť v InterSystems IRIS, ven jde jen anonymní výřez talíře.
-9. **Konec:** až o polovinu delší pobyt podvyživených, „Snědl půlku? Teď to víme.“, pilot.
+9. **Škálovatelnost:** jedna stanice na jídelnu, FHIR do každé nemocnice, stejný princip ve školách.
+10. **Konec:** až o polovinu delší pobyt podvyživených, „Snědl půlku? Teď to víme.“, pilot.
 
 ## Pravidla pro prezentaci
-- Mluvený text má 284 slov, to je asi 2 min 11 s (při 130 slovech za minutu; při klidnějších 120 asi 2 min 22 s), a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
+- Mluvený text má 309 slov, to je asi 2 min 23 s (při 130 slovech za minutu; při klidnějších 120 asi 2 min 34 s), a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
 - Nadpisy slajdů jsou krátké věty, které obstojí i bez řečníka.
 - Na každém slajdu jedna myšlenka a jedno velké číslo nebo fotka.
 - Ukázka nejvýš 45 s, vždy mít záložní video.
@@ -61,12 +62,17 @@ Platí od 28. 11. odpoledne. Kdo staví slajd, přepíše podle tohohle i řeč 
 **Na plátně:** chyba **od oka X g · jen fotka X g · s váhou X g** (dnešní měření, `data/mereni.js`). Záloha: test přes API, jen fotka 61 g na nádobu (`podklady/test-api/`).
 **Řeč:** „Včera jsme to s kuchyní FNUSA změřili proti váze. Odhad od oka se spletl o X gramů, samotná fotka o X, my s váhou o X.“
 
-### 8 · 2:12–2:38 · Jak to děláme (Ondra)
+### 8 · 2:12–2:34 · Jak to děláme (Ondra)
 **Obraz:** jen stručně, čtyři ikony nad jídelnou: 3D kamera · váha · InterSystems IRIS · kód z lístečku. Pak kruh talíře přeletí čárkovanou hranici VEN, lísteček s identifikátorem zůstane v nemocnici. Podrobnosti jsou až v záložních slajdech.
 **Na plátně:** **Ven jde jen talíř. Pacienta zná jen nemocnice.**
 **Řeč:** „Technicky: 3D kamera změří objem, váha gramy a každý zvážený podnos si pamatuje InterSystems IRIS, takže se odhad zpřesňuje. Ven jde jen anonymní výřez talíře. S pacientem ho spojí až nemocnice uvnitř, podle kódu z lístečku.“
 
-### 9 · 2:38–3:00 · Snědl půlku? Teď to víme. (Ondra)
+### 9 · 2:34–2:46 · Škálovatelnost (Ondra)
+**Obraz:** z jedné jídelny FNUSA se kamera vzdálí na mapu: další nemocnice, domovy pro seniory, školní jídelny. V každé se rozsvítí stejná stanice.
+**Na plátně:** **1 stanice = 1 jídelna** · **~600 porcí pro pacienty denně jen ve FNUSA** (fnusa.cz, 2025) · tři ikony: nemocnice (výstup ve FHIR, nasazení v další nemocnici bez psaní propojení na míru), domovy pro seniory, školní jídelny (Dojezeno, pilot od prosince).
+**Řeč:** „A škáluje se to snadno. Jedna stanice obslouží celou jídelnu, výstup ve standardu FHIR přečte každá nemocnice a stejný princip už nasazujeme ve školních jídelnách.“
+
+### 10 · 2:46–3:00 · Snědl půlku? Teď to víme. (Ondra)
 **Obraz:** prázdný talíř, kruh kolem něj se zavře a vznikne nápis Dojezeno, vedle prázdná karta.
 **Na plátně:** **až 1,5× delší pobyt** podvyživených (Favaretto 2026, přehled literatury) · nadpis **Snědl půlku? Teď to víme.** · pilot: 1 oddělení · 4 týdny · každý den proti váze · jména.
 **Řeč:** „Podvyživení pacienti leží v nemocnici až o polovinu déle. Snědl půlku? Teď to víme. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze. Děkujeme.“
@@ -115,6 +121,7 @@ Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku 
 32. **Co dalšího z dat?** Porce na míru: kdo tři dny nechává půlku přílohy, tomu aplikace navrhne kuchyni poloviční přílohu a k ní bílkovinu navíc. Méně zbytků a víc bílkovin, první krok podle protokolu EFFORT. Dál náhlý propad příjmu proti vlastnímu průměru pacienta jako důvod podívat se, co se děje. A sipping: lahvičku na podnosu kamera pozná a zbytek se zváží zvlášť (rozšíření, ne do neděle).
 33. **Je ta 3D kamera (LiDAR) hotová?** Ne. Do neděle máme fotku a váhu, 3D kamera je navržená do stanice. Řeší dvě věci, které fotka neumí: kolik se doopravdy naložilo (objem porce na pásu; gramy podle denně vážených vzorových porcí) a jak se zbytky dělí na složky (objem každé složky, ne jen plocha). Zkušenost ze zadání: v Bernu s hloubkovou kamerou chyba živin kolem 15 %. Přesnost u nás ukáže až pilot, neslibovat čísla.
 34. **Kolik se naložilo, když se při výdeji neváží?** Dnes to bereme z jídelníčku, a ten se v našem testu lišil od skutečné porce až o třetinu. Řešení bez práce navíc: kuchyně denně zváží pár vzorových porcí od každého jídla a 3D snímek z pásu odchylku konkrétní porce doladí. Přesnější varianta pro pilot: zvážit celý podnos při výdeji i při vracení, rozdíl je přesně to, co pacient snědl.
+35. **Jak rychle to nasadíte v další nemocnici?** Stanice je kamera, váha a malý počítač u jídelny. Výstup jde ve FHIR, takže napojení na nemocniční systém se nepíše pokaždé znovu. Model se na nová jídla učí z vážení sám. Nejvíc času zabere domluva s kuchyní a s IT nemocnice, ne technika.
 29. **A polévka?** Vylít do stejného kbelíku, pak ji zváží váha. Kdyby šla do výlevky, máme ji jen z fotky podle hladiny v misce.
 26. **Jak přesně spojíte váhu s fotkou?** Z jídelníčku a fotky při výdeji víme, kolik gramů každé složky se naložilo. Z fotky po jídle odhadneme, jaký díl z každé složky zbyl, a z toho čekané gramy zbytků. Váha pak řekne, kolik zbytků opravdu je, a čekané gramy všech složek tím poměrem přepočítáme. Příklad: čekali jsme 60 g masa a 30 g brambor, tedy 90 g, váha ukáže 108 g, takže maso 72 g a brambory 36 g. Dělí se podle hmotnosti, ne podle plochy na fotce, protože čtvrtina talíře masa váží jinak než čtvrtina brambor. Snědeno = naloženo − zbylo, a z receptury energie a bílkoviny.
 27. **Co ubrousky, obaly a příbory?** Do koše nepatří, stanice má na ně vedle vlastní místo. Váha se před každým podnosem vynuluje, takže se počítá jen rozdíl za jeden podnos. Polévka se vylije do stejného koše a zváží se taky. Váha musí mít krok pár gramů, velká skladová váha s krokem 20 g by nestačila.
