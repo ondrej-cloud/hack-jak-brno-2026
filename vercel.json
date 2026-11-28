@@ -1,7 +1,7 @@
 {
   "trailingSlash": true,
   "redirects": [
-    { "source": "/", "destination": "/prezentace/", "permanent": false }
+    { "source": "/", "destination": "/prezentace/v2/", "permanent": false }
   ],
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }

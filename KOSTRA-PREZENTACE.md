@@ -8,60 +8,59 @@ Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 ## Linka příběhu
 1. **Problém:** sestra odhaduje od oka, nepřesně, nerada a navíc k práci. Co se odnese nesnězené, nikdo nezměří.
 2. **Proč na tom záleží:** zápis příjem nadhodnocuje, nízký příjem se zachytí pozdě a s tím roste riziko úmrtí. Včasná nutriční podpora ho snižuje.
-3. **Řešení:** dvě fotky místo psaní. AI rozpozná, co zmizelo z každé složky, a dopočítá energii a bílkoviny.
+3. **Řešení:** dvě fotky místo psaní. Z fotky samotné se odhadne správně jen asi 30 %, my ale z jídelníčku víme, co na talíři je, a měříme jen, kolik z každé složky zmizelo.
 4. **Důkaz:** sobotní měření proti váze, náš odhad vs. odhad od oka.
 5. **Co s tím číslem:** každé číslo má adresáta. Nutriční terapeut dostane pravidlo „pod 75 % cíle 5 dní → posílit výživu“ (protokol EFFORT), lékař příjem rovnou ve screeningu a zprávě, kuchyně zbytky bez jmen.
 6. **Detaily:** soukromí, provoz, cena.
 
 ## Pravidla pro prezentaci
-- Mluvený text má 338 slov, to je asi 2 min 36 s. Zbytek je rezerva na ukázku a pauzy, víc textu nepřidávat.
+- Mluvený text má 327 slov, to je asi 2 min 31 s, a v ukázce je navíc asi 10 s ticha. Zbytek je rezerva, víc textu nepřidávat.
 - Nadpisy slajdů jsou krátké věty, které obstojí i bez řečníka.
 - Na každém slajdu jedna myšlenka a jedno velké číslo nebo fotka.
 - Ukázka nejvýš 45 s, vždy mít záložní video.
 - Jen čísla ze zadání, z dohledaných zdrojů na konci kostry (vždy se zdrojem) a z vlastního měření. Žádné vlastní přepočty na peníze, kila ani zachráněné životy.
 
 ## Slajdy a co říkáme
+Platí prezentace `prezentace/v2/` (stav 28. 11. dopoledne). ▸ = stisk klikátka uprostřed řeči. Časy počítají s tempem asi 130 slov za minutu a s 10 s ticha v ukázce.
 
-### 1 · 0:00–0:20 · „Snědl půlku. Od oka.“
-**Na plátně:** fotka podnosu po obědě, maso zůstalo. Přes ni ručně psané „½“.
-**Řeč:** „Tenhle podnos sestra právě odnáší. Do karty napíše: snědl půlku. Od oka, ve spěchu, mezi dvěma pacienty. Jenže pacient nechal maso. A s ním skoro tři čtvrtiny bílkovin, které nemocný potřebuje nejvíc.“
-*(Zadání: oběd dieta 3, 23. 11., maso nese 28 z 39 g bílkovin, tedy 72 %.)*
+### 1 · 0:00–0:16 · „Snědl půlku. Od oka.“
+**Na plátně:** porcelánový podnos (model), přes talíř fixou „½ talíře zapíše sestra“; **28 %** bílkovin snědl, když nechal maso. Zdroj: oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin.
+**Řeč:** „Takový podnos sestra právě odnáší. Do karty napíše: ▸ snědl půlku. Od oka, ve spěchu, mezi dvěma pacienty. ▸ Jenže nechal maso. Bílkovin tak snědl jen 28 procent, ne polovinu.“
 
-### 2 · 0:20–0:35 · „Nepřesné. Navíc. Nezměřené.“
-**Na plátně:** tři karty: **61 %** zápisů sedí s váhou · **Ručně** každý podnos do karty · **0** vah na nesnězené jídlo.
-**Řeč:** „Ten odhad je nepřesný: s váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Pro sestru je to práce navíc, kterou nikdo nedělá rád. A co se odnese nesnězené, nikde nezměříme.“
-*(Na kartu „Ručně“ případně citát sestry z FNUSA, pokud ho v sobotu seženeme.)*
+### 2 · 0:16–0:34 · „Nepřesné. Navíc. Nezměřené.“
+**Na plátně:** **61 %** zápisů sestry sedí s váhou · **Ručně** každý podnos odhadnout a zapsat do karty · **?** kolik se vrátí nesnězené, dnes nikdo neví. Zdroj: Favaretto 2026.
+**Řeč:** „Ten odhad je nepřesný: s váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Pro sestru je to práce navíc, kterou nikdo nedělá rád. A kolik se vrátí nesnězené, dnes nikdo neví.“
 
-### 3 · 0:35–0:55 · „Nepřesný zápis = pozdní pomoc.“
-**Na plátně:** řetěz: karta ukazuje víc, než snědl → podpora přijde pozdě → **2×** vyšší riziko úmrtí do 30 dnů při ¼ porce. Pod tím zelený pruh: **10 % → 7 %** úmrtnost do 30 dnů, když se nutriční podpora nasadí včas.
-**Řeč:** „Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.“
-*(Pozor: 2× je souvislost z průřezové studie, ne důkaz příčiny. 10 → 7 % je z randomizované studie EFFORT a týká se nutriční podpory, ne naší aplikace. Neříkat, že aplikace zachraňuje životy.)*
+### 3 · 0:34–0:55 · „Nepřesný zápis = pozdní pomoc.“
+**Na plátně:** karta ukazuje víc, než snědl → podpora přijde pozdě → **2×** vyšší riziko úmrtí do 30 dnů při ¼ porce. Pod tím **10 % → 7 %** úmrtnost do 30 dnů, když se nutriční podpora nasadí včas.
+**Řeč:** „Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než snědli, zachytíme to pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A včasná nutriční podpora snížila ve švýcarské studii úmrtnost z deseti na sedm procent.“
+*(2× je souvislost z průřezové studie, ne příčina. Neříkat, že aplikace zachraňuje životy.)*
 
-### 4 · 0:55–1:15 · „Dvě fotky. Žádné psaní.“
-**Na plátně:** kód podnosu → fotka při výdeji → fotka při odnášení → energie a bílkoviny po složkách.
-**Řeč:** „Jsme tým Dojezeno. Před měsícem jsme na Hack Prague vyhráli s měřením zbytků ve školní jídelně. Tady jsme to postavili pro nemocnici. Kuchyně vyfotí podnos při výdeji, sestra nebo sanitář při odnášení. Nic nepíšou. AI pozná, kolik zmizelo z masa, z přílohy i z polévky, a z receptury kuchyně dopočítá energii a bílkoviny.“
+### 4 · 0:55–1:22 · „Dvě fotky. Žádné psaní.“
+**Na plátně:** kroky 1 kód podnosu · 2 fotka při výdeji · 3 fotka po jídle · 4 energie a bílkoviny. Po stisku se podnos rozloží na složky s hodnotami z receptury: maso 390 kcal · 28 g, brambory 122 kcal · 4 g, kapusta 118 kcal · 2 g, polévka 65 kcal · 5 g.
+**Řeč:** „Jsme tým Dojezeno, vítězové Hack Prague s měřením zbytků ve školní jídelně. Kuchyně vyfotí podnos při výdeji a znovu při odnášení. Nic se nepíše. Z fotky samotné se podle zdejší kliniky správně odhadne jen asi třicet procent. ▸ My ale z jídelníčku víme, co na talíři je, a měříme jen, kolik z každé složky zmizelo.“
+*(Tohle je náš rozdíl: nehádáme, co na talíři je. Číslo 30 % řekl MUDr. Prosecký Ondrovi 28. 11. a zaznělo i v jeho úvodní řeči.)*
 
-### 5 · 1:15–1:50 · Ukázka
-**Na plátně:** živě v telefonu, záložně video. Sken kódu → fotka po jídle → výsledek po složkách → denní pruh proti cíli → upozornění.
-**Řeč:** „Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.“
+### 5 · 1:22–1:54 · Ukázka „Za X s po složkách.“
+**Na plátně:** záznam obrazovky aplikace (ne živě), karta: maso, brambory, kapusta, polévka v %, „Dnes X z X kcal · X g bílkovin“, upozornění „Podruhé pod polovinou → sestra a nutriční terapeut“.
+**Řeč:** „Pondělní oběd, dieta tři. Vyfotíme podnos po jídle.“ *(počkat, až se stopky zastaví a naskočí čísla)* „Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.“
 
-### 6 · 1:50–2:10 · „Proti váze“
-**Na plátně:** stejné podnosy, dva sloupce: **náš odhad vs. váha** a **odhad od oka vs. váha**. Vítěz velkým číslem.
-**Řeč:** „V sobotu v poledne nás kuchyně změřila proti váze. Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X.“
-*(Odhad od oka si uděláme sami: stejné podnosy odhadne člověk po čtvrtinách, jako to dělají sestry, a porovnáme ho s váhou.)*
+### 6 · 1:54–2:12 · „Proti váze.“
+**Na plátně:** **Dojezeno X g** průměrná chyba na podnos, u bílkovin X % · **Od oka X g** na stejných podnosech. Zdroj: měření s kuchyní FNUSA 28. 11., n = X podnosů, kuchyňská váha, odhad od oka dělal člen týmu po čtvrtinách na stejných podnosech.
+**Řeč:** „Včera v poledne nás kuchyně změřila proti váze. ▸ Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X gramů.“
 
-### 7 · 2:10–2:35 · „Každé číslo má adresáta.“
-**Na plátně:** tři karty. Nutriční terapeut: **< 75 %** cíle 5 dní po sobě → posílit výživu. Lékař: **Zpráva**, příjem za týden se do screeningu i zprávy propíše sám. Kuchyně: **Zbytky**, která jídla a složky se vracejí, bez jmen. Pod tím zelený pruh: podle složek víme i čím pomoct, nechává maso → chybí hlavně bílkoviny.
-**Řeč:** „A co s tím číslem? Každý den ho porovnáme s cílem pacienta. Když pět dní nedosáhne tří čtvrtin, nutriční terapeut ví, že má výživu posílit. Tohle pravidlo používala studie EFFORT. Podle složek ví i čím: nechává maso, chybí bílkoviny. Do screeningu a zprávy se příjem propíše sám. A kuchyně vidí, co se vrací.“
-*(Tohle je pointa celé prezentace: studie, která snížila úmrtnost, stála na tom, že dietolog každý den kontroloval příjem. Na běžném oddělení na to nikdo nemá čas. My to počítáme z fotek.)*
+### 7 · 2:12–2:37 · „Každé číslo má adresáta.“
+**Na plátně:** nutriční terapeut **< 75 %** cíle 5 dní po sobě → posílit výživu · lékař **Zpráva**, příjem za týden se do screeningu i zprávy propíše sám · kuchyně **Zbytky**, která jídla a složky se vracejí, bez jmen. Pod tím: podle složek víme i čím pomoct, nechává maso → chybí hlavně bílkoviny.
+**Řeč:** „Každý den příjem porovnáme s cílem pacienta. Když pět dní po sobě nedosáhne tří čtvrtin, nutriční terapeut ví, že má výživu posílit, jako ve studii EFFORT. Podle složek ví i čím: nechává maso, chybí bílkoviny. Do screeningu a zprávy se příjem propíše sám. A kuchyně vidí, co se vrací.“
 
-### 8 · 2:35–2:48 · „Ven jde jen fotka jídla.“
-**Na plátně:** výřez talíře bez štítku, dva body: bez jména, diagnózy i štítku; s pacientem ji spojí nemocnice.
+### 8 · 2:37–2:48 · „Ven jde jen fotka jídla.“
+**Na plátně:** fotka rozdělená na NEMOCNICE a VEN, štítek zakrytý; bez jména, diagnózy i štítku; s pacientem ji spojí nemocnice podle kódu podnosu, u sebe.
 **Řeč:** „Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu.“
 
 ### 9 · 2:48–3:00 · „Přesnější než od oka. A sestra nepíše nic.“
-**Na plátně:** ten nadpis, jména týmu, kontakt.
+**Na plátně:** nadpis; pilot: 1 oddělení · 4 týdny · každý den proti váze; tým Dojezeno a jména (doplnit v `data/tym.js`).
 **Řeč:** „Přesnější než od oka a sestra nepíše nic. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky: čtyři týdny a každý den proti váze. Děkujeme.“
+*(Když odhad od oka dnes vyjde lépe než my, nadpis neplatí. Náhradní znění se nastaví v `data/zaver.js`.)*
 
 ## Otázky (4 minuty) – připravené odpovědi
 Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku a kdo provoz.

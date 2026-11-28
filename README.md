@@ -4,7 +4,8 @@ Výzva 01 „Kolik toho pacient snědl“ (FNUSA). Finále v neděli 29. 11.: 3 
 
 ## Co tu je
 - `KOSTRA-PREZENTACE.md` – slajdy s časy, mluvený text, připravené odpovědi na otázky, zdroje čísel a plán práce.
-- `prezentace/index.html` – samotná prezentace. Otevři ji v Chromu.
+- `prezentace/v2/` – prezentace do finále (Danova verze, návod v `prezentace/v2/JAK-UPRAVIT.md`). Hlavní adresa webu vede sem.
+- `prezentace/index.html` – starší jednoduchá verze (MVP), už se neupravuje.
 - `prezentace/Dojezeno - Hack jak Brno (MVP).pdf` – záloha v PDF.
 - `podklady/` – zadání výzvy od FNUSA.
 

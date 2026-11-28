@@ -336,3 +336,6 @@ html:not([data-rezim="zkouska"]) .s6[data-s6-n="0"] .s6-graf { display: none; }
 html:not([data-rezim="zkouska"]) .s6[data-s6="bez-fotky"][data-s6-n="0"] { --s6-prazdny-posun: 96px; }
 .s6[data-s6="bez-fotky"][data-s6-n="0"] .s6-cisla { top: var(--s6-prazdny-posun); }
 .s6[data-s6="bez-fotky"][data-s6-n="0"].k1 .s6-blok { opacity: 1; }
+
+/* chyba u bílkovin pod popiskem Dojezena (obsah 28. 11.) */
+.s6 .s6-popis.s6-bilkoviny { top: calc(var(--s6-top-popis) + 52px); color: var(--inkoust-2); }

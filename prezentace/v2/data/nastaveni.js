@@ -37,7 +37,7 @@ window.NASTAVENI = {
 
   "s4popisky": "v-klidu",
   "s4hledacek": false,
-  "s4cisla": "tym",
+  "s4cisla": "navrh",
   "s4rezim": "video",
   "s4zvyrazneni": "ano",
   "s4stitek": "vpravo",
