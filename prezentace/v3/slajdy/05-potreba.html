@@ -8,14 +8,14 @@
     <p class="sz-popis">cíl pro pacienta 70&nbsp;kg, příklad podle ESPEN:<br>27&nbsp;kcal a&nbsp;1&nbsp;g bílkovin na&nbsp;kilo</p>
   </div>
 
-  <!-- pointa na druhou větu řeči („Když pět dní po sobě…“) -->
-  <div class="p5-pointa pozde bez-vstupu" data-cas="6000">
-    <p class="p5-pointa-text">&lt;&nbsp;75&nbsp;% 5&nbsp;dní → nutriční terapeut</p>
-    <p class="p5-pointa-zdroj">protokol EFFORT</p>
+  <!-- upozornění terapeutovi: lísteček se vytiskne a napíchne na bodec (na druhou větu řeči) -->
+  <div class="p5-bodec bez-vstupu" aria-hidden="true"><i class="p5-tyc"></i><i class="p5-podstava"></i></div>
+  <div class="p5-listek pozde bez-vstupu" data-cas="6000">
+    <p class="p5-listek-text"><span class="p5-problem">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</span> → nutriční terapeut</p>
+    <p class="p5-listek-zdroj">protokol EFFORT</p>
   </div>
 
-  <!-- tablet v šeru: jediný zdroj světla; plán (cíl, ryska) studeně, skutečný příjem teple -->
-  <div class="p5-svit bez-vstupu" aria-hidden="true"></div>
+  <!-- tablet s aplikací: cíl a ryska modrošedě (nemocnice, plán), snězeno bylinkově, co chybí rajčatově -->
   <div class="p5-tablet bez-vstupu" aria-label="Obrazovka aplikace, ukázková data">
     <div class="p5-displej">
       <div class="p5-hlava">
@@ -28,7 +28,7 @@
           <svg viewBox="0 0 240 240" aria-hidden="true">
             <circle class="p5-draha" cx="120" cy="120" r="92"/>
             <circle class="p5-plneni" cx="120" cy="120" r="92" pathLength="100" transform="rotate(-90 120 120)"/>
-            <line class="p5-ryska" x1="120" y1="2" x2="120" y2="46" transform="rotate(270 120 120)"/>
+            <line class="p5-ryska" x1="120" y1="4" x2="120" y2="44" transform="rotate(270 120 120)"/>
           </svg>
           <figcaption><b>Energie</b><span>cíl 1&nbsp;900&nbsp;kcal</span></figcaption>
         </figure>
@@ -36,7 +36,7 @@
           <svg viewBox="0 0 240 240" aria-hidden="true">
             <circle class="p5-draha" cx="120" cy="120" r="92"/>
             <circle class="p5-plneni" cx="120" cy="120" r="92" pathLength="100" transform="rotate(-90 120 120)"/>
-            <line class="p5-ryska" x1="120" y1="2" x2="120" y2="46" transform="rotate(270 120 120)"/>
+            <line class="p5-ryska" x1="120" y1="4" x2="120" y2="44" transform="rotate(270 120 120)"/>
           </svg>
           <figcaption><b>Bílkoviny</b><span>cíl 70&nbsp;g</span></figcaption>
         </figure>
@@ -50,7 +50,6 @@
               <line x1="0" y1="0" x2="0" y2="10" class="p5-sraf"/>
             </pattern>
           </defs>
-          <!-- mezera mezi příjmem a ryskou = co chybí (šrafa studeně), sloupec = skutečný příjem (teple) -->
           <rect class="p5-mezera" x="24"  y="34" width="44" height="22"/>
           <rect class="p5-mezera" x="142" y="34" width="44" height="31"/>
           <rect class="p5-mezera" x="260" y="34" width="44" height="25"/>
@@ -71,5 +70,5 @@
 
   <p class="sz-zdroj">Cíl podle ESPEN (Gomes et al., Clin Nutr 2018) · 75&nbsp;% za 5&nbsp;dní: protokol EFFORT (Schuetz et al., Lancet 2019) · obrazovka: ukázková data</p>
 
-  <script type="application/json" class="poznamky-data">["1:15–1:30 · Honza", "Zaprvé víme, kolik energie a bílkovin pacient potřebuje a kolik opravdu dostal. Když pět dní po sobě nedosáhne tří čtvrtin, nutriční terapeut to ví hned.", "[pointa vlevo dole přijde sama asi po 6 s, na „Když pět dní po sobě…“]", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019)."]</script>
+  <script type="application/json" class="poznamky-data">["1:15–1:30 · Honza", "Zaprvé víme, kolik energie a bílkovin pacient potřebuje a kolik opravdu dostal. Když pět dní po sobě nedosáhne tří čtvrtin, nutriční terapeut to ví hned.", "[lísteček pro terapeuta se vytiskne sám asi po 6 s, na „Když pět dní po sobě…“]", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019)."]</script>
 </section>
