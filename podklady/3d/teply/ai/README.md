@@ -16,3 +16,16 @@ Výsledek je v `prezentace/v3/media/s01-ai-prinasi.mp4`: 1914 × 1080, 24 fps, 6
 **Poznámky k modelům:**
 - Hailuo 2.3 poslední snímek nepodporuje.
 - Do Higgsfieldu jdou jen naše Blender rendery, nikdy fotky FNUSA.
+
+## H2: stanice na slajdu 4, kuchař zasouvá podnos pod kameru (připraveno na ráno)
+Klíčový snímek je `h2-klicovy-snimek.jpg`.
+- Model GPT Image 2.6 medium 1K, 1 kredit. Na Seedream už nezbyly kredity.
+- Vstupy: `../test-2-jidelna-stanice.jpg` jako základ a `../test-3-podnos-shora.jpg` jako předloha podnosu.
+
+**Pozor:** model posunul záběr, stanice je menší a vzdálenější než na `test-2`. S posledním snímkem `test-2b` by AI dopočítala i pohyb kamery.
+
+**Ráno (druhý účet) jsou dvě možnosti:**
+- Kling 3.0 Omni (Frames) jen s prvním snímkem. Kuchař zvedne talíř, seškrábne zbytky do koše na váze, displej naskočí a podnos odloží na stůl.
+- Nový klíčový snímek přes Seedream z `test-2` (ten drží záběr přesně) a pak Kling s posledním snímkem `test-2b`.
+
+Kredity po noci: 0,29 z 10 (H1 snímek 1,5 + video 6 + zvětšení 1,21 + H2 snímek 1).
