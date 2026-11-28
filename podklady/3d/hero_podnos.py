@@ -17,11 +17,14 @@ REPO = os.path.abspath(os.path.join(TADY, '..', '..'))
 MEDIA = os.path.join(REPO, 'prezentace', 'v3', 'media')
 BLEND_TALIR = os.path.join(TADY, 'svet', 'talir-frikase-specle.blend')
 sys.path.insert(0, os.path.join(TADY, 'svet'))
+sys.path.insert(0, TADY)
 import svet as S  # noqa: E402
+import jidla as J  # noqa: E402
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
-ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden', 'prichod'])
+ap.add_argument('--uloha', default='dnes', choices=['dnes', 'tyden', 'prichod', 'slajd6'])
+ap.add_argument('--vrstvy', default='stul,vepr,vejce,palacinky')
 ap.add_argument('--vzorky', type=int, default=0)
 ap.add_argument('--procenta', type=int, default=100)
 ap.add_argument('--jen-snimky', default='')
@@ -102,9 +105,14 @@ def svetlo():
 
 def nacti_talir(stav):
     """Náš talíř ve stavu s06-talir-NN: talíř, zbylá třetina, sousta, která ještě nejsou snědená, a drobky po
-    snědených. Převede na sítě a vrátí kolekci k instancování (talíř v počátku, dno talíře na z = 0)."""
-    chci = {'Talir FNUSA', 'Zbyde tretina'} | {'Sousto %02d' % k for k in range(stav + 1, 12)} | \
-           {'Drobky po soustu %02d' % k for k in range(1, stav + 1)}
+    snědených. Převede na sítě a vrátí kolekci k instancování (talíř v počátku, dno talíře na z = 0).
+    stav None = jen prázdný talíř."""
+    if stav is None:
+        chci = {'Talir FNUSA'}
+    else:
+        chci = {'Talir FNUSA', 'Zbyde tretina'} | {'Sousto %02d' % k for k in range(stav + 1, 12)} | \
+               {'Drobky po soustu %02d' % k for k in range(1, stav + 1)}
+        stav = '%02d' % stav
     with bpy.data.libraries.load(BLEND_TALIR, link=False) as (src, dst):
         dst.collections = [c for c in src.collections if c in chci]
     tmp = bpy.data.collections.new('tmp_talir')
@@ -120,7 +128,7 @@ def nacti_talir(stav):
                 ob.data.resolution = ob.data.render_resolution = 0.0014
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
-    kol = bpy.data.collections.new('Talir_stav_%02d' % stav)
+    kol = bpy.data.collections.new('Talir_stav_%s' % (stav or 'prazdny'))
     for c in dst.collections:
         for ob in c.all_objects:
             if ob is None or ob.type not in ('MESH', 'CURVE', 'META', 'SURFACE'):
@@ -130,7 +138,7 @@ def nacti_talir(stav):
                 if me:
                     bpy.data.meshes.remove(me)
                 continue
-            nob = bpy.data.objects.new(ob.name + '_s%02d' % stav, me)
+            nob = bpy.data.objects.new(ob.name + '_s%s' % (stav or 'p'), me)
             # šmouhy jsou jednotkové roviny zmenšené měřítkem objektu, proto přenést polohu, rotaci a měřítko
             nob.location, nob.rotation_euler, nob.scale = ob.location.copy(), ob.rotation_euler.copy(), ob.scale.copy()
             kol.objects.link(nob)
@@ -144,7 +152,7 @@ def nacti_talir(stav):
             m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.16
         if m.name.startswith('Omacka') and m.node_tree:
             m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.28
-    print('[hero] talíř stav %02d: %d dílů' % (stav, len(kol.objects)))
+    print('[hero] talíř stav %s: %d dílů' % (stav or 'prázdný', len(kol.objects)))
     return kol
 
 
@@ -162,19 +170,7 @@ def podnos_dne(den, x, stav, polevka, dezert, kol, koren, M, seed):
     tg = next(ch for ch in g.children if ch.name.startswith('talir_s_jidlem'))
     for ob in reversed(potomci(tg)):
         bpy.data.objects.remove(ob, do_unlink=True)
-    # polévka: hladina podle toho, kolik zbylo (miska ze svet.miska, plna 0,25 = výchozí)
-    for ob in potomci(g):
-        if ob.name.startswith('polevka'):
-            if polevka <= 0:
-                bpy.data.objects.remove(ob, do_unlink=True)
-                break
-            h0 = 0.008 + 0.042 * 0.25
-            r0 = 0.046 + 0.013 * min(1, h0 / 0.05)
-            h = 0.008 + 0.042 * polevka
-            r = 0.046 + 0.013 * min(1, h / 0.05)
-            ob.location.z += h - h0
-            ob.scale = (r / r0, r / r0, 1)
-            break
+    nastav_polevku(g, polevka)
     if dezert > 0:   # trochu tvarohového dezertu v malé bílé misce
         S.hromadka('dezert_' + den, 0.026 * (0.5 + 0.5 * dezert), 0.004 + 0.008 * dezert, M['dezert'], kol,
                    Vector((-0.165, -0.098, 0.0075 + 0.008)), g, sx=1.15, sy=0.85, seed=seed + 9, hrb=0.3)
@@ -187,8 +183,23 @@ def podnos_dne(den, x, stav, polevka, dezert, kol, koren, M, seed):
     return talir
 
 
-def postav(dny):
-    vycisti()
+def nastav_polevku(g, polevka):
+    """Hladina polévky podle toho, kolik zbylo (miska ze svet.miska, plna 0,25 = výchozí); 0 = dojedená."""
+    for ob in potomci(g):
+        if ob.name.startswith('polevka'):
+            if polevka <= 0:
+                bpy.data.objects.remove(ob, do_unlink=True)
+                break
+            h0 = 0.008 + 0.042 * 0.25
+            r0 = 0.046 + 0.013 * min(1, h0 / 0.05)
+            h = 0.008 + 0.042 * polevka
+            r = 0.046 + 0.013 * min(1, h / 0.05)
+            ob.location.z += h - h0
+            ob.scale = (r / r0, r / r0, 1)
+            break
+
+
+def materialy_hero():
     M = S.materialy()
     M['podnos'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.62
     # vstupní barva tmavší, aby po AgX a světlejší expozici vyšel podnos na obrázku jako #5f7a97
@@ -196,6 +207,12 @@ def postav(dny):
     M['porcelan'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.16
     M['dezert'] = S.material('dezert', '#f3e4cf', 0.55)
     M['laminat'] = S.material_skvrny('laminat', '#f3efe7', '#eee9e0', 180.0, 0.6, drsnost=0.62)
+    return M
+
+
+def postav(dny):
+    vycisti()
+    M = materialy_hero()
     kol = S.kolekce('Hero')
     koren = S.skupina('Hero', kol, None, (0, 0, 0))
     S.kvadr('stul_deska', (12.0, 8.0, 0.03), (-1.9, 0.5, -0.015), M['laminat'], kol, koren, zkoseni=0.004)
@@ -329,7 +346,131 @@ def prichod(sc, cam, pa):
     print('[hero] s05-prichod.mp4  %d kB, snímky v %s' % (os.path.getsize(os.path.join(A.vystup, 's05-prichod.mp4')) // 1000, adr))
 
 
+# ======================================================================= R10 slajd 6: podnosy jako vrstvy
+PX_M6 = 1300.0   # px/m v rovině stolu: dva podnosy (0,47 m) se středy na x 700 a 1450 se při 2100 px/m (R7a) nevejdou
+
+
+def na_stul(cam, px, py):
+    """Bod na desce stolu (z = 0), který kamera vidí v pixelu (px, py)."""
+    m = cam.matrix_world
+    d = m.to_3x3() @ Vector(((px / W * 2 - 1) * (18 / LENS), -(py / H * 2 - 1) * (18 / LENS) * (H / W), -1))
+    o = m.translation
+    return o + d * (-o.z / d.z)
+
+
+def px_bodu(sc, cam, p):
+    u = world_to_camera_view(sc, cam, p)
+    return u.x * W, (1 - u.y) * H
+
+
+def vrcholy(obs):
+    dg = bpy.context.evaluated_depsgraph_get()
+    out = []
+    for ob in obs:
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        out += [ev.matrix_world @ v.co for v in me.vertices]
+        ev.to_mesh_clear()
+    return out
+
+
+def elipsa_kolem(sc, cam, body, rezerva=6.0):
+    pts = [px_bodu(sc, cam, p) for p in body]
+    x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+    y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    cx, cy, hw, hh = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    s = max(math.hypot((x - cx) / hw, (y - cy) / hh) for x, y in pts)
+    return [round(cx, 1), round(cy, 1), round(s * hw + rezerva, 1), round(s * hh + rezerva, 1)]
+
+
+def obdelnik_podnosu(sc, cam, g):
+    pts = [px_bodu(sc, cam, g.matrix_world @ Vector((sx * 0.235, sy * 0.175, z)))
+           for sx in (-1, 1) for sy in (-1, 1) for z in (0.0, 0.022)]
+    x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+    return [round(x0), round(y0), round(max(p[0] for p in pts) - x0), round(max(p[1] for p in pts) - y0)]
+
+
+def podnos_s06(nazev, poloha, kol, M, prazdny, seed, polevka, bez_polevky=False):
+    g = S.podnos(nazev, kol, None, (poloha.x, poloha.y, 0.0), 0, M, stav='zbytky', detail=True, seed=seed)
+    tg = next(ch for ch in g.children if ch.name.startswith('talir_s_jidlem'))
+    for ob in reversed(potomci(tg)):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    if bez_polevky:   # vejce a tvaroh: bez misky polévky
+        for ch in [c for c in g.children if c.name.startswith('miska')]:
+            for ob in reversed([ch] + potomci(ch)):
+                bpy.data.objects.remove(ob, do_unlink=True)
+    else:
+        nastav_polevku(g, polevka)
+    bpy.context.view_layer.update()
+    t = bpy.data.objects.new(nazev + '_talir', None)
+    t.instance_type = 'COLLECTION'
+    t.instance_collection = prazdny
+    kol.objects.link(t)
+    t.matrix_world = g.matrix_world @ Matrix.Translation(TALIR_V_PODNOSU)
+    bpy.context.view_layer.update()
+    return g, t.matrix_world.translation.copy()
+
+
+def slajd6():
+    vycisti()
+    M = materialy_hero()
+    kol_stul = S.kolekce('Stul')
+    stul = S.kvadr('stul_deska', (12.0, 8.0, 0.03), (0.0, 0.3, -0.015), M['laminat'], kol_stul, None, zkoseni=0.004) \
+        or bpy.data.objects['stul_deska']
+    svetlo()
+    sc = nastav_render(A.vzorky or 160)
+    vzdal = (W / PX_M6) / 2 / (18 / LENS)
+    cam = kamera(Vector((0.0, 0.0, 0.0)), vzdal, vzdal)
+    bpy.context.view_layer.update()
+    pL, pR = na_stul(cam, 700, 560), na_stul(cam, 1450, 560)
+    cam.data.dof.focus_distance = (cam.location - pL).length
+    prazdny = nacti_talir(None)
+    kol = {k: S.kolekce('Podnos_' + k) for k in ('vepr', 'vejce', 'palacinky')}
+    gV, cV = podnos_s06('podnos_vepr', pL, kol['vepr'], M, prazdny, 11, polevka=0)
+    gE, cE = podnos_s06('podnos_vejce', pR, kol['vejce'], M, prazdny, 12, polevka=0, bez_polevky=True)
+    gP, cP = podnos_s06('podnos_palacinky', pL, kol['palacinky'], M, prazdny, 13, polevka=0.8)
+    _, maso = J.veprove(cV, kol['vepr'])
+    J.vejce_zbytky(cE, kol['vejce'])
+    dno = gE.matrix_world @ Vector((-0.165, -0.098, 0.0075 + 0.0083))     # dno malé bílé misky (tvaroh)
+    J.tvaroh_miska_prazdna(kol['vejce'], dno, dno.z)
+    J.lzicka(kol['vejce'], M, (dno.x + 0.006, dno.y - 0.004), math.radians(200), dno.z + 0.0035, sklon=math.radians(14))
+    _, jidlo = J.palacinky(cP, kol['palacinky'])
+    bpy.context.view_layer.update()
+    data = {'vepr': {'podnos': obdelnik_podnosu(sc, cam, gV), 'maso': elipsa_kolem(sc, cam, vrcholy(maso))},
+            'vejce': {'podnos': obdelnik_podnosu(sc, cam, gE), 'talir': elipsa(sc, cam, cE, R_OKRAJ, Z_OKRAJ)},
+            'palacinky': {'podnos': obdelnik_podnosu(sc, cam, gP), 'jidlo': elipsa_kolem(sc, cam, vrcholy(jidlo))}}
+    print('[hero] json', data)
+    os.makedirs(A.vystup, exist_ok=True)
+    with open(os.path.join(A.vystup, 's06-podnosy.json'), 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+    chci = A.vrstvy.split(',')
+    s = sc.render.image_settings
+    if 'stul' in chci:   # prázdný stolek pod vrstvy
+        for k in kol.values():
+            k.hide_render = True
+        png = os.path.join(tempfile.gettempdir(), 'hero-s06-stul.png')
+        sc.render.filepath = png
+        bpy.ops.render.render(write_still=True)
+        uloz_jpg(png, os.path.join(A.vystup, 's06-stul.jpg'), 400)
+    # vrstvy: jen podnos a jeho kontaktní stín (stůl jako lapač stínů, průhledné pozadí)
+    stul.is_shadow_catcher = True
+    sc.render.film_transparent = True
+    s.color_mode, s.compression = 'RGBA', 100
+    for nazev in ('vepr', 'vejce', 'palacinky'):
+        if nazev not in chci:
+            continue
+        for k2, k in kol.items():
+            k.hide_render = (k2 != nazev)
+        sc.render.filepath = os.path.join(A.vystup, 's06-podnos-%s.png' % nazev)
+        t = time.time()
+        bpy.ops.render.render(write_still=True)
+        print('[hero] s06-podnos-%s.png  %.0f s  %d kB' % (nazev, time.time() - t, os.path.getsize(sc.render.filepath) // 1000))
+
+
 def main():
+    if A.uloha == 'slajd6':
+        slajd6()
+        return
     t0 = time.time()
     dny = DNY if A.uloha == 'tyden' else DNY[-1:]
     talire = postav(dny)
