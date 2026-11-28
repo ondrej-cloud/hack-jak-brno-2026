@@ -1,0 +1,42 @@
+# Dosyta · aplikace
+
+Průvodce ukázkou ve třech krocích, k tomu přehled oddělení:
+1. **Stanice:** 3D model stanice v jídelně se štítky a tlačítkem Přehrát.
+2. **Snímání:** fotka a váha, výsledek po složkách, uložení k pacientovi.
+3. **Pacient:** co mu chybí (dnes a za poslední dny), co mu dát (jídelníček z jídel FNUSA podle chutí, přídavek), proč, export FHIR.
+
+**Oddělení** je seznam pacientů s tečkou stavu a jedním číslem.
+
+## Spuštění
+```
+python3 aplikace/server.py            # http://localhost:8787, s klíčem volá Clauda
+python3 aplikace/server.py --sit      # i pro tablet nebo telefon ve stejné síti
+python3 aplikace/server.py --ukazka   # vždy ukázkový režim (zkouška bez útraty)
+cd aplikace && python3 -m http.server # jen statické soubory, ukázkový režim celý v prohlížeči (jako na Vercelu)
+```
+Server sám přejde na python z `aplikace/.venv`, kde je knihovna `anthropic`. Když venv chybí:
+`python3 -m venv aplikace/.venv && aplikace/.venv/bin/pip install anthropic`.
+
+3D a moduly potřebují http (ne `file://`).
+
+## Klíč Claude API
+`python3 aplikace/nastav_klic.py` uloží klíč do `.local/anthropic-api-key` (práva 600, mimo git). Přednost má proměnná `ANTHROPIC_API_KEY`. Restart serveru není potřeba. Smazání: `--smazat`.
+
+- **S klíčem (jen lokálně se server.py):** fotka jde do `claude-opus-5-5` (effort medium, výstup jako JSON schéma). U každé složky vrátí díl, který zbyl. Spojení s váhou a výpočty dělá aplikace.
+- **Bez klíče nebo bez serveru (Vercel):** ukázkové fotky z měření 28. 11. mají předpočítaný odhad z fotky (`data.js`, `UKAZKOVE_ODHADY`). Spojení s váhou, oprava po čtvrtinách a všechno ostatní běží živě v prohlížeči. Vlastní fotka dostane jen obecný odhad a rozhraní to napíše. Online se žádný klíč nikdy nepoužívá.
+
+## Soukromí
+Do Clauda jde jen fotka jídla a složky z jídelníčku. Kód z lístečku a údaje pacienta zůstávají v prohlížeči. Ukládají se do `localStorage`, tlačítko „Obnovit ukázková data“ v Oddělení je smaže. Upozornění, doporučení, co chybí a návrh jídelníčku počítají pravidla v `app.js`, ne jazykový model.
+
+## Soubory
+- `server.py`: statické soubory, `POST /api/analyza` (fotka → Claude → spojení s váhou), `GET /api/stav`.
+- `app.js`:
+  - pravidla: 75 % cíle a EFFORT, pod polovinou porce, vzorce, co chybí, návrh jídelníčku,
+  - spojení fotky s váhou (stejně jako server),
+  - FHIR R5 NutritionIntake,
+  - rozhraní.
+- `data.js`: jídla ve stanici, ukázkové fotky a jejich odhady, jídelník na 7 dní, nabídka jídel FNUSA pro návrh a ukázkoví pacienti. Všechno jsou UKÁZKOVÁ DATA kromě oběda 23. 11. a fotek s vážením.
+- `stanice3d.js`: 3D stanice z `modely/stanice.glb` (export z `podklady/3d/svet/svet.py`).
+- `vendor/three-0.160.0/`: three.js (MIT, licence v `LICENSE`).
+- `fonts/DSEG7Classic-Bold.woff2`: sedmisegmentové písmo jen pro displej váhy (OFL, `DSEG-LICENSE.txt`).
+- `ukazky/`: fotky z měření 28. 11.

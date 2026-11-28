@@ -1,0 +1,52 @@
+/* 08 · Jak to děláme (Ondra). Obří text vlevo nad 3D videem, tři malé štítky u věcí v obraze, každý na svůj stisk. Barvy z css/00-tema.css. */
+#s-jak { padding: 0; }
+
+/* vrstvy odspodu: porcelán, video ze společného 3D světa, jemný porcelánový přechod pod textem */
+#s-jak .jak-pozadi { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--porcelan) center / cover no-repeat; }
+#s-jak .svet-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; transition: opacity 300ms var(--ven); }
+#s-jak .svet-video.nacteno { opacity: 1; }
+#s-jak .svet-zavoj {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 94%, transparent) 0%, color-mix(in srgb, var(--porcelan) 82%, transparent) 30%, transparent 56%),
+    linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 88%, transparent) 0%, transparent 150px);
+}
+
+/* kroky 0–3: obří nadpis */
+#s-jak .jak-nadpis { font-size: 136px; line-height: 1.02; letter-spacing: -0.04em; }
+
+/* krok 4: obří věta místo nadpisu a štítků */
+#s-jak .jak-veta { position: absolute; left: var(--sz-x); top: 84px; }
+#s-jak .jak-veta p { margin: 0; font-family: var(--pismo-nadpis); font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
+#s-jak .jak-v1 { font-size: 124px; line-height: 1.02; color: var(--inkoust); }
+#s-jak .jak-v2 { margin-top: 34px !important; font-size: 96px; line-height: 1.04; color: var(--podnos); }
+
+/* štítky u věcí v obraze: bod (--x, --y) je to, na co linka míří. Výchozí polohy jsou promítnuté ze záběru „jidelna-stanice“
+   v podklady/3d/svet/svet.py (konec pohybu kamery); když bude video jinak, stačí přepsat --x a --y. */
+#s-jak .jak-stitky { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+#s-jak .jak-stitek { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; margin: 0; --l: 64px; }
+#s-jak .jak-st-kamera { --x: 838px; --y: 349px; --l: 70px; }
+#s-jak .jak-st-vaha { --x: 984px; --y: 541px; --l: 92px; }
+#s-jak .jak-st-iris { --x: 1065px; --y: 483px; --l: 120px; }
+#s-jak .jak-stitek::after {                                           /* bod na věci */
+  content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--bila); box-shadow: inset 0 0 0 2.5px var(--inkoust), 0 1px 3px rgba(30, 26, 22, 0.25);
+}
+#s-jak .jak-stitek i { position: absolute; left: -1px; bottom: 0; width: 2px; height: var(--l); background: var(--inkoust); opacity: 0.75;
+  transform: scaleY(0); transform-origin: 50% 100%; transition: transform 450ms var(--ven); }
+#s-jak .jak-stitek.je i { transform: none; }                          /* linka vyroste od věci ke štítku */
+#s-jak .jak-stitek span {
+  position: absolute; left: 0; bottom: var(--l); translate: -50% 0; padding: 6px 15px 7px; border-radius: 999px; white-space: nowrap;
+  background: var(--bila); box-shadow: var(--stin-j); font: 700 24px/1.2 var(--pismo); color: var(--inkoust);
+}
+#s-jak .jak-stitek.dolu i { top: 0; bottom: auto; transform-origin: 50% 0; }
+#s-jak .jak-stitek.dolu span { top: var(--l); bottom: auto; }
+
+/* přechod do kroku 4: nadpis a štítky odejdou rychle, věta přijde o chvilku později, ať se texty nepřekrývají */
+#s-jak .jak-nadpis:not(.je), #s-jak .jak-stitek:not(.je) { transition-duration: 240ms; }
+#s-jak .jak-veta.je { transition-delay: 200ms; }
+
+/* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
+#s-jak.hned *, #s-jak.jak-ihned * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-jak * { transition: none !important; } }
+@media print { #s-jak .jak-stitky, #s-jak .jak-nadpis { display: none; } }

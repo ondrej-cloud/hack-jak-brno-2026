@@ -1,0 +1,27 @@
+<!-- 08 · Jak to děláme (Ondra). Nad 3D videem stanice v jídelně (media/svet-stanice.mp4, staví se ve společném světě).
+     Vše na stisk (data-kroky="4"): 8.0 obří nadpis „Kamera, váha, paměť.“, video se pustí · 8.1 štítek 3D kamera · 8.2 štítek váha ·
+     8.3 štítek InterSystems IRIS · 8.4 místo nadpisu a štítků obří „Ven jde jen talíř. Pacienta zná jen nemocnice.“
+     Štítky jsou malé, s tenkou linkou přímo u věcí v obraze. Video řídí js/s08-jak.js (při vstupu od začátku, při skoku, cestě zpět
+     a tisku poslední snímek); když video chybí, zůstane porcelánové pozadí. -->
+<section class="slajd" id="s-jak" data-nazev="Jak to děláme" data-kroky="4">
+  <div class="jak-pozadi bez-vstupu" aria-hidden="true"></div>
+  <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/svet-stanice.mp4" aria-hidden="true"></video>
+  <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
+
+  <!-- štítky u věcí v obraze: polohy (bod, ke kterému linka míří) jsou v css/s08-jak.css, doladit podle hotového videa -->
+  <div class="jak-stitky bez-vstupu" aria-hidden="true">
+    <p class="jak-stitek jak-st-kamera bez-posunu" data-jen-krok="1,2,3"><i></i><span>3D kamera</span></p>
+    <p class="jak-stitek jak-st-vaha dolu bez-posunu" data-jen-krok="2,3"><i></i><span>váha</span></p>
+    <p class="jak-stitek jak-st-iris bez-posunu" data-jen-krok="3"><i></i><span>InterSystems IRIS</span></p>
+  </div>
+
+  <p class="sz-nad">Jak to děláme</p>
+  <h1 class="sz-nadpis jak-nadpis bez-posunu" data-jen-krok="0,1,2,3">Kamera,<br>váha,<br>paměť.</h1>
+  <div class="jak-veta" data-krok="4">
+    <p class="jak-v1">Ven jde<br>jen talíř.</p>
+    <p class="jak-v2">Pacienta zná<br>jen nemocnice.</p>
+  </div>
+
+  <p class="sz-zdroj">MODEL · ilustrace principu, čísla ilustrační. 3D kamera (LiDAR) je navržená do stanice, ukázka běží s fotkou a váhou.</p>
+  <script type="application/json" class="poznamky-data">["2:12–2:34 · Ondra", "Technicky:", "[mezerník] 3D kamera změří objem,", "[mezerník] váha gramy", "[mezerník] a každý zvážený podnos si pamatuje InterSystems IRIS, takže se odhad zpřesňuje.", "[mezerník] Ven jde jen anonymní výřez talíře. S pacientem ho spojí až nemocnice uvnitř, podle kódu z lístečku."]</script>
+</section>

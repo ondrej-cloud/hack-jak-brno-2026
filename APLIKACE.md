@@ -1,4 +1,4 @@
-# Aplikace Dojezeno pro nemocnici: co umí
+# Aplikace Dosyta pro nemocnici: co umí
 
 Stav 28. 11. dopoledne. Popisuje, co aplikace dělá a pro koho, ne v čem je napsaná. Prezentace a otázky jsou v `KOSTRA-PREZENTACE.md`.
 

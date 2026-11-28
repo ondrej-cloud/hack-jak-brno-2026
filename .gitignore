@@ -4,3 +4,6 @@ podklady/Přepis*
 .vercel
 .impeccable/
 prezentace/v3/nahled-*.html
+.local/
+aplikace/.venv/
+aplikace/__pycache__/

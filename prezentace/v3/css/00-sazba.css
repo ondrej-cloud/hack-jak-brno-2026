@@ -1,4 +1,6 @@
-/* Jednotná sazba všech snímků (převzato ze Světla na míru). Polohy jsou absolutní od levého horního rohu plochy 1920 × 1080.
+/* Jednotná sazba všech snímků (převzato ze Světla na míru). Polohy jsou absolutní od levého horního rohu plochy 1920 × 1080. Barvy jen z css/00-tema.css. */
+:root {
+  --sz-x: 150px;            /* levý okraj všeho textu = --okraj-x */
   --sz-nadpis-y: 84px;      /* horní hrana rámečku nadpisu, ve všech krocích stejná */
   --sz-nad-y: 44px;         /* nadtitulek nad nadpisem, nadpis kvůli němu neposkakuje */
   --sz-pod-y: 186px;        /* podtitul pod jednořádkovým nadpisem (84 + 80,6 + 22) */
