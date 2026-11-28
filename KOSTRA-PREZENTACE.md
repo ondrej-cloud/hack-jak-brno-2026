@@ -25,10 +25,10 @@ Platí prezentace `prezentace/v2/` (stav 28. 11. dopoledne). ▸ = stisk klikát
 
 ### 1 · 0:00–0:16 · „Snědl půlku. Od oka.“
 **Na plátně:** porcelánový podnos (model), přes talíř fixou „½ talíře zapíše sestra“; **28 %** bílkovin snědl, když nechal maso. Zdroj: oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin.
-**Řeč:** „Takový podnos sestra právě odnáší. Do karty napíše: ▸ snědl půlku. Od oka, ve spěchu, mezi dvěma pacienty. ▸ Jenže nechal maso. Bílkovin tak snědl jen 28 procent, ne polovinu.“
+**Řeč:** „Takový podnos sestra právě odnáší. Do karty zakreslí: ▸ snědl půlku. Od oka, ve spěchu, mezi dvěma pacienty. ▸ Jenže nechal maso. Bílkovin tak snědl jen 28 procent, ne polovinu.“
 
 ### 2 · 0:16–0:34 · „Nepřesné. Navíc. Nezměřené.“
-**Na plátně:** **61 %** zápisů sestry sedí s váhou · **Ručně** každý podnos odhadnout a zapsat do karty · **?** kolik se vrátí nesnězené, dnes nikdo neví. Zdroj: Favaretto 2026.
+**Na plátně:** **61 %** zápisů sestry sedí s váhou · **Ručně** každý podnos odhadnout a zakreslit do karty · **?** kolik se vrátí nesnězené, dnes nikdo neví. Zdroj: Favaretto 2026.
 **Řeč:** „Ten odhad je nepřesný: s váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Pro sestru je to práce navíc, kterou nikdo nedělá rád. A kolik se vrátí nesnězené, dnes nikdo neví.“
 
 ### 3 · 0:34–0:55 · „Nepřesný zápis = pozdní pomoc.“
