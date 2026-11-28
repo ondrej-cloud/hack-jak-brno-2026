@@ -9,6 +9,11 @@ Stav 28. 11. odpoledne. Řeč je v `KOSTRA-PREZENTACE.md` a ve v2 (`<aside class
 - **3D kamera (LiDAR) je návrh stanice**, ne funkční ukázka. Na slajdech se štítkem MODEL · ilustrace principu. Vizuálně: nad talířem se rozprostře jemná síť bodů, která obkreslí objem jídla.
 - **Pravidla:** předrenderované obrázky a krátké klipy, žádné živé 3D. Každý slajd má klidnou statickou podobu. Animace jedou pod řečí, nejvýš 2–3 s na krok. Čísla jen z `data/*.js` nebo z kostry. Oranžová = problém, zelená = náš výsledek. Žádní skuteční pacienti, obličeje ani čitelná jména.
 
+## Volnost a co je povinné
+- **Vzhled je na každém.** Sloupec „Obraz“ je jen základní myšlenka, jak to bude vypadat, si každý vymyslí sám. Klidně líp, než je tady napsané.
+- **Povinný je obsah:** texty a čísla na plátně, řeč a zdroje přesně podle `KOSTRA-PREZENTACE.md`. Čísla neměnit a nepřidávat nová bez zdroje.
+- Každý slajd musí sedět do svého času z kostry a navazovat na sousední (jeden svět, stejný podnos a postavy).
+
 ## Slajdy a kdo je dělá (od 28. 11. odpoledne)
 Přesné texty na plátně a řeč jsou v `KOSTRA-PREZENTACE.md`, oddíl „Slajdy a co říkáme“. Kdo staví slajd, přepíše podle kostry i řeč v `<aside class="poznamky">`.
 
