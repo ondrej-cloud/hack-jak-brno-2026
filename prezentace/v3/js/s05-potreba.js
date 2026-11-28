@@ -32,6 +32,54 @@
       t.classList.add('ma-render');
     });
   }
+  /* 3D varianta: dnešní podnos u lůžka shora (render R7a: s05-dnes.jpg + s05-dnes.json s elipsou okraje a dna talíře).
+     Kruhy energie (vnější) a bílkovin (vnitřní) se nakreslí jako elipsy přímo na okraj talíře, start ve 12 hodin, po směru. */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function postavHero(g) {
+    const [ox, oy, orx, ory] = g.talir.okraj, [dx, dy, drx, dry] = g.talir.dno;
+    const pasX = orx - drx, pasY = ory - dry, sw = Math.max(12, pasX * 0.3);
+    const kruh = t => ({ cx: dx + (ox - dx) * t, cy: dy + (oy - dy) * t, rx: drx + pasX * t, ry: dry + pasY * t });
+    const draha = k => `M${k.cx.toFixed(1)} ${(k.cy - k.ry).toFixed(1)} A${k.rx.toFixed(1)} ${k.ry.toFixed(1)} 0 1 1 ${k.cx.toFixed(1)} ${(k.cy + k.ry).toFixed(1)} ` +
+      `A${k.rx.toFixed(1)} ${k.ry.toFixed(1)} 0 1 1 ${k.cx.toFixed(1)} ${(k.cy - k.ry).toFixed(1)}`;
+    const ven = kruh(0.73), dov = kruh(0.29);
+    const svg = s.querySelector('.p5-kruhy3d');
+    const prvek = (jm, atr) => { const e = document.createElementNS(SVGNS, jm); Object.entries(atr).forEach(([a, v]) => e.setAttribute(a, v)); return e; };
+    const defs = prvek('defs', {});
+    const vzor = prvek('pattern', { id: 'p5-sraf3d', width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+    vzor.appendChild(prvek('line', { x1: 0, y1: 0, x2: 0, y2: 9, class: 'p5-sraf-cara' }));
+    defs.appendChild(vzor); svg.appendChild(defs);
+    [ven, dov].forEach(k => svg.appendChild(prvek('path', { d: draha(k), class: 'p5-k-draha', 'stroke-width': sw.toFixed(1) })));
+    const sk = prvek('g', { class: 'p5-snezeno3d', 'data-krok': '1' });
+    [[ven, 58, ''], [dov, 46, ' p5-k-b']].forEach(([k, p, tr]) => {
+      sk.appendChild(prvek('path', { d: draha(k), class: 'p5-k-chybi po-kroku', pathLength: 100, 'stroke-width': sw.toFixed(1), style: `--p: ${p}` }));
+      sk.appendChild(prvek('path', { d: draha(k), class: 'p5-k-plneni po-kroku' + tr, pathLength: 100, 'stroke-width': sw.toFixed(1), style: `--p: ${p}` }));
+    });
+    svg.appendChild(sk);
+    const x1 = ven.cx - ven.rx - sw / 2 - 10, x2 = dov.cx - dov.rx + sw / 2 + 6;   // ryska 75 % v devět hodin přes oba kruhy
+    svg.appendChild(prvek('line', { x1: x1.toFixed(1), y1: oy.toFixed(1), x2: x2.toFixed(1), y2: oy.toFixed(1), class: 'p5-k-ryska' }));
+    /* štítky na bílé pilulce: šířka odhadem podle počtu znaků (SVG je při stavbě ještě skryté, getBBox by vrátil 0) */
+    const pilulka = (x, y, text, velikost, trida) => {
+      const w = text.length * velikost * 0.6 + 26, h = velikost + 16;
+      svg.appendChild(prvek('rect', { x: (x - w / 2).toFixed(1), y: (y - h / 2).toFixed(1), width: w.toFixed(1), height: h, rx: h / 2, class: 'p5-k-pilulka' }));
+      const t = prvek('text', { x: x.toFixed(1), y: y.toFixed(1), class: trida }); t.textContent = text; svg.appendChild(t);
+      return w;
+    };
+    const wP = '75 %'.length * 28 * 0.6 + 26;
+    pilulka(x1 - 12 - wP / 2, oy, '75 %', 28, 'p5-k-popis');
+    const u = Math.SQRT1_2, odstup = sw / 2 + 30;                        // štítky v půl jedenácté: energie vně, bílkoviny uvnitř
+    pilulka(ven.cx - u * (ven.rx + odstup), ven.cy - u * (ven.ry + odstup), 'energie', 24, 'p5-k-stitek');
+    pilulka(dov.cx - u * (dov.rx - odstup), dov.cy - u * (dov.ry - odstup), 'bílkoviny', 24, 'p5-k-stitek');
+    s.querySelector('.p5-scena-img').src = 'media/s05-dnes.jpg';
+    s.classList.add('p5-hero');
+    if (+(s.dataset.k || 0) >= 1) sk.classList.add('je');               // render dorazil, když už je krok 5.1 a dál
+  }
+  fetch('media/s05-dnes.json').then(o => o.ok ? o.json() : Promise.reject(o.status)).then(g => {
+    if (!g || !g.talir || !g.talir.okraj || !g.talir.dno) return;
+    const zk = new Image();
+    zk.onload = () => postavHero(g);
+    zk.src = 'media/s05-dnes.jpg';
+  }).catch(() => { /* render ještě není: zůstane kreslená varianta */ });
+
   fetch('media/s05-talir-prazdny.json').then(o => o.ok ? o.json() : Promise.reject(o.status)).then(g => {
     if (!g || !g.stred || !g.r_okraj || !g.r_dno) return;
     const zkouska = new Image();
