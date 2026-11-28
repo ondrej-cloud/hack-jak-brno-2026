@@ -10,14 +10,15 @@ Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 2. **Proč na tom záleží:** zápis příjem nadhodnocuje, nízký příjem se zachytí pozdě a s tím roste riziko úmrtí. Včasná nutriční podpora ho snižuje.
 3. **Řešení:** dvě fotky místo psaní. AI rozpozná, co zmizelo z každé složky, a dopočítá energii a bílkoviny.
 4. **Důkaz:** sobotní měření proti váze, náš odhad vs. odhad od oka.
-5. **Detaily:** soukromí, kuchyně, provoz, cena.
+5. **Co s tím číslem:** každé číslo má adresáta. Nutriční terapeut dostane pravidlo „pod 75 % cíle 5 dní → posílit výživu“ (protokol EFFORT), lékař příjem rovnou ve screeningu a zprávě, kuchyně zbytky bez jmen.
+6. **Detaily:** soukromí, provoz, cena.
 
 ## Pravidla pro prezentaci
-- Mluvený text má 310 slov, to je asi 2 min 23 s. Zbytek je rezerva na ukázku a pauzy, víc textu nepřidávat.
+- Mluvený text má 338 slov, to je asi 2 min 36 s. Zbytek je rezerva na ukázku a pauzy, víc textu nepřidávat.
 - Nadpisy slajdů jsou krátké věty, které obstojí i bez řečníka.
 - Na každém slajdu jedna myšlenka a jedno velké číslo nebo fotka.
 - Ukázka nejvýš 45 s, vždy mít záložní video.
-- Jen čísla ze zadání (se zdrojem) a z vlastního měření. Žádné vlastní přepočty na peníze, kila ani zachráněné životy.
+- Jen čísla ze zadání, z dohledaných zdrojů na konci kostry (vždy se zdrojem) a z vlastního měření. Žádné vlastní přepočty na peníze, kila ani zachráněné životy.
 
 ## Slajdy a co říkáme
 
@@ -31,29 +32,34 @@ Claude smíme použít, pokud ven posíláme jen fotku jídla na talíři.
 **Řeč:** „Ten odhad je nepřesný: s váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Pro sestru je to práce navíc, kterou nikdo nedělá rád. A co se odnese nesnězené, nikde nezměříme.“
 *(Na kartu „Ručně“ případně citát sestry z FNUSA, pokud ho v sobotu seženeme.)*
 
-### 3 · 0:35–1:00 · „Nepřesný zápis = pozdní pomoc.“
+### 3 · 0:35–0:55 · „Nepřesný zápis = pozdní pomoc.“
 **Na plátně:** řetěz: karta ukazuje víc, než snědl → podpora přijde pozdě → **2×** vyšší riziko úmrtí do 30 dnů při ¼ porce. Pod tím zelený pruh: **10 % → 7 %** úmrtnost do 30 dnů, když se nutriční podpora nasadí včas.
-**Řeč:** „Proč na tom záleží? Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě a podvýživa se prohlubuje. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.“
+**Řeč:** „Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.“
 *(Pozor: 2× je souvislost z průřezové studie, ne důkaz příčiny. 10 → 7 % je z randomizované studie EFFORT a týká se nutriční podpory, ne naší aplikace. Neříkat, že aplikace zachraňuje životy.)*
 
-### 4 · 1:00–1:20 · „Dvě fotky. Žádné psaní.“
+### 4 · 0:55–1:15 · „Dvě fotky. Žádné psaní.“
 **Na plátně:** kód podnosu → fotka při výdeji → fotka při odnášení → energie a bílkoviny po složkách.
 **Řeč:** „Jsme tým Dojezeno. Před měsícem jsme na Hack Prague vyhráli s měřením zbytků ve školní jídelně. Tady jsme to postavili pro nemocnici. Kuchyně vyfotí podnos při výdeji, sestra nebo sanitář při odnášení. Nic nepíšou. AI pozná, kolik zmizelo z masa, z přílohy i z polévky, a z receptury kuchyně dopočítá energii a bílkoviny.“
 
-### 5 · 1:20–2:00 · Ukázka
+### 5 · 1:15–1:50 · Ukázka
 **Na plátně:** živě v telefonu, záložně video. Sken kódu → fotka po jídle → výsledek po složkách → denní pruh proti cíli → upozornění.
-**Řeč:** „Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže dostane upozornění sestra i nutriční terapeut.“
+**Řeč:** „Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.“
 
-### 6 · 2:00–2:20 · „Proti váze“
+### 6 · 1:50–2:10 · „Proti váze“
 **Na plátně:** stejné podnosy, dva sloupce: **náš odhad vs. váha** a **odhad od oka vs. váha**. Vítěz velkým číslem.
 **Řeč:** „V sobotu v poledne nás kuchyně změřila proti váze. Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X.“
 *(Odhad od oka si uděláme sami: stejné podnosy odhadne člověk po čtvrtinách, jako to dělají sestry, a porovnáme ho s váhou.)*
 
-### 7 · 2:20–2:45 · „Ven jde jen fotka jídla.“
-**Na plátně:** výřez talíře bez štítku → AI → server nemocnice spojí s pacientem. Vedle: přehled pro kuchyni.
-**Řeč:** „Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu. A kuchyně poprvé uvidí, která jídla a které složky se vracejí, bez jmen.“
+### 7 · 2:10–2:35 · „Každé číslo má adresáta.“
+**Na plátně:** tři karty. Nutriční terapeut: **< 75 %** cíle 5 dní po sobě → posílit výživu. Lékař: **Zpráva**, příjem za týden se do screeningu i zprávy propíše sám. Kuchyně: **Zbytky**, která jídla a složky se vracejí, bez jmen. Pod tím zelený pruh: podle složek víme i čím pomoct, nechává maso → chybí hlavně bílkoviny.
+**Řeč:** „A co s tím číslem? Každý den ho porovnáme s cílem pacienta. Když pět dní nedosáhne tří čtvrtin, nutriční terapeut ví, že má výživu posílit. Tohle pravidlo používala studie EFFORT. Podle složek ví i čím: nechává maso, chybí bílkoviny. Do screeningu a zprávy se příjem propíše sám. A kuchyně vidí, co se vrací.“
+*(Tohle je pointa celé prezentace: studie, která snížila úmrtnost, stála na tom, že dietolog každý den kontroloval příjem. Na běžném oddělení na to nikdo nemá čas. My to počítáme z fotek.)*
 
-### 8 · 2:45–3:00 · „Přesnější než od oka. A sestra nepíše nic.“
+### 8 · 2:35–2:48 · „Ven jde jen fotka jídla.“
+**Na plátně:** výřez talíře bez štítku, dva body: bez jména, diagnózy i štítku; s pacientem ji spojí nemocnice.
+**Řeč:** „Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu.“
+
+### 9 · 2:48–3:00 · „Přesnější než od oka. A sestra nepíše nic.“
 **Na plátně:** ten nadpis, jména týmu, kontakt.
 **Řeč:** „Přesnější než od oka a sestra nepíše nic. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky: čtyři týdny a každý den proti váze. Děkujeme.“
 
@@ -73,12 +79,19 @@ Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku 
 11. **Sipping a sonda?** Rozšíření: sken kódu lahvičky a zbytek po čtvrtinách, sonda podle pumpy. *(Jen pokud stihneme.)*
 12. **Opravdu kvůli tomu pacienti umírají?** Studie nutritionDay ukazuje souvislost, ne příčinu. Ale randomizovaná studie EFFORT ukázala, že včasná nutriční podpora úmrtnost snižuje. My dodáváme první krok: včas vědět, kdo nejí.
 13. **Je to kód z Dojezena?** Nápad a zkušenost ano, aplikace pro nemocnici vznikla tady. *(Říct jen, pokud to tak opravdu bude.)*
+14. **Odkud znáte cíl pacienta?** Nastaví ho nutriční terapeut. Dokud ho nemá, bereme výchozí odhad podle ESPEN: 27 kcal na kilo u pacientů nad 65 let a aspoň 1 g bílkovin na kilo. Váhu si vezme server nemocnice, ven nejde.
+15. **Jak „přesná“ jsou ta čísla?** Kuchyně zná hodnoty porce z receptury, my měříme, kolik z každé složky zmizelo. Chyba má tři zdroje: odhad podílu (ten jsme změřili proti váze), receptura je výpočet, ne rozbor, a porce se liší od normy (proto fotka při výdeji). Pořád jde o odhad, ale po složkách a se známou chybou, ne po čtvrtinách z paměti.
+16. **Co přesně dostane lékař?** Průměrný příjem za týden v procentech cíle. To je přesně otázka screeningu NRS 2002 (příjem za poslední týden v pásmech 50–75, 25–50 a 0–25 % potřeby) a jedno z kritérií diagnózy podvýživy podle GLIM (nejvýš 50 % potřeby déle než týden). Rozhoduje dál lékař, my dodáváme změřené číslo místo odhadu.
+17. **Co když pacient dostává sipping nebo sondu?** Sečteme všechny tři cesty proti dennímu cíli, jak to chce zadání: talíř z fotek, sipping z kódu lahvičky, sondu z pumpy. *(Jen pokud to stihneme ukázat, jinak říct jako další krok.)*
+18. **Co si necháváte za data?** Za každý podnos: čas, kód, dieta, procento snědeného u každé složky, energie, bílkoviny, sacharidy, tuky. Fotky jídla jen na kontrolu přesnosti, jak dlouho, rozhodne nemocnice.
 
 ## Co musí být hotové
 - **Dnes do půlnoci:** zapsat výzvu 01 a podepsat licenční smlouvu na data (bez ní data nedostanete).
 - **Sobota do 12:00:** odhad po složkách na jejich fotkách, oříznutí štítku, vlastní odhad od oka na stejných podnosech, změřený čas na podnos a cena za fotku.
 - **Sobota:** zeptat se sestry z FNUSA na jednu větu, jak se jim teď příjem zapisuje (na slajd 2).
 - **Sobota odpoledne:** ukázka, záložní video, čísla do slajdů 5 a 6.
+- **Do ukázky (podle priority):** 1) výsledek po složkách, 2) denní pruh proti cíli s počítadlem „den 4 pod 75 %“, 3) přehled oddělení seřazený podle rizika, 4) zápis výsledku jako FHIR NutritionIntake (R5) do FHIR serveru InterSystems. FNUSA jejich platformu používá a za její použití je bonusová cena napříč výzvami. Zeptat se jejich mentora na Slacku, jestli stačí FHIR server z jejich připraveného repozitáře.
+- **Zeptat se Proseckého:** jaký screening FNUSA používá (NRS 2002?), kdo nastavuje cíl energie a bílkovin, a jestli se u nich podvýživa kóduje jako vedlejší diagnóza (E43/E44). Kdyby ano, je to argument i pro vedení nemocnice. Bez ověření to neříkat.
 - **Neděle ráno:** třikrát celou prezentaci na stopky a jedno kolo otázek nanečisto.
 
 ## Zdroje čísel (všechna ze zadání FNUSA)
@@ -88,3 +101,10 @@ Odpovídat krátce, nejvýš 30 sekund. Rozdělit si předem, kdo bere techniku 
 - Včasná nutriční podpora: úmrtnost do 30 dnů z 10 na 7 %: Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie; zadavatel ji uvádí na závěrečném slajdu výzvy).
 - Kuchyně dnes neví, která jídla a složky se vracejí: zadavatel ve výzvě (slajd 9).
 - Padova chyba asi 40 g na podnos; Bern chyba odhadu živin kolem 15 %: Favaretto 2026; Lu 2019, Papathanail 2021.
+
+## Zdroje k datům (dohledané navíc, ne ze zadání)
+- Pravidlo 75 % za 5 dní: protokol EFFORT. Příjem přehodnotit každých 24–48 h. Když pacient ústy do 5 dní nedosáhne aspoň 75 % cíle energie a bílkovin, přejít na sondu, případně parenterální výživu. Před tím úprava jídla podle chuti, obohacení, svačiny, sipping. Bílkoviny 1,2–1,5 g/kg. Schuetz et al., Lancet 2019; protokol Int J Clin Trials 2018.
+- Cíl bez kalorimetrie: 27 kcal/kg u polymorbidních pacientů nad 65 let, bílkoviny aspoň 1,0 g/kg za den. Gomes et al., ESPEN guideline, Clin Nutr 2018.
+- NRS 2002: příjem za poslední týden 50–75 % potřeby = 1 bod, 25–50 % = 2 body (v původní tabulce 25–60 %), 0–25 % = 3 body. Při skóre pod 3 se screening opakuje každý týden. Kondrup et al., Clin Nutr 2003.
+- GLIM: příjem nejvýš 50 % potřeby déle než týden, nebo jakékoli snížení déle než 2 týdny. Je to jedno z etiologických kritérií, k diagnóze je potřeba ještě fenotypové (úbytek váhy, BMI, svaly). Cederholm et al., Clin Nutr 2019, potvrzeno v aktualizaci 2025.
+- FHIR NutritionIntake: zdroj v R5 (zatím trial use), umí snědené položky v procentech i součty živin. InterSystems FHIR Server podporuje R5.

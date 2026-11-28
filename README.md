@@ -14,6 +14,6 @@ Výzva 01 „Kolik toho pacient snědl“ (FNUSA). Finále v neděli 29. 11.: 3 
 ## Úpravy
 - Každý slajd je v `index.html` jeden blok `<section class="slajd">`, mluvený text je v `<aside class="poznamky">`.
 - Čárkovaná **X** jsou čísla, která doplníme po sobotním měření proti váze (slajdy 5 a 6), a jména týmu na posledním slajdu.
-- Používat jen čísla ze zadání (zdroje jsou v kostře) nebo z vlastního měření.
+- Používat jen čísla ze zadání, z dohledaných zdrojů (oboje je v kostře) nebo z vlastního měření.
 - PDF znovu vyrobíš v Chromu: Tisk → Uložit jako PDF, okraje žádné. Nebo z terminálu:
   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --print-to-pdf="prezentace/Dojezeno - Hack jak Brno (MVP).pdf" "file://$PWD/prezentace/index.html"`

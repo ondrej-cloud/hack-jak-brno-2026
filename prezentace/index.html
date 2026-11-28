@@ -103,7 +103,13 @@
   .srovnani .cislo { font-size: 260px; }
   .srovnani .jmeno { font-size: 34px; font-weight: 700; margin-bottom: 32px; }
 
-  /* 6 · Soukromí */
+  /* 7 · Co s tím číslem */
+  .kdo { font-size: 28px; font-weight: 600; color: var(--text3); margin-bottom: 24px; }
+  .tri .cislo.mensi { font-size: 140px; white-space: nowrap; }
+  .pruh.zeleny div { background: var(--zelena-svetla); }
+  .pruh.zeleny b { color: var(--zelena); }
+
+  /* 8 · Soukromí */
   .s6 { grid-template-columns: 640px 1fr; gap: 104px; align-items: center; }
   .s6.aktivni { display: grid; }
   .orez { position: relative; }
@@ -179,7 +185,7 @@
     </div>
     <div class="nadeje"><div class="cislo">10 % → 7 %</div><div class="popis">úmrtnost do 30 dnů, když se nutriční podpora nasadí včas</div></div>
     <div class="zdroj">Hiesmayr et al., Clin Nutr 2009 (nutritionDay, 16 290 pacientů, průřezová data) · Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie)</div>
-    <aside class="poznamky">Proč na tom záleží? Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě a podvýživa se prohlubuje. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.</aside>
+    <aside class="poznamky">Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.</aside>
   </section>
 
   <!-- 3 -->
@@ -213,7 +219,7 @@
       <div class="den">Dnes <span class="x">X</span> kcal · <span class="x">X</span> g bílkovin</div>
       <div class="alarm">Podruhé pod polovinou → sestra a nutriční terapeut</div>
     </div>
-    <aside class="poznamky">Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže dostane upozornění sestra i nutriční terapeut.</aside>
+    <aside class="poznamky">Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za X sekund to máme: maso X procent, brambory X procent. Za den má pacient X z X kilokalorií a X gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.</aside>
   </section>
 
   <!-- 5 -->
@@ -228,7 +234,21 @@
     <aside class="poznamky">V sobotu v poledne nás kuchyně změřila proti váze. Na X podnosech jsme se spletli průměrně o X gramů, u bílkovin o X procent. Odhad od oka na stejných podnosech se spletl o X.</aside>
   </section>
 
-  <!-- 6 -->
+  <!-- 7 · Co s tím číslem -->
+  <section class="slajd">
+    <div class="stitek">Co s tím číslem</div>
+    <h1>Každé číslo má adresáta.</h1>
+    <div class="tri">
+      <div class="karta"><div class="kdo">Nutriční terapeut</div><div class="cislo oranz mensi">&lt; 75 %</div><div class="popis">cíle 5 dní po sobě → posílit výživu</div></div>
+      <div class="karta"><div class="kdo">Lékař</div><div class="slovo">Zpráva</div><div class="popis">příjem za týden se do screeningu i zprávy propíše sám</div></div>
+      <div class="karta"><div class="kdo">Kuchyně</div><div class="slovo">Zbytky</div><div class="popis">která jídla a složky se vracejí, bez jmen</div></div>
+    </div>
+    <div class="pruh zeleny"><div>Podle složek víme i čím pomoct: <b>nechává maso</b> → chybí hlavně bílkoviny</div></div>
+    <div class="zdroj">Pravidlo 75 % za 5 dní: protokol studie EFFORT (Schuetz et al., Lancet 2019) · screening NRS 2002 (Kondrup et al., Clin Nutr 2003)</div>
+    <aside class="poznamky">A co s tím číslem? Každý den ho porovnáme s cílem pacienta. Když pět dní nedosáhne tří čtvrtin, nutriční terapeut ví, že má výživu posílit. Tohle pravidlo používala studie EFFORT. Podle složek ví i čím: nechává maso, chybí bílkoviny. Do screeningu a zprávy se příjem propíše sám. A kuchyně vidí, co se vrací.</aside>
+  </section>
+
+  <!-- 8 -->
   <section class="slajd s6">
     <div class="orez">
       <img class="fotka" src="img/podnos-23-11-dieta3.jpg" alt="Stejný podnos se zakrytým štítkem">
@@ -240,13 +260,12 @@
       <ul class="body">
         <li><div>Bez jména, diagnózy i štítku</div></li>
         <li><div>S pacientem ji spojí nemocnice<span>podle kódu podnosu, u sebe</span></div></li>
-        <li><div>Kuchyně uvidí, co se vrací<span>součty za jídla a diety, bez jmen</span></div></li>
       </ul>
     </div>
-    <aside class="poznamky">Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu. A kuchyně poprvé uvidí, která jídla a které složky se vracejí, bez jmen.</aside>
+    <aside class="poznamky">Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu.</aside>
   </section>
 
-  <!-- 7 -->
+  <!-- 9 -->
   <section class="slajd s7">
     <h1>Přesnější než od oka.<br><span class="zelena">A sestra nepíše nic.</span></h1>
     <div class="pilulka">Pilot: 1 oddělení · 4 týdny · každý den proti váze</div>
