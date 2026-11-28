@@ -58,12 +58,30 @@
   }
 
   /* 3D render: když je poslední snímek v media/, postaví se všech 12 obrázků nad sebe (žádné problikávání při výměně) */
-  let snimky = null, ted = 0;
+  let snimky = null, servis = null, ted = 0;
+  const vsechny = () => [...(snimky || []), ...(servis || [])];
+  const ukazObr = el => vsechny().forEach(im => im.classList.toggle('ted', im === el));
   function ukaz(n) {
     if (!snimky) return;
     ted = n;
-    snimky.forEach((im, i) => im.classList.toggle('ted', i === n));
+    ukazObr(snimky[n]);
   }
+
+  /* servírování (přechod ze slajdu 5): když jsou v media/ snímky s06-servirovani-00…07.png, při příjezdu slajdu dopředu
+     přistane jídlo na prázdný talíř (00 prázdný → 07 = plná porce, stejná jako s06-talir-00), pak obraz stojí */
+  const SERVIS = 8, SERVIS_START = 380, SERVIS_MS = 95;
+  const servisSnimek = n => 'media/s06-servirovani-' + String(n).padStart(2, '0') + '.png';
+  const zkServis = new Image();
+  zkServis.onload = () => {
+    servis = [];
+    for (let n = 0; n < SERVIS; n++) {
+      const im = document.createElement('img');
+      im.className = 'p6-render'; im.alt = ''; im.decoding = 'async'; im.src = servisSnimek(n);
+      obal.appendChild(im);
+      servis.push(im);
+    }
+  };
+  zkServis.src = servisSnimek(SERVIS - 1);
   const zkouska = new Image();
   zkouska.onload = () => {
     snimky = [];
@@ -132,6 +150,13 @@
     if (!e.detail.hned && k < krok) { s.classList.add('p6-ihned'); s.getBoundingClientRect(); requestAnimationFrame(() => s.classList.remove('p6-ihned')); }
     krok = k;
   });
-  s.addEventListener('odchod', () => { if (krok >= KROK_JIDLA) { dojedeny(); klipNaKonec(); } else zrus(); });
+  s.addEventListener('vstup', e => {                      // příjezd dopředu: na prázdný talíř přistane jídlo
+    if (!(e.detail && e.detail.dopredu) || REDUKCE || !servis || !snimky || krok !== 0) return;
+    zrus();
+    ukazObr(servis[0]);
+    for (let n = 1; n < SERVIS; n++) pozdeji(() => ukazObr(servis[n]), SERVIS_START + (n - 1) * SERVIS_MS);
+    pozdeji(() => ukaz(0), SERVIS_START + (SERVIS - 1) * SERVIS_MS + 40);
+  });
+  s.addEventListener('odchod', () => { if (krok >= KROK_JIDLA) { dojedeny(); klipNaKonec(); } else { zrus(); ukaz(0); } });
   s.addEventListener('tisk', () => { dojedeny(); klipNaKonec(); });
 })();
