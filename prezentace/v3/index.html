@@ -676,34 +676,38 @@
   <script type="application/json" class="poznamky-data">["2:43–2:55 · Ondra", "A škáluje se to snadno.", "[mezerník] Jedna stanice obslouží celou nemocnici,", "[mezerník] stejný princip už nasazujeme ve školních jídelnách", "[mezerník] a výstup ve standardu FHIR přečte každá nemocnice."]</script>
 </section>
 
-<!-- 10 · Snědl půlku? Teď to víme. (Ondra). Nad AI záběrem konce (media/konec-ai.mp4, Higgsfield: pohled pacienta z lůžka ve stylu Teplé odpoledne,
-     časosběr: oběd postupně zmizí a slunce zezlátne; první snímek = Honzův test-1, stejný jako konec AI úvodu na slajdu 1). Vše na stisk (data-kroky="3"): 10.0 video se pustí a „až 1,5×“ s popiskem · 10.1 „Snědl půlku? Teď to víme.“ ·
-     10.2 pilot jako časová osa (4 týdny, každý den proti váze) · 10.3 tým a nápis Dosyta. Video řídí js/s10-konec.js. -->
+<!-- 10 · Konec: kruh talíře se stane logem (Ondra). Pod slajdem AI časosběr media/konec-ai.mp4 (Higgsfield, styl Teplé odpoledne: pohled pacienta
+     z lůžka, oběd z talíře zmizí, slunce zezlátne, video stojí na snědeném talíři; když video chybí, ukáže se poslední snímek konec-ai.jpg).
+     Motiv celé prezentace je kruh talíře: na archu sestry kolečka vybarvená od oka (slajd 2), u nás změřený talíř. Vše na stisk (data-kroky="3"):
+     10.0 jen video, malé „až 1,5× delší pobyt“ a štítek AI · 10.1 obří „Snědl půlku? Teď to víme.“ ·
+     10.2 hlavní moment: obraz se přiblíží do talíře a prolne do porcelánu, okraj talíře se narovná v tištěné kolečko z archu sestry,
+     to se dokola vybarví bylinkovou zelenou (snědl všechno a víme to přesně) a zmenší se do „o“ ve slově Dosyta; pod logem pilot v jednom řádku ·
+     10.3 tým a „Děkujeme.“ Choreografii 10.2 řídí js/s10-konec.js, konečné stavy jsou v css/s10-konec.css (třída .ko-logo-hotovo). -->
 <section class="slajd" id="s-konec" data-nazev="Konec" data-kroky="3">
-  <video class="svet-video bez-vstupu" muted playsinline preload="auto" src="media/konec-ai.mp4" aria-hidden="true"></video>
-  <p class="ko-ai-stitek">AI vizualizace</p>
-  <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
+  <!-- záběr: video nad záložním posledním snímkem; při 10.2 se celé přiblíží do talíře -->
+  <div class="ko-scena bez-vstupu" aria-hidden="true">
+    <img class="ko-zaloha" src="media/konec-ai.jpg" alt="" width="1920" height="1080">
+    <video class="svet-video" muted playsinline preload="auto" src="media/konec-ai.mp4"></video>
+  </div>
+  <div class="svet-zavoj bez-posunu" data-krok="1" aria-hidden="true"></div>
 
-  <div class="ko-cislo">
-    <p class="sz-cislo"><small class="ko-az">až </small>1,5<small>×</small></p>
-    <p class="ko-popis">delší pobyt podvyživených<br>pacientů v&nbsp;nemocnici</p>
-  </div>
-  <h1 class="sz-nadpis ko-nadpis" data-krok="1">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
-  <!-- pilot jako časová osa: 4 týdny = 4 dílky, u každého miniatura talíře a váhy (každý den proti váze) -->
-  <div class="ko-pilot" data-krok="2">
-    <p class="ko-pilot-hlava"><b>Pilot</b> · 1 oddělení II. interní · každý den proti váze</p>
-    <ol class="ko-osa">
-      <li><span class="ko-mini"><img class="ko-mini-talir" src="media/s08-talir.jpg" alt="" width="70" height="70"><img class="ko-mini-vaha" src="media/s07-vaha.png" alt="" width="100" height="75"></span><span class="ko-tyden">týden 1</span></li>
-      <li><span class="ko-mini"><img class="ko-mini-talir" src="media/s08-talir.jpg" alt="" width="70" height="70"><img class="ko-mini-vaha" src="media/s07-vaha.png" alt="" width="100" height="75"></span><span class="ko-tyden">týden 2</span></li>
-      <li><span class="ko-mini"><img class="ko-mini-talir" src="media/s08-talir.jpg" alt="" width="70" height="70"><img class="ko-mini-vaha" src="media/s07-vaha.png" alt="" width="100" height="75"></span><span class="ko-tyden">týden 3</span></li>
-      <li><span class="ko-mini"><img class="ko-mini-talir" src="media/s08-talir.jpg" alt="" width="70" height="70"><img class="ko-mini-vaha" src="media/s07-vaha.png" alt="" width="100" height="75"></span><span class="ko-tyden">týden 4</span></li>
-    </ol>
-  </div>
-  <p class="ko-tym" data-krok="3"><b>Tým Dosyta</b> · <span class="ko-jmena">Ondřej Novotný, Jan Chrastecký, Daniel Piech</span></p>
-  <p class="ko-dosyta" data-krok="3">Dosyta</p>
+  <!-- 10.0 a 10.1: nad videem, při 10.2 zmizí -->
+  <p class="ko-ai-stitek bez-posunu" data-jen-krok="0,1">AI vizualizace</p>
+  <p class="ko-fakt bez-posunu" data-jen-krok="0,1">až <b>1,5×</b> delší pobyt</p>
+  <h1 class="sz-nadpis ko-nadpis bez-posunu" data-jen-krok="1">Snědl půlku?<br><span class="snedeno">Teď to víme.</span></h1>
+
+  <!-- 10.2: porcelán, logo s prázdným místem pro „o“ (tam doletí zelené kolečko), pilot -->
+  <div class="ko-porcelan bez-vstupu" aria-hidden="true"></div>
+  <p class="ko-logo bez-vstupu" role="img" aria-label="Dosyta"><span class="ko-pismena">D</span><span class="ko-o-misto"></span><span class="ko-pismena">syta</span></p>
+  <div class="ko-kruh bez-vstupu" aria-hidden="true"></div>
+  <p class="ko-pilot bez-vstupu"><b>Pilot:</b> 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
+
+  <!-- 10.3 -->
+  <p class="ko-tym" data-krok="3"><b>Tým Dosyta</b> · Ondřej Novotný, Jan Chrastecký, Daniel Piech</p>
+  <p class="ko-dekujeme" data-krok="3">Děkujeme.</p>
 
   <p class="sz-zdroj">až 1,5× delší pobyt: přehled literatury v úvodu Favaretto et al., Nutrients 2026.</p>
-  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "Podvyživení pacienti leží v nemocnici až o polovinu déle.", "[mezerník] Snědl půlku? Teď to víme.", "[mezerník] Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze.", "[mezerník] Děkujeme."]</script>
+  <script type="application/json" class="poznamky-data">["2:46–3:00 · Ondra", "(běží časosběr, obraz se zastaví na snědeném talíři) Podvyživení pacienti leží v nemocnici až o polovinu déle.", "[mezerník] Snědl půlku? Teď to víme.", "[mezerník] (talíř se stane logem Dosyta) Chceme to vyzkoušet na jednom oddělení druhé interní kliniky, čtyři týdny proti váze.", "[mezerník] Děkujeme."]</script>
 </section>
 
 <!-- 90 · záložní slajd Stanice v jídelně (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
