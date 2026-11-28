@@ -85,3 +85,34 @@
 /* od oka: není v gramech (6 z 10 zápisů sedí, Favaretto 2026), pruh jen čárkovaný tužkou */
 #s-funguje .p7-radek.p7-text .p7-pruh { background: none !important; border: 3px dashed var(--tuzka); box-sizing: border-box; }
 #s-funguje .p7-radek.p7-text .lcd-jednotka { font-size: 30px; }
+/* ---- 3D varianta (.p7-hero, zapne js, když je render R11): stolek shora, vytištěná fotka, talíř jen fotka, talíř na váze ---- */
+#s-funguje .p7-3d { display: none; }
+#s-funguje.p7-hero .p7-3d { display: block; position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#s-funguje .p7-3d-stul { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#s-funguje .p7-3d-ar { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+#s-funguje .p7-3d-zavoj { position: absolute; left: 0; top: 0; width: 1920px; height: 250px; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--porcelan) 90%, transparent) 0, color-mix(in srgb, var(--porcelan) 60%, transparent) 150px, transparent 250px); }
+#s-funguje.p7-hero .p7-mereni { display: none; }
+#s-funguje.p7-hero .p7-nad { left: auto; right: var(--sz-x); top: 110px; text-align: right; font-size: 40px; }
+
+/* řádky pod talíři: popisek, pod ním displej; pruh se ve 3D nepoužije (porovnání nese obraz) */
+#s-funguje.p7-hero .p7-radek { width: 420px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translateX(-50%); }
+#s-funguje.p7-hero .p7-pruh { display: none; }
+#s-funguje.p7-hero .p7-co { font-size: 52px; padding: 4px 22px 8px; border-radius: 18px; background: color-mix(in srgb, var(--bila) 88%, transparent); }
+#s-funguje.p7-hero .p7-lcd { margin-top: 14px; }
+
+/* 7.1 hledáček fotoaparátu a obrysy odhadu z fotky na talíři A, 7.2 bylinkový kruh kolem talíře na váze */
+#s-funguje .p7-ar { fill: none; opacity: 0; transition: opacity 420ms var(--ven); }
+#s-funguje .p7-ar-roh { stroke: var(--podnos); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+#s-funguje .p7-ar-obrys { stroke: var(--podnos); stroke-width: 4; stroke-dasharray: 10 9; }
+#s-funguje .p7-ar-vaha { stroke: var(--bylinka); stroke-width: 7; }
+#s-funguje.p7-hero .p7-ar.je-krok { opacity: 1; }
+#s-funguje .p7-ar-obrysy { transition-delay: 450ms; }
+#s-funguje.hned .p7-ar { transition: none; }
+/* ve 3D pod talíři málo místa: popisek a displej vedle sebe, menší displej */
+#s-funguje.p7-hero .p7-radek { flex-direction: row; align-items: center; gap: 18px; width: max-content; }
+#s-funguje.p7-hero .p7-co { font-size: 44px; }
+#s-funguje.p7-hero .p7-lcd { margin: 12px; min-width: 0; padding: 8px 22px 26px 18px; }
+#s-funguje.p7-hero .p7-lcd .lcd-cislo { font-size: 84px; }
+#s-funguje.p7-hero .p7-lcd .lcd-jednotka { font-size: 32px; }
+#s-funguje.p7-hero .p7-lcd .lcd-stav { left: 18px; bottom: 6px; font-size: 14px; }
