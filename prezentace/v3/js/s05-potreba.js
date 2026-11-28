@@ -72,7 +72,108 @@
     s.querySelector('.p5-scena-img').src = 'media/s05-dnes.jpg';
     s.classList.add('p5-hero');
     if (+(s.dataset.k || 0) >= 1) sk.classList.add('je');               // render dorazil, když už je krok 5.1 a dál
+    zkusTyden();
+    zkusPrichod();
   }
+  /* 5.2 ve 3D (render R7b: s05-tyden.mp4 + .jpg + .json s elipsami talířů po–pá v posledním snímku): kamera odjede
+     na pět podnosů, po zastavení se na každém talíři nakreslí jeho den (energie v % cíle, všechny pod ryskou 75 %) */
+  const DNY = [['po', 62], ['út', 57], ['st', 66], ['čt', 49], ['pá', 58]];
+  const klip = s.querySelector('.p5-scena-klip'), scena = s.querySelector('.p5-scena-img');
+  let tyden = false, hlidaTyden = 0;
+  function postavTyden(data) {
+    const pole = Array.isArray(data) ? data : (data.dny || data.podnosy || data.tyden || []);
+    if (pole.length < 5) return;
+    const svg = s.querySelector('.p5-tyden-svg');
+    const prvek = (jm, atr) => { const e = document.createElementNS(SVGNS, jm); Object.entries(atr).forEach(([a, v]) => e.setAttribute(a, v)); return e; };
+    pole.slice(0, 5).forEach((d, i) => {
+      const [cx, cy, rx, ry] = d.okraj || d.talir, [den, p] = DNY[i];
+      const k = { cx, cy, rx: rx * 0.87, ry: ry * 0.87 }, sw = Math.max(8, rx * 0.11);
+      const draha = `M${k.cx.toFixed(1)} ${(k.cy - k.ry).toFixed(1)} A${k.rx.toFixed(1)} ${k.ry.toFixed(1)} 0 1 1 ${k.cx.toFixed(1)} ${(k.cy + k.ry).toFixed(1)} ` +
+        `A${k.rx.toFixed(1)} ${k.ry.toFixed(1)} 0 1 1 ${k.cx.toFixed(1)} ${(k.cy - k.ry).toFixed(1)}`;
+      const styl = `--p: ${p}; --d: ${i * 110}ms`;
+      svg.appendChild(prvek('path', { d: draha, class: 'p5-t-draha', 'stroke-width': sw.toFixed(1) }));
+      svg.appendChild(prvek('path', { d: draha, class: 'p5-t-chybi po-kroku', pathLength: 100, 'stroke-width': sw.toFixed(1), style: styl }));
+      svg.appendChild(prvek('path', { d: draha, class: 'p5-t-plneni po-kroku', pathLength: 100, 'stroke-width': sw.toFixed(1), style: styl }));
+      svg.appendChild(prvek('line', { x1: (k.cx - k.rx - sw / 2 - 6).toFixed(1), y1: k.cy.toFixed(1), x2: (k.cx - k.rx + sw / 2 + 6).toFixed(1), y2: k.cy.toFixed(1), class: 'p5-t-ryska po-kroku' }));
+      const g = prvek('g', { class: 'p5-t-den po-kroku', style: styl });
+      const y = cy + ry + 34, w = 130;
+      g.appendChild(prvek('rect', { x: (cx - w / 2).toFixed(1), y: (y - 21).toFixed(1), width: w, height: 42, rx: 21, class: 'p5-k-pilulka' }));
+      const t = prvek('text', { x: cx.toFixed(1), y: y.toFixed(1) });
+      const t1 = prvek('tspan', {}); t1.textContent = den + ' ';
+      const t2 = prvek('tspan', { class: 'p5-t-proc' }); t2.textContent = p + ' %';
+      t.appendChild(t1); t.appendChild(t2); g.appendChild(t); svg.appendChild(g);
+    });
+    if (data.listek) { s.style.setProperty('--p5-listek-x', data.listek[0] + 'px'); s.style.setProperty('--p5-listek-y', data.listek[1] + 'px'); }
+    tyden = true;
+    s.classList.add('p5-ma-tyden');
+    if (+(s.dataset.k || 0) >= 2) tydenHned();
+  }
+  function tydenHned() {                                    // skok, cesta zpět, tisk: rovnou poslední snímek a nakreslené dny
+    cancelAnimationFrame(hlidaTyden);
+    try { klip.pause(); if (klip.duration) klip.currentTime = klip.duration; } catch (e) {}
+    scena.src = 'media/s05-tyden.jpg';
+    s.classList.add('p5-ihned', 'p5-tyden-je', 'p5-tyden-stoji');
+    s.getBoundingClientRect();
+    requestAnimationFrame(() => s.classList.remove('p5-ihned'));
+  }
+  function tydenPryc() {
+    cancelAnimationFrame(hlidaTyden);
+    try { klip.pause(); klip.currentTime = 0; } catch (e) {}
+    scena.src = 'media/s05-dnes.jpg';
+    s.classList.remove('p5-tyden-je', 'p5-tyden-stoji');
+  }
+  function tydenHraj() {                                    // 5.2 dopředu: klip od začátku, dny se nakreslí, až kamera zastaví
+    s.classList.remove('p5-tyden-stoji');
+    s.classList.add('p5-tyden-je');
+    try { klip.currentTime = 0; } catch (e) {}
+    const p = klip.play();
+    const hlidej = () => {
+      if (klip.duration && klip.currentTime >= klip.duration - 0.6) { s.classList.add('p5-tyden-stoji'); scena.src = 'media/s05-tyden.jpg'; return; }
+      hlidaTyden = requestAnimationFrame(hlidej);
+    };
+    hlidaTyden = requestAnimationFrame(hlidej);
+    if (p && p.catch) p.catch(tydenHned);
+  }
+  s.addEventListener('krok', e => {
+    if (!tyden) return;
+    const k = e.detail.k, rychle = e.detail.hned || REDUKCE;
+    if (k < 2) tydenPryc();
+    else if (rychle) tydenHned();
+    else if (!s.classList.contains('p5-tyden-je')) tydenHraj();
+  });
+  s.addEventListener('odchod', () => { if (tyden && +(s.dataset.k || 0) >= 2) tydenHned(); });
+  s.addEventListener('tisk', () => { if (tyden) tydenHned(); });
+  function zkusTyden() {
+    fetch('media/s05-tyden.json').then(o => o.ok ? o.json() : Promise.reject(o.status)).then(data => {
+      const jpg = new Image();
+      jpg.src = 'media/s05-tyden.jpg';
+      klip.addEventListener('loadeddata', () => postavTyden(data), { once: true });
+      klip.addEventListener('error', () => klip.removeAttribute('src'), { once: true });
+      klip.src = 'media/s05-tyden.mp4';
+    }).catch(() => { /* klip ještě není: 5.2 zůstane se sloupci */ });
+  }
+
+  /* příchod (render R7c: s05-prichod.mp4): při vstupu dopředu kamera sjede ze šikmého pohledu na podnos a přistane přesně
+     na záběru R7a; pak klip zmizí a pod ním je stejný statický snímek. Stisk během klipu ho dorovná na konec. */
+  const prichod = s.querySelector('.p5-prichod-klip');
+  let maPrichod = false;
+  const prichodKonec = () => { try { prichod.pause(); } catch (e) {} s.classList.remove('p5-prichod-je'); };
+  prichod.addEventListener('ended', prichodKonec);
+  function zkusPrichod() {
+    prichod.addEventListener('loadeddata', () => { maPrichod = true; }, { once: true });
+    prichod.addEventListener('error', () => prichod.removeAttribute('src'), { once: true });
+    prichod.src = 'media/s05-prichod.mp4';
+  }
+  s.addEventListener('vstup', e => {
+    if (!maPrichod || !s.classList.contains('p5-hero') || !(e.detail && e.detail.dopredu) || REDUKCE || +(s.dataset.k || 0) !== 0) return;
+    s.classList.add('p5-prichod-je');
+    try { prichod.currentTime = 0; } catch (x) {}
+    const p = prichod.play();
+    if (p && p.catch) p.catch(prichodKonec);
+  });
+  s.addEventListener('krok', e => { if (e.detail.k !== 0 || e.detail.hned) prichodKonec(); });
+  s.addEventListener('odchod', prichodKonec);
+
   fetch('media/s05-dnes.json').then(o => o.ok ? o.json() : Promise.reject(o.status)).then(g => {
     if (!g || !g.talir || !g.talir.okraj || !g.talir.dno) return;
     const zk = new Image();

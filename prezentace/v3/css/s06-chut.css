@@ -88,3 +88,9 @@
 #s-chut.p6-ihned *, #s-chut.p6-ihned .p6-karta::before, #s-chut.hned .p6-talir-obal, #s-chut.hned .p6-karta::before { transition: none !important; }
 @media print { #s-chut *, #s-chut .p6-karta::before { transition: none !important; } #s-chut .p6-talir-obal { filter: saturate(0.2) contrast(0.62) brightness(1.14); } #s-chut .p6-karta::before { height: var(--h2); } }
 @media (prefers-reduced-motion: reduce) { #s-chut * { transition: none !important; } }
+
+/* talíře v kartě (render R9, vloží js, když jsou v media/): vepřové u „Nechává“, palačinky u návrhu */
+#s-chut .p6-nahled { position: absolute; right: 30px; width: 176px; height: 176px; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 88%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 88%, transparent 100%); }
+#s-chut .p6-nahled-vepr { top: 46px; }
+#s-chut.p6-ma-nahledy .p6-navrh-jidlo { max-width: 560px; }

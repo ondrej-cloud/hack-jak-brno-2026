@@ -115,7 +115,6 @@
 #s-potreba .p5-zavoj { position: absolute; inset: 0; pointer-events: none;
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 95%, transparent) 0%, color-mix(in srgb, var(--porcelan) 86%, transparent) 33%, transparent 50%),
-    linear-gradient(180deg, var(--porcelan) 0, var(--porcelan) 72px, color-mix(in srgb, var(--porcelan) 60%, transparent) 110px, transparent 190px),
     linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 88%, transparent) 0%, transparent 140px); }
 #s-potreba.p5-hero .p5-talir, #s-potreba.p5-hero .p5-popis { display: none; }
 #s-potreba.p5-hero .p5-kruhy3d { display: block; position: absolute; left: 0; top: 70px; width: 1920px; height: 1080px; overflow: visible; }
@@ -150,3 +149,36 @@
 #s-potreba.p5-hero .p5-alarm { left: 448px; top: 708px; transform: scale(0.92); transform-origin: 0 0; }
 #s-potreba.p5-hero .p5-tyc, #s-potreba.p5-hero .p5-podstava { display: none; }
 
+
+/* ---- 5.2 ve 3D (render R7b): kamera odjede na pět podnosů po–pá, na každém talíři jeho den ---- */
+#s-potreba .p5-tyden-svg { display: none; position: absolute; left: 0; top: 70px; width: 1920px; height: 1080px; overflow: visible; }
+#s-potreba.p5-ma-tyden .p5-tyden-svg { display: block; }
+#s-potreba .p5-kruhy3d, #s-potreba .p5-cile, #s-potreba .p5-zavoj { transition: opacity 450ms var(--ven); }
+#s-potreba.p5-tyden-je .p5-kruhy3d, #s-potreba.p5-tyden-je .p5-cile { opacity: 0; }
+#s-potreba.p5-tyden-je .p5-zavoj { opacity: 0.35; }
+#s-potreba.p5-ma-tyden .p5-dny { display: none; }
+#s-potreba .p5-t-draha { fill: none; stroke: color-mix(in srgb, var(--podnos-svetle) 85%, transparent); }
+#s-potreba .p5-t-plneni { fill: none; stroke: var(--bylinka); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+  transition: stroke-dashoffset 900ms var(--kresli) var(--d, 0ms); }
+#s-potreba.p5-tyden-stoji .p5-t-plneni { stroke-dashoffset: calc(100 - var(--p)); }
+#s-potreba .p5-t-chybi { fill: none; stroke: url(#p5-sraf3d); stroke-dasharray: calc(75 - var(--p)) 100; stroke-dashoffset: calc(0 - var(--p));
+  opacity: 0; transition: opacity 400ms var(--ven) calc(var(--d, 0ms) + 700ms); }
+#s-potreba.p5-tyden-stoji .p5-t-chybi { opacity: 1; }
+#s-potreba .p5-t-ryska { stroke: var(--podnos); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity 300ms var(--ven); }
+#s-potreba .p5-t-den { opacity: 0; transform: translateY(8px); transition: opacity 400ms var(--ven) var(--d, 0ms), transform 400ms var(--ven) var(--d, 0ms); }
+#s-potreba.p5-tyden-stoji .p5-t-ryska, #s-potreba.p5-tyden-stoji .p5-t-den { opacity: 1; transform: none; }
+#s-potreba .p5-t-den text { font: 700 26px var(--pismo-nadpis); fill: var(--inkoust); text-anchor: middle; dominant-baseline: central; }
+#s-potreba .p5-t-den .p5-t-proc { fill: var(--rajce); }
+/* lísteček ve 3D variantě s pěti podnosy: dole vpravo na klidném stole (poloha jde přepsat z JSON) */
+#s-potreba.p5-ma-tyden.p5-tyden-je .p5-alarm { left: var(--p5-listek-x, 1330px); top: var(--p5-listek-y, 770px); }
+
+/* příchod kamery (R7c): klip nad statickým snímkem, po skončení zmizí (poslední snímek = s05-dnes.jpg) */
+#s-potreba .p5-prichod-klip { position: absolute; left: 0; top: 70px; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; }
+#s-potreba.p5-prichod-je .p5-prichod-klip { opacity: 1; }
+#s-potreba.p5-prichod-je .p5-kruhy3d { opacity: 0; transition: none; }   /* dráhy a štítky až po dojezdu kamery */
+#s-potreba.p5-ma-tyden .p5-tyden-svg { opacity: 0; transition: opacity 300ms var(--ven); }   /* dráhy pěti dnů až po zastavení kamery */
+#s-potreba.p5-tyden-stoji .p5-tyden-svg { opacity: 1; }
+
+/* horní porcelánový pruh (schová šev posunutého záběru) zůstává i při pěti dnech, ostatní závoj zeslábne */
+#s-potreba .p5-zavoj-horni { position: absolute; left: 0; top: 0; width: 1920px; height: 200px; pointer-events: none;
+  background: linear-gradient(180deg, var(--porcelan) 0, var(--porcelan) 72px, color-mix(in srgb, var(--porcelan) 60%, transparent) 110px, transparent 190px); }
