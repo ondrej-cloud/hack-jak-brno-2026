@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const POUZIT = 'mereni';
+  const POUZIT = 'api';                // rozhodnuto 28. 11. večer: záloha z testu přes API, řádek od oka se skryje
   const SADY = {
     mereni: {
       od_oka_g: null,          // průměrná chyba odhadu od oka (g)
@@ -36,6 +36,15 @@
   const fmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const tvar = n => n === 1 ? 'podnos' : (n >= 2 && n <= 4 ? 'podnosy' : 'podnosů');
 
+  /* v testu přes API řádek bez čísla (od oka) není: skrýt ho, zbylé řádky přečíslovat na kroky 1, 2 a posadit pod sebe */
+  if (POUZIT === 'api') {
+    const vse = Array.from(s.querySelectorAll('.p7-radek[data-klic]'));
+    const zustava = vse.filter(r => je(DATA[r.dataset.klic]));
+    vse.filter(r => !zustava.includes(r)).forEach(r => r.remove());
+    zustava.forEach((r, i) => { r.dataset.krok = String(i + 1); r.style.top = (380 + i * 250) + 'px'; });
+    s.dataset.kroky = String(zustava.length);
+  }
+
   /* pruhy a displeje */
   const radky = Array.from(s.querySelectorAll('.p7-radek[data-klic]'));
   const hodnoty = radky.map(r => DATA[r.dataset.klic]).filter(je);
@@ -52,9 +61,14 @@
   const kus = POUZIT === 'api' ? (n ? n + ' nádob' : 'n = X') : (n ? 'n = ' + n + ' ' + tvar(n) : 'n = X podnosů');
   s.querySelector('.p7-zdroj').textContent = [DATA.zdroj, kus, DATA.co].join(' · ');
 
-  /* řeč: X postupně nahradit čísly (pořadí od oka, fotka, s váhou) */
+  /* řeč: X postupně nahradit čísly (pořadí od oka, fotka, s váhou); v testu přes API je řeč jiná (návrh, Ondra upraví kostru) */
   const pozn = s.querySelector('script.poznamky-data');
-  try {
+  if (POUZIT === 'api') pozn.textContent = JSON.stringify(['1:52–2:12 · Honza',
+    'Včera jsme to s kuchyní FNUSA změřili proti váze, na dvanácti nádobách.',
+    '[mezerník] Samotná fotka se spletla v průměru o ' + fmt(DATA.jen_fotka_g) + ' gramů,',
+    '[mezerník] my s váhou máme gramy přesně.',
+    'Zdroje: test přes Claude API, 12 nádob na kuchyňské váze, 28. 11. 2026 (podklady/test-api/): jen fotka 61 g chyba na nádobu (26 %), s váhou přesné gramy. Odhad od oka v tomhle testu není. Řeč je návrh, v kostře ji upraví Ondra.']);
+  else try {
     const p = JSON.parse(pozn.textContent);
     const cisla = [DATA.od_oka_g, DATA.jen_fotka_g, DATA.s_vahou_g];
     let k = 0;
@@ -104,7 +118,8 @@
   let krok = 0;
   s.addEventListener('vstup', () => { if (MEDIA.video) { try { video.currentTime = 0; video.play().catch(() => {}); } catch (e) {} } });
   s.addEventListener('krok', e => {
-    if (e.detail.k === 3 && krok === 2 && !e.detail.hned && !REDUKCE) { bezPulsu(); void pravda.offsetWidth; pravda.classList.add('p7-puls'); }
+    const kv = +((s.querySelector('.p7-vaha') || {}).dataset || {}).krok || 3;    // krok řádku „s váhou“ (3, v testu přes API 2)
+    if (e.detail.k === kv && krok === kv - 1 && !e.detail.hned && !REDUKCE) { bezPulsu(); void pravda.offsetWidth; pravda.classList.add('p7-puls'); }
     else if (e.detail.k !== krok) bezPulsu();
   });
   s.addEventListener('krok', e => {
