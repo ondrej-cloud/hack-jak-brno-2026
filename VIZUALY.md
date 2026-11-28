@@ -43,7 +43,7 @@ Porota musí na vlastní oči vidět, jak to funguje. Celý slajd je jeden dlouh
 | 2 (stisk) | Pokoj: pacient podává sestře podnos, maso zůstalo. Sestra nic nepíše, karta zůstane prázdná. Jde k vozíku, podnos projede pod kamerou stanice, záblesk, kód na štítku se rozsvítí | „Sestra ho pak od pacienta jen odnese: projede stanicí, kamera vyfotí zbytky…“ |
 | 3 (stisk) | Zbytky spadnou do koše na váze, displej naběhne na **108 g**. Pak se 108 g rozdělí na dva pruhy: **maso 72 g · brambory 36 g**. Vedle rozložené složky s hodnotami z receptury (to, co je na slajdu 4 dnes) | „…My ale z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit…“ |
 
-Slajd 4 tak bude mít 3 kroky místo 2, celkem 13 stisků. Seznam kroků 1–4 vlevo zmizí, místo něj u každé zastávky jen krátký štítek (Výdej, Vracení, Koš na váze).
+Slajd 4 tak bude mít 3 kroky místo 2, celkem 13 stisků. Až to bude hotové, přidej do řeči v `index.html` (a v kostře) značku ▸ před „Sestra ho pak od pacienta jen odnese“. Seznam kroků 1–4 vlevo zmizí, místo něj u každé zastávky jen krátký štítek (Výdej, Vracení, Koš na váze).
 
 **Když figurky nebudou do 18:00 hotové:** stejná panorama bez postav, jen podnos, který putuje (pás → vozík → stanice → koš). Funguje to i tak.
 

@@ -38,7 +38,7 @@ Platí prezentace `prezentace/v2/` (stav 28. 11. dopoledne). ▸ = stisk klikát
 
 ### 4 · 0:55–1:22 · „Kamera a váha. Žádné psaní.“
 **Na plátně (cílově, viz VIZUALY.md):** cesta podnosu jako porcelánové diorama, kamera přejíždí po třech zastávkách: kuchyně, pokoj a stanice, koš na váze. **Dnes:** 1 Kód na štítku (spojí podnos s pacientem) · 2 Fotka při výdeji (kamera v kuchyni) · 3 Fotka při vracení (podnos projede stanicí) · 4 Koš na váze (zváží a rozdělí podle fotky). Po stisku se podnos rozloží na složky s hodnotami z receptury: maso 390 kcal · 28 g, brambory 122 kcal · 4 g, kapusta 118 kcal · 2 g, polévka 65 kcal · 5 g. Dole: Tým Dojezeno · 1. místo Hack Prague 2026.
-**Řeč:** „Kuchyně vyfotí podnos už na tabletovém pásu. ▸ Sestra ho pak od pacienta jen odnese: projede stanicí, kamera vyfotí zbytky a ty se vysypou do koše na váze. Z fotky samotné se podle zdejší kliniky správně odhadne jen asi třicet procent. ▸ My ale z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit, třeba tři čtvrtiny masa a čtvrtinu brambor.“
+**Řeč:** „Kuchyně vyfotí podnos už na tabletovém pásu. Sestra ho pak od pacienta jen odnese: projede stanicí, kamera vyfotí zbytky a ty se vysypou do koše na váze. Z fotky samotné se podle zdejší kliniky správně odhadne jen asi třicet procent. ▸ My ale z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit, třeba tři čtvrtiny masa a čtvrtinu brambor.“
 *(Hack Prague zůstává jen na plátně, v řeči šetříme čas. Číslo 30 % řekl MUDr. Prosecký Ondrovi 28. 11. a zaznělo i v jeho úvodní řeči.)*
 
 ### 5 · 1:22–1:54 · Ukázka „Za X s po složkách.“
