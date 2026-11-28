@@ -24,16 +24,33 @@ Na každém slajdu je jedno velké číslo nebo jeden velký obraz. Text jen ten
 | 1 | Snědl půlku | Je hotové. Na krok 2 („Jenže nechal maso“) se okraj talíře rozsvítí jako kruh bílkovin a zastaví se na **28 %**, vedle zůstává „½“ fixou. Rozdíl ½ a 28 % musí být vidět bez čtení. |
 | 2 | Nepřesné. Navíc. Nezměřené. | **61 %:** mřížka 10 × 10 malých podnosů, 61 zelených (sedí s váhou), 39 oranžových. **Ručně:** karta se sama popíše čmáranými ½, ¾, ½. **?:** vrácené podnosy na vozíku a otazník. |
 | 3 | Pozdní pomoc | Graf přes 9 dní. Karta drží „½“ (šedá čárkovaná), skutečný příjem padá (oranžová), mezera mezi nimi se plní oranžovou, ryska 75 %. Zelená šipka „včas“ ve 3. dni, šedá „pozdě“ v 8. dni. Pak velké **2×** a **10 % → 7 %**. |
-| 4 | Kamera a váha | Krok 1: podnos projede pod kamerou, zbytky spadnou do koše, displej váhy naběhne na **108 g**. Krok 2: 108 g se rozdělí na pruhy **maso 72 g · brambory 36 g** (příklad z kostry, otázka 26), vedle rozložený podnos s hodnotami z receptury. |
+| 4 | Kamera a váha | **Cesta podnosu**, viz samostatný oddíl níž. |
 | 8 | Soukromí | Je hotové. Přes čárkovanou hranici přeletí jen kruh talíře, štítek zůstane v nemocnici. |
 | 9 | Závěr | Prázdný, dojezený podnos, kruh kolem talíře se zavře na 100 % a vznikne nápis Dojezeno. Vedle prázdná karta s fajfkou (sestra nepíše nic). Pod tím pilot a jména. |
 
-Render z Blenderu potřebuje jen slajd 9: prázdný talíř shora a podnos ve stanici nad košem na váze, pokud ho slajd 4 nezvládne v SVG. Na slajd 1 stačí přidat kruh nad stávající render.
+Rendery z Blenderu: panorama pro slajd 4 (viz níž) a prázdný talíř shora pro slajd 9. Na slajd 1 stačí přidat kruh nad stávající render.
+
+## Slajd 4: cesta podnosu (Dan)
+Porota musí na vlastní oči vidět, jak to funguje. Celý slajd je jeden dlouhý porcelánový diorama ve stejném stylu jako podnos: kuchyně → pokoj → vozík se stanicí → koš na váze. Kamera po něm na stisk přejíždí zleva doprava.
+
+**Jak to vyrobit, aby to bylo spolehlivé:** jeden široký render z Blenderu (panorama asi 5760 × 1080, tedy tři obrazovky vedle sebe), prohlížeč po něm jen posouvá (CSS translate). Přes render jsou SVG vrstvy: záblesk kamery, štítky, displej váhy, čísla. Žádné video, které by mohlo utéct řeči.
+
+**Postavy:** porcelánové figurky bez obličeje, jednoduché jako figurky ze hry (tělo, hlava, ruce). Sestra a pacient na lůžku. Nic realistického, ať to sedí ke stylu MODEL · ILUSTRACE PRINCIPU.
+
+| Zastávka | Co je vidět | Na kterou část řeči |
+|---|---|---|
+| 1 | Tabletový pás v kuchyni, nad ním kamera, záblesk, podnos s plným talířem | „Kuchyně vyfotí podnos už na tabletovém pásu.“ |
+| 2 (stisk) | Pokoj: pacient podává sestře podnos, maso zůstalo. Sestra nic nepíše, karta zůstane prázdná. Jde k vozíku, podnos projede pod kamerou stanice, záblesk, kód na štítku se rozsvítí | „Sestra ho pak od pacienta jen odnese: projede stanicí, kamera vyfotí zbytky…“ |
+| 3 (stisk) | Zbytky spadnou do koše na váze, displej naběhne na **108 g**. Pak se 108 g rozdělí na dva pruhy: **maso 72 g · brambory 36 g**. Vedle rozložené složky s hodnotami z receptury (to, co je na slajdu 4 dnes) | „…My ale z jídelníčku víme, co na talíři je. Váha zváží zbytky a fotka řekne, jak je rozdělit…“ |
+
+Slajd 4 tak bude mít 3 kroky místo 2, celkem 13 stisků. Seznam kroků 1–4 vlevo zmizí, místo něj u každé zastávky jen krátký štítek (Výdej, Vracení, Koš na váze).
+
+**Když figurky nebudou do 18:00 hotové:** stejná panorama bez postav, jen podnos, který putuje (pás → vozík → stanice → koš). Funguje to i tak.
 
 ## Honza: aplikace, slajdy 5, 6 a 7
 | # | Slajd | Co uvidí porota |
 |---|---|---|
-| 5 | Ukázka | Záznam obrazovky Honzovy aplikace v rámečku telefonu, asi 30 s: fotka zbytků → výsledek po složkách → pacient v přehledu oddělení zčervená → detail s doporučením „nechává maso → bílkoviny“. Postup záznamu je v `podklady/sobota/SOBOTA.md` (kroky 3 a 4). |
+| 5 | Ukázka | Vlevo skutečné video z měření: podnos pod telefonem na stojanu, zbytky do misky na kuchyňské váze (natočit dnes ve 12:00). Vpravo záznam obrazovky Honzovy aplikace v rámečku telefonu, asi 30 s: fotka zbytků → výsledek po složkách → pacient v přehledu oddělení zčervená → detail s doporučením „nechává maso → bílkoviny“. Postup záznamu je v `podklady/sobota/SOBOTA.md` (kroky 3 a 4). |
 | 6 | Proti váze | Čísla z dnešního měření do `data/mereni.js` (postup v SOBOTA.md, krok 1). Dva velké pruhy chyby proti sobě a Danův graf chyb po podnosech. |
 | 7 | Každé číslo má adresáta | Tři výřezy z aplikace místo tří sloupců textu: přehled terapeuta s 5 dny kruhů pod ryskou 75 % a upozorněním, týdenní souhrn pro zprávu s vyplněným příjmem, graf kuchyně s nejčastěji vracenými složkami (maso nahoře). Nadpisy sloupců (Nutriční terapeut, Lékař, Kuchyně) zůstávají. |
 
@@ -45,7 +62,7 @@ Aplikace stačí ve třech obrazovkách z `APLIKACE.md` (snímání, přehled od
 - Večer celá prezentace třikrát na stopky.
 
 ## Časový plán
-- **Do 12:00:** Dan slajdy 1 a 3, Honza obrazovky aplikace.
-- **12:00–15:00:** měření, Honza čísla na 6 a záznam na 5, Dan slajdy 2 a 4.
+- **Do 12:00:** Dan slajdy 1 a 3 a začne panoramu pro slajd 4, Honza obrazovky aplikace.
+- **12:00–15:00:** měření (natočit podnos pod telefonem a vážení pro slajd 5), Honza čísla na 6 a záznam na 5, Dan panorama a slajd 2.
 - **Do 20:00:** Dan slajd 9, Honza slajd 7. Pak zmrazit, už jen opravy.
 - **Neděle ráno:** nic nového, zkoušení.
