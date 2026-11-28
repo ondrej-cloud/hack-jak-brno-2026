@@ -8,6 +8,7 @@ Spuštění (z kořene repa):
   ... -- --uloha r1                 # 12 snímků talíře do prezentace/v3/media/s06-talir-00..11.png
   ... -- --uloha r1 --snimky 0,11   # jen vybrané snímky
   ... -- --uloha r2                 # váha s kbelíkem do prezentace/v3/media/s07-vaha.png + s07-vaha-displej.json
+  ... -- --uloha r4                 # prázdný talíř pro slajd 5: s05-talir-prazdny.png + .json (střed, r_okraj, r_dno v px)
   ... -- --uloha blend              # modely jako .blend do podklady/3d/svet/ (talíř po soustech, váha ESW + kbelík)
 Volby: --polovina (poloviční rozlišení), --vzorky N, --expozice X, --ven SLOZKA.
 
@@ -30,7 +31,7 @@ MEDIA = os.path.join(REPO, 'prezentace', 'v3', 'media')
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
-ap.add_argument('--uloha', default='nahled', choices=['nahled', 'r1', 'r2', 'vse', 'blend'])
+ap.add_argument('--uloha', default='nahled', choices=['nahled', 'r1', 'r2', 'r4', 'vse', 'blend'])
 ap.add_argument('--snimky', default='vse')
 ap.add_argument('--polovina', action='store_true')
 ap.add_argument('--vzorky', type=int, default=0)
@@ -758,6 +759,86 @@ def render_r1(ven_cesty, snimky, polovina, vzorky, expozice):
     return podil, sirka
 
 
+# ======================================================================= R4 prázdný talíř (slajd 5)
+R4_SMER_SVETLA = (-0.03, 0.025, 1.0)  # skoro svisle (talíř se v prezentaci otáčí, stín má být soustředný), náznak zleva shora
+R4_KONEC_STINU = 575                  # px od středu: stín dožije, 25 px před hranou obrázku
+
+
+def geometrie_talire(sc, talir, cam):
+    """Střed, vnější poloměr okraje a poloměr hrany dna v px obrázku, z vyhodnocené sítě (i se subsurf) a projekce kamery."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = talir.evaluated_get(dg)
+    me = ev.to_mesh()
+    mw = talir.matrix_world
+    body = [(mw @ v.co, (mw.to_3x3() @ v.normal).normalized()) for v in me.vertices]
+    ev.to_mesh_clear()
+    W, H = sc.render.resolution_x, sc.render.resolution_y
+
+    def px(p):
+        u = world_to_camera_view(sc, cam, p)
+        return Vector((u.x * W, (1 - u.y) * H))
+
+    stred = px(Vector((0, 0, PODLAHA)))
+    r_okraj = max((px(p) - stred).length for p, _ in body)
+    # hrana dna: na řezu horní plochou najdi poloměr, kde se dno zvedne o 0,5 mm (tam začíná okraj), lineárně mezi vrcholy
+    rez = sorted((p.x, p.z) for p, n in body if abs(p.y) < 1e-7 and p.x > 0.05 and n.z > 0.2)
+    prah = PODLAHA + 0.0005
+    r_dno_m = None
+    for (r0, z0), (r1, z1) in zip(rez, rez[1:]):
+        if z0 <= prah < z1:
+            r_dno_m = r0 + (r1 - r0) * (prah - z0) / (z1 - z0)
+            break
+    r_dno = (px(Vector((r_dno_m, 0, PODLAHA))) - stred).length
+    return stred, r_okraj, r_dno, r_dno_m
+
+
+def dozni_stin(cesta, stred, r_talir, r_konec):
+    """Vypíše radiální profil alfy mimo talíř a stín měkce dožije do r_konec (jen mimo talíř), ať končí před hranou."""
+    import numpy as np
+    img = bpy.data.images.load(cesta)
+    img.colorspace_settings.name = 'Non-Color'
+    W, H = img.size
+    a = np.empty(W * H * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(H, W, 4)
+    yy, xx = np.mgrid[0:H, 0:W]
+    d = np.hypot(xx + 0.5 - stred.x, (H - 1 - yy) + 0.5 - stred.y)
+    for r in range(int(r_talir) + 10, 600, 10):
+        m = (d >= r) & (d < r + 10)
+        print('  alfa stínu r %d–%d px: max %.3f prům %.4f' % (r, r + 10, a[..., 3][m].max(), a[..., 3][m].mean()))
+    t = np.clip((r_konec - d) / 40.0, 0.0, 1.0)
+    t = t * t * (3 - 2 * t)
+    venku = d > r_talir + 3
+    a[..., 3] = np.where(venku, a[..., 3] * t, a[..., 3])
+    okraj = np.zeros((H, W), bool)
+    okraj[:20, :] = okraj[-20:, :] = okraj[:, :20] = okraj[:, -20:] = True
+    print('  po dožití: max alfa v pásu 20 px u hrany %.4f' % a[..., 3][okraj].max())
+    img.pixels.foreach_set(a.ravel())
+    img.filepath_raw = cesta
+    img.file_format = 'PNG'
+    img.save()
+    bpy.data.images.remove(img)
+
+
+def render_r4(cesta_png, cesta_json, vzorky, expozice):
+    sc, talir, (lapac, svetlo, cam) = scena_r1(False, vzorky, expozice)
+    smer = Vector(R4_SMER_SVETLA).normalized()
+    svetlo.location = smer * 2.2
+    svetlo.rotation_euler = (-smer).to_track_quat('-Z', 'Y').to_euler()
+    svetlo.data.size = 2.0
+    # stejná osvětlenost dna jako na s06-talir (tam dopad cos 0,896), ať porcelán sedí se slajdem 6
+    svetlo.data.energy = 190 * 0.896 / smer.z
+    sc.render.filepath = cesta_png
+    bpy.ops.render.render(write_still=True)
+    stred, r_okraj, r_dno, r_dno_m = geometrie_talire(sc, talir, cam)
+    dozni_stin(cesta_png, stred, r_okraj, R4_KONEC_STINU)
+    data = {'stred': [round(stred.x, 1), round(stred.y, 1)], 'r_okraj': round(r_okraj, 1), 'r_dno': round(r_dno, 1)}
+    with open(cesta_json, 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+    print('Hotovo:', cesta_png, data, '(hrana dna %.4f m)' % r_dno_m)
+    return data
+
+
 # ======================================================================= R2 váha
 D_TELO, W_TELO = 0.200, 0.232
 
@@ -972,6 +1053,10 @@ def main():
         print('SOUHRN: výseč %.1f°, zbyde %.4f; displej %s' % (sirka, podil, rect))
         return
     ven = ven or MEDIA
+    if A.uloha == 'r4':
+        render_r4(os.path.join(ven, 's05-talir-prazdny.png'), os.path.join(ven, 's05-talir-prazdny.json'),
+                  vz or 128, A.expozice if A.expozice is not None else -0.3)
+        return
     if A.uloha in ('r1', 'vse'):
         sn = list(range(12)) if A.snimky == 'vse' else [int(x) for x in A.snimky.split(',')]
         render_r1(lambda n: os.path.join(ven, 's06-talir-%02d.png' % n), sn, A.polovina, vz or 128,
