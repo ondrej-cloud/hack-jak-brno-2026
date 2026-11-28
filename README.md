@@ -2,6 +2,7 @@
 
 > **POZOR, ZMĚNA STYLU (28. 11. odpoledne): Dosyta má vlastní vzhled z jídla, ne tmavý vzhled Světla na míru.**
 > Světlé porcelánové pozadí, rajčatová červená = zbytky, bylinková zelená = snězeno a Dosyta, modrošedá podnosů FNUSA, čísla jako displej kuchyňské váhy (`.lcd`). Žádná tma, žádná zářící světla, žádné animace Světla.
+> **Celý příběh se odehrává v prostředí, které jsme nafotili ve FNUSA:** pokoj na JIP → podnos na stolku u lůžka → vozík na chodbě → jídelna oddělení se stanicí (váha, kbelík, 3D kamera) → kuchyně. Pozadí slajdů jsou rendery tohohle prostředí, ne abstraktní plochy. Společné 3D modely a záběry staví Ondra do `podklady/3d/svet/` (průběžně). Kdo potřebuje záběr, vezme ho odtud. Honzovy rendery talíře a váhy (`podklady/3d/ZADANI-RENDER.md`) jsou detaily ve stejném stylu.
 > Barvy jen z `prezentace/v3/css/00-tema.css` (nové názvy `--porcelan`, `--rajce`, `--bylinka`, `--tuzka`, `--podnos`, `--maslo`), pravidla v `prezentace/v3/README.md` oddíl Vzhled. Kdo už má slajd ve tmavém stylu, předělá ho.
 
 
