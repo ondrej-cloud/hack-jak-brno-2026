@@ -162,7 +162,8 @@
 <!-- 05 · Víme, co potřebujete (Honza). Vše na stisk (data-kroky="3"), nic podle času:
      5.0 nadpis, dva porcelánové talíře shora přijedou po pásu: okraj talíře je kruh cíle (1 900 kcal, 70 g bílkovin), ryska na 75 % ·
      5.1 okraje se zaplní tím, co pacient dnes snědl (bylinka); co chybí do 75 %, šrafuje rajče ·
-     5.2 pět dní pod ryskou: sloupce se postaví jeden po druhém · 5.3 lísteček pro terapeuta se vytiskne a spadne na bodec. -->
+     5.2 pět dní pod ryskou: sloupce se postaví jeden po druhém (osa a ryska jsou vidět od začátku) ·
+     5.3 lísteček pro terapeuta se vytiskne a spadne na prázdný bodec, který čeká od začátku. -->
 <section class="slajd" id="s-potreba" data-nazev="Víme, co potřebujete" data-kroky="3">
   <h1 class="sz-nadpis p5-nadpis">Víme, co potřebujete.</h1>
 
@@ -204,19 +205,21 @@
 
   <p class="p5-popis">pacient 70&nbsp;kg, příklad podle ESPEN: 27&nbsp;kcal a&nbsp;1&nbsp;g bílkovin na&nbsp;kilo</p>
 
-  <!-- 5.2 pět dní pod ryskou 75 %: sloupec = snězeno (bylinka), šrafa k rysce = co chybí (rajče) -->
-  <div class="p5-dny bez-posunu" data-krok="2" aria-label="Pět dní po sobě pod 75 % cíle">
+  <!-- pět dní: osa, dny a ryska 75 % jsou vidět od začátku, na 5.2 se postaví sloupce (snězeno, bylinka) a šrafa k rysce (co chybí, rajče) -->
+  <div class="p5-dny" aria-label="Pět dní po sobě pod 75 % cíle">
     <svg viewBox="0 0 440 300" aria-hidden="true">
-      <rect class="p5-mezera po-kroku" x="0"   y="40" width="46" height="36"  style="--d: 0ms"/>
-      <rect class="p5-mezera po-kroku" x="72"  y="40" width="46" height="50"  style="--d: 90ms"/>
-      <rect class="p5-mezera po-kroku" x="144" y="40" width="46" height="25"  style="--d: 180ms"/>
-      <rect class="p5-mezera po-kroku" x="216" y="40" width="46" height="73"  style="--d: 270ms"/>
-      <rect class="p5-mezera po-kroku" x="288" y="40" width="46" height="56"  style="--d: 360ms"/>
-      <rect class="p5-sloupec po-kroku" x="0"   y="76"  width="46" height="174" rx="7" style="--d: 0ms"/>
-      <rect class="p5-sloupec po-kroku" x="72"  y="90"  width="46" height="160" rx="7" style="--d: 90ms"/>
-      <rect class="p5-sloupec po-kroku" x="144" y="65"  width="46" height="185" rx="7" style="--d: 180ms"/>
-      <rect class="p5-sloupec po-kroku" x="216" y="113" width="46" height="137" rx="7" style="--d: 270ms"/>
-      <rect class="p5-sloupec po-kroku" x="288" y="96"  width="46" height="154" rx="7" style="--d: 360ms"/>
+      <g class="p5-sloupce" data-krok="2">
+        <rect class="p5-mezera po-kroku" x="0"   y="40" width="46" height="36"  style="--d: 0ms"/>
+        <rect class="p5-mezera po-kroku" x="72"  y="40" width="46" height="50"  style="--d: 90ms"/>
+        <rect class="p5-mezera po-kroku" x="144" y="40" width="46" height="25"  style="--d: 180ms"/>
+        <rect class="p5-mezera po-kroku" x="216" y="40" width="46" height="73"  style="--d: 270ms"/>
+        <rect class="p5-mezera po-kroku" x="288" y="40" width="46" height="56"  style="--d: 360ms"/>
+        <rect class="p5-sloupec po-kroku" x="0"   y="76"  width="46" height="174" rx="7" style="--d: 0ms"/>
+        <rect class="p5-sloupec po-kroku" x="72"  y="90"  width="46" height="160" rx="7" style="--d: 90ms"/>
+        <rect class="p5-sloupec po-kroku" x="144" y="65"  width="46" height="185" rx="7" style="--d: 180ms"/>
+        <rect class="p5-sloupec po-kroku" x="216" y="113" width="46" height="137" rx="7" style="--d: 270ms"/>
+        <rect class="p5-sloupec po-kroku" x="288" y="96"  width="46" height="154" rx="7" style="--d: 360ms"/>
+      </g>
       <line class="p5-hranice" x1="-6" y1="40" x2="346" y2="40"/>
       <text class="p5-hranice-popis" x="358" y="50">75&nbsp;%</text>
       <line class="p5-osa" x1="-6" y1="250" x2="346" y2="250"/>
@@ -225,15 +228,17 @@
     </svg>
   </div>
 
-  <!-- 5.3 upozornění terapeutovi: kuchyňský lísteček vyjede z tiskárny (štěrbina), utrhne se a spadne na bodec -->
-  <div class="p5-alarm bez-posunu" data-krok="3">
+  <!-- upozornění terapeutovi: prázdný kuchyňský bodec čeká od začátku; na 5.3 lísteček vyjede ze štěrbiny tiskárny, utrhne se a spadne na něj -->
+  <div class="p5-alarm">
     <i class="p5-tyc" aria-hidden="true"></i><i class="p5-podstava" aria-hidden="true"></i>
-    <i class="p5-sterbina" aria-hidden="true"></i>
-    <div class="p5-tisk">
-      <div class="p5-listek">
-        <p class="p5-l1">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</p>
-        <p class="p5-l2">→ nutriční terapeut</p>
-        <p class="p5-l3">protokol EFFORT</p>
+    <div class="p5-listek-skupina bez-posunu" data-krok="3">
+      <i class="p5-sterbina" aria-hidden="true"></i>
+      <div class="p5-tisk">
+        <div class="p5-listek">
+          <p class="p5-l1">&lt;&nbsp;75&nbsp;% 5&nbsp;dní</p>
+          <p class="p5-l2">→ nutriční terapeut</p>
+          <p class="p5-l3">protokol EFFORT</p>
+        </div>
       </div>
     </div>
   </div>
@@ -249,9 +254,11 @@
      6.1 návrh z jídelníčku FNUSA · 6.2 → rozhoduje terapeut · 6.3 kuchyně: talíř se po soustech dojí, až zbude třetina
      (3D render media/s06-talir-00…11.png, dokud není, kreslí talíř js/s06-chut.js) · 6.4 talíř ustoupí, přes něj obří ⅓ jídla se vrací. -->
 <section class="slajd" id="s-chut" data-nazev="Víme, co vám chutná" data-kroky="4">
-  <!-- 6.3 kuchyně: za talířem se prolne kuchyně FNUSA ze společného 3D světa (media/svet-kuchyne.jpg), vlevo porcelánový závoj -->
+  <!-- 6.3 kuchyně: za talířem se prolne kuchyně FNUSA ze společného 3D světa, vlevo porcelánový závoj.
+       Když je v media/ klip s06-kuchyne.mp4 (kamera najede k vozíku s vrácenými podnosy), přehraje se místo statického snímku. -->
   <div class="p6-svet bez-posunu" data-krok="3" aria-hidden="true">
     <img class="p6-kuchyne po-kroku" src="media/svet-kuchyne.jpg" alt="" decoding="async">
+    <video class="p6-kuchyne-klip" muted playsinline preload="auto"></video>
     <i class="p6-zavoj"></i>
   </div>
 
@@ -306,24 +313,27 @@
   <figure class="p7-mereni">
     <img class="p7-foto" src="media/s07-vazeni.jpg" alt="Porce frikasé se špeclemi na kuchyňské váze v kuchyni FNUSA">
     <video class="p7-video" muted playsinline preload="auto" hidden></video>
+    <i class="p7-pravda" aria-hidden="true"></i><!-- rámeček kolem skutečného displeje váhy: proti němu se měří -->
+
     <figcaption class="p7-cip"><span class="p7-cip-text">Foto · vážení porce · FNUSA</span></figcaption>
   </figure>
 
-  <p class="p7-nad">Chyba proti váze</p>
+  <p class="p7-nad">Chyba proti <span class="snedeno">váze</span></p>
+  <!-- tři váhy jsou vidět od začátku vypnuté (tmavý displej, nesvítící segmenty); na stisk se jedna rozsvítí a dováží -->
   <div class="p7-radek p7-oko bez-posunu" data-krok="1" data-klic="od_oka_g">
-    <p class="p7-co">od oka</p>
+    <p class="p7-co po-kroku">od oka</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
   </div>
   <div class="p7-radek p7-fotka bez-posunu" data-krok="2" data-klic="jen_fotka_g">
-    <p class="p7-co">jen fotka</p>
+    <p class="p7-co po-kroku">jen fotka</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
   </div>
   <div class="p7-radek p7-vaha bez-posunu" data-krok="3" data-klic="s_vahou_g">
-    <p class="p7-co">s&nbsp;váhou</p>
+    <p class="p7-co po-kroku">s&nbsp;váhou</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
   </div>
 
   <p class="sz-zdroj p7-zdroj">Měření proti kuchyňské váze, 28.&nbsp;11.&nbsp;2026</p>
