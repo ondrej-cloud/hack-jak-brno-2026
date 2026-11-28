@@ -356,15 +356,15 @@ html[data-prechod="s3-s4"]::view-transition-old(nadpis):only-child { animation-d
    160 ms: při 260 ms ležel nadpis „Snědl půlku.“ přes „Nezměřené.“ (změřeno 06:14, dvojí expozice v pravém sloupci). Návrat: smazat. */
 html[data-prechod="s1-s2"]::view-transition-old(obraz-s1) { animation: vt-zmiz 260ms cubic-bezier(.2, 0, .4, 1) both; }
 
-/* s3 → s4, s4 → s5, s7 → s8: delší střih 400 ms (PLAN kap. 1.3, bible kap. 9) */
+/* s3 → s4, s4 → s5, s8 → s9 (Soukromí → Závěr): delší střih 400 ms (PLAN kap. 1.3, bible kap. 9) */
 html[data-prechod="s3-s4"]::view-transition-group(*),
-html[data-prechod="s7-s8"]::view-transition-group(*) { animation-duration: 400ms; }
+html[data-prechod="s8-s9"]::view-transition-group(*) { animation-duration: 400ms; }
 html[data-prechod="s3-s4"]::view-transition-old(*),
 html[data-prechod="s4-s5"]::view-transition-old(*),
-html[data-prechod="s7-s8"]::view-transition-old(*) { animation-duration: 200ms; }
+html[data-prechod="s8-s9"]::view-transition-old(*) { animation-duration: 200ms; }
 html[data-prechod="s3-s4"]::view-transition-new(*),
 html[data-prechod="s4-s5"]::view-transition-new(*),
-html[data-prechod="s7-s8"]::view-transition-new(*) { animation-duration: 260ms; animation-delay: 140ms; }
+html[data-prechod="s8-s9"]::view-transition-new(*) { animation-duration: 260ms; animation-delay: 140ms; }
 
 /* s4 → s5 (režie G5.1): jména složek přeletí do řádků karty (750 ms, rozestup 0 / 30 / 60 / 90 ms, bez prolínání obrazů,
    poslední dosedne v 840 ms); podnos odjede doprava a uvolní místo dřív, než dosednou texty s5; rám telefonu přijde zleva
@@ -394,7 +394,7 @@ html[data-prechod="s4-s5"]::view-transition-group(slozka-brambory) { animation-d
 html[data-prechod="s4-s5"]::view-transition-group(slozka-kapusta) { animation-delay: 60ms; }
 html[data-prechod="s4-s5"]::view-transition-group(slozka-polevka) { animation-delay: 90ms; }
 
-/* s6 → s7: stejná fotka přejde jako sdílený prvek foto-s6-s7: plynulé prolnutí bez ponoření, 750 ms */
+/* (nepoužito: žádný snímek nedává data-vt="foto-s6-s7") s6 → s7: stejná fotka přejde jako sdílený prvek foto-s6-s7: plynulé prolnutí bez ponoření, 750 ms */
 ::view-transition-group(foto-s6-s7) { animation-duration: var(--d-sdileny); }
 ::view-transition-old(foto-s6-s7) { animation: vt-zmiz var(--d-sdileny) linear both; }
 ::view-transition-new(foto-s6-s7) { animation: vt-objev var(--d-sdileny) linear both; }

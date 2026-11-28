@@ -456,7 +456,16 @@
       // konečný stav je celý v CSS (.k1/.k2); pojistka jen pro případ, že pripravit neproběhl
       if (!S.sekce || !S.zachyt) pripravit(ctx);
     },
-    reset: function () { if (S.sekce) S.sekce.classList.remove('s4-pripraveno'); },   // jediná třída kroku 1 (předvykreslení stillů)
+    reset: function () {
+      if (!S.sekce) return;
+      S.sekce.classList.remove('s4-pripraveno');   // jediná třída kroku 1 (předvykreslení stillů)
+      // oprava P1 (QA 08:28, kontrola/zaverecna/opravy-4.md): klip, který už hrál, znovu načíst. Po pouhém přetočení na 0
+      // Chrome po play() snímek 0 zahodí a ≈ 1 rámec nekreslí nic, zatímco :has(.klip.vide) už schoval still pod ním,
+      // takže při opakování kroku 2 (← a →, zkouška → Home) problikl celý podnos. Po load() klip startuje jako poprvé.
+      qa('video.klip[data-klip]').forEach(function (v) {
+        try { if (v.played && v.played.length && (v.currentSrc || v.src)) v.load(); } catch (e) { /* nic */ }
+      });
+    },
     odchod: function () { /* videa a časovače zastaví engine */ }
   };
 })();

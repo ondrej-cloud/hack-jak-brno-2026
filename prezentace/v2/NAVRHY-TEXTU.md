@@ -1,6 +1,6 @@
 # Návrhy textů pro prezentaci Dojezeno
 
-Vygenerováno 2026-11-28 08:29:45 (navrhy.mjs) z fragmentů snímků a z návrhů týmů a poroty.
+Vygenerováno 2026-11-28 09:42:02 (navrhy.mjs) z fragmentů snímků a z návrhů týmů a poroty.
 
 **Jak to funguje:**
 - Prezentace má výchozí **texty týmu** (`data/nastaveni.js`: `"texty": "tym"`). Slovo od slova sedí s dnešní `prezentace/index.html`.
@@ -96,14 +96,7 @@ Vygenerováno 2026-11-28 08:29:45 (navrhy.mjs) z fragmentů snímků a z návrh�
 - **Řeč (porota, TS6):** „…se spletl o X gramů“ místo „…se spletl o X.“ (u Od oka chybí jednotka).
 - **Popis Dojezeno (TS6):** „průměrná chyba snědeného jídla na podnos“ místo „průměrná chyba na podnos“, pokud se složky neváží zvlášť (váha měří gramy celého podnosu).
 
-## Snímek 7 · Ven jde jen fotka jídla.
-
-**Na plátně ve variantě `texty:'navrh'`:**
-
-- **Dnes:** štítek oříznut
-  **Návrh** (porota): štítek
-- **Dnes:** S pacientem ji spojí nemocnice podle kódu podnosu, u sebe / Kuchyně uvidí, co se vrací součty za jídla a diety, bez jmen
-  **Návrh**: Pacienta zná jen nemocnice / Kuchyně vidí součty bez jmen
+## Snímek 7 · Každé číslo má adresáta.
 
 **Další návrhy (řeč, zdroje, podmíněné texty):**
 
@@ -112,12 +105,14 @@ Vygenerováno 2026-11-28 08:29:45 (navrhy.mjs) z fragmentů snímků a z návrh�
 - **Uzel ve VEN (PLAN, porota):** „AI · prototyp“. Čárkovaný uzel „lokální model · podmínka pilotu“ jen jako připravená odpověď pro tým, na plátno ne.
 - **Řeč (TS7):** „výřez jídla“ místo „výřez talíře“, pokud ven jde i miska.
 
-## Snímek 8 · Přesnější než od oka. A sestra nepíše nic.
+## Snímek 8 · Ven jde jen fotka jídla.
 
 **Na plátně ve variantě `texty:'navrh'`:**
 
-- **Dnes:** Pilot: 1 oddělení · 4 týdny · každý den proti váze
-  **Návrh** (porota): Chceme pilot: 1 oddělení II. interní · 4 týdny · každý den proti váze
+- **Dnes:** štítek oříznut
+  **Návrh**: štítek
+- **Dnes:** S pacientem ji spojí nemocnice podle kódu podnosu, u sebe
+  **Návrh**: Pacienta zná jen nemocnice
 
 **Další návrhy (řeč, zdroje, podmíněné texty):**
 

@@ -61,13 +61,13 @@ window.NASTAVENI = {
   "s6tabulka": "ne",
   "s6spojka": "ne",
 
-  "s7pohyb": "posun",
-  "s7stopa": "obrys",
-  "s7vyrez": "talir",
-  "s7rozvrzeni": "zed",
+  "s8pohyb": "posun",
+  "s8stopa": "obrys",
+  "s8vyrez": "talir",
+  "s8rozvrzeni": "zed",
 
-  "s8barva": "tym",
-  "s8pohyb": "rec"
+  "s9barva": "tym",
+  "s9pohyb": "rec"
 };
 // Význam společných klíčů (vlastní klíče snímků popisuje spec daného snímku):
 //   tema      'svetle' (výchozí) | 'tmave' (jen připravené tokeny, klávesa T)
@@ -99,4 +99,4 @@ window.NASTAVENI = {
 //   s5bezzaznamu podoba s5, dokud není záznam: 'karta' = bez telefonu, karta výsledku uprostřed (pokyn vedoucího 05:10)
 //               · 'telefon' = telefon se s5displej (stav před 05:10); s5displej platí jen při 'telefon' (TS5)
 //   s6spojka    'ne' (bez spojky z dlaždice a šedého pásu) | 'ano' (stav V1)
-//   s7rozvrzeni 'zed' (varianta B „zeď“, výchozí od 04:27: brána TS7 splněna 04:24) | 'pas' (dnešní pás, záloha A)
+//   s8rozvrzeni 'zed' (varianta B „zeď“, výchozí od 04:27: brána TS7 splněna 04:24) | 'pas' (dnešní pás, záloha A)

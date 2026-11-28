@@ -9,7 +9,7 @@
 // vstup(k, ctx) snímku s ctx.okamzite === true. Animace se nevytvoří, ctx.pozdeji(fn) proběhne hned
 // jako fn(true), video rovnou ukáže konečný obrázek. Snímek tak nemusí konečný stav psát dvakrát.
 //
-// Ovládání: → mezerník PageDown Enter = další krok · ← PageUp Backspace = zpět · 1–8 · Home/End · F celá obrazovka
+// Ovládání: → mezerník PageDown Enter = další krok · ← PageUp Backspace = zpět · 1–9 · Home/End · F celá obrazovka
 //   · B/. zatemnění · N poznámky · O okno řečníka · Z zkouška (D panel Data) · K projektor · T téma · M mřížka
 //   · R přehrát snímek znovu · P samočinný průchod podle kostry. F5 je zachycené (klikátka).
 // Adresa: #4.2 = snímek 4, konečný stav kroku 2 · ?klíč=hodnota přepíše data/nastaveni.js · ?data=test · ?stav=konec
@@ -34,8 +34,8 @@
     s4popisky: 'v-klidu', s4hledacek: false, s4cisla: 'tym', s4rezim: 'video', s4zvyrazneni: 'ano', s4stitek: 'vpravo', s4usazeni: 'ano', s4nahledy: 'odsazene',
     s5: 'zaznam', s5ram: 'ploche', s5stopky: 'nadpis', s5barvy: 'jedna', s5displej: 'tmavy', s5bezzaznamu: 'karta',
     s6graf: 'sloupce', s6fotka: 'dlazdice', s6oko: 'cas', s6: 's-fotkou', s6barvy: 'data', s6cisla: 'stejne', s6oko_ms: 7000, s6tabulka: 'ne', s6spojka: 'ne',
-    s7pohyb: 'posun', s7stopa: 'obrys', s7vyrez: 'talir', s7rozvrzeni: 'zed',
-    s8barva: 'tym', s8pohyb: 'rec'
+    s8pohyb: 'posun', s8stopa: 'obrys', s8vyrez: 'talir', s8rozvrzeni: 'zed',
+    s9barva: 'tym', s9pohyb: 'rec'
   };
   // Výchozí data: všechno null = X (spec kap. 10.2). Skutečná data přepíšou, co obsahují.
   const VYCHOZI_DATA = {
@@ -52,9 +52,9 @@
     KOTVY_S4: {}
   };
   // Plán řeči podle kostry a PLAN.md kap. 2 (sekundy na snímek) pro režim zkouška.
-  const PLAN_S = { 1: 20, 2: 15, 3: 25, 4: 24, 5: 36, 6: 20, 7: 25, 8: 15 };
-  // Režim P (podklady): sekundy 11 stisků podle kostry (spec kap. 11; s1 podle TS1: ½ v 3,9 s, „Jenže“ v 9,4 s)
-  const PODKLADY_CASY = [3.9, 9.4, 20, 35, 60, 70, 84, 120, 124, 140, 165];
+  const PLAN_S = { 1: 20, 2: 15, 3: 25, 4: 24, 5: 36, 6: 20, 7: 26, 8: 20, 9: 15 };
+  // Režim P (podklady): sekundy 12 stisků podle kostry (spec kap. 11; s1 podle TS1: ½ v 3,9 s, „Jenže“ v 9,4 s)
+  const PODKLADY_CASY = [3.9, 9.4, 20, 35, 60, 70, 84, 120, 124, 140, 166, 186];
 
   // Křivky a délky z bible kap. 7 (ctx.K).
   const K = Object.freeze({
@@ -954,7 +954,7 @@
     krokOd = performance.now();
     poZmene('jdi');
   }
-  // jdi(snimek 1–8, krok): okamžitě konečný stav kroku, bez animace
+  // jdi(snimek 1–9, krok): okamžitě konečný stav kroku, bez animace
   function jdi(n, k) {
     const i = indexSnimku(+n);
     jdiNa(i >= 0 ? i : 0, k);
@@ -1086,7 +1086,7 @@
   }
   // Krátká nápověda pro řečníka: jen v okně řečníka (O) a v liště zkoušky (Z), nikdy na projektoru ani v poznámkách týmu
   // (REZIE2 R2-A6). Úvodní jízda: kdy stisknout B; časování: kde počkat na obraz (slova řeči se nemění).
-  const NAPOVEDA_SNIMKU = { 5: 'mlčet do zastavení stopek', 7: '≈ 3 s počkat na obtažení talíře' };
+  const NAPOVEDA_SNIMKU = { 5: 'mlčet do zastavení stopek', 8: '≈ 3 s počkat na obtažení talíře' };
   function napovedaRecnika(r) {
     if (!r) return '';
     const jizda = muzeUvod(r) && !(beh && !beh.hotovo);
@@ -1275,7 +1275,7 @@
     h.push('<li>n = <code>' + esc(ODVOZENE.n === null ? 'X' : ODVOZENE.n) + '</code> podnosů</li>');
     h.push('<li>chyba Dojezeno = <code>' + esc(ODVOZENE.chyba_dojezeno_g === null ? 'X' : ODVOZENE.chyba_dojezeno_g + ' g') + '</code></li>');
     h.push('<li>chyba od oka = <code>' + esc(ODVOZENE.chyba_oko_g === null ? 'X' : ODVOZENE.chyba_oko_g + ' g') + '</code></li>');
-    if (ODVOZENE.vitez && ODVOZENE.vitez !== 'dojezeno') h.push('<li class="chyba">Odhad od oka není horší než Dojezeno: nadpis s8 „Přesnější než od oka.“ neodpovídá datům</li>');
+    if (ODVOZENE.vitez && ODVOZENE.vitez !== 'dojezeno') h.push('<li class="chyba">Odhad od oka není horší než Dojezeno: nadpis s9 „Přesnější než od oka.“ neodpovídá datům</li>');
     h.push('</ul>');
     if (typeof window.OVER_DATA === 'function') {
       const o = bezpecne(null, 'OVER_DATA', () => window.OVER_DATA()) || {};

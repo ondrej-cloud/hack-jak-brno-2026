@@ -1,224 +1,103 @@
-/* s7.css — snímek 7 „Ven jde jen fotka jídla.“ (TS7). Pravidla: zdroj/sablona/sN.css.
-   Bez .k1 = začátek snímku (fotka, nadpis). .s7.k1 = konečný stav kroku 1 (jediný krok); pohyb do něj dělá js/s7.js.
-   Geometrii (umístění fotky na spad, výřez, cíl letu) počítá js/s7.js do proměnných --s7-* na sekci.
-   Rozvržení podle data-s7rozvrzeni (NASTAVENI.s7rozvrzeni, režie s7.1–s7.3), px plátna 1920 × 1080:
-   'zed' fotka na spad x 0–972 = NEMOCNICE (čip vlevo nahoře, řádky nemocnice 52/40 px na ztlumené fotce y ≈ 554–808, nad blokem)
-         · čárkovaná hranice x 1000, y 112–984 · VEN = sloupec x 1068–1792: obrysový čip VEN vpravo nahoře (zrcadlo čipu
-         NEMOCNICE na téže řádce, pravá hrana 1792), nadpis (účaří 250, 364), „Bez jména…“ 52 px (účaří 466),
-         výřez Ø 460 (x 1068–1528, y 503–935) · štítek světa na účaří 984
-   'pas' textový sloupec od x 1068 · pod nadpisem pásma NEMOCNICE (x 1068–1438) | hranice x 1470 | VEN (x 1502–1856)
-         · popisky pásem 44 px (horní hrana verzálek 432) · výřez Ø 330 · štítek světa na účaří 984. */
+/* Snímek 7 · „Každé číslo má adresáta.“ · port 28. 11. (slajd týmu 7)
+   Konečný stav je tady v CSS. s7.js k němu jen „přijíždí“ animacemi WAAPI (fill: backwards).
+   Mřížka jako s2: 3 sloupce po 4 sloupcích bible (533,33 px), žlab 32 px, x = 128 / 693,33 / 1258,67.
+   Svislé polohy z účaří (Inter 4.1: účaří leží ((řádkování − 1,2109) / 2 + 0,96875) em pod horní hranou rámečku).
+   Barvy podle významu: „< 75 %“ = problém (jako v originálu oranžově), „nechává maso → …“ = řešení. Žádné karty. */
 
 .s7 {
-  --s7-hranice-x: 1470px;
-  --s7-ven-x: 1502px;
-  --s7-nem-sirka: 370px;
-  --s7-ven-sirka: 354px;
-  /* výchozí geometrie pro plátno bez přesahu a výřez 'talir' (přepíše s7.js; hodnoty z s7.js při 1920 × 1080, 'pas') */
-  --s7-ox: 0px;  --s7-oy: 0px;  --s7-k: .980926;
-  --s7-vx: 0px;  --s7-vy: 0px;
-  --s7-bx: 429.06px; --s7-by: 405.32px;
-  --s7-dx: 1237.94px; --s7-dy: 259.53px; --s7-kd: .4161;
-  --s7-bod1-y: 833.25px;
-  --s7-okno: inset(0 0 0 0);
+  --s7-w: 533.333px;
+  --s7-uc-kdo: 360px;        /* účaří adresáta (110 px pod účařím nadpisu) */
+  --s7-linka-y: 384px;       /* linka záhlaví sloupce */
+  --s7-uc-hodnota: 552px;    /* společné účaří „< 75 %“, „Zpráva“, „Zbytky“ */
+  --s7-uc-popis: 636px;      /* účaří 1. řádku popisu (nejvýš 3 řádky, poslední ≈ 742) */
+  --s7-predel-y: 788px;      /* předěl v barvě řešení */
+  --s7-uc-uvod: 846px;       /* „Podle složek víme i čím pomoct:“ */
+  --s7-uc-reseni: 908px;     /* „nechává maso → chybí hlavně bílkoviny“; zdroj má účaří 984 */
 }
 
-/* ---------- SKUTEČNOST: fotka na spad ---------- */
-.s7 .s7-ram { z-index: 0; }
-.s7 .s7-scena {
-  position: absolute; left: 0; top: 0;
-  width: 991px; height: 1101px;
-  transform-origin: 0 0;
-  transform: translate(var(--s7-ox), var(--s7-oy)) scale(var(--s7-k));
-}
-.s7 .s7-foto { position: absolute; left: 0; top: 0; width: 991px; height: 1101px; max-width: none; }
-.s7 .s7-tlumena { filter: saturate(.15) brightness(.72); opacity: 0; }   /* statický filtr, animuje se jen opacity */
+/* ---------- sloupce ---------- */
+.s7 .s7-sl { position: absolute; top: 0; width: var(--s7-w); height: 1080px; pointer-events: none; }
+.s7 .s7-sl1 { left: 128px; }
+.s7 .s7-sl2 { left: 693.333px; }
+.s7 .s7-sl3 { left: 1258.667px; }
 
-/* clona pod řádky nemocnice ('zed'): ve px fotky (jede s fotkou i na 16 : 10), přichází s prvním řádkem nemocnice.
-   Vědomá odchylka od „ztlumení 0,72 / 0,15 a nic víc“: bez clony mají řádky na světlém talíři jen 2 : 1.
-   Pás jen tak široký, jak řádky potřebují (kontrolor s7, bod 1a): nad 470 a od 875 px fotky nic, takže dolní polovina
-   fotky není „tmavá deska“ a blok štítku zůstane proti okolí výrazný (2,10 → 2,30 : 1); řádky beze změny ≥ 5,2 : 1. */
-.s7 .s7-clona {
-  position: absolute; left: 0; top: 0; width: 991px; height: 1101px;
-  display: none; opacity: 0; pointer-events: none;
-  transform-origin: 0 470px;                     /* s7.js: pás roste s řádky shora (scaleY), konečný stav bez transformace */
-  --s7-clona-barva: light-dark(var(--inkoust), var(--pozadi));
-  background: linear-gradient(to bottom,
-    transparent 0,
-    transparent 470px,
-    color-mix(in srgb, var(--s7-clona-barva) 50%, transparent) 556px,
-    color-mix(in srgb, var(--s7-clona-barva) 54%, transparent) 815px,
-    transparent 875px);
-}
-
-.s7 .s7-stopa { position: absolute; left: 0; top: 0; width: 991px; height: 1101px; overflow: visible; pointer-events: none; }
-.s7 .s7-rez {
-  fill: none;
-  stroke: var(--na-fotce, light-dark(var(--pozadi), var(--inkoust)));   /* světlá linka na fotce v obou tématech */
-  stroke-width: 5;                                                   /* ≈ 4,9 px plátna: linka řezu musí být vidět z 15 m */
-  stroke-linecap: round; stroke-linejoin: round;
-  opacity: 0;
-}
-.s7 .s7-dira { opacity: 0; }
-.s7 .s7-dira-vypln { fill: var(--pozadi); }
-.s7 .s7-dira-stin { fill: none; stroke: var(--stin-barva); stroke-width: 44; transform: translate(10px, 18px); filter: blur(14px); }
-
-/* blok přes štítek: plný, viditelný, od začátku (bible 1.2). Pod ním je tentýž blok zapečený v souboru fotky.
-   Text bloku 36 px (režie s7.2): z 15 m je to jediný důkaz soukromí na fotce. Při 36 px zbývá v bloku 280 px
-   kolem „štítek oříznut“ (218 px) po 31 px z každé strany, blok se proto nezvětšuje a fotka se nepřegenerovává. */
-.s7 .s7-blok {
-  position: absolute;
-  left: var(--s7-blok-x, 219px); top: var(--s7-blok-y, 858px);                 /* px fotky, z S7.stitek */
-  width: var(--s7-blok-w, 286px); height: var(--s7-blok-h, 236px);
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 8px;
-  background: light-dark(var(--inkoust), var(--pozadi));            /* tmavý blok v obou tématech */
-  color: light-dark(var(--pozadi), var(--inkoust));
-  font-size: 36.7px;                                                /* 36 px plátna (scéna je ve px fotky, měřítko 0,981) */
-  font-weight: 600; line-height: 1; letter-spacing: .01em;
-  white-space: nowrap;
-}
-
-/* ---------- textový sloupec ---------- */
-.s7 .s7-stitek { position: absolute; left: var(--x-text-spad); top: calc(112px - .1358 * var(--t-stitek)); margin: 0; white-space: nowrap; }   /* horní hrana verzálek y 112 */
-.s7 .s7-nadpis { position: absolute; left: var(--x-text-spad); top: 152.1px; width: 724px; margin: 0; }          /* účaří 250 a 364 */
-
-/* hranice nemocnice: 3 px, --inkoust-2, kulaté konce (režie G7), kreslí se shora dolů (clip-path, bible 7.5).
-   Vzor čárek 11 + 2 × 1,5 px konce = 14, mezera 13 − 3 ≈ 10 (vzor 14/10); mezera dopočtená, aby linka začala
-   i skončila celou čárkou: 'pas' y 432–922 (21 čárek), 'zed' y 112–984 (37 čárek). */
-.s7 .s7-hranice {
-  position: absolute; left: calc(var(--s7-hranice-x) - 1.5px); top: 432px;
-  width: 3px; height: 490px;
-  clip-path: inset(0 0 100% 0);
-}
-.s7 .s7-hranice-svg { display: block; overflow: visible; width: 3px; height: 100%; }
-.s7 .s7-hranice line { stroke: var(--inkoust-2); stroke-width: 3; stroke-dasharray: 11 12.8; stroke-linecap: round; }
-
-/* popisky pásem NEMOCNICE | VEN: 44 px verzálky (režie s7.1, s7.3), horní hrana verzálek y 432 */
-.s7 .s7-zona {
-  position: absolute; top: calc(432px - .1358 * 44px); margin: 0;
-  font-size: 44px; font-weight: 600; line-height: 1;
-  letter-spacing: .08em; text-transform: uppercase; font-feature-settings: "case";
+/* adresát: 44 px, 600, druhotná barva (záhlaví sloupce, ≥ 36 px podle režie G1.4) */
+.s7 .s7-kdo {
+  position: absolute; left: 0;
+  top: calc(var(--s7-uc-kdo) - 42.39px);
+  margin: 0;
+  font-size: var(--t-druhotny); font-weight: 600; line-height: 1.2; letter-spacing: -.005em;
   color: var(--inkoust-2);
   white-space: nowrap;
-  opacity: 0;
 }
-.s7 .s7-zona-nem { left: var(--x-text-spad); }
-.s7 .s7-zona-ven { left: var(--s7-ven-x); }
+/* linka záhlaví sloupce: nese strukturu, proto --linka-struktura (jako linky s2) */
+.s7 .s7-linka {
+  position: absolute; left: 0; top: var(--s7-linka-y);
+  width: var(--s7-w); height: 2px;
+  background: var(--linka-struktura);
+  transform-origin: 0 50%;
+}
 
-/* tři řádky týmu: NEMOCNICE má řádky 2 a 3, řádek 1 („Bez jména…“) popisuje výřez, proto stojí u něj ve VEN */
-.s7 .s7-body { list-style: none; margin: 0; padding: 0; }
-.s7 .s7-bod {
-  position: absolute; margin: 0;
-  font-size: 44px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em;
+/* hodnota: 180 px, 700, −0,05 em, řádkování 0,9 → účaří 146,39 px pod horní hranou.
+   Obal ořízne jen svisle 6 px pod účařím (vynoření z účaří jako s2), v konečném stavu se nic neořízne. */
+.s7 .s7-hodnota {
+  position: absolute; left: -6px;
+  top: calc(var(--s7-uc-hodnota) - 146.39px);
+  height: calc(146.39px + 6px);
+  margin: 0;
+  font-size: 180px; font-weight: 700; line-height: .9; letter-spacing: -.05em;
+  font-variant-numeric: proportional-nums;
+  white-space: nowrap;
   color: var(--inkoust);
+  overflow-x: visible; overflow-y: clip;
+}
+.s7 .s7-c75 { color: var(--problem); }
+/* „<“ menší a na ose verzálek (case), aby hlavní byla hodnota 75 % */
+.s7 .s7-mensi { font-size: .6em; font-weight: 600; letter-spacing: 0; font-feature-settings: "case"; }
+.s7 .s7-c75 .jednotka { margin-left: -.06em; }
+
+/* slovo: 120 px, 700, −0,035 em, řádkování 1 → účaří 103,59 px pod horní hranou.
+   „p“ a „y“ mají dotahy: ořez 34 px pod účařím (dotah ≈ 0,24 em), slovo vyjede zpod linky dotahů. */
+.s7 .s7-slovo {
+  position: absolute; left: -6px;
+  top: calc(var(--s7-uc-hodnota) - 103.59px);
+  height: calc(103.59px + 34px);
+  margin: 0;
+  font-size: 120px; font-weight: 700; line-height: 1; letter-spacing: -.035em;
+  white-space: nowrap;
+  color: var(--inkoust);
+  overflow-x: visible; overflow-y: clip;
+}
+.s7 .s7-vynor { display: block; }
+
+/* popis: 44 px, 500, řádkování 1,2 → účaří 42,39 px pod horní hranou */
+.s7 .s7-popis {
+  position: absolute; left: -2px;
+  width: calc(var(--s7-w) + 2px);
+  top: calc(var(--s7-uc-popis) - 42.39px);
+  margin: 0;
+  font-size: 44px; font-weight: 500; line-height: 1.2; letter-spacing: -.005em;
   text-wrap: balance;
-  opacity: 0;
-}
-.s7 .s7-druhy {
-  display: block; margin-top: 8px;
-  font-size: 36px; font-weight: 400; line-height: 1.22; letter-spacing: 0;      /* ≥ 36 px (režie G1.4, s7.3) */
-  color: var(--inkoust-2);
-  text-wrap: balance;
-}
-.s7 .s7-bod1 { left: var(--s7-ven-x); top: var(--s7-bod1-y); width: var(--s7-ven-sirka); }
-.s7 .s7-bod2 { left: var(--x-text-spad); top: 492px; width: var(--s7-nem-sirka); }      /* horní hrana verzálek 500 */
-.s7 .s7-bod3 { left: var(--x-text-spad); top: 722px; width: var(--s7-nem-sirka); }
-/* návrh textů: dvě krátká hesla 48 px (bible: popisek 48/600), bez druhotných řádků */
-.s7 .s7-heslo { font-size: var(--t-slozka); line-height: 1.08; letter-spacing: -.012em; }
-.s7 .s7-heslo.s7-bod3 { top: 668px; }
-
-/* štítek světa: řádek zdroje, účaří y 984 (na fotce vlevo dole je blok štítku, čip by ho zakryl); velikost z tokenu --t-svet */
-.s7 .s7-svet { position: absolute; left: var(--x-text-spad); top: 962px; margin: 0; }   /* účaří 984 drží zaklad.css (line-height 25 px) */
-
-/* ---------- let výřezu (vrstva nad texty, přes celé plátno) ---------- */
-.s7 .s7-let, .s7 .s7-let-y, .s7 .s7-let-s {
-  position: absolute; left: 0; top: 0; width: 0; height: 0;          /* nulové obaly: jen nesou transformace (T8) */
-  overflow: visible;
-  pointer-events: none;
-}
-.s7 .s7-let { z-index: 5; }
-.s7 .s7-let-s { transform-origin: var(--s7-bx) var(--s7-by); }
-.s7 .s7-vyrez-scena {
-  position: absolute; left: 0; top: 0;
-  width: 0; height: 0;                                                /* nulový obal ve px fotky: jen nese umístění fotky */
-  transform-origin: 0 0;
-  transform: translate(var(--s7-vx), var(--s7-vy)) scale(var(--s7-k));
-}
-/* kopie fotky jen v obdélníku výřezu (s7.js: --s7-rx0 …), oříznutá na tvar výřezu; obdélník leží uvnitř viditelného okna fotky */
-.s7 .s7-vyrez {
-  position: absolute; left: var(--s7-rx0, 33px); top: var(--s7-ry0, 34px);
-  width: var(--s7-rw, 809px); height: var(--s7-rh, 758px); max-width: none;
-  object-fit: none; object-position: calc(-1 * var(--s7-rx0, 33px)) calc(-1 * var(--s7-ry0, 34px));
-  clip-path: var(--s7-tvar-vyrez, none);
-}
-/* stín jen ve variantě s7pohyb 'zvednuti' (B): statický rozostřený tvar výřezu, animuje se jen opacity */
-.s7 .s7-stin {
-  position: absolute; left: 16px; top: 28px; width: 991px; height: 1101px; overflow: visible;
-  filter: blur(22px);
-  opacity: 0;
-}
-.s7 .s7-stin-tvar { fill: var(--stin-barva); }
-
-/* ================= rozvržení 'zed': hranice = pravá hrana fotky, NEMOCNICE = fotka ================= */
-.s7[data-s7rozvrzeni="zed"] { --s7-hranice-x: 1000px; }
-.s7[data-s7rozvrzeni="zed"] .s7-hranice { top: 112px; height: 872px; }
-.s7[data-s7rozvrzeni="zed"] .s7-hranice line { stroke-dasharray: 11 12.833; }
-.s7[data-s7rozvrzeni="zed"] .s7-clona { display: block; }
-
-/* Popisky zón jako dvojice na jedné řádce (horní hrana verzálek y 112, jako štítek snímku), stejný čip 44 px:
-   NEMOCNICE vlevo nahoře na fotce (plný světlý podklad), VEN vpravo nahoře v pásmu VEN (obrys 3 px --inkoust-2 jako
-   hranice, pravá hrana na okraji 1792). Roh obdélníku výřezu je volný jen ≈ 85 × 30 px, čip ≈ 140 × 67 se tam nevejde.
-   Čip NEMOCNICE leží přes okraj ztlumeného talíře, proto přichází až po dosednutí výřezu (s7.js, casy.nemocnice);
-   čip VEN přichází s ním jako dvojice, spolu s „Bez jména…“ (casy.ven 6150, REZIE2 R2-s7.1). */
-.s7[data-s7rozvrzeni="zed"] .s7-zona {
-  top: calc(112px - .1358 * 44px - 12px);
-  border-radius: 8px;
-}
-.s7[data-s7rozvrzeni="zed"] .s7-zona-nem {
-  left: 128px;
-  padding: 12px 20px 11px;
-  background: color-mix(in srgb, var(--pozadi) 92%, transparent);
-  z-index: 6;
-}
-.s7[data-s7rozvrzeni="zed"] .s7-zona-ven {
-  left: auto; right: 128px;
-  padding: 9px 17px 8px;                                    /* + obrys 3 px = stejný rámeček jako čip NEMOCNICE */
-  border: 3px solid var(--inkoust-2);
+  color: var(--inkoust);
 }
 
-/* „Bez jména, diagnózy i štítku“ (popisuje výřez): 52 px pod nadpisem, účaří 466, jeden řádek */
-.s7[data-s7rozvrzeni="zed"] .s7-bod1 {
-  left: var(--x-text-spad); top: calc(466px - 47.5px); width: auto;
-  font-size: 52px; line-height: 1.1; white-space: nowrap;
+/* ---------- čím pomoct: předěl a dva řádky v barvě řešení ---------- */
+.s7 .s7-predel {
+  position: absolute; left: 128px; top: var(--s7-predel-y);
+  width: 1664px; height: 3px;
+  background: var(--reseni);
+  transform-origin: 0 50%;
 }
-/* řádky nemocnice na ztlumené fotce: 52 / 40 px v --na-fotce, x 128, nad blokem štítku (spodek ≈ 808, blok od 842) */
-.s7[data-s7rozvrzeni="zed"] :is(.s7-bod2, .s7-bod3) {
-  left: 128px; width: auto;
-  font-size: 52px; line-height: 1.1; white-space: nowrap;
-  color: var(--na-fotce);
+.s7 .s7-pruh { position: absolute; left: 128px; margin: 0; white-space: nowrap; }
+.s7 .s7-pruh-uvod {
+  top: calc(var(--s7-uc-uvod) - 42.39px);
+  font-size: 44px; font-weight: 500; line-height: 1.2; letter-spacing: -.005em;
+  color: var(--inkoust);
 }
-.s7[data-s7rozvrzeni="zed"] .s7-bod2 { top: 554px; }
-.s7[data-s7rozvrzeni="zed"] .s7-bod3 { top: 697px; }
-.s7[data-s7rozvrzeni="zed"] .s7-druhy {
-  margin-top: 6px;
-  font-size: 40px; line-height: 1.25;
-  color: var(--na-fotce);
+/* 52 px (barevný text jen od 48 px), řádkování 1,15 → účaří 48,79 px pod horní hranou */
+.s7 .s7-pruh-reseni {
+  top: calc(var(--s7-uc-reseni) - 48.79px);
+  font-size: var(--t-popis); font-weight: 600; line-height: 1.15; letter-spacing: -.01em;
+  color: var(--reseni);
 }
-.s7[data-s7rozvrzeni="zed"] .s7-heslo { font-size: 52px; }
-.s7[data-s7rozvrzeni="zed"] .s7-heslo.s7-bod3 { top: 640px; }
-
-/* ---------- konečný stav kroku 1 ---------- */
-.s7.k1 .s7-tlumena { opacity: 1; }
-.s7.k1 .s7-clona { opacity: 1; }
-.s7.k1 .s7-rez { opacity: .45; }                       /* stopa „obrys“: odkud se výřez vzal */
-.s7.k1 .s7-hranice { clip-path: inset(0 0 0 0); }
-.s7.k1 .s7-zona,
-.s7.k1 .s7-bod { opacity: 1; }
-.s7.k1 .s7-let   { transform: translateX(var(--s7-dx)); }
-.s7.k1 .s7-let-y { transform: translateY(var(--s7-dy)); }
-.s7.k1 .s7-let-s { transform: scale(var(--s7-kd)); }
-
-/* varianta s7stopa: 'dira' = na místě výřezu zůstane díra v barvě pozadí (jen 'pas') */
-.s7[data-s7stopa="dira"].k1 .s7-dira { opacity: 1; }
-.s7[data-s7stopa="dira"].k1 .s7-rez { opacity: 0; }
+.s7 .s7-pruh-reseni b { font-weight: 700; }

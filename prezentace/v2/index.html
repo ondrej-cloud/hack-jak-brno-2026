@@ -2,7 +2,7 @@
 <html lang="cs" data-tema="svetle">
 <head>
 <meta charset="utf-8">
-<meta name="verze" content="2026-11-28 08:29:45 sloz.mjs">
+<meta name="verze" content="2026-11-28 09:42:00 sloz.mjs">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dojezeno – Kolik toho pacient snědl</title>
 <link rel="icon" href="data:,">
@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/s6.css">
 <link rel="stylesheet" href="css/s7.css">
 <link rel="stylesheet" href="css/s8.css">
+<link rel="stylesheet" href="css/s9.css">
 <script>document.documentElement.classList.add('js-nacita')</script>
 <script src="js/hlidac.js"></script>
 <script src="data/nastaveni.js"></script>
@@ -187,7 +188,7 @@
     </div>
   </div>
 
-  <aside class="poznamky">Proč na tom záleží? Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě a podvýživa se prohlubuje. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.</aside>
+  <aside class="poznamky">Víc než polovina pacientů porci nedojí. Když karta ukazuje víc, než pacient snědl, nízký příjem zachytíme pozdě. Kdo snědl jen čtvrtinu, měl dvakrát vyšší riziko, že do měsíce zemře. A když se nutriční podpora nasadí včas, klesla ve švýcarské studii úmrtnost z deseti na sedm procent.</aside>
 </section>
 <!-- /@snimek s3 -->
 <!-- @snimek s4 -->
@@ -285,7 +286,7 @@
     </div>
   </div>
 
-  <aside class="poznamky">Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za <span data-hodnota="UKAZKA.cas_zpracovani_s" data-format="des1">X</span> sekund to máme: maso <span data-hodnota="UKAZKA.slozky.0.snedeno_pct" data-format="pct">X</span> procent, brambory <span data-hodnota="UKAZKA.slozky.1.snedeno_pct" data-format="pct">X</span> procent. Za den má pacient <span data-hodnota="UKAZKA.den.kcal" data-format="cele">X</span> z <span data-hodnota="UKAZKA.den.cil_kcal" data-format="cele">X</span> kilokalorií a <span data-hodnota="UKAZKA.den.bilkoviny_g" data-format="cele">X</span> gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže dostane upozornění sestra i nutriční terapeut.</aside>
+  <aside class="poznamky">Pondělní oběd, dieta tři. Vyfotíme podnos po jídle. Za <span data-hodnota="UKAZKA.cas_zpracovani_s" data-format="des1">X</span> sekund to máme: maso <span data-hodnota="UKAZKA.slozky.0.snedeno_pct" data-format="pct">X</span> procent, brambory <span data-hodnota="UKAZKA.slozky.1.snedeno_pct" data-format="pct">X</span> procent. Za den má pacient <span data-hodnota="UKAZKA.den.kcal" data-format="cele">X</span> z <span data-hodnota="UKAZKA.den.cil_kcal" data-format="cele">X</span> kilokalorií a <span data-hodnota="UKAZKA.den.bilkoviny_g" data-format="cele">X</span> gramů bílkovin. Podruhé za sebou snědl míň než polovinu, takže přijde upozornění.</aside>
 </section>
 <!-- /@snimek s5 -->
 <!-- @snimek s6 -->
@@ -340,89 +341,127 @@
 </section>
 <!-- /@snimek s6 -->
 <!-- @snimek s7 -->
+<!-- Snímek 7 · „Každé číslo má adresáta.“ · port 28. 11. (slajd týmu 7 „Co s tím číslem“, repo 212feea 08:41 a b9b85a9 09:04)
+     Texty doslova z repo/prezentace/index.html. Typografický snímek ve stylu s2: tři sloupce po 4 sloupcích bible
+     (x 128 / 693,33 / 1258,67, šířka 533,33), adresát nad linkou záhlaví, hodnota na společném účaří 552 (vynoří se z účaří),
+     popis od účaří 636; pod předělem v barvě řešení „čím pomoct“; zdroj na řádku zdroje. Konečný stav v css/s7.css,
+     příchody v js/s7.js (WAAPI, jeden krok, nic ve smyčce). Bez data-vt: s6 má nadpis jinde, střih je tichý jako na s2. -->
+<section class="slajd s7" data-snimek="7" data-kroky="1" aria-label="7 · Každé číslo má adresáta.">
+  <div class="stitek">Co s tím číslem</div>
+  <h1 class="s7-nadpis">Každé číslo má adresáta.</h1>
+
+  <div class="s7-sl s7-sl1">
+    <p class="s7-kdo s7-kdo1">Nutriční terapeut</p>
+    <i class="s7-linka s7-linka1" aria-hidden="true"></i>
+    <div class="cislo s7-hodnota s7-c75"><span class="s7-vynor"><span class="s7-mensi">&lt;</span>&#8239;75<span class="jednotka">&#8239;%</span></span></div>
+    <p class="s7-popis s7-popis1">cíle 5&nbsp;dní po sobě&nbsp;→ posílit výživu</p>
+  </div>
+
+  <div class="s7-sl s7-sl2">
+    <p class="s7-kdo s7-kdo2">Lékař</p>
+    <i class="s7-linka s7-linka2" aria-hidden="true"></i>
+    <div class="s7-slovo s7-zprava"><span class="s7-vynor">Zpráva</span></div>
+    <p class="s7-popis s7-popis2">příjem za týden se do screeningu i&nbsp;zprávy propíše sám</p>
+  </div>
+
+  <div class="s7-sl s7-sl3">
+    <p class="s7-kdo s7-kdo3">Kuchyně</p>
+    <i class="s7-linka s7-linka3" aria-hidden="true"></i>
+    <div class="s7-slovo s7-zbytky"><span class="s7-vynor">Zbytky</span></div>
+    <p class="s7-popis s7-popis3">která jídla a&nbsp;složky se vracejí, bez jmen</p>
+  </div>
+
+  <i class="s7-predel" aria-hidden="true"></i>
+  <p class="s7-pruh s7-pruh-uvod">Podle složek víme i&nbsp;čím pomoct:</p>
+  <p class="s7-pruh s7-pruh-reseni"><b>nechává maso</b> → chybí hlavně bílkoviny</p>
+
+  <div class="zdroj">Pravidlo 75&nbsp;% za 5&nbsp;dní: protokol studie EFFORT (Schuetz et al., Lancet 2019) · screening NRS 2002 (Kondrup et al., Clin Nutr 2003)</div>
+  <aside class="poznamky">A co s tím číslem? Každý den ho porovnáme s cílem pacienta. Když pět dní nedosáhne tří čtvrtin, nutriční terapeut ví, že má výživu posílit. Tohle pravidlo používala studie EFFORT. Podle složek ví i čím: nechává maso, chybí bílkoviny. Do screeningu a zprávy se příjem propíše sám. A kuchyně vidí, co se vrací.</aside>
+</section>
+<!-- /@snimek s7 -->
+<!-- @snimek s8 -->
 <!-- Snímek 7 · „Ven jde jen fotka jídla.“ · tým TS7
-     Texty doslova z repo/prezentace/index.html (slajd „Soukromí“), varianta tym. Varianta „výřez“ (jídlo smí ven, dohodnuto
+     Texty doslova z repo/prezentace/index.html (slajd „Soukromí“), varianta tym. Od 28. 11. (repo 212feea) bez řádku
+     „Kuchyně uvidí, co se vrací“: kuchyně je na snímku 7 „Každé číslo má adresáta.“, NEMOCNICE nese jen řádek 2. Varianta „výřez“ (jídlo smí ven, dohodnuto
      se zadavatelem): skutečná fotka z 23. 11., štítek zakrytý viditelným blokem (zapečeným i v souboru), výřez talíře
-     (varianta s7vyrez: i misky) se jedním pohybem přesune přes čárkovanou hranici nemocnice ven, bez zvedání (NASTAVENI.s7pohyb, s7stopa).
-     Rozvržení NASTAVENI.s7rozvrzeni (režie s7.1): 'zed' = hranice je pravá hrana fotky (x 1000), NEMOCNICE = fotka (čip a řádky
+     (varianta s8vyrez: i misky) se jedním pohybem přesune přes čárkovanou hranici nemocnice ven, bez zvedání (NASTAVENI.s8pohyb, s8stopa).
+     Rozvržení NASTAVENI.s8rozvrzeni (režie s8.1): 'zed' = hranice je pravá hrana fotky (x 1000), NEMOCNICE = fotka (čip a řádky
      nemocnice na ztlumené fotce), VEN = pravý sloupec s výřezem Ø 460 | 'pas' = pásma NEMOCNICE | VEN pod nadpisem (hranice x 1470).
-     Geometrie výřezu, bloku, cíle a dráhy letu je v js/s7.js (window.S7) v px fotky; výměna fotky: postup v kontrola/ts7/s7_fotka.py.
+     Geometrie výřezu, bloku, cíle a dráhy letu je v js/s8.js (window.S8) v px fotky; výměna fotky: postup v kontrola/ts7/s7_fotka.py.
      Vrstvy zdola: fotka → ztlumená fotka → stopa řezu → clona pod řádky nemocnice ('zed') → blok štítku → hranice a texty →
      let výřezu → čip NEMOCNICE ('zed'; výřez pod ním při odletu jen vyklouzne). -->
-<section class="slajd s7" data-snimek="7" data-kroky="1" aria-label="7 · Ven jde jen fotka jídla.">
+<section class="slajd s8" data-snimek="8" data-kroky="1" aria-label="8 · Ven jde jen fotka jídla.">
 
-  <!-- SKUTEČNOST: fotka na spad. Obal .spad sahá do pruhů na 16 : 10, scénu ve px fotky (991 × 1101) do něj umístí s7.js. -->
-  <div class="spad s7-ram">
-    <div class="s7-scena">
-      <img class="s7-foto" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="Stejný podnos se zakrytým štítkem" draggable="false">
-      <img class="s7-foto s7-tlumena" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="" aria-hidden="true" draggable="false">
-      <svg class="s7-stopa" viewBox="0 0 991 1101" aria-hidden="true" focusable="false">
+  <!-- SKUTEČNOST: fotka na spad. Obal .spad sahá do pruhů na 16 : 10, scénu ve px fotky (991 × 1101) do něj umístí s8.js. -->
+  <div class="spad s8-ram">
+    <div class="s8-scena">
+      <img class="s8-foto" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="Stejný podnos se zakrytým štítkem" draggable="false">
+      <img class="s8-foto s8-tlumena" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="" aria-hidden="true" draggable="false">
+      <svg class="s8-stopa" viewBox="0 0 991 1101" aria-hidden="true" focusable="false">
         <!-- varianta „díra“: výplň v barvě pozadí a vnitřní stín u horní levé hrany (světlo zleva shora), ořez inline -->
-        <defs><clipPath id="s7-dira-orez"><path class="s7-dira-tvar"/></clipPath></defs>
-        <g class="s7-dira" clip-path="url(#s7-dira-orez)">
-          <path class="s7-dira-vypln"/>
-          <path class="s7-dira-stin"/>
+        <defs><clipPath id="s8-dira-orez"><path class="s8-dira-tvar"/></clipPath></defs>
+        <g class="s8-dira" clip-path="url(#s8-dira-orez)">
+          <path class="s8-dira-vypln"/>
+          <path class="s8-dira-stin"/>
         </g>
-        <path class="s7-rez s7-rez-talir"/>
-        <path class="s7-rez s7-rez-miska"/>
+        <path class="s8-rez s8-rez-talir"/>
+        <path class="s8-rez s8-rez-miska"/>
       </svg>
       <!-- jen 'zed': měkká clona ve tvaru pásu pod řádky nemocnice nad stopou řezu (patří ke ztlumení, přichází s ním; kontrast textu ≥ 4,5 : 1) -->
-      <div class="s7-clona" aria-hidden="true"></div>
-      <div class="s7-blok"><span data-texty="tym">štítek oříznut</span><span data-texty="navrh">štítek</span></div>
+      <div class="s8-clona" aria-hidden="true"></div>
+      <div class="s8-blok"><span data-texty="tym">štítek oříznut</span><span data-texty="navrh">štítek</span></div>
     </div>
   </div>
 
-  <div class="stitek s7-stitek">Soukromí</div>
-  <h1 class="s7-nadpis">Ven jde jen<br>fotka jídla.</h1>
+  <div class="stitek s8-stitek">Soukromí</div>
+  <h1 class="s8-nadpis">Ven jde jen<br>fotka jídla.</h1>
 
   <!-- hranice nemocnice: jediná čárkovaná linka 3 px s kulatými konci (režie G7), vlevo zůstává podnos se štítkem, vpravo je jen výřez -->
-  <div class="s7-hranice" aria-hidden="true">
-    <svg class="s7-hranice-svg" width="3" height="100%" focusable="false"><line x1="1.5" y1="1.5" x2="1.5" y2="100%"/></svg>
+  <div class="s8-hranice" aria-hidden="true">
+    <svg class="s8-hranice-svg" width="3" height="100%" focusable="false"><line x1="1.5" y1="1.5" x2="1.5" y2="100%"/></svg>
   </div>
-  <p class="s7-zona s7-zona-nem">Nemocnice</p>
-  <p class="s7-zona s7-zona-ven">Ven</p>
+  <p class="s8-zona s8-zona-nem">Nemocnice</p>
+  <p class="s8-zona s8-zona-ven">Ven</p>
 
-  <ul class="s7-body">
-    <li class="s7-bod s7-bod1">Bez jména, diagnózy i&nbsp;štítku</li>
-    <li class="s7-bod s7-bod2" data-texty="tym">S&nbsp;pacientem ji spojí nemocnice<span class="s7-druhy">podle kódu podnosu, u&nbsp;sebe</span></li>
-    <li class="s7-bod s7-bod3" data-texty="tym">Kuchyně uvidí, co se vrací<span class="s7-druhy">součty za jídla a&nbsp;diety, bez jmen</span></li>
+  <ul class="s8-body">
+    <li class="s8-bod s8-bod1">Bez jména, diagnózy i&nbsp;štítku</li>
+    <li class="s8-bod s8-bod2" data-texty="tym">S&nbsp;pacientem ji spojí nemocnice<span class="s8-druhy">podle kódu podnosu, u&nbsp;sebe</span></li>
     <!-- návrh TS7 (krátká hesla, opakují slova zadání sl. 5 a 9), jen ve variantě texty:'navrh' -->
-    <li class="s7-bod s7-bod2 s7-heslo" data-texty="navrh">Pacienta zná jen nemocnice</li>
-    <li class="s7-bod s7-bod3 s7-heslo" data-texty="navrh">Kuchyně vidí součty bez jmen</li>
+    <li class="s8-bod s8-bod2 s8-heslo" data-texty="navrh">Pacienta zná jen nemocnice</li>
   </ul>
 
   <!-- let výřezu: X · Y · měřítko; uvnitř kopie fotky ve stejném umístění, oříznutá na talíř (ve variantě i misku) -->
-  <div class="s7-let" aria-hidden="true">
-    <div class="s7-let-y">
-      <div class="s7-let-s">
-        <div class="s7-vyrez-scena">
-          <svg class="s7-stin" viewBox="0 0 991 1101" aria-hidden="true" focusable="false"><path class="s7-stin-tvar"/></svg>
-          <img class="s7-vyrez" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="" draggable="false">
+  <div class="s8-let" aria-hidden="true">
+    <div class="s8-let-y">
+      <div class="s8-let-s">
+        <div class="s8-vyrez-scena">
+          <svg class="s8-stin" viewBox="0 0 991 1101" aria-hidden="true" focusable="false"><path class="s8-stin-tvar"/></svg>
+          <img class="s8-vyrez" src="img/s7-podnos-23-11.jpg" width="991" height="1101" alt="" draggable="false">
         </div>
       </div>
     </div>
   </div>
 
-  <div class="stitek-svet s7-svet">FOTO · kuchyně FNUSA · 23.&nbsp;11.&nbsp;2026</div>
-  <aside class="poznamky">Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu. A kuchyně poprvé uvidí, která jídla a které složky se vracejí, bez jmen.</aside>
-</section>
-<!-- /@snimek s7 -->
-<!-- @snimek s8 -->
-<section class="slajd s8" data-snimek="8" data-kroky="1" data-titulky="nahore" aria-label="8 · Přesnější než od oka. A sestra nepíše nic.">
-  <h1 class="s8-nadpis">
-    <span class="s8-r s8-r1"><span class="s8-r-text">Přesnější než od oka.</span></span>
-    <span class="s8-r s8-r2"><span class="s8-r-text">A sestra nepíše nic.</span></span>
-  </h1>
-  <p class="s8-pilot" data-texty="tym">Pilot: 1 oddělení · 4 týdny · každý den proti váze</p>
-  <p class="s8-pilot" data-texty="navrh">Chceme pilot: 1 oddělení II.&nbsp;interní · 4 týdny · každý den proti váze</p>
-  <div class="s8-tymblok">
-    <p class="s8-tym"><span class="s8-tym-stitek">Tým Dojezeno</span><span class="s8-tym-odd"> · </span><span class="s8-jmena"><span class="x">jména</span></span></p>
-    <p class="s8-kontakt" data-stav="chybi"><span class="x">kontakt</span></p>
-  </div>
-  <span class="s8-vazba" data-hodnota="TYM.jmena" data-format="text" hidden></span>
-  <aside class="poznamky">Přesnější než od oka a sestra nepíše nic. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky: čtyři týdny a každý den proti váze. Děkujeme.</aside>
+  <div class="stitek-svet s8-svet">FOTO · kuchyně FNUSA · 23.&nbsp;11.&nbsp;2026</div>
+  <aside class="poznamky">Ven posíláme jen výřez talíře. Štítek z podnosu ořízneme, jméno ani diagnóza nikam neodchází. S pacientem fotku spojí až nemocnice podle kódu.</aside>
 </section>
 <!-- /@snimek s8 -->
+<!-- @snimek s9 -->
+<section class="slajd s9" data-snimek="9" data-kroky="1" data-titulky="nahore" aria-label="9 · Přesnější než od oka. A sestra nepíše nic.">
+  <h1 class="s9-nadpis">
+    <span class="s9-r s9-r1"><span class="s9-r-text">Přesnější než od oka.</span></span>
+    <span class="s9-r s9-r2"><span class="s9-r-text">A sestra nepíše nic.</span></span>
+  </h1>
+  <p class="s9-pilot" data-texty="tym">Pilot: 1 oddělení · 4 týdny · každý den proti váze</p>
+  <p class="s9-pilot" data-texty="navrh">Chceme pilot: 1 oddělení II.&nbsp;interní · 4 týdny · každý den proti váze</p>
+  <div class="s9-tymblok">
+    <p class="s9-tym"><span class="s9-tym-stitek">Tým Dojezeno</span><span class="s9-tym-odd"> · </span><span class="s9-jmena"><span class="x">jména</span></span></p>
+    <p class="s9-kontakt" data-stav="chybi"><span class="x">kontakt</span></p>
+  </div>
+  <span class="s9-vazba" data-hodnota="TYM.jmena" data-format="text" hidden></span>
+  <aside class="poznamky">Přesnější než od oka a sestra nepíše nic. Chceme to vyzkoušet na jednom oddělení druhé interní kliniky: čtyři týdny a každý den proti váze. Děkujeme.</aside>
+</section>
+<!-- /@snimek s9 -->
 <div class="paticka" aria-hidden="true"><span>Dojezeno · Hack jak Brno 2026 · výzva 01</span><span class="paticka-cislo"></span></div>
 </div>
 <div id="zatemneni" hidden></div>
@@ -437,6 +476,7 @@
 <script src="js/s6.js"></script>
 <script src="js/s7.js"></script>
 <script src="js/s8.js"></script>
+<script src="js/s9.js"></script>
 <script>PREZENTACE.start()</script>
 </body>
 </html>

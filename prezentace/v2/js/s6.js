@@ -488,7 +488,7 @@
     if (V.zaporne.length) r.push('<b>hodnoty mimo 0–2000 g (podnos se nepočítá):</b> ' + esc(V.zaporne.join(', ')));
     if (V.podezrele.length) r.push('<b>zkontroluj podnos (možný překlep):</b> ' + esc(V.podezrele.join(', ')));
     if (V.n && V.n < 5) r.push('n = ' + V.n + ': průměr z ' + V.n + ' ' + tvar(V.n, ['podnosu', 'podnosů', 'podnosů']) + ' je slabý, tečky ukazují každý podnos');
-    if (V.vysledek === 'oko' || V.vysledek === 'remiza') r.push('<b>POZOR: odhad od oka vychází stejně nebo lépe.</b> Rozhodnout o řeči s6 a nadpisu s8');
+    if (V.vysledek === 'oko' || V.vysledek === 'remiza') r.push('<b>POZOR: odhad od oka vychází stejně nebo lépe.</b> Rozhodnout o řeči s6 a nadpisu s9');
     else if (V.n && V.oko - V.nase < Math.max(5, 0.2 * V.oko)) r.push('<b>rozdíl je malý</b> (' + V.nase + ' g proti ' + V.oko + ' g): zvážit znění řeči');
     if (V.nase >= 100 || V.oko >= 100) r.push('trojmístné číslo: zkontrolovat zalomení');
     if (stav && stav.graf && stav.graf.zn && stav.graf.zn.d < 18) r.push('značky zmenšené na ' + stav.graf.zn.d + ' px (n = ' + V.n + ')' + (nast.s6graf === 'radky' ? ': zvážit s6graf = sloupce' : ''));
