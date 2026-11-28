@@ -904,36 +904,40 @@
   <script type="application/json" class="poznamky-data">["záloha · otázky", "Kdyby padla otázka na zdroj, je tady."]</script>
 </section>
 
-<!-- 98 · záložní slajd: karta pacienta v nemocničním systému (Honza). SIMULACE, ne skutečný NIS FNUSA: bez loga a názvu dodavatele.
+<!-- 98 · záložní slajd: karta pacienta v nemocničním systému (Honza). SIMULACE, ne skutečný NIS FNUSA: bez loga, názvu a barev dodavatele.
      Jen na otázky (klávesa Z), nebo jako náhrada tabletu na slajdu 8.3, když to Ondra schválí. Vše na stisk (data-kroky="3"):
-     0 karta pacienta otevřená na dekurzu · 1 v menu přibude Výživa (Dosyta), dnešek proti cíli a pět dní pod 75 % ·
-     2 upozornění a tlačítko konzilia nutričního terapeuta · 3 výňatek záznamu FHIR R5 NutritionIntake, jak ho posílá aplikace Dosyta.
-     Čísla jsou stejná jako na slajdu 5 (cíl 1 900 kcal a 70 g, dnes 58 % a 46 %, dny 62/57/66/49/58 %) a slajdu 1 (oběd: bílkoviny 11 z 39 g). -->
+     0 karta pacienta otevřená na dekurzu · 1 v menu přibude Nutrice (Dosyta): orientační bilance stravy ¼–celá porce vyplněná změřeným číslem,
+     dnešek proti cíli a pět dní pod 75 % · 2 upozornění a žádanka o nutriční intervenci · 3 výňatek záznamu FHIR R5 NutritionIntake.
+     Názvy polí a modulů podle specifikace nového NIS FNUSA (smlouva Tsm/2026/060: P.1146 orientační bilance stravy ¼, ½, ¾, celá porce,
+     P.596 žádanka o nutriční intervenci, kapitola Nutrice v ošetřovatelské dokumentaci). Čísla stejná jako na slajdu 5 (cíl 1 900 kcal a 70 g,
+     dnes 58 % a 46 %, dny 62/57/66/49/58 %) a slajdu 1 (oběd: bílkoviny 11 z 39 g). -->
 <section class="slajd zal" id="s-z-nis" data-nazev="Záloha: karta pacienta v NIS" data-kroky="3" data-zaloha>
   <p class="sz-nad">Záloha · Napojení na nemocniční systém</p>
   <h1 class="sz-nadpis nis-nadpis">Lékař to vidí ve své kartě pacienta.</h1>
 
-  <div class="nis-okno" role="img" aria-label="Simulace karty pacienta v nemocničním informačním systému se záložkou Výživa z Dosyta">
+  <div class="nis-okno" role="img" aria-label="Simulace karty pacienta v nemocničním informačním systému: Dosyta vyplní orientační bilanci stravy">
     <div class="nis-lista">
-      <span class="nis-app">NIS</span><span class="nis-cesta">Pacienti › II. interní klinika › Karta pacienta</span>
+      <span class="nis-app">NIS</span><span class="nis-cesta">Hospitalizace › II. interní klinika › Karta pacienta</span>
       <span class="nis-sim">Simulace · ukázková data</span>
     </div>
     <div class="nis-pacient">
       <b class="nis-jmeno">N. Jaroslav</b>
       <span>78 let · muž</span><span>II. interní klinika · pokoj 12</span><span>Dieta 3</span><span>70 kg</span>
+      <span class="nis-flag">NRS 2002: 3 b. · riziko</span>
       <span class="nis-id">kód lístečku 4127</span>
     </div>
     <nav class="nis-menu" aria-hidden="true">
       <span class="m-prehled">Přehled</span>
       <span class="m-dekurz">Dekurz</span>
       <span>Ordinace</span>
-      <span>Žádanky</span>
       <span>Výsledky</span>
-      <span>Ošetřovatelství</span>
-      <span class="m-vyziva">Výživa <i class="nis-zdroj-cip">Dosyta</i></span>
+      <span>Žádanky</span>
+      <span>Konzilia</span>
+      <span>Ošetřovatelská dok.</span>
+      <span class="m-vyziva">Nutrice <i class="nis-zdroj-cip">Dosyta</i></span>
     </nav>
     <div class="nis-obsah">
-      <!-- 8.0 obvyklý pohled: dekurz -->
+      <!-- 0 obvyklý pohled: dekurz -->
       <div class="nis-dekurz bez-posunu" data-jen-krok="0">
         <p class="nis-h">Dekurz</p>
         <div class="nis-zapis"><span class="nis-cas">28. 11. · 9:40 · Vizita</span>
@@ -943,9 +947,9 @@
           <p>Bez obtíží, mobilizace s doprovodem. Bez změny medikace.</p></div>
       </div>
 
-      <!-- 1 výživa z Dosyta: dnešek proti cíli a pět dní -->
+      <!-- 1 nutrice z Dosyta: orientační bilance stravy vyplněná změřeným číslem, dnešek proti cíli a pět dní -->
       <div class="nis-vyziva bez-posunu" data-krok="1">
-        <p class="nis-h">Výživa · příjem stravy <span class="nis-aktual">aktualizováno 12:58 ze stanice v centrální jídelně</span></p>
+        <p class="nis-h">Nutrice · orientační bilance stravy <span class="nis-aktual">zapsáno automaticky 12:58 · stanice v centrální jídelně</span></p>
         <div class="nis-dnes">
           <div class="nis-mer"><span class="nis-mer-co">Energie dnes</span><b>58&nbsp;%</b><span class="nis-mer-z">1 102 z 1 900 kcal</span></div>
           <div class="nis-mer"><span class="nis-mer-co">Bílkoviny dnes</span><b>46&nbsp;%</b><span class="nis-mer-z">32 z 70 g</span></div>
@@ -963,16 +967,18 @@
           <div class="nis-dny"><span>po</span><span>út</span><span>st</span><span>čt</span><span>pá</span></div>
         </div>
         <table class="nis-tab">
-          <tr><th>Jídlo</th><th>Snědeno</th><th>Bílkoviny</th><th>Poznámka</th></tr>
-          <tr><td>Oběd · dieta 3</td><td>½ porce</td><td>11 z 39 g · 28 %</td><td>maso nesnědeno</td></tr>
+          <tr><th>Jídlo</th><th>Porce</th><th>Bílkoviny</th><th>Poznámka</th></tr>
+          <tr><td>Oběd 28. 11. · dieta 3</td>
+            <td><span class="nis-porce"><i>¼</i><i class="je-vybrana">½</i><i>¾</i><i>celá</i></span><span class="nis-zmereno">změřeno</span></td>
+            <td>11 z 39 g · 28 %</td><td>maso nesnědeno</td></tr>
         </table>
       </div>
 
       <!-- 2 upozornění a akce -->
       <div class="nis-upozorneni bez-posunu" data-krok="2">
         <span class="nis-vykricnik" aria-hidden="true">!</span>
-        <p>5 dní po sobě pod 75 % cíle<br><span>doporučeno konzilium nutričního terapeuta (protokol EFFORT)</span></p>
-        <span class="nis-tlacitko">Objednat konzilium</span>
+        <p>5 dní po sobě pod 75 % cíle<br><span>doporučena nutriční intervence (protokol EFFORT)</span></p>
+        <span class="nis-tlacitko">Žádanka o nutriční intervenci</span>
       </div>
     </div>
   </div>
@@ -983,10 +989,10 @@
 <span class="k">"consumedItem"</span>: [ { <span class="s">"vepřová pečeně"</span>,
     <span class="k">"notConsumed"</span>: <span class="n">true</span> }, … ],
 <span class="k">"ingredientLabel"</span>: [ { <span class="s">"Bílkoviny"</span>,
-    <span class="k">"amount"</span>: <span class="n">11</span> <span class="s">"g"</span> } ]<b class="nis-fhir-pod">FHIR R5 · přes InterSystems IRIS · výňatek</b></pre>
+    <span class="k">"amount"</span>: <span class="n">11</span> <span class="s">"g"</span> } ]<b class="nis-fhir-pod">FHIR R5 · přes integrační platformu nemocnice (InterSystems) · výňatek</b></pre>
 
-  <p class="sz-zdroj">Simulace, ne skutečný NIS FNUSA. Ukázková data ve formátu FHIR R5 NutritionIntake z aplikace Dosyta. Cíl a 75 % za 5 dní: ESPEN, EFFORT.</p>
-  <script type="application/json" class="poznamky-data">["záloha · otázky", "Takhle to lékař uvidí ve svém systému: v kartě pacienta přibude záložka Výživa.", "[mezerník] Dnes snědl 58 procent energie a 46 procent bílkovin, pět dní po sobě je pod třemi čtvrtinami cíle.", "[mezerník] Systém sám doporučí konzilium nutričního terapeuta, lékař jen klikne.", "[mezerník] Data přijdou ve standardu FHIR přes InterSystems IRIS, takže se napojení nepíše na míru."]</script>
+  <p class="sz-zdroj">Simulace, ne skutečný NIS. Bilanci stravy ¼–celá porce a žádanku o nutriční intervenci požaduje nový NIS FNUSA (Tsm/2026/060, P.1146, P.596).</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Nový NIS FNUSA má podle smlouvy pole, kam sestra odhadem zakreslí čtvrtinu, půlku, tři čtvrtiny nebo celou porci. Dosyta ho vyplní sama, změřeným číslem.", "[mezerník] Lékař vidí, že dnes pacient snědl 58 procent energie a 46 procent bílkovin a pět dní po sobě je pod třemi čtvrtinami cíle.", "[mezerník] Systém sám nabídne žádanku o nutriční intervenci, lékař jen klikne.", "[mezerník] Data jdou ve standardu FHIR přes integrační platformu nemocnice, která běží na InterSystems. Napojení se nepíše na míru."]</script>
 </section>
 
 </div>
