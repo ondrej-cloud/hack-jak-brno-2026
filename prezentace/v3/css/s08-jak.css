@@ -54,7 +54,7 @@
 #s-jak[data-k="2"] .jak-radky { opacity: 1; transform: none; transition-delay: 1500ms; }
 #s-jak:is([data-k="3"], [data-k="4"]) .jak-radky { opacity: 1; transform: translate(-18px, 145px) scale(0.5); }
 #s-jak .jak-radky-hlava { margin: 0 0 4px; font: 700 22px/1.2 var(--pismo-lcd); letter-spacing: 0.08em; color: var(--inkoust-2); }
-#s-jak .jak-radek { display: grid; grid-template-columns: 262px 140px 160px 54px 1fr; align-items: baseline; font: 700 56px/1.3 var(--pismo-nadpis); letter-spacing: -0.02em; }
+#s-jak .jak-radek { display: grid; grid-template-columns: 262px 70px 240px 54px 1fr; align-items: baseline; font: 700 56px/1.3 var(--pismo-nadpis); letter-spacing: -0.02em; }
 #s-jak .jak-radek span { display: inline-block; }
 #s-jak .jr-co { color: var(--inkoust); }
 #s-jak .jr-foto, #s-jak .jr-vysl { color: var(--rajce); }
