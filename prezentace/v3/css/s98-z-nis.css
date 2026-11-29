@@ -69,6 +69,7 @@
 #s-z-nis .nis-mer-co { grid-area: co; font-size: 22px; color: var(--nis-text-2); }
 #s-z-nis .nis-mer-z { grid-area: z; font-size: 20px; color: var(--nis-text-2); }
 #s-z-nis .nis-mer b { grid-area: cislo; font: 700 66px/1 var(--pismo-nadpis); letter-spacing: -0.02em; color: var(--rajce); }
+#s-z-nis .nis-mer b.je-ok { color: var(--bylinka); }   /* nad 75 % cíle: ne rajčatová */
 
 #s-z-nis .nis-tyden { padding: 14px 24px 12px; border: 1px solid var(--nis-linka-2); border-radius: 10px; background: var(--nis-panel); }
 #s-z-nis .nis-tyden-nad { margin: 0 0 30px; font-size: 20px; color: var(--nis-text-2); }
