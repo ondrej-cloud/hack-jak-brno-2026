@@ -834,6 +834,16 @@
         slozky: zaznam.slozky.map(x => ({ id: x.id, nazev: x.nazev, cekano_g: x.cekano_g || 0 })) }) }).catch(() => {});
   }
 
+  /* kruhy příjmu jako Aktivita v Apple Fitness: vnější energie, vnitřní bílkoviny, volitelně ryska 75 % cíle (protokol EFFORT).
+     Vrací SVG; náběh oblouků je v vzhled-ios.css (jedna animace při vykreslení, s omezeným pohybem žádná). */
+  function prstence(e, b, { ryska = false, popis = '' } = {}) {
+    const kruh = (r, podil, t) => {
+      const o = 2 * Math.PI * r, p = Math.max(0, Math.min(1, Number(podil) || 0));
+      return `<circle class="pr-stopa ${t}" r="${r}" cx="64" cy="64"/><circle class="pr-oblouk ${t}" r="${r}" cx="64" cy="64" style="--o:${o.toFixed(2)};--p:${(o * (1 - p)).toFixed(2)}"/>`;
+    };
+    return `<svg class="prstence" viewBox="0 0 128 128" role="img" aria-label="${h(popis)}"><g transform="rotate(-90 64 64)">${kruh(52, e, 'e')}${kruh(34, b, 'b')}</g>${ryska ? '<line class="pr-ryska" x1="3" y1="64" x2="38" y2="64"/>' : ''}</svg>`;
+  }
+
   /* jiná váha nebo ruční oprava po čtvrtinách: přepočet v prohlížeči, bez Clauda */
   function prepocitej(podily, jistoty) {
     const v = stav.vysledek;
@@ -923,11 +933,12 @@
     vys.innerHTML = `
       <div class="vys-vstup">${fotoMini}<span class="lcd-mini">${s.vaha_g == null ? 'bez váhy' : `<span class="d">${Math.round(s.vaha_g)}</span> g`}</span>
         <button type="button" class="tlacitko text" data-akce="zpet-vstup">Upravit fotku nebo váhu</button></div>
+      <div class="vys-prehled">${prstence(s.podil_kcal, s.podil_bilkovin, { popis: `Snědl ${proc(s.podil_kcal || 0)} % energie a ${proc(s.podil_bilkovin || 0)} % bílkovin z porce` })}
       <div class="velka-cisla">
         <div><span class="obri zelene">${kc(s.kcal_snedeno)}</span><span class="jednotka">kcal</span><span class="pod-cislem">snědl z ${kc(s.kcal)} kcal · ${proc(s.podil_kcal || 0)} %</span></div>
         <div><span class="obri zelene">${kc(s.bilkoviny_snedeno_g)}</span><span class="jednotka">g bílkovin</span><span class="pod-cislem">z ${kc(s.bilkoviny_g)} g · ${proc(s.podil_bilkovin || 0)} %</span></div>
         <div><span class="obri rajce">${kc(s.zbylo_g)}</span><span class="jednotka">g zbytků</span><span class="pod-cislem">${s.vaha_g == null ? 'z fotky' : 'z váhy'}</span></div>
-      </div>
+      </div></div>
       ${kontrola}
       <h2 class="nadpis-sekce">Po složkách</h2>
       <ul class="skupina slozky">${slozky}</ul>
@@ -1110,12 +1121,15 @@
         <h1>${h(pac.jmeno)} <span class="stav stav-${st.klic}">${st.text}</span></h1>
         <p class="podtitul">Pokoj ${h(pac.pokoj)} · ${pac.vek} let · cíl ${kc(pac.cil_kcal)} kcal a ${pac.cil_b} g bílkovin <span class="ukazkova">Ukázková data</span></p>
       </header>
-      <section class="hlavni-karta stav-ram-${st.klic}">
+      <section class="hlavni-karta stav-ram-${st.klic}"><div class="hk-telo">
         ${chybiNic ? `<p class="hk-cisla"><span class="obri zelene">Dnes nic nechybí</span></p>`
           : `<p class="hk-popis">${ch.neuplne ? 'Dnes zatím chybí' : 'Dnes chybí'}</p>
         <p class="hk-cisla"><span class="sp-cislo"><span class="obri rajce">${kc(ch.dnesE)}</span><span class="jednotka">kcal</span></span>
           <span class="sp-cislo"><span class="obri rajce">${kc(ch.dnesB)}</span><span class="jednotka">g bílkovin</span></span></p>`}
-        <p class="hk-proc">${h(procPacienta(pac))}</p>
+        <p class="hk-proc">${h(procPacienta(pac))}</p></div>
+        ${(() => { const d = pac.dny[6], e = d.kcal / pac.cil_kcal, b = d.b / pac.cil_b;
+          return `<div class="hk-kruhy">${prstence(e, b, { ryska: true, popis: `Dnes ${proc(e)} % energie a ${proc(b)} % bílkovin z cíle` })}
+          <p class="pr-legenda"><span class="e">energie ${proc(e)} %</span><span class="b">bílkoviny ${proc(b)} %</span><span class="r">ryska 75 %</span></p></div>`; })()}
       </section>
       <section class="sekce" aria-labelledby="h-udelat">
         <h2 id="h-udelat">Co udělat</h2>
