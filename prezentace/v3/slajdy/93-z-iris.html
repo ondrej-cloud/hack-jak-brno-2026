@@ -10,10 +10,10 @@
      - Novinky 2024.1 a 2024.3 (KEY=GCRN_new20241, GCRN_new20243): Vector Search od 2024.1 experimentálně, od 2024.3 plně podporované;
        poznámky IRIS for Health 2024.1 (KEY=HXIHRN_new20241) Vector Search uvádějí taky.
      Tabulka a dotaz jsou návrh (názvy sloupců a délka 512 jsou příklad), ne kód z repa. -->
-<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: paměť v IRIS (návrh)" data-kroky="0" data-zaloha>
+<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: paměť v IRIS" data-kroky="0" data-zaloha>
   <p class="sz-nad">Záloha · InterSystems IRIS · vektorové vyhledávání</p>
   <h1 class="sz-nadpis">Paměť zvážených podnosů v IRIS</h1>
-  <p class="zal-navrh">Návrh · zatím nepostavené</p>
+  <p class="zal-navrh">Běží na 48 ukázkových podnosech · vektor z celé fotky je další krok</p>
 
   <div class="zal-pamet">
     <ol class="zal-kroky">
@@ -40,5 +40,5 @@
 
   <p class="zal-pruh"><b>Proč v IRIS:</b> paměť leží v nemocnici ve stejné databázi jako záznamy FHIR. Žádná další databáze, žádná další služba venku.</p>
   <p class="sz-zdroj">IRIS Vector Search (VECTOR, TO_VECTOR, VECTOR_COSINE, HNSW): docs.intersystems.com, „Using Vector Search“. Od 2024.1, plně od 2024.3.</p>
-  <script type="application/json" class="poznamky-data">["záloha · otázky", "Tohle je návrh, zatím nepostavený. Postavené máme FHIR zápis do IRIS, ten běží.", "Princip: každý podnos, který projde stanicí, má skutečné gramy z váhy. Uložíme k němu vektor výřezu talíře, tedy číselný otisk toho, jak talíř vypadá, a jídlo z jídelníčku.", "U nové fotky IRIS přímo v SQL najde tři nejpodobnější zvážené podnosy téhož jídla, funkcí VECTOR_COSINE. Ty dostane Claude jako vzory se skutečnými gramy. Nebo z nich díly spočítáme rovnou bez modelu.", "Proč IRIS: typ VECTOR a podobnostní funkce jsou v IRIS SQL od verze 2024.1, od 2024.3 plně podporované, pro velké objemy index HNSW. Paměť je ve stejné databázi jako FHIR záznamy, v nemocnici. Nic dalšího ven.", "Odkud vektor: počítá ho obrazový model uvnitř nemocnice, IRIS umí embeddingy počítat i přes Embedded Python. Druhá varianta: Claude talíř popíše větou a IRIS ji převede typem EMBEDDING. Ven tím nic navíc nejde.", "Gramy po složkách do paměti jen ze skutečného vážení, v pilotu vážením každé složky zvlášť. V běžném provozu celkové gramy z váhy. Odhady do paměti nikdy."]</script>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Paměť běží: tabulka Dosyta.Podnos, profil podnosu jako vektor, index HNSW, dotaz VECTOR_COSINE (integrace/pamet_iris.py), zatím na 48 ukázkových podnosech. Vektor z celé fotky, jak je tady v návrhu tabulky, je další krok.", "Princip: každý podnos, který projde stanicí, má skutečné gramy z váhy. Uložíme k němu vektor výřezu talíře, tedy číselný otisk toho, jak talíř vypadá, a jídlo z jídelníčku.", "U nové fotky IRIS přímo v SQL najde tři nejpodobnější zvážené podnosy téhož jídla, funkcí VECTOR_COSINE. Ty dostane Claude jako vzory se skutečnými gramy. Nebo z nich díly spočítáme rovnou bez modelu.", "Proč IRIS: typ VECTOR a podobnostní funkce jsou v IRIS SQL od verze 2024.1, od 2024.3 plně podporované, pro velké objemy index HNSW. Paměť je ve stejné databázi jako FHIR záznamy, v nemocnici. Nic dalšího ven.", "Odkud vektor: počítá ho obrazový model uvnitř nemocnice, IRIS umí embeddingy počítat i přes Embedded Python. Druhá varianta: Claude talíř popíše větou a IRIS ji převede typem EMBEDDING. Ven tím nic navíc nejde.", "Gramy po složkách do paměti jen ze skutečného vážení, v pilotu vážením každé složky zvlášť. V běžném provozu celkové gramy z váhy. Odhady do paměti nikdy."]</script>
 </section>
