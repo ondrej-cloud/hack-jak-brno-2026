@@ -758,3 +758,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
 .nisw-tocitko { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--nw-linka); border-top-color: var(--nw-zelena); animation: toceni 0.9s linear infinite; }
 @media (min-width: 1600px) { .nisw { zoom: 1.12; } }
 @media (prefers-reduced-motion: reduce) { .nisw-radek.cerstvy td, .nisw-tocitko { animation: none; } }
+
+/* Stanice: render linky ze společného 3D světa místo živého 3D modelu (stanice-video.js) */
+.scena-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #e9e9ee; }
+.scena.s-videem { background: #e9e9ee; }
+.scena.s-videem .scena-platno, .scena.s-videem .scena-stitky, .scena.s-videem .scena-nahradni { visibility: hidden; }
+.scena.s-videem .scena-ovladani { z-index: 2; }
