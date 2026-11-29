@@ -66,5 +66,5 @@ Texty jsou návrh. Čísla jsou jen ta, co máme ve slajdech se zdrojem v `KOSTR
   - `titulni-stanice.jpg`: stanice v jídelně s váhou, ukazuje, co jsme postavili,
   - `titulni-pokoj.jpg`: pokoj pacienta v odpoledním slunci, jídlo na stolku.
 - **Repozitář:** viz upozornění nahoře.
-- **Live demo:** [pokud je někde nasazená prezentace nebo aplikace]
+- **Live demo:** https://dosyta-hack-jak-brno.netlify.app (prezentace), https://dosyta-hack-jak-brno.netlify.app/aplikace/ (aplikace v ukázkovém režimu). Pozor: obsahuje ukázkové fotky jídla z FNUSA v `aplikace/ukazky/`, [Ondra: potvrdit, že je smíme ukazovat porotě].
 - **Video:** nepovinné.
