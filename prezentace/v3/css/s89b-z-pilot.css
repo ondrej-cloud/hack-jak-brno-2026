@@ -1,0 +1,30 @@
+/* 89b · záložní slajd: pilot a kolik stojí. Jen na otázky, bez animací. Barvy z css/00-tema.css:
+   modrošedá = nemocnice (rozsah pilotu), bylinková = co pilot změří, máslová = jediné zvýraznění (odhad). */
+
+#s-z-pilot .pi-odhad { position: absolute; left: var(--sz-x); top: 190px; margin: 0; padding: 8px 20px 9px; border-radius: 12px; background: var(--maslo);
+  font: 800 26px/1.2 var(--pismo-nadpis); letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust); }
+
+/* vlevo: rozsah a co pilot ukáže */
+#s-z-pilot .pi-levy { position: absolute; left: var(--sz-x); top: 300px; width: 560px; }
+#s-z-pilot .pi-rozsah { margin: 0; font: 700 40px/1.22 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--podnos); }
+#s-z-pilot .pi-nadpis { margin: 54px 0 14px; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--inkoust-2); }
+#s-z-pilot .pi-ukaze { margin: 0; padding: 0; list-style: none; }
+#s-z-pilot .pi-ukaze li { position: relative; margin: 0 0 16px; padding-left: 34px; font-size: 30px; line-height: 1.3; color: var(--inkoust); }
+#s-z-pilot .pi-ukaze li::before { content: ''; position: absolute; left: 0; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: var(--bylinka); }
+
+/* vpravo: rozpočet na bílé kartě */
+#s-z-pilot .pi-tab { position: absolute; left: 790px; right: var(--sz-x); top: 270px; width: calc(1920px - 790px - var(--sz-x));
+  border-collapse: separate; border-spacing: 0; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); overflow: hidden;
+  font-size: 27px; font-variant-numeric: tabular-nums; }
+#s-z-pilot .pi-tab td { padding: 12px 36px; border-top: 1px solid var(--linka-j); color: var(--inkoust); }
+#s-z-pilot .pi-tab tbody tr:first-child td { padding-top: 20px; border-top: 0; }
+#s-z-pilot .pi-tab td:last-child { text-align: right; white-space: nowrap; color: var(--inkoust-2); }
+#s-z-pilot .pi-tab tfoot td { padding: 22px 36px 26px; border-top: 2px solid var(--linka-j2); background: var(--porcelan);
+  font: 800 36px/1.1 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--inkoust); }
+#s-z-pilot .pi-tab tfoot td:last-child { color: var(--inkoust); }
+
+/* zdarma */
+#s-z-pilot .pi-zdarma { position: absolute; left: var(--sz-x); top: 820px; width: 560px; margin: 0; padding: 22px 26px 24px; border-radius: 20px;
+  background: var(--bylinka-svetle); font-size: 25px; line-height: 1.38; color: var(--inkoust); }
+#s-z-pilot .pi-zdarma b { color: var(--bylinka); }
+#s-z-pilot .pi-tab .pi-rezerva td { color: var(--inkoust-2); font-style: italic; }

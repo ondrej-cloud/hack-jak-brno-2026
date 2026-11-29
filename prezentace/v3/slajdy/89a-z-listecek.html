@@ -1,0 +1,41 @@
+<!-- 89a · záložní slajd hned za FHIR a IRIS: lísteček na podnosu podle lůžka (návrh týmu 29. 11.). Jen na otázky (klávesa Z).
+     U každého lůžka zásobník lístečků s velkým číslem lůžka (bez jména, bez čárového kódu). Sestra jeden nalepí, když po jídle odnáší podnos. Kamera stanice přečte číslo
+     (OCR na počítači stanice, do Claude jde dál jen výřez talíře) a čas vrácení, pacienta doplní NIS podle obsazenosti lůžek (karta pacienta v NIS FNUSA uvádí lůžko, podklady/nis-reserse.md).
+     Lísteček se rozpustí v myčce: rozpustné etikety Zebra 8000D Dissolvable, Avery Dennison DISSOLVX (ve vodě do ~30 s, bez lepidla),
+     weby výrobců 28. 11. 2026. Kuchyně pacienta znát nemusí, funguje i bez objednávek po pacientech (P.1145). -->
+<section class="slajd zal" id="s-z-listecek" data-nazev="Záloha: lísteček na podnosu" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Lísteček na podnosu</p>
+  <h1 class="sz-nadpis">Lísteček nikdo nestrhává.</h1>
+  <p class="li-navrh">Návrh</p>
+
+  <ol class="li-cesta" aria-label="Cesta lístečku od lůžka po myčku">
+    <li>
+      <span class="li-c">1</span>
+      <h3>U&nbsp;každého lůžka</h3>
+      <p>Lístečky s&nbsp;číslem lůžka. Jméno ani kód na nich není.</p>
+    </li>
+    <li>
+      <span class="li-c">2</span>
+      <h3>Sestra ho nalepí</h3>
+      <p>Když po jídle odnáší podnos. Nic nepíše ani nehledá.</p>
+    </li>
+    <li>
+      <span class="li-c">3</span>
+      <h3>Kamera přečte číslo</h3>
+      <p>Bez čtečky. Kdo na lůžku leží, ví NIS.</p>
+    </li>
+    <li class="li-mycka">
+      <span class="li-c">4</span>
+      <h3>Rozpustí se v&nbsp;myčce</h3>
+      <p>Rozpustná etiketa: ve&nbsp;vodě do 30&nbsp;s, bez lepidla.</p>
+    </li>
+  </ol>
+
+  <div class="li-kdyz">
+    <p><b>Nový pacient?</b> U&nbsp;lůžka se nic nemění. Změní se jen záznam v&nbsp;NIS.</p>
+    <p><b>Tisk na míru?</b> Ne. Lístečky lůžka se tisknou hromadně, role vydrží týdny.</p>
+  </div>
+
+  <p class="sz-zdroj">Lůžko pacienta: karta pacienta v&nbsp;NIS FNUSA · rozpustné etikety: Zebra 8000D, Avery DISSOLVX</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Jak budete lístečky strhávat? Nijak. Lísteček je rozpustná etiketa a podnos jde po vysypání do myčky tak jako tak. Ve vodě se rozpadne zhruba do půl minuty a nezůstane lepidlo. Takové etikety vyrábí třeba Zebra nebo Avery Dennison.", "Odkud se lísteček vezme? U každého lůžka je zásobník lístečků s velkým číslem toho lůžka. Jméno ani kód na nich není. Když sestra po jídle odnáší podnos, jeden nalepí. Na podnos sahá tak jako tak, nic nepíše a nic nehledá.", "Jak poznáte pacienta? Kamera nad stanicí podnos stejně fotí, takže číslo lůžka přečte z fotky, žádná čtečka kódů. Číslo čte počítač stanice v nemocnici, do Claude jde dál jen výřez talíře. Kdo na lůžku v tu dobu ležel, ví nemocniční systém. Kuchyně pacienta znát nemusí.", "Co když číslo nejde přečíst? Obsluha ho naťuká na displeji stanice. Když lísteček chybí, podnos jde do fronty nepřiřazeno a oddělení ho přiřadí jedním klepnutím.", "Co když se pacient změní? U lůžka se nic nemění. Při příjmu nebo přesunu se změní jen záznam v NIS, a to se dělá i dnes.", "Nemusíte lístečky tisknout pro každého pacienta? Ne. Lístečky lůžka se tisknou hromadně na obyčejné termotiskárně štítků, role vydrží jednomu lůžku týdny.", "Kdyby rozpustné etikety nešly, pracovník lísteček strhne do koše na papír mimo váhu, váží desetiny gramu."]</script>
+</section>

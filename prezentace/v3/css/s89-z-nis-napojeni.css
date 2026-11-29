@@ -1,0 +1,26 @@
+/* 89 · záložní slajd: napojení na NIS. Jen na otázky, bez animací. Barvy z css/00-tema.css:
+   modrošedá = nemocnice (platforma, NIS), bylinková = Dosyta a změřená hodnota, tužka = šipky toku. */
+
+/* cesta záznamu ve čtyřech krocích */
+#s-z-nis-napojeni .nn-cesta { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 250px; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 52px; }
+#s-z-nis-napojeni .nn-cesta li { position: relative; min-height: 220px; padding: 32px 30px 30px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+#s-z-nis-napojeni .nn-cesta li + li::before { content: ''; position: absolute; left: -40px; top: 50%; width: 26px; height: 3px; border-radius: 2px; background: var(--tuzka); }
+#s-z-nis-napojeni .nn-cesta li + li::after { content: ''; position: absolute; left: -16px; top: calc(50% - 6px); border: 7px solid transparent; border-left: 10px solid var(--tuzka); border-right: 0; }
+#s-z-nis-napojeni .nn-cesta h3 { margin: 0 0 12px; font: 700 32px/1.15 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--inkoust); }
+#s-z-nis-napojeni .nn-cesta p { margin: 0; font-size: 26px; line-height: 1.35; color: var(--inkoust-2); }
+#s-z-nis-napojeni .nn-cesta li:nth-child(-n+2) h3 { color: var(--bylinka); }
+#s-z-nis-napojeni .nn-cesta .nn-platforma { background: var(--podnos-svetle); }
+#s-z-nis-napojeni .nn-cesta .nn-platforma h3, #s-z-nis-napojeni .nn-cesta .nn-nis h3 { color: var(--podnos); }
+#s-z-nis-napojeni .nn-cesta .nn-nis b { color: var(--bylinka); }
+
+/* dvě karty dole */
+#s-z-nis-napojeni .nn-karty { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 560px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: start; }
+#s-z-nis-napojeni .nn-karta { padding: 30px 34px 32px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+#s-z-nis-napojeni .nn-karta h4 { margin: 0 0 16px; font: 700 30px/1.2 var(--pismo-nadpis); color: var(--inkoust); }
+#s-z-nis-napojeni .nn-karta ul { margin: 0; padding: 0; list-style: none; }
+#s-z-nis-napojeni .nn-karta li { position: relative; margin: 0 0 12px; padding-left: 30px; font-size: 26px; line-height: 1.32; color: var(--inkoust-2); }
+#s-z-nis-napojeni .nn-karta li::before { content: ''; position: absolute; left: 0; top: 13px; width: 12px; height: 12px; border-radius: 50%; background: var(--podnos); }
+#s-z-nis-napojeni .nn-karta p { margin: 0; font-size: 27px; line-height: 1.4; color: var(--inkoust); }
+#s-z-nis-napojeni .nn-rychle { background: var(--bylinka-svetle); box-shadow: none; }
+#s-z-nis-napojeni .nn-rychle h4 { color: var(--bylinka); }

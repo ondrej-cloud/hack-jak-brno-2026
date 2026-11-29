@@ -1,0 +1,28 @@
+/* 89a · záložní slajd: lísteček na podnosu. Jen na otázky, bez animací. Barvy z css/00-tema.css:
+   bylinková = odpověď (rozpustí se v myčce), modrošedá = čísla kroků (provoz nemocnice), tužka = šipky, máslová = jediné zvýraznění (návrh). */
+
+#s-z-listecek .li-navrh { position: absolute; left: var(--sz-x); top: 190px; margin: 0; padding: 8px 20px 9px; border-radius: 12px; background: var(--maslo);
+  font: 800 26px/1.2 var(--pismo-nadpis); letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust); }
+
+/* cesta lístečku ve čtyřech krocích */
+#s-z-listecek .li-cesta { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 338px; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 52px; }
+#s-z-listecek .li-cesta li { position: relative; min-height: 300px; padding: 34px 32px 32px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+#s-z-listecek .li-cesta li + li::before { content: ''; position: absolute; left: -40px; top: 58px; width: 26px; height: 3px; border-radius: 2px; background: var(--tuzka); }
+#s-z-listecek .li-cesta li + li::after { content: ''; position: absolute; left: -16px; top: 52px; border: 7px solid transparent; border-left: 10px solid var(--tuzka); border-right: 0; }
+#s-z-listecek .li-c { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--podnos-svetle); font: 700 28px/1 var(--pismo-nadpis); color: var(--podnos); }
+#s-z-listecek .li-cesta h3 { margin: 22px 0 12px; font: 700 33px/1.15 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--inkoust); }
+#s-z-listecek .li-cesta p { margin: 0; font-size: 26px; line-height: 1.35; color: var(--inkoust-2); }
+
+/* odpověď na otázku: rozpustí se v myčce */
+#s-z-listecek .li-cesta .li-mycka { background: var(--bylinka-svetle); }
+#s-z-listecek .li-mycka .li-c { background: var(--bila); color: var(--bylinka); }
+#s-z-listecek .li-mycka h3 { color: var(--bylinka); }
+#s-z-listecek .li-mycka p { color: var(--inkoust); }
+
+/* co když a pilot */
+#s-z-listecek .li-kdyz { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 740px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+#s-z-listecek .li-kdyz p { margin: 0; padding: 26px 30px 28px; border-radius: 20px; background: var(--bila); box-shadow: var(--stin-j);
+  font-size: 26px; line-height: 1.38; color: var(--inkoust-2); }
+#s-z-listecek .li-kdyz b { color: var(--inkoust); }

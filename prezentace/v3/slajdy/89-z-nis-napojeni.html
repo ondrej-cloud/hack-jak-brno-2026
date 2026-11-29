@@ -1,0 +1,37 @@
+<!-- 89 · záložní slajd hned za FHIR a IRIS: jak se Dosyta napojí na NIS FNUSA (případná implementace). Jen na otázky (klávesa Z).
+     Fakta: podklady/PRIPRAVA-PROSECKY.md (integrační platforma FNUSA na InterSystems HealthShare a IRIS for Health, Tsm/2025/650/Lt,
+     sběrnice FHIR STU3 a R4; nový NIS Tsm/2026/060: P.1145 objednávky diet, P.1146 snědeno ¼–celá, P.162–165 štítky; zavádí se
+     postupně do začátku 2028; produkt v pitchi nejmenovat), podklady/nis-reserse.md (modul Sledování nutrice, sloupec „Snědl“
+     0/25/50/100 %; dnešní NIS umí otevřít webový formulář nového systému), integrace/README.md oddíl Omezení (kódy a profil,
+     OAuth 2.0 / SMART Backend Services a TLS přes sběrnici, identita pacienta přes index pacientů, fronta na serveru,
+     „proti jinému FHIR serveru stačí změnit proměnné, kód zůstává“), docs/HODNOCENI.md (DPIA, MDR), slajd 98 (P.596 žádanka). -->
+<section class="slajd zal" id="s-z-nis-napojeni" data-nazev="Záloha: napojení na NIS" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Napojení na NIS</p>
+  <h1 class="sz-nadpis">Do NIS přes platformu, kterou FNUSA má.</h1>
+
+  <ol class="nn-cesta" aria-label="Cesta záznamu od stanice do NIS">
+    <li><h3>Stanice v&nbsp;jídelně</h3><p>fotka, váha, číslo lůžka</p></li>
+    <li><h3>Server Dosyta</h3><p>v&nbsp;nemocnici, výsledek po složkách</p></li>
+    <li class="nn-platforma"><h3>Integrační platforma FNUSA</h3><p>InterSystems HealthShare a&nbsp;IRIS, FHIR R4</p></li>
+    <li class="nn-nis"><h3>NIS · Sledování nutrice</h3><p>ve sloupci „Snědl“ <b>69 %</b> místo ½</p></li>
+  </ol>
+
+  <div class="nn-karty">
+    <div class="nn-karta">
+      <h4>Co nastavit s&nbsp;IT FNUSA</h4>
+      <ul>
+        <li>účet a&nbsp;zabezpečení sběrnice (OAuth 2.0, TLS)</li>
+        <li>kdo leží na kterém lůžku (obsazenost z&nbsp;NIS)</li>
+        <li>kódy LOINC a&nbsp;SNOMED místo našich</li>
+        <li>posouzení DPIA a&nbsp;MDR</li>
+      </ul>
+    </div>
+    <div class="nn-karta nn-rychle">
+      <h4>Proč to jde rychle</h4>
+      <p>Výstup je standardní FHIR a&nbsp;pole P.1146 v&nbsp;novém NIS už je. Kód se nemění, mění se jen adresa sběrnice.</p>
+    </div>
+  </div>
+
+  <p class="sz-zdroj">Nový NIS FNUSA: smlouva Tsm/2026/060 (P.1146 snědeno ¼–celá) · platforma: Tsm/2025/650/Lt · kód: integrace/dosyta_fhir.py</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Jak se napojíte na nemocniční systém? Přes integrační platformu, kterou FNUSA už má. Běží na InterSystems HealthShare a IRIS for Health a nový NIS se napojuje přes ni. Napojení tedy nepíšeme na míru pro každý systém.", "Kam přesně to zapíšete? Nový NIS FNUSA má v ošetřovatelském záznamu pole, kam sestra dnes odhadem dává čtvrtinu, půlku, tři čtvrtiny nebo celou porci. Je to požadavek P.1146 ve smlouvě na nový NIS, v modulu sledování nutrice je to sloupec Snědl. Dosyta tam dá změřenou hodnotu a vedle ní přesná procenta, kalorie, bílkoviny a gramy po složkách.", "Proč FHIR R4? Sběrnice FNUSA podle smlouvy umí FHIR STU3 a R4, proto posíláme R4 Observation. Totéž jídlo zapisujeme i jako R5 NutritionIntake, to je cílový stav.", "Jak poznáte pacienta? Podle čísla lůžka a času. Kdo na lůžku ležel, ví nemocniční systém, server Dosyty se ho zeptá přes sběrnici. Ven nic z toho nejde.", "Co je potřeba nastavit s IT nemocnice: účet a zabezpečení na sběrnici (OAuth 2.0, TLS), přístup k obsazenosti lůžek, dohodnout kódy LOINC a SNOMED místo našich lokálních a udělat posouzení vlivu na ochranu dat (DPIA). Upozornění a doporučení musí nemocnice před rutinním provozem posoudit podle MDR. Měření v pilotu jde udělat i před tím.", "Kdy? Nový NIS se ve FNUSA zavádí postupně do začátku roku 2028. Do té doby jede většina oddělení ve starém systému. Podle dokumentace výrobce umí starý systém otevřít webový formulář nového, takže ošetřovatelský záznam jde vidět i v přechodném období.", "Navíc: nový NIS umí žádanku o nutriční intervenci. Když je pacient pátý den pod 75 procenty cíle, systém ji může nabídnout a lékař jen klikne. Název produktu NIS v prezentaci neříkáme."]</script>
+</section>

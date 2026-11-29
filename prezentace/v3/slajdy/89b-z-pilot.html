@@ -1,0 +1,49 @@
+<!-- 89b · záložní slajd za lístečky: pilot a kolik stojí. Jen na otázky (klávesa Z). Pilot podle README oddíl 9 (návrh, ne dohoda s FNUSA):
+     1 oddělení II. interní kliniky, 4 týdny, každý den proti váze. Odhad podnosů: 25 lůžek × 3 jídla × 28 dní ≈ 2 100.
+     Ceny s DPH, orientační, dohledané 29. 11. 2026:
+       stolní váha Steinberg Systems 30 kg / 1 g 1 355–1 610 Kč (Kaufland) + webkamera na displej (odhad 800 Kč) → 2 400 Kč;
+         displej čte kamera a model: v testu 28. 11. (podklady/test-api, varianta B) přečetl displej správně u 12 z 12 nádob,
+       3D kamera Orbbec Gemini 335 (stereo, barevná kamera 1920×1080, ideální vzdálenost 0,26–3 m; stanice ji má 0,42 m nad deskou)
+         343,77–403,06 € s DPH (Robotshop EU, openelab.io, Reichelt; 29. 11. 2026, část vyprodaná) ≈ 8 400–9 800 Kč + držák → 9 000 Kč;
+         nahrazuje 4K webkameru (Logitech Brio 4K 2 719–3 219 Kč), barevnou fotku pro Claude dává sama,
+       mini PC Intel N100 (Alza, 8 GB modely 5 490–6 990 Kč) odhad 6 500 Kč + displej pro obsluhu 15,6″ odhad 3 000 Kč → 9 500 Kč,
+       tiskárna Zebra ZD220d (přímý tisk) 4 910 Kč (AB-com) + rozpustné etikety Zebra 8000D 39,51 $ za roli 2 044 ks, 2 role → 6 900 Kč,
+       čtečka kódů není potřeba (číslo lůžka čte kamera stanice), kontrolní kuchyňská váha (odhad) 1 500 Kč, držáky a kabeláž (odhad) 2 500 Kč,
+       Claude API claude-opus-5-5 4 $ / 20 $ za 1M tokenů; fotka 1 568 px ≈ 2 350 tokenů obrázku + výřez displeje + zadání a odpověď → asi 1 Kč na podnos.
+     Položky 34 100 Kč + rezerva 10 % 3 400 Kč = 37 500 Kč. Zdarma: InterSystems IRIS for Health Community, software Dosyta. Práce týmu není v ceně. -->
+<section class="slajd zal" id="s-z-pilot" data-nazev="Záloha: pilot a cena" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Pilot</p>
+  <h1 class="sz-nadpis">Pilot do 40 tisíc korun.</h1>
+  <p class="pi-odhad">Odhad · ceny s&nbsp;DPH</p>
+
+  <div class="pi-levy">
+    <p class="pi-rozsah">1 oddělení II. interní<br>4 týdny · ~2 100 podnosů</p>
+    <p class="pi-nadpis">Pilot ukáže</p>
+    <ul class="pi-ukaze">
+      <li>chybu s&nbsp;3D kamerou i&nbsp;bez</li>
+      <li>čas na jeden podnos</li>
+      <li>jestli podpora přijde dřív</li>
+    </ul>
+  </div>
+
+  <table class="pi-tab" aria-label="Rozpočet pilotu">
+    <tbody>
+      <tr><td>Váha pod koš a&nbsp;kamera na její displej</td><td>2 400</td></tr>
+      <tr><td>3D kamera nad talířem s&nbsp;držákem</td><td>9 000</td></tr>
+      <tr><td>Malý počítač a&nbsp;displej pro obsluhu</td><td>9 500</td></tr>
+      <tr><td>Tiskárna a&nbsp;rozpustné lístečky</td><td>6 900</td></tr>
+      <tr><td>Kontrolní váha na vážení složek</td><td>1 500</td></tr>
+      <tr><td>Omyvatelné držáky a&nbsp;kabeláž</td><td>2 500</td></tr>
+      <tr><td>Claude API, ~1 Kč na podnos</td><td>2 300</td></tr>
+      <tr class="pi-rezerva"><td>Rezerva 10&nbsp;%</td><td>3 400</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td>Celkem</td><td>37 500 Kč</td></tr>
+    </tfoot>
+  </table>
+
+  <p class="pi-zdarma"><b>Zdarma:</b> InterSystems IRIS for Health Community a&nbsp;software Dosyta.</p>
+
+  <p class="sz-zdroj">Ceny 29. 11. 2026, část odhadem · displej váhy čte kamera (náš test 28. 11.: 12 z&nbsp;12) · práce týmu není v&nbsp;ceně</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Kolik stojí pilot? Zhruba 37 a půl tisíce korun s DPH, jednorázově, včetně desetiprocentní rezervy. Je to jedna stanice pro jedno oddělení na čtyři týdny, zhruba dva tisíce sto podnosů.", "Proč je váha tak levná? Stačí obyčejná stolní váha 30 kg s krokem 1 gram, kolem 1 600 korun. Číslo do počítače neposílá kabelem, displej přečte kamera. V našem testu 28. listopadu Claude přečetl displej váhy z fotky správně u všech dvanácti nádob. Kamera nad talířem přečte i číslo lůžka na lístečku, takže nepotřebujeme ani čtečku kódů.", "Proč 3D kamera? Změří objem zbytků, takže zbytek líp rozdělí na složky. Je to nejdražší položka, Orbbec Gemini 335 stojí kolem 8 400 až 9 800 korun. Má v sobě i barevnou kameru, takže obyčejnou kameru nahradí. Pilot proti váze ukáže, kolik přesnosti po složkách 3D kamera přidá. Naše 90 procent je zatím odhad.", "Existuje taková tiskárna? Ano, běžná termotiskárna štítků jako v obchodech nebo v nemocničních laboratořích, třeba Zebra ZD220d za 4 910 korun. Rozpustné etikety Zebra jsou vyrobené právě pro ni. Nový NIS FNUSA tiskárny štítků stejně počítá.", "Kontrolní váha slouží v pilotu k vážení složek zvlášť, abychom proti ní změřili chybu po složkách. Software nic nestojí: InterSystems IRIS for Health Community je zdarma a aplikace Dosyta je naše. Práci týmu do ceny nepočítáme.", "Co pilot ukáže: chybu po složkách proti váze, s 3D kamerou i bez ní, čas na jeden podnos a jestli nutriční podpora přijde dřív. Pilot je náš návrh, ne dohoda s nemocnicí.", "Ceny jsou orientační z e-shopů k 29. listopadu 2026, s DPH: stolní váha Steinberg 1 355 až 1 610 korun, 3D kamera Orbbec Gemini 335 344 až 403 eur, tedy asi 8 400 až 9 800 korun, tiskárna Zebra ZD220d 4 910, rozpustné etikety 39,51 dolaru za roli 2 044 kusů. Malý počítač, displej, webkamera na displej, držáky a kontrolní váha jsou odhady."]</script>
+</section>
