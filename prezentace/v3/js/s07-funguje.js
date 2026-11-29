@@ -1,5 +1,5 @@
-/* 07 · Funguje to (Honza). Všechno na stisk (data-kroky="2"), nic podle času: 7.1 fotka + váha bez 3D kamery (80 %, měření týmu)
-   · 7.2 + 3D kamera (90 %, ODHAD týmu, ověří pilot). Metrika: přesnost po složkách. ČÍSLA JSOU V HTML (data-cil na řádku, v %).
+/* 07 · Funguje to (Honza). Všechno na stisk (data-kroky="3"), nic podle času: 7.1 od oka 28 % · 7.2 jen fotka 33 % ·
+   7.3 s 3D kamerou 90 % (ODHAD týmu; pod ním bez 3D kamery o 10 % méně, 80 % = měření týmu). ČÍSLA JSOU V HTML (data-cil, v %).
    Délka pruhu (jen varianta bez 3D) = procenta. Po stisku displej procenta „dováží“ (rychle nahoru, malý zákmit, obnova po 70 ms
    jako na váze) a naskočí stav z HTML (STABILNÍ, u odhadu ODHAD). Skok, cesta zpět, tisk: hned konečný stav. */
 (function () {

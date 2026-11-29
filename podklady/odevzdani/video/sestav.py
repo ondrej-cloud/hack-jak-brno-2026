@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dosyta · video, krok 5: střih a hotové video.
 
-úvodní karta (4 s) ─prolnutí 0,6 s→ natočený průchod ─prolnutí 0,8 s→ závěrečná karta (5,2 s)
+úvodní karta (2,5 s) ─prolnutí 0,5 s→ natočený průchod ─prolnutí 0,6 s→ závěrečná karta (3 s)
 titulky 1–4 podle značek z natáčení (casy.json), hudba z hudba.py s dozvukem (afir), hlasitost −18 LUFS (dvouprůchodový loudnorm),
 náběh 1,5 s a doznění 2 s. Výstup H.264 yuv420p 1920 × 1080 30 fps, +faststart, AAC stereo.
 
@@ -12,8 +12,8 @@ import os
 import subprocess
 import sys
 
-UVOD, ZAVER = 4.0, 5.2
-X1, X2 = 0.6, 0.8
+UVOD, ZAVER = 2.5, 3.0
+X1, X2 = 0.5, 0.6
 FPS = 30
 
 
@@ -34,10 +34,10 @@ def casova_osa(casy):
     T = konec_zaznamu + ZAVER
     t = lambda k, d=0.0: r0 + casy[k] + d
     titulky = [
-        (1, t('3d', 0.7), t('spojeni', -0.1)),
-        (2, t('ulozit', 0.25), t('pacient', -0.25)),
-        (3, t('pacient', 0.45), t('nis', -0.25)),
-        (4, t('nis', 1.5), min(t('fhir', 0.2), konec_zaznamu - 0.15)),   # u dialogu s JSON už titulek nepřekáží
+        (1, t('3d', 0.5), t('spojeni', -0.1)),
+        (2, t('ulozit', 0.2), t('pacient', -0.2)),
+        (3, t('pacient', 0.35), t('nis', -0.2)),
+        (4, t('nis', 1.0), min(t('fhir', 0.2), konec_zaznamu - 0.15)),   # u dialogu s JSON už titulek nepřekáží
     ]
     return r0, L, T, titulky
 

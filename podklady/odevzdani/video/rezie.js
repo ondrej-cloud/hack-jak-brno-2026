@@ -101,6 +101,12 @@
       await animuj(ms, e => { kam.s = z.s + (1 - z.s) * e; kam.tx = z.tx * (1 - e); kam.ty = z.ty * (1 - e); aplikuj(); });
       kam.s = 1; kam.tx = 0; kam.ty = 0; aplikuj();
     },
+    async posunPrvek(sel, y, ms = 1000) {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const y0 = el.scrollTop;
+      await animuj(ms, e => { el.scrollTop = y0 + (y - y0) * e; });
+    },
     async posun(y, ms = 1100) {
       const y0 = window.scrollY;
       await animuj(ms, e => window.scrollTo(0, y0 + (y - y0) * e));

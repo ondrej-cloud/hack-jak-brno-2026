@@ -35,7 +35,7 @@ python3 "$ZDE/surove.py" "$PRACOVNI/zaznam"
 echo "== 3/6 karty a titulky"
 node "$ZDE/karty.mjs" "$PRACOVNI/karty"
 echo "== 4/6 hudba"
-DELKA=$(python3 -c "import json,sys; c=json.load(open(sys.argv[1])); print(round(4.0-0.6+c['delka']-0.8+5.2, 3))" "$PRACOVNI/zaznam/casy.json")
+DELKA=$(python3 -c "import json,sys; c=json.load(open(sys.argv[1])); print(round(2.5-0.5+c['delka']-0.6+3.0, 3))" "$PRACOVNI/zaznam/casy.json")
 python3 "$ZDE/hudba.py" "$PRACOVNI/hudba" "$DELKA"
 echo "== 5/6 střih"
 python3 "$ZDE/sestav.py" "$PRACOVNI/zaznam" "$PRACOVNI/karty" "$PRACOVNI/hudba" "$VYSTUP"

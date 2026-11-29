@@ -59,9 +59,9 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 **Řeč:** „Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní, a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá. Rozhoduje terapeut. A kuchyně vidí, co se vrací. V nemocnicích je to zhruba třetina jídla.“
 
 ### 7 · 1:52–2:12 · Funguje to (Honza)
-**Obraz:** stolek shora: vytištěná fotka z vážení ve FNUSA, talíř na váze a talíř pod 3D kamerou (hledáček a obrysy složek).
-**Na plátně:** **Přesnost po složkách**: **s váhou 80 %** (měření týmu, fotka + váha bez 3D kamery) · **s 3D kamerou 90 %** (odhad týmu, ověří pilot). Test samotné fotky na 12 nádobách (61 g, 26 %) je na záložním slajdu Měření.
-**Řeč:** „Jak přesně to sedí po složkách? ▸ Fotka a váha bez 3D kamery: v našem měření 80 procent. ▸ S 3D kamerou čekáme kolem 90 procent. To ověří pilot.“
+**Obraz:** stolek shora: vytištěná fotka z vážení ve FNUSA, talíř pod kamerou (hledáček a obrysy složek) a talíř na váze.
+**Na plátně:** **Přesnost odhadu** (do ±10 %): **od oka 28 %** (Padova, 362 podnosů, Favaretto 2026) · **jen fotka 33 %** (náš test 28. 11., 4 z 12 nádob, u malých zbytků aspoň ±10 g) · **3D kamera 90 %** (ODHAD týmu, ověří pilot), pod tím **bez 3D kamery o 10 % méně** (fotka + váha 80 %, měření týmu po složkách).
+**Řeč:** „Jak přesný je odhad, kolik pacient snědl? ▸ Sestra od oka: jen 28 procent odhadů sedí. ▸ Samotná fotka v našem testu: 33 procent. ▸ S 3D kamerou čekáme 90 procent. Bez ní, jen s fotkou a váhou, jsme v našem měření na 80.“
 
 ### 8 · 2:12–2:34 · Jak to děláme (Ondra)
 **Obraz:** jen stručně, čtyři ikony nad jídelnou: 3D kamera · váha · InterSystems IRIS · kód z lístečku. Pak kruh talíře přeletí čárkovanou hranici VEN, lísteček s identifikátorem zůstane v nemocnici. Podrobnosti jsou až v záložních slajdech.

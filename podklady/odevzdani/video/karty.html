@@ -24,11 +24,11 @@
   @keyframes vyjed { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
   @keyframes objev { from { opacity: 0; } to { opacity: 1; } }
   @keyframes tecka { 0% { transform: scale(0); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
-  #uvod .nad { animation: vyjed 800ms cubic-bezier(.2,.8,.2,1) 250ms both; }
-  #uvod .logo { animation: vyjed 950ms cubic-bezier(.2,.8,.2,1) 80ms both; }
-  #uvod .logo .o { animation: tecka 700ms cubic-bezier(.3,.9,.3,1.2) 420ms both; }
-  #uvod .pod { animation: vyjed 850ms cubic-bezier(.2,.8,.2,1) 650ms both; }
-  #uvod .tok li { animation: vyjed 700ms cubic-bezier(.2,.8,.2,1) both; }
+  #uvod .nad { animation: vyjed 600ms cubic-bezier(.2,.8,.2,1) 150ms both; }
+  #uvod .logo { animation: vyjed 700ms cubic-bezier(.2,.8,.2,1) 0ms both; }
+  #uvod .logo .o { animation: tecka 550ms cubic-bezier(.3,.9,.3,1.2) 250ms both; }
+  #uvod .pod { animation: vyjed 650ms cubic-bezier(.2,.8,.2,1) 380ms both; }
+  #uvod .tok li { animation: vyjed 500ms cubic-bezier(.2,.8,.2,1) both; }
 
   /* ---------- závěr ---------- */
   #zaver .logo { top: 250px; font-size: 170px; }
@@ -40,12 +40,12 @@
   #zaver .url b { color: var(--bylinka); font-weight: 700; }
   #zaver .akce { top: 800px; margin: 0; font-size: 32px; font-weight: 650; color: var(--inkoust-2); }
   #zaver .drobne { top: 990px; margin: 0; font-size: 21px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #766d60; }
-  #zaver .logo { animation: vyjed 900ms cubic-bezier(.2,.8,.2,1) 60ms both; }
-  #zaver .logo .o { animation: tecka 700ms cubic-bezier(.3,.9,.3,1.2) 380ms both; }
-  #zaver .veta { animation: vyjed 900ms cubic-bezier(.2,.8,.2,1) 450ms both; }
-  #zaver .url { animation: vyjed 900ms cubic-bezier(.2,.8,.2,1) 850ms both; }
-  #zaver .akce { animation: vyjed 900ms cubic-bezier(.2,.8,.2,1) 1150ms both; }
-  #zaver .drobne { animation: objev 900ms ease 1500ms both; }
+  #zaver .logo { animation: vyjed 650ms cubic-bezier(.2,.8,.2,1) 0ms both; }
+  #zaver .logo .o { animation: tecka 550ms cubic-bezier(.3,.9,.3,1.2) 220ms both; }
+  #zaver .veta { animation: vyjed 650ms cubic-bezier(.2,.8,.2,1) 250ms both; }
+  #zaver .url { animation: vyjed 650ms cubic-bezier(.2,.8,.2,1) 480ms both; }
+  #zaver .akce { animation: vyjed 650ms cubic-bezier(.2,.8,.2,1) 650ms both; }
+  #zaver .drobne { animation: objev 600ms ease 850ms both; }
 
   /* ---------- titulek: karta vlevo dole ---------- */
   .titulek { position: absolute; left: 56px; bottom: 56px; display: inline-flex; align-items: center; gap: 22px; padding: 16px 34px 16px 16px; border-radius: 26px;
@@ -77,10 +77,10 @@
   <p class="stred logo" aria-label="Dosyta">D<span class="o"></span>syta</p>
   <p class="stred pod">průchod aplikací</p>
   <ul class="stred tok">
-    <li style="animation-delay: 1150ms"><i class="t"></i>Stanice v jídelně</li><li class="s" style="animation-delay: 1250ms">→</li>
-    <li style="animation-delay: 1350ms"><i class="t"></i>InterSystems IRIS</li><li class="s" style="animation-delay: 1450ms">→</li>
-    <li style="animation-delay: 1550ms"><i class="t"></i>Pacient</li><li class="s" style="animation-delay: 1650ms">→</li>
-    <li style="animation-delay: 1750ms"><i class="t"></i>NIS</li>
+    <li style="animation-delay: 650ms"><i class="t"></i>Stanice v jídelně</li><li class="s" style="animation-delay: 710ms">→</li>
+    <li style="animation-delay: 770ms"><i class="t"></i>InterSystems IRIS</li><li class="s" style="animation-delay: 830ms">→</li>
+    <li style="animation-delay: 890ms"><i class="t"></i>Pacient</li><li class="s" style="animation-delay: 950ms">→</li>
+    <li style="animation-delay: 1010ms"><i class="t"></i>NIS</li>
   </ul>
 </section>
 
@@ -103,7 +103,7 @@
   <div class="levy">
     <p class="nad">Hack jak Brno 2026 · FNUSA</p>
     <p class="logo" aria-label="Dosyta">D<span class="o"></span>syta</p>
-    <p class="pod">Průchod aplikací<br><span>za minutu</span></p>
+    <p class="pod">Průchod aplikací<br><span>za necelou minutu</span></p>
     <p class="tok">Stanice <b>→</b> IRIS FHIR <b>→</b> pacient <b>→</b> NIS</p>
   </div>
   <div class="snimek"><img id="snimek-1" alt=""></div>

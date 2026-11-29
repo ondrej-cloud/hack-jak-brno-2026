@@ -64,7 +64,7 @@ except ImportError:  # bez složky integrace běží aplikace dál, jen bez IRIS
 MODEL = 'claude-opus-5-5'
 MAX_TELO = 16 * 1024 * 1024          # největší přijatý požadavek (fotka v base64)
 MAX_OBRAZEK = 10 * 1024 * 1024       # největší fotka po dekódování
-POVOLENE_PRIPONY = {'.html', '.css', '.js', '.mjs', '.jpg', '.jpeg', '.png', '.svg', '.webp', '.ico', '.json', '.woff2', '.glb'}
+POVOLENE_PRIPONY = {'.html', '.css', '.js', '.mjs', '.jpg', '.jpeg', '.png', '.svg', '.webp', '.ico', '.json', '.woff2', '.glb', '.mp4'}
 
 
 class ChybaAnalyzy(Exception):

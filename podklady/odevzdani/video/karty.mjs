@@ -64,5 +64,5 @@ async function nahled(a, c) {
 }
 
 if (REZIM === '--nahled') await nahled(SNIMEK_A, SNIMEK_B);
-else { await kartaVideo('uvod', 4.0); await kartaVideo('zaver', 5.2); await titulky(); }
+else { await kartaVideo('uvod', 2.5); await kartaVideo('zaver', 3.0); await titulky(); }
 process.exit(0);

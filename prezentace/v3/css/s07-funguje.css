@@ -36,8 +36,8 @@
 #s-funguje .p7-radek { position: absolute; left: 800px; width: 970px; height: 196px;
   display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-content: center; column-gap: 40px; row-gap: 18px; }
 #s-funguje .p7-oko { top: 336px; }
-#s-funguje .p7-fotka { top: 556px; }   /* 7.2 odhad s 3D kamerou */
-#s-funguje .p7-vaha { top: 336px; }    /* 7.1 fotka + váha (měření) */
+#s-funguje .p7-fotka { top: 556px; }   /* 7.2 jen fotka */
+#s-funguje .p7-vaha { top: 776px; }    /* 7.3 s 3D kamerou (odhad) */
 #s-funguje .p7-co { grid-column: 1; grid-row: 1; margin: 0; font: 700 60px/1 var(--pismo-nadpis); letter-spacing: -0.03em; white-space: nowrap; }
 /* pod displejem odkud číslo je (Padova · 362 podnosů / náš test · 12 nádob / celkem · váha): na bílém podkladu, ať se čte i na dřevě */
 #s-funguje .p7-odkud { grid-column: 2; grid-row: 3; justify-self: center; margin: 0; padding: 5px 14px 6px; border-radius: 10px;

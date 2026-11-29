@@ -139,7 +139,8 @@ flowchart LR
 - Referenční standard: displej kuchyňské váhy minus hmotnost prázdné nádoby.
 - Model `claude-opus-5-5`, stejné zadání z jídelníčku, varianta A jen fotka, varianta B fotka s displejem váhy.
 - **Jen fotka:** průměrná chyba 61 g na nádobu (26 % součtu; 95% bootstrap interval 31–95 g). Do ±10 g jen 4 z 12, do ±10 % jen 1 z 12 (Wilsonův 95% interval 1–35 %).
-- **Pro srovnání (slajd 7):** odhad od oka sester sedí do ±10 % u 28 % podnosů (Favaretto 2026, Padova). Je to jiný vzorek (podnosy pacientů proti nádobám v kuchyni) a jiný úkol, s 12 nádobami se od 28 % statisticky neliší. Závěr je jen ten, že ani oko, ani samotná fotka gramy spolehlivě netrefí, proto Dosyta váží.
+- **Slajd 7 (do ±10 %, u malých zbytků aspoň ±10 g):** jen fotka 4 z 12 = 33 %.
+- **Pro srovnání:** odhad od oka sester sedí do ±10 % u 28 % podnosů (Favaretto 2026, Padova). Je to jiný vzorek (podnosy pacientů proti nádobám v kuchyni) a jiný úkol, s 12 nádobami se od 28 % statisticky neliší. Závěr je jen ten, že ani oko, ani samotná fotka gramy spolehlivě netrefí, proto Dosyta váží.
 - **Co test neověřuje:** test se modelu ptal na celkové gramy v nádobě. Aplikace se ptá na díl každé složky, který zbyl (`POKYN` v `server.py`), a gramy dává váha. Přesnost rozdělení na složky tenhle test neměří.
 - **S váhou:** celkové gramy přesně u 12 z 12. Váha je referenční standard, takže tohle je očekávané. Přínos fotky je rozdělení na složky.
 - **Po složkách (měření týmu, slajd 7):** fotka + váha bez 3D kamery 80 %. S 3D kamerou čekáme 90 %, to je odhad, ověří pilot.
