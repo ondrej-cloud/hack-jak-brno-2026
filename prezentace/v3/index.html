@@ -957,17 +957,239 @@
   <script type="application/json" class="poznamky-data">["záloha · otázky", "Snědeno = naloženo − zbylo. Zbytky váží váha v jídelně, naložené se dnes bere z jídelníčku, a ten se v našem testu lišil až o třetinu. Proto denní vzorové porce, nebo vážení podnosu dvakrát."]</script>
 </section>
 
-<!-- 93 · záložní slajd InterSystems IRIS a FHIR (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
-<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: InterSystems IRIS a FHIR" data-kroky="0" data-zaloha>
-  <p class="sz-nad">Záloha · InterSystems IRIS a FHIR</p>
-  <h1 class="sz-nadpis">Pro lékaře záznam, pro AI paměť.</h1>
-  <div class="zal-mriz" style="grid-template-columns: repeat(3, 1fr)">
-    <div class="zal-karta"><h3>FHIR server · pro lékaře</h3><p>Za každý podnos záznam o jídle (NutritionIntake): snědeno po složkách, energie, bílkoviny. Původ čísel: z jaké fotky a váhy. Upozornění terapeutovi.</p></div>
-    <div class="zal-karta"><h3>Vektorové vyhledávání · paměť</h3><p>Claude fotku popíše větou, IRIS ji převede na vektor a uloží k ní, co vážila váha. U nového podnosu najde tři nejpodobnější zvážené jako vzory.</p></div>
-    <div class="zal-karta"><h3>K čemu je paměť</h3><p>Rozdělení zbytků na složky, odhad naložené porce, kontrola podezřelých podnosů, telefon tam, kde váha není. Do paměti jen změřené, nikdy odhady.</p></div>
+<!-- 92a · záložní slajd Měření 28. 11. (Ondra; do 29. 11. soubor 95-z-test). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní.
+     Všech 12 nádob z testu přes Claude API v kuchyni FNUSA. Tabulku mezi značkami MĚŘENÍ:START a MĚŘENÍ:KONEC generuje skript
+     z podklady/test-api/sada.json a vysledky.json (nic se neopisuje ručně): pravda = displej váhy − prázdná nádoba (pravda_g),
+     jen fotka = varianta A celkem_g, chyba = A − pravda, s váhou = varianta B celkem_g. Souhrn vlevo skript ověřuje (61 g, 26 %, 1 z 12, 12 z 12). -->
+<section class="slajd zal" id="s-z-test" data-nazev="Záloha: měření 28. 11." data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Měření 28. 11. · 12 nádob z kuchyně FNUSA</p>
+  <h1 class="sz-nadpis">Samotná fotka se plete, váha ne.</h1>
+  <div class="zal-mereni">
+    <div class="zal-cisla">
+      <p class="sz-cislo chladne">61<small>g</small></p><p class="sz-popis">průměrná chyba jen z fotky<br>(26 % součtu všech gramů)</p>
+      <p class="zal-rozpad"><span class="chladne">do ±10 %: jen 1 z 12</span></p>
+      <p class="zal-rozpad"><span class="teple">s váhou: 12 z 12 celkových gramů</span></p>
+      <div class="zal-misto" data-misto="mereni-po-slozkach">
+        <!-- MĚŘENÍ PO SLOŽKÁCH: doplní Ondra -->
+        <!-- Místo asi 440 × 250 px (nejvýš 270 px vysoké, víc se ořízne) pro druhé měření (rozdělení zbytků na složky proti vážení každé složky zvlášť).
+             Hotový vzhled: <table class="zal-mini"><tr><th>složka</th><th>váha</th><th>odhad</th></tr><tr><td>…</td><td>…</td><td>…</td></tr></table>
+             nebo řádky <p class="zal-rozpad">…</p>. Čísla jen ze skutečného měření týmu. Prázdné místo je na slajdu neviditelné. -->
+      </div>
+    </div>
+    <table class="zal-tab zal-cislice zal-tab-mereni">
+      <thead><tr><th>Nádoba · čas fotky</th><th>pravda<br>z váhy</th><th>jen<br>fotka</th><th>chyba<br>fotky</th><th>fotka<br>s váhou</th></tr></thead>
+      <tbody>
+<!-- MĚŘENÍ:START (generuje skript ze sada.json a vysledky.json, ručně neupravovat) -->
+        <tr><td><span class="zal-cas">10:33</span> polévka plná, miska</td><td>196</td><td>120</td><td class="zal-chyba">−76</td><td>196</td></tr>
+        <tr><td><span class="zal-cas">10:33</span> miska po polévce</td><td>2</td><td>5</td><td class="zal-chyba">+3</td><td>2</td></tr>
+        <tr class="je-do10"><td><span class="zal-cas">10:33</span> frikasé se špeclemi</td><td>494</td><td>485</td><td class="zal-chyba">−9</td><td>494</td></tr>
+        <tr><td><span class="zal-cas">10:37</span> špecle</td><td>292</td><td>100</td><td class="zal-chyba">−192</td><td>292</td></tr>
+        <tr><td><span class="zal-cas">10:43</span> rizoto se sýrem</td><td>386</td><td>430</td><td class="zal-chyba">+44</td><td>386</td></tr>
+        <tr><td><span class="zal-cas">10:44</span> rizoto rozjedené</td><td>230</td><td>190</td><td class="zal-chyba">−40</td><td>230</td></tr>
+        <tr><td><span class="zal-cas">10:46</span> rizoto skoro snědené</td><td>18</td><td>10</td><td class="zal-chyba">−8</td><td>18</td></tr>
+        <tr><td><span class="zal-cas">10:47</span> polévka</td><td>200</td><td>140</td><td class="zal-chyba">−60</td><td>200</td></tr>
+        <tr><td><span class="zal-cas">10:49</span> rizoto</td><td>266</td><td>205</td><td class="zal-chyba">−61</td><td>266</td></tr>
+        <tr><td><span class="zal-cas">10:50</span> talíř po rizotu</td><td>6</td><td>9</td><td class="zal-chyba">+3</td><td>6</td></tr>
+        <tr><td><span class="zal-cas">11:29</span> frikasé se špeclemi, kuchyně</td><td>382</td><td>475</td><td class="zal-chyba">+93</td><td>382</td></tr>
+        <tr><td><span class="zal-cas">11:30</span> frikasé se špeclemi, kuchyně</td><td>338</td><td>480</td><td class="zal-chyba">+142</td><td>338</td></tr>
+<!-- MĚŘENÍ:KONEC -->
+      </tbody>
+    </table>
   </div>
-  <p class="sz-zdroj">Obojí běží v IRIS uvnitř nemocnice, FNUSA platformu InterSystems používá. FHIR R5 NutritionIntake (zatím trial use).</p>
-  <script type="application/json" class="poznamky-data">["záloha · otázky", "Pro InterSystems: FHIR server je pro lékaře, vektorová tabulka je paměť pro AI. Celkové gramy dává váha, paměť pomáhá s rozdělením a s porcí."]</script>
+  <p class="sz-zdroj">Gramy jídla bez nádoby. Pravda = displej váhy − prázdná nádoba. claude-opus-5-5, jen fotka a fotka s displejem váhy. Data: podklady/test-api.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Dvanáct nádob z kuchyně FNUSA, 28. 11. Každou jsme zvážili, vyfotili a poslali do Claude API dvakrát: jen fotku, a fotku s displejem váhy. Vše v gramech jídla bez nádoby.", "Jen z fotky: průměrná chyba 61 gramů na nádobu, 26 procent součtu. Do deseti procent trefil jen jednu nádobu z dvanácti. Interval: bootstrap 31 až 95 g, Wilson 1 až 35 procent, vzorek je malý.", "Nejzajímavější řádky: kuchyně naložila 338 g a fotka řekla 480 g, protože se drží porce z jídelníčku. U špeclí naopak 292 g proti odhadu 100 g.", "S váhou 12 z 12: model přečetl displej. V aplikaci gramy dává váha jako číslo a fúzi počítá kód, ne model.", "Co tenhle test neověřuje: rozdělení na složky. To je druhé měření po složkách (místo vlevo dole), a hlavně pilot.", "Kdyby se ptali, proč ne víc nádob: jeden den, jedna kuchyně, za víkend. Netvrdíme víc, než ukazuje."]</script>
+</section>
+
+<!-- 92b · záložní slajd Tok dat: stanice → server Dosyta → InterSystems IRIS for Health (FHIR) → NIS (Ondra). Jen na otázky (klávesa Z).
+     Endpointy a identifikátory přesně podle kódu: aplikace/server.py (POST /api/analyza, POST /api/fhir/zapis, GET /api/fhir/pacient/<kód>),
+     integrace/dosyta_fhir.py (zapis_jidla: najdi_nebo_vytvor_pacienta, aktivni_pobyt, uloz_podle_identifikatoru = GET podle identifier, pak PUT
+     nebo POST; zaznamy_pacienta = GET Observation?subject=…&code=urn:dosyta:kod|snedeno-porce). Čísla ukázkového oběda 4127 z nahraj-pacienty.py.
+     Časy zápisu a obnovy z integrace/README.md (ověřeno 29. 11. 2026 na IRIS for Health Community 2026.1). Pilot: podklady/PRIPRAVA-PROSECKY.md. -->
+<section class="slajd zal" id="s-z-tok" data-nazev="Záloha: tok dat do IRIS a NIS" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Tok dat · InterSystems IRIS a NIS</p>
+  <h1 class="sz-nadpis">Ze stanice rovnou do karty pacienta.</h1>
+
+  <ol class="zal-tok" aria-label="Tok záznamu: stanice, server Dosyta, IRIS for Health, NIS">
+    <li><span class="zal-tok-c">1</span><h3>Stanice v jídelně</h3><p>fotka talíře, váha zbytků 108&nbsp;g, kód z&nbsp;lístečku 4127</p></li>
+    <li><span class="zal-tok-c">2</span><h3>Server Dosyta</h3><p>fúze fotky a váhy, kontrola záznamu. Ven jen výřez talíře.</p></li>
+    <li class="je-iris"><span class="zal-tok-c">3</span><h3>IRIS for Health</h3><p>FHIR server: R4 Observation a R5 NutritionIntake</p></li>
+    <li class="je-nis"><span class="zal-tok-c">4</span><h3>NIS · karta pacienta</h3><p>pole P.1146: ¾ porce, vedle 69&nbsp;%, 482&nbsp;kcal, 24,8&nbsp;g bílkovin</p></li>
+  </ol>
+
+  <pre class="zal-kod zal-kod-tok" aria-label="Požadavky HTTP v pořadí"><span class="c">1 → 2</span>  <span class="m">POST</span> /api/analyza        <span class="c">fotka, složky z jídelníčku, gramy z váhy</span>
+<span class="c">1 → 2</span>  <span class="m">POST</span> /api/fhir/zapis     <span class="c">kód z lístečku a čísla, bez fotky</span>
+<span class="c">2 → 3</span>  <span class="m">GET </span> /fhir/r4/Patient?identifier=<span class="s">urn:dosyta:listecek|4127</span>
+<span class="c">2 → 3</span>  <span class="m">GET </span> /fhir/r4/Encounter?subject=Patient/&lt;id&gt;&amp;status=<span class="s">in-progress</span>
+<span class="c">2 → 3</span>  <span class="m">GET </span> /fhir/r4/Observation?identifier=<span class="s">urn:dosyta:zaznam|4127-2026-11-29-obed</span>
+<span class="c">2 → 3</span>  <span class="m">PUT </span> /fhir/r4/Observation/&lt;id&gt;   <span class="c">už existuje: nová verze · jinak POST</span>
+<span class="c">2 → 3</span>  <span class="m">PUT </span> /fhir/r5/NutritionIntake/&lt;id&gt;   <span class="c">totéž jídlo, stejný identifier</span>
+<span class="c">4 ← 3</span>  <span class="m">GET </span> /fhir/r4/Observation?subject=Patient/&lt;id&gt;&amp;code=<span class="s">urn:dosyta:kod|snedeno-porce</span></pre>
+
+  <p class="zal-pilot"><b>V pilotu:</b> stanice → integrační platforma FNUSA (InterSystems HealthShare a IRIS for Health) → nový NIS. Sběrnice umí FHIR STU3 a R4, proto R4 Observation.</p>
+  <p class="sz-zdroj">Kód: aplikace/server.py, integrace/dosyta_fhir.py. IRIS for Health 2026.1, ověřeno 29. 11.: zápis 0,2–0,6 s, NIS do 5 s. Platforma FNUSA: Tsm/2025/650/Lt.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Stanice pošle na server Dosyty fotku, složky z jídelníčku a gramy z váhy. Server spočítá výsledek po složkách. Do Claude API jde jen výřez talíře, nic o pacientovi.", "Po uložení server zapíše záznam do FHIR serveru InterSystems IRIS for Health: najde pacienta podle kódu z lístečku, jeho probíhající hospitalizaci a podle identifikátoru záznamu (pacient, den, chod) buď záznam vytvoří, nebo přepíše jako novou verzi. Oprava tedy není duplikát, historie zůstává.", "Totéž jídlo jde jako R4 Observation (to čte NIS a sběrnice FNUSA) a jako R5 NutritionIntake (cílový zdroj pro příjem stravy).", "NIS čte obyčejným FHIR vyhledáváním: Observation podle pacienta a kódu snedeno-porce. Prohlížeč s IRIS nemluví přímo, heslo zůstává na serveru.", "Otázka: kudy v nemocnici? FNUSA má integrační platformu na InterSystems HealthShare a IRIS for Health a nový NIS se napojuje přes ni. Napojení se nepíše na míru, mění se jen adresa endpointu (DOSYTA_FHIR_URL).", "Otázka: co když IRIS neběží? Záznam počká a zapíše se, až bude spojení. V provozu patří fronta na server, zatím ji drží prohlížeč.", "Zabezpečení v ukázce: Basic auth s výchozím heslem, jen localhost. V nemocnici přes sběrnici s jejím zabezpečením (OAuth 2.0, TLS)."]</script>
+</section>
+
+<!-- 92c · záložní slajd Formát FHIR: R5 NutritionIntake (Ondra). Jen na otázky (klávesa Z).
+     Výpis mezi značkami FHIR-R5:START a FHIR-R5:KONEC generuje skript voláním integrace/dosyta_fhir.py (nutrition_intake) na ukázkový oběd
+     z integrace/nahraj-pacienty.py (ukazkovy_obed: 4127, 29. 11., váha 108 g → maso 72 g, brambory 36 g zbytků). Zkrácený: bez coding u jednotek
+     a bez display, další složky shrnuté na řádku „…“. Prvky R5 ověřené proti hl7.org/fhir/R5/nutritionintake.html (Trial Use). -->
+<section class="slajd zal" id="s-z-fhir-r5" data-nazev="Záloha: FHIR R5 NutritionIntake" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Formát FHIR · R5 NutritionIntake · oběd pacienta 4127</p>
+  <h1 class="sz-nadpis">Co přesně zapisujeme: příjem stravy.</h1>
+
+  <pre class="zal-kod zal-kod-fhir" aria-label="Zkrácený záznam FHIR R5 NutritionIntake">
+<!-- FHIR-R5:START (generuje skript z integrace/dosyta_fhir.py, ručně neupravovat) -->{ <span class="k">&quot;resourceType&quot;</span>: <span class="s">&quot;NutritionIntake&quot;</span>,
+  <span class="k">&quot;identifier&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:zaznam&quot;</span>,
+                  <span class="k">&quot;value&quot;</span>: <span class="s">&quot;4127-2026-11-29-obed&quot;</span> }],
+  <span class="k">&quot;status&quot;</span>: <span class="s">&quot;completed&quot;</span>,  <span class="k">&quot;code&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Oběd&quot;</span> },
+  <span class="k">&quot;subject&quot;</span>: { <span class="k">&quot;reference&quot;</span>: <span class="s">&quot;Patient/&lt;id&gt;&quot;</span> },
+  <span class="k">&quot;occurrenceDateTime&quot;</span>: <span class="s">&quot;2026-11-29T11:45:00+01:00&quot;</span>,
+  <span class="k">&quot;consumedItem&quot;</span>: [
+    { <span class="k">&quot;type&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;jídlo&quot;</span> },
+      <span class="k">&quot;nutritionProduct&quot;</span>: { <span class="k">&quot;concept&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Vepřová pečeně&quot;</span>,
+        <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:slozka&quot;</span>, <span class="k">&quot;code&quot;</span>: <span class="s">&quot;maso&quot;</span> }] } },
+      <span class="k">&quot;amount&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">78</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;g&quot;</span> } },
+    <span class="c">… Polévka 200 g · Brambory 134 g · Dušená kapusta 150 g</span>
+  ],
+  <span class="k">&quot;ingredientLabel&quot;</span>: [
+    { <span class="k">&quot;nutrient&quot;</span>: { <span class="k">&quot;concept&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Energie&quot;</span> } },
+      <span class="k">&quot;amount&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">482</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;kcal&quot;</span> } },
+    { <span class="k">&quot;nutrient&quot;</span>: { <span class="k">&quot;concept&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Bílkoviny&quot;</span> } },
+      <span class="k">&quot;amount&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">24.8</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;g&quot;</span> } } ],
+  <span class="k">&quot;note&quot;</span>: [{ <span class="k">&quot;text&quot;</span>: <span class="s">&quot;… Zbytky z váhy 108 g, složení z fotky.&quot;</span> }],
+  <span class="k">&quot;meta&quot;</span>: { <span class="k">&quot;tag&quot;</span>: [{ <span class="k">&quot;code&quot;</span>: <span class="s">&quot;dosyta&quot;</span> }, { <span class="k">&quot;code&quot;</span>: <span class="s">&quot;ukazkova-data&quot;</span> }] } }<!-- FHIR-R5:KONEC -->
+</pre>
+
+  <div class="zal-bok">
+  <dl class="zal-legenda">
+    <dt>consumedItem</dt><dd>co snědl po složkách: složka z jídelníčku, snědené gramy, jídlo nebo tekutina</dd>
+    <dt>ingredientLabel</dt><dd><b>„nutrition values“:</b> součty snědených živin, energie a bílkoviny</dd>
+    <dt>notConsumed</dt><dd>jen příznak ano/ne u složky, kterou nesnědl vůbec. Gramy zbytků nese R4 Observation.</dd>
+    <dt>identifier</dt><dd>pacient, den a chod. Oprava = nová verze téhož záznamu.</dd>
+    <dt>note · meta.tag</dt><dd>původ čísla větou · štítky <span class="zal-nz">„dosyta“</span> a <span class="zal-nz">„ukazkova-data“</span></dd>
+  </dl>
+  </div>
+  <p class="sz-zdroj">HL7 FHIR R5 (5.0.0), NutritionIntake, Trial Use. Celý záznam: integrace/dosyta_fhir.py, funkce nutrition_intake(). Zkráceno: bez kódů jednotek UCUM.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Za každý podnos jeden záznam NutritionIntake. To je zdroj FHIR přímo pro příjem stravy, existuje od verze R5.", "consumedItem: po složkách, co snědl a kolik gramů. Tady vepřová pečeně 78 g ze 150, brambory 134 ze 170, polévku a kapustu celé.", "Nutriční hodnoty nejsou samostatný zdroj. Jsou to ingredientLabel: součty snědených živin, 482 kcal a 24,8 g bílkovin. V R4 Observation jsou stejná čísla jako komponenty energie a bílkoviny, snědeno i v porci.", "notConsumed je jen příznak, že složku nesnědl vůbec. Gramy zbytků (108 g z váhy) jsou v R4 Observation a ve větě v note.", "Kódy jsou zatím lokální, urn:dosyta. Pro provoz se s nemocnicí dohodne LOINC nebo SNOMED CT a profil.", "Kdyby padlo totalIntake: to je název z rozpracované další verze FHIR. V R5, kterou IRIS umí a kterou používáme, je to ingredientLabel."]</script>
+</section>
+
+<!-- 92d · záložní slajd Formát FHIR: R4 Observation, které čte NIS, a proč R4 i R5 (Ondra). Jen na otázky (klávesa Z).
+     Výpis mezi značkami FHIR-R4:START a FHIR-R4:KONEC generuje skript voláním integrace/dosyta_fhir.py (observation_jidla) na stejný ukázkový
+     oběd 4127 jako 92c. Zkrácený: jedna celá komponenta p1146 a jedna celá složka, ostatní komponenty shrnuté na řádcích „…“.
+     Proč R4 i R5: podklady/PRIPRAVA-PROSECKY.md (sběrnice FNUSA nativně FHIR STU3 a R4, smlouva Tsm/2025/650/Lt), integrace/README.md. -->
+<section class="slajd zal" id="s-z-fhir-r4" data-nazev="Záloha: FHIR R4 Observation" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Formát FHIR · R4 Observation · totéž jídlo pro NIS</p>
+  <h1 class="sz-nadpis">Totéž jídlo, jak ho čte NIS.</h1>
+
+  <pre class="zal-kod zal-kod-fhir" aria-label="Zkrácený záznam FHIR R4 Observation">
+<!-- FHIR-R4:START (generuje skript z integrace/dosyta_fhir.py, ručně neupravovat) -->{ <span class="k">&quot;resourceType&quot;</span>: <span class="s">&quot;Observation&quot;</span>,
+  <span class="k">&quot;identifier&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:zaznam&quot;</span>,
+                  <span class="k">&quot;value&quot;</span>: <span class="s">&quot;4127-2026-11-29-obed&quot;</span> }],
+  <span class="k">&quot;status&quot;</span>: <span class="s">&quot;final&quot;</span>,  <span class="k">&quot;category&quot;</span>: [{ <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Výživa · příjem stravy&quot;</span> }],
+  <span class="k">&quot;code&quot;</span>: { <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:kod&quot;</span>,
+                         <span class="k">&quot;code&quot;</span>: <span class="s">&quot;snedeno-porce&quot;</span> }] },
+  <span class="k">&quot;subject&quot;</span>: { <span class="k">&quot;reference&quot;</span>: <span class="s">&quot;Patient/&lt;id&gt;&quot;</span> },
+  <span class="k">&quot;effectiveDateTime&quot;</span>: <span class="s">&quot;2026-11-29T11:45:00+01:00&quot;</span>,
+  <span class="k">&quot;valueQuantity&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">69.4</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;%&quot;</span> },
+  <span class="k">&quot;method&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Fotka talíře (podíl složek) a váha zbytků&quot;</span> },
+  <span class="k">&quot;component&quot;</span>: [
+    { <span class="k">&quot;code&quot;</span>: { <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:kod&quot;</span>, <span class="k">&quot;code&quot;</span>: <span class="s">&quot;p1146&quot;</span> }] },
+      <span class="k">&quot;valueCodeableConcept&quot;</span>: { <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:p1146&quot;</span>,
+        <span class="k">&quot;code&quot;</span>: <span class="s">&quot;3/4&quot;</span> }], <span class="k">&quot;text&quot;</span>: <span class="s">&quot;¾ porce&quot;</span> } },
+    <span class="c">… energie-snedeno 482 kcal · energie-porce 695 kcal · zbytky 108 g</span>
+    <span class="c">… bilkoviny-snedeno 24,8 g · bilkoviny-porce 39 g · chod, jidlo</span>
+    { <span class="k">&quot;code&quot;</span>: { <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:slozka&quot;</span>, <span class="k">&quot;code&quot;</span>: <span class="s">&quot;maso&quot;</span> }] },
+      <span class="k">&quot;valueRatio&quot;</span>: { <span class="k">&quot;numerator&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">78</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;g&quot;</span> },
+                      <span class="k">&quot;denominator&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">150</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;g&quot;</span> } } },
+    <span class="c">… polevka 200/200 g · brambory 134/170 g · kapusta 150/150 g</span>
+  ] }<!-- FHIR-R4:KONEC -->
+</pre>
+
+  <div class="zal-bok">
+  <dl class="zal-legenda">
+    <dt>code</dt><dd>snedeno-porce: podle něj NIS záznamy hledá</dd>
+    <dt>valueQuantity</dt><dd>% snědené energie porce, místo odhadu od oka</dd>
+    <dt>component p1146</dt><dd>¼ · ½ · ¾ · celá: přesně pole P.1146 nového NIS</dd>
+    <dt>component</dt><dd>energie a bílkoviny snědeno i v porci, zbytky z váhy, po složkách snědeno / naloženo g</dd>
+    <dt>status · method</dt><dd>final, nebo preliminary ke kontrole · odkud číslo je</dd>
+  </dl>
+  <p class="zal-proc"><b>Proč R4 i R5:</b> sběrnice FNUSA dnes umí FHIR STU3 a R4. NutritionIntake je až v R5. Oba záznamy spojuje stejný identifier.</p>
+  </div>
+  <p class="sz-zdroj">HL7 FHIR R4 (4.0.1) Observation. Kód: integrace/dosyta_fhir.py, observation_jidla(). Sběrnice FNUSA: smlouva Tsm/2025/650/Lt. Pole P.1146: smlouva Tsm/2026/060.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Stejný oběd jako R4 Observation. To je dnes nejbližší standardní cesta, kterou sběrnice FNUSA přijme beze změny.", "Hodnota je 69,4 procenta snědené energie porce. Komponenta p1146 nese čtvrtinu ¾, přesně pole, kam sestra dnes kreslí odhadem. Vedle jsou energie a bílkoviny snědené i v porci, zbytky 108 g z váhy a po složkách snědeno ku naloženo, třeba maso 78 ze 150 g.", "Čtvrtina se počítá ze snědené energie: pod 12,5 procenta méně než čtvrtina, pod 37,5 čtvrtina, pod 62,5 půlka, pod 87,5 tři čtvrtiny, jinak celá.", "Proč dvakrát: R4 umí sběrnice dnes, R5 NutritionIntake je cílový zdroj pro příjem stravy. IRIS for Health umí obě verze vedle sebe. Když R5 zápis selže, R4 platí.", "Status preliminary znamená, že se fotka a váha rozcházely a záznam jde ke kontrole. Method a note říkají, odkud číslo je.", "Kategorie výživa v číselníku HL7 pro Observation není, proto zatím vlastní kódy urn:dosyta. Pro provoz LOINC nebo SNOMED CT a profil s IT nemocnice."]</script>
+</section>
+
+<!-- 93 · záložní slajd Paměť zvážených podnosů v InterSystems IRIS (vektorové vyhledávání). NÁVRH, ZATÍM NEPOSTAVENÉ: v repu není
+     (docs/HODNOCENI.md, docs/ARCHITEKTURA.md). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní.
+     Fakta o IRIS ověřená v oficiální dokumentaci InterSystems (docs.intersystems.com, InterSystems IRIS 2026.3, 29. 11. 2026):
+     - „Using Vector Search“ (KEY=GSQL_vecsearch): typy VECTOR a EMBEDDING, prvky FLOAT (výchozí), DOUBLE, DECIMAL, INTEGER; TO_VECTOR převádí text
+       na VECTOR; podobnost VECTOR_COSINE a VECTOR_DOT_PRODUCT („čím větší hodnota, tím podobnější“); nejpodobnější = SELECT TOP n … ORDER BY … DESC;
+       index HNSW (přibližné hledání) jen na VECTOR nebo EMBEDDING pevné délky typu DOUBLE nebo DECIMAL; embeddingy lze počítat v Embedded Python
+       libovolným balíkem, nebo typem EMBEDDING s pojmenovanou konfigurací modelu (z textu).
+     - SQL reference VECTOR_COSINE (KEY=RSQL_vectorcosine): vrací double od −1 do 1, vektory stejného typu a délky.
+     - SQL datové typy (KEY=RSQL_datatype): VECTOR(type,length), délku doporučeno uvést v CREATE TABLE.
+     - Novinky 2024.1 a 2024.3 (KEY=GCRN_new20241, GCRN_new20243): Vector Search od 2024.1 experimentálně, od 2024.3 plně podporované;
+       poznámky IRIS for Health 2024.1 (KEY=HXIHRN_new20241) Vector Search uvádějí taky.
+     Tabulka a dotaz jsou návrh (názvy sloupců a délka 512 jsou příklad), ne kód z repa. -->
+<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: paměť v IRIS (návrh)" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · InterSystems IRIS · vektorové vyhledávání</p>
+  <h1 class="sz-nadpis">Paměť zvážených podnosů v IRIS.</h1>
+  <p class="zal-navrh">Návrh · zatím nepostavené</p>
+
+  <div class="zal-pamet">
+    <ol class="zal-kroky">
+      <li><b>Uložit:</b> každý zvážený podnos jako řádek. Vektor (embedding) výřezu talíře, jídlo z jídelníčku, gramy z váhy. Vektor počítá model uvnitř nemocnice.</li>
+      <li><b>Najít:</b> k nové fotce tři nejpodobnější zvážené podnosy téhož jídla, <code>VECTOR_COSINE</code> a <code>TOP 3</code>.</li>
+      <li><b>Použít:</b> dát je Claudovi jako vzory se skutečnými gramy, nebo z nich díly složek dopočítat přímo.</li>
+      <li><b>Hlídat:</b> když nový odhad sousedům nesedí, podnos jde ke kontrole.</li>
+    </ol>
+    <pre class="zal-kod" aria-label="Návrh tabulky a dotazu v IRIS SQL"><span class="c">-- paměť: jen zvážené podnosy, nikdy odhady</span>
+<span class="m">CREATE TABLE</span> Dosyta.Podnos (
+  Jidlo    VARCHAR(40),          <span class="c">-- „pecene“</span>
+  Den      DATE,
+  ZbytkyG  NUMERIC(6,1),         <span class="c">-- z váhy</span>
+  SlozkyG  VARCHAR(400),         <span class="c">-- po složkách</span>
+  Obraz    <span class="m">VECTOR</span>(DOUBLE, <span class="n">512</span>)   <span class="c">-- výřez talíře</span>
+)
+
+<span class="c">-- nová fotka: 3 nejpodobnější podnosy</span>
+<span class="m">SELECT TOP</span> <span class="n">3</span> ZbytkyG, SlozkyG
+<span class="m">FROM</span> Dosyta.Podnos <span class="m">WHERE</span> Jidlo = ?
+<span class="m">ORDER BY</span> <span class="m">VECTOR_COSINE</span>(Obraz,
+         <span class="m">TO_VECTOR</span>(?, DOUBLE)) <span class="m">DESC</span></pre>
+  </div>
+
+  <p class="zal-pruh"><b>Proč v IRIS:</b> paměť leží v nemocnici ve stejné databázi jako záznamy FHIR. Žádná další databáze, žádná další služba venku.</p>
+  <p class="sz-zdroj">IRIS Vector Search (VECTOR, TO_VECTOR, VECTOR_COSINE, HNSW): docs.intersystems.com, „Using Vector Search“. Od 2024.1, plně od 2024.3.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Tohle je návrh, zatím nepostavený. Postavené máme FHIR zápis do IRIS, ten běží.", "Princip: každý podnos, který projde stanicí, má skutečné gramy z váhy. Uložíme k němu vektor výřezu talíře, tedy číselný otisk toho, jak talíř vypadá, a jídlo z jídelníčku.", "U nové fotky IRIS přímo v SQL najde tři nejpodobnější zvážené podnosy téhož jídla, funkcí VECTOR_COSINE. Ty dostane Claude jako vzory se skutečnými gramy. Nebo z nich díly spočítáme rovnou bez modelu.", "Proč IRIS: typ VECTOR a podobnostní funkce jsou v IRIS SQL od verze 2024.1, od 2024.3 plně podporované, pro velké objemy index HNSW. Paměť je ve stejné databázi jako FHIR záznamy, v nemocnici. Nic dalšího ven.", "Odkud vektor: počítá ho obrazový model uvnitř nemocnice, IRIS umí embeddingy počítat i přes Embedded Python. Druhá varianta: Claude talíř popíše větou a IRIS ji převede typem EMBEDDING. Ven tím nic navíc nejde.", "Gramy po složkách do paměti jen ze skutečného vážení, v pilotu vážením každé složky zvlášť. V běžném provozu celkové gramy z váhy. Odhady do paměti nikdy."]</script>
+</section>
+
+<!-- 93a · záložní slajd Jak se to „trénuje“ (Ondra). Jen na otázky (klávesa Z). Claude se nedotrénovává (claude-opus-5-5 bez dotrénování,
+     docs/HODNOCENI.md, Metodika: Model). „Učení“ = rostoucí paměť zvážených podnosů v IRIS ze slajdu 93: NÁVRH, ZATÍM NEPOSTAVENÉ.
+     Co do paměti nesmí: odhad bez váhy, záznam ke kontrole (status preliminary), nepřiřazený podnos (APLIKACE.md, „Když něco nesedí“).
+     Že paměť pomáhá, netvrdíme: změří to pilot (1 oddělení, 4 týdny, každý den proti váze). -->
+<section class="slajd zal" id="s-z-uceni" data-nazev="Záloha: jak se model učí (návrh)" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Trénování modelu</p>
+  <h1 class="sz-nadpis">Model nepřeučujeme. Roste paměť.</h1>
+  <p class="zal-navrh">Návrh · zatím nepostavené</p>
+
+  <div class="zal-mriz zal-uceni" style="grid-template-columns: repeat(3, 1fr)">
+    <div class="zal-karta"><h3>Co se nemění</h3><p>Claude bez dotrénování, stejný model a stejný pokyn. Model nevidí pacienta, jen talíř a seznam složek.</p></div>
+    <div class="zal-karta"><h3>Co roste</h3><p>Paměť zvážených podnosů v IRIS. Každé vážení je kontrola i označený příklad. Štítek dodá váha, nikdo nic ručně neznačkuje.</p></div>
+    <div class="zal-karta"><h3>Co do paměti nesmí</h3><p>Odhad bez váhy, podnos ke kontrole (<code>preliminary</code>), nepřiřazený podnos. Jen změřené.</p></div>
+  </div>
+
+  <ol class="zal-smycka" aria-label="Smyčka učení">
+    <li>Podnos projede stanicí: <b>fotka</b></li>
+    <li>Váha změří zbytky: <b>skutečné gramy</b></li>
+    <li>Záznam pro lékaře (FHIR) a <b>vzor do paměti</b></li>
+    <li>Další podnos téhož jídla má <b>víc vzorů</b></li>
+  </ol>
+
+  <p class="zal-pruh"><b>Jak poznáme, že to pomáhá:</b> pilot měří chybu po složkách proti váze týden po týdnu, se vzory z paměti a bez nich. Do té doby nic neslibujeme.</p>
+  <p class="sz-zdroj">Model claude-opus-5-5 bez dotrénování, výstup jako JSON schéma (aplikace/server.py). Paměť v IRIS je návrh ze slajdu Paměť zvážených podnosů, v repu zatím není.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Model netrénujeme. Claude používáme tak, jak je, bez dotrénování. Dostane fotku talíře a seznam složek z jídelníčku a vrátí, jaký díl každé složky zbyl.", "To, čemu říkáme učení, je paměť. Každý podnos, který projde stanicí, má skutečné gramy z váhy. Je to zároveň kontrola odhadu i hotový označený příklad, bez ručního značkování.", "Ty příklady dostane model jako vzory u dalšího podobného talíře. Čím víc podnosů téhož jídla, tím víc vzorů. To je návrh, zatím nepostavený.", "Do paměti jde jen změřené. Odhad bez váhy, podnos ke kontrole nebo nepřiřazený podnos ne, jinak by se chyby učily samy od sebe.", "Jestli to opravdu zlepšuje přesnost, změří pilot: chyba po složkách proti váze týden po týdnu, se vzory a bez nich.", "Kdyby nemocnice jednou chtěla vlastní lokální model, paměť zvážených podnosů je hotová trénovací sada. To je ale až další krok."]</script>
 </section>
 
 <!-- 94 · záložní slajd Soukromí (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
@@ -983,34 +1205,6 @@
   </table>
   <p class="sz-zdroj">Pravidlo pořadatelů a FNUSA: Claude jen na fotky jídla. Souhrny a doporučení počítají pravidla v aplikaci, ne jazykový model.</p>
   <script type="application/json" class="poznamky-data">["záloha · otázky", "Ven jde jen výřez talíře. S pacientem ho spojí až server nemocnice podle identifikátoru z lístečku. Kdyby nemocnice chtěla všechno u sebe, model se dá vyměnit za lokální."]</script>
-</section>
-
-<!-- 95 · záložní slajd Test přesnosti (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
-<section class="slajd zal" id="s-z-test" data-nazev="Záloha: test přesnosti" data-kroky="0" data-zaloha>
-  <p class="sz-nad">Záloha · Test přesnosti</p>
-  <h1 class="sz-nadpis">Samotná fotka se plete, váha ne.</h1>
-  <div class="zal-dva zal-test">
-    <div class="zal-cisla">
-      <p class="sz-cislo chladne">61<small>g</small></p><p class="sz-popis">průměrná chyba jen z fotky (26 %)</p>
-      <p class="zal-rozpad"><span class="chladne">do ±10 % jen 1 z 12</span></p>
-      <p class="zal-rozpad"><span class="teple">s váhou celkové gramy přesně</span></p>
-    </div>
-  <table class="zal-tab zal-cislice">
-      <tr><th>Co (g jídla)</th><th>skutečně</th><th>jen fotka</th><th>s váhou</th></tr>
-      <tr><td>polévka</td><td>196</td><td>120</td><td>196</td></tr>
-      <tr><td>polévka</td><td>200</td><td>140</td><td>200</td></tr>
-      <tr><td>špecle</td><td>292</td><td>100</td><td>292</td></tr>
-      <tr><td>frikasé se špeclemi, kuchyně</td><td>338</td><td>480</td><td>338</td></tr>
-      <tr><td>frikasé se špeclemi, kuchyně</td><td>382</td><td>475</td><td>382</td></tr>
-      <tr><td>rizoto se sýrem</td><td>386</td><td>430</td><td>386</td></tr>
-      <tr><td>rizoto</td><td>266</td><td>205</td><td>266</td></tr>
-      <tr><td>rizoto rozjedené</td><td>230</td><td>190</td><td>230</td></tr>
-      <tr><td>frikasé se špeclemi</td><td>494</td><td>485</td><td>494</td></tr>
-      <tr><td>skoro prázdné (3×)</td><td>2–18</td><td>5–10</td><td>přesně</td></tr>
-  </table>
-  </div>
-  <p class="sz-zdroj">Claude Opus 5.5, 12 nádob, 28. 11. 2026. Pravda = displej váhy − nádoba (±15 g). Rozdělení na složky jsme neověřovali. Skript: podklady/test-api.</p>
-  <script type="application/json" class="poznamky-data">["záloha · otázky", "Nejzajímavější: kuchyně naložila 338 g, fotka odhadla 480 g, protože se drží porce z jídelníčku. Proto váha."]</script>
 </section>
 
 <!-- 96 · záložní slajd Konkurence (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
@@ -1029,23 +1223,46 @@
   <script type="application/json" class="poznamky-data">["záloha · otázky", "Podobné systémy ve Francii, Švýcarsku a USA existují, a to potvrzuje, že to nemocnice potřebují a platí za to. My vážíme, stavíme do stávajícího provozu FNUSA a navrhujeme jídlo podle chuti."]</script>
 </section>
 
-<!-- 97 · záložní slajd Zdroje (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
-<section class="slajd zal" id="s-z-zdroje" data-nazev="Záloha: zdroje" data-kroky="0" data-zaloha>
-  <p class="sz-nad">Záloha · Zdroje</p>
+<!-- 97 · záložní slajd Zdroje k hlavním slajdům (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní.
+     Čísla vlevo = pořadí hlavního slajdu v prezentaci (#1–#11; 8 Jak to děláme, 9 karta v NIS, 10 Škálovatelnost, 11 Konec).
+     Zdroje podle KOSTRA-PREZENTACE.md (Zdroje čísel, Zdroje k datům), README.md (oddíl 7) a řádků sz-zdroj na slajdech. Pokračování: 97a. -->
+<section class="slajd zal" id="s-z-zdroje" data-nazev="Záloha: zdroje k hlavním slajdům" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Zdroje 1/2 · hlavní slajdy</p>
   <h1 class="sz-nadpis">Odkud jsou čísla.</h1>
-  <ul class="zal-zdroje">
-    <li><b>1</b> maso 28 z 39 g bílkovin: oběd dieta 3, jídelníček kuchyně FNUSA 23. 11.</li>
-    <li><b>2</b> 61 % zápisů sedí s váhou: Favaretto et al., Nutrients 2026 (Padova, 362 jídel)</li>
-    <li><b>3</b> 2× riziko úmrtí do 30 dnů při čtvrtině porce: Hiesmayr et al., Clin Nutr 2009 (průřezová data, jen souvislost) · 10 % → 7 % úmrtnost: Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie)</li>
-    <li><b>5</b> cíl 27 kcal a 1 g bílkovin na kilo: Gomes et al., ESPEN, Clin Nutr 2018 · 75 % za 5 dní: protokol EFFORT</li>
-    <li><b>6</b> ⅓ jídla se vrací: zadání výzvy (studie z Itálie a Libanonu), Favaretto 2026 (31 %) · návrh jídel: jídelníček FNUSA 23.–29. 11.</li>
-    <li><b>7</b> sedí s váhou do ±10 %: od oka 28 % odhadů sester, Favaretto et al., Nutrients 2026 (Padova, 362 podnosů) · jen fotka 8 % = 1 z 12 nádob, náš test přes Claude API na kuchyňské váze, FNUSA 28. 11. 2026 · s váhou 100 % celkových gramů (rozdělení na složky neověřeno)</li>
-    <li><b>9</b> NIS a aplikace: smyšlený pacient · pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146</li>
-    <li><b>10</b> ~600 porcí pro pacienty denně: fnusa.cz (rozhovor), 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA</li>
-    <li><b>11</b> až 1,5× delší pobyt podvyživených: přehled literatury v úvodu Favaretto 2026</li>
-    <li><b>Obrazy</b> 3D scény jsou ilustrace principu podle fotek z FNUSA · 3D kamera (LiDAR) je navržená do stanice, ukázka běží s fotkou a váhou · 108 g na slajdu 8 je příklad · pacienti a obrazovky aplikace jsou ukázková data · rozmístění na mapě je ilustrační</li>
+  <ul class="zal-zdroje zal-zdroje-hust">
+    <li><b>1</b> maso 28 z 39 g bílkovin (72 %), oběd 695 kcal: oběd dieta 3, jídelníček kuchyně FNUSA 23. 11. 2026</li>
+    <li><b>2</b> 61 % zápisů sedí s váhou, příjem spíš nadhodnocuje: Favaretto et al., Nutrients 2026 (Padova, 362 podnosů)</li>
+    <li><b>3</b> 2× riziko úmrtí do 30 dnů při čtvrtině porce: Hiesmayr et al., Clin Nutr 2009 (nutritionDay, 16 290 pacientů, průřezová data, jen souvislost) · 10 % → 7 % úmrtnost: Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie)</li>
+    <li><b>4</b> 108 g → maso 72 g, brambory 36 g, snědl 69 %: příklad z ukázkových dat aplikace (receptura oběda 23. 11.)</li>
+    <li><b>5</b> cíl 27 kcal a 1 g bílkovin na kilo: Gomes et al., ESPEN guideline, Clin Nutr 2018 · pod 75 % 5 dní → terapeut: protokol EFFORT (Schuetz 2019) · 1 900 kcal a 70 g: příklad pro 70 kg</li>
+    <li><b>6</b> ⅓ jídla se vrací: zadání výzvy (studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026) · návrh jídel: jídelníček FNUSA 23.–29. 11.</li>
+    <li><b>7</b> sedí s váhou do ±10 %: od oka 28 % (Favaretto 2026, 362 podnosů) · jen fotka 8 % = 1 z 12 nádob, náš test přes Claude API 28. 11. 2026 · s váhou 100 % celkových gramů, složky neověřeny</li>
+    <li><b>8–9</b> 3D kamera (LiDAR) a paměť podnosů v IRIS jsou návrh · karta NIS: simulace, smyšlený pacient · pole snědeno ¼–celá: nový NIS FNUSA, smlouva Tsm/2026/060, P.1146</li>
+    <li><b>10</b> ~600 porcí pro pacienty denně: fnusa.cz, rozhovor 30. 7. 2025 · jedna centrální jídelna: ověřeno ve FNUSA 28. 11. · obrys Česka: Natural Earth, body na mapě ilustrační</li>
+    <li><b>11</b> až 1,5× delší pobyt podvyživených: přehled literatury v úvodu Favaretto 2026 (jejich zdroj č. 5), ne náš výsledek</li>
+    <li><b>Obrazy</b> 3D scény jsou ilustrace podle fotek z FNUSA · pacienti a obrazovky aplikace jsou ukázková data · vlastní přepočty na peníze, kila ani životy neděláme</li>
   </ul>
-  <script type="application/json" class="poznamky-data">["záloha · otázky", "Kdyby padla otázka na zdroj, je tady."]</script>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Zdroje k hlavním slajdům, číslo vlevo je pořadí slajdu. Další slajd má zdroje k záložním slajdům a k odpovědím: měření, FHIR, IRIS, klinická pravidla, provoz FNUSA a konkurence.", "Hiesmayr je průřezová studie, ukazuje souvislost, ne příčinu. Příčinu ukazuje randomizovaná EFFORT: včasná nutriční podpora snížila úmrtnost. Že díky nám přijde podpora dřív, musí ukázat pilot.", "Jedenapůlkrát delší pobyt není náš výsledek, je to přehled literatury v úvodu Favaretta."]</script>
+</section>
+
+<!-- 97a · záložní slajd Zdroje k záložním slajdům a k odpovědím na otázky (Ondra). Jen na otázky (klávesa Z).
+     Podle KOSTRA-PREZENTACE.md (Zdroje čísel, Zdroje k datům, otázky), README.md, docs/HODNOCENI.md, podklady/PRIPRAVA-PROSECKY.md,
+     integrace/README.md a oficiální dokumentace HL7 a InterSystems (ověřeno 29. 11. 2026).
+     Čas sester na zápis příjmu jídla: spolehlivý zdroj s měřením u sester v běžném provozu jsme nenašli, proto tu není (29. 11. 2026). -->
+<section class="slajd zal" id="s-z-zdroje-2" data-nazev="Záloha: zdroje k zálohám a otázkám" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Zdroje 2/2 · záložní slajdy a otázky</p>
+  <h1 class="sz-nadpis">Odkud je zbytek.</h1>
+  <ul class="zal-zdroje zal-zdroje-hust">
+    <li><b>Měření</b> 12 nádob, claude-opus-5-5, 28. 11. 2026: podklady/test-api (sada.json, vysledky.json) · intervaly bootstrap 31–95 g, Wilson 1–35 %: docs/HODNOCENI.md · osnova TRIPOD+AI (Collins et al., BMJ 2024) · porce 338 a 382 g proti 500 g: týž test</li>
+    <li><b>Padova</b> chyba sester asi 160 g na podnos, do ±10 % 28 %, AI se 4 kamerami asi 40 g na 23 podnosech: Favaretto 2026 · <b>Bern</b> hloubková kamera, chyba živin kolem 15 %: Lu 2019, Papathanail 2021 · <b>Skotsko</b> třetina jídel v záznamech chyběla: Bartkowiak et al. 2015 (27 pacientů)</li>
+    <li><b>FHIR</b> R5 NutritionIntake (Trial Use) a R4 Observation 4.0.1: hl7.org/fhir · ověřeno na InterSystems IRIS for Health Community 2026.1, 29. 11. 2026: integrace/README.md</li>
+    <li><b>IRIS</b> Vector Search (VECTOR, TO_VECTOR, VECTOR_COSINE, HNSW): docs.intersystems.com, „Using Vector Search“, od 2024.1, plně podporované od 2024.3 · paměť podnosů je náš návrh</li>
+    <li><b>FNUSA</b> integrační platforma na InterSystems HealthShare a IRIS for Health, sběrnice FHIR STU3 a R4: smlouva Tsm/2025/650/Lt · nový NIS: smlouva Tsm/2026/060 (P.1145 objednávky diet, P.1146 snědeno ¼–celá, P.162–165 čárové kódy, P.596 žádanka)</li>
+    <li><b>Provoz</b> tabletový pás, kolem 80 diet: fnusa.cz 30. 7. 2025 · pás: smlouva Tsm/2022/702/Lt · vozíky euronorm 530 × 370 mm: zakázka FNUSA 2026 · náramek: nemocniční řád FNUSA · stanice a lísteček: ověřeno na oddělení 28. 11.</li>
+    <li><b>Pravidla</b> NRS 2002: Kondrup et al., Clin Nutr 2003 · GLIM: Cederholm et al., Clin Nutr 2019 (aktualizace 2025) · příjem hodnotit denně: ESPEN, nemocniční výživa, doporučení 55 · bílkoviny 1,2–1,5 g/kg, příjem každých 24–48 h: protokol EFFORT, Int J Clin Trials 2018</li>
+    <li><b>Konkurence</b> weby firem 28. 11. 2026, nezávisle neověřené: Nutrai, Skeal, Trayvisor / TrayHealth, Foodintech, Nuvilab · koše na odpad kuchyně: Winnow, Leanpath, Orbisk</li>
+  </ul>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Zdroje k záložním slajdům a k odpovědím na otázky.", "Kdyby padla otázka, kolik času dnes sestry stráví zápisem příjmu: spolehlivé měření u sester v běžném provozu jsme nenašli, tak číslo neříkáme. Čas na podnos změří pilot.", "Padova: autoři sami píšou, že převahu jejich AI nad zápisem sester zatím prokázat nelze, AI měřili jen na 23 podnosech.", "Konkurence: údaje jsou z webů firem, nezávisle je nikdo neověřil. Netvrdíme, že jsme přesnější ani levnější."]</script>
 </section>
 
 <!-- 98 · záložní slajd: karta pacienta v nemocničním systému (Honza). SIMULACE, ne skutečný NIS FNUSA: bez loga, názvu a barev dodavatele.
