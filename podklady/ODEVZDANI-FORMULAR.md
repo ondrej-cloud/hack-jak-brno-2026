@@ -83,6 +83,12 @@ Rozsah: jedna stanice pokryje celou FNUSA (asi 600 porcí denně) a výstup ve F
 - **Komu projekt pomůže nejvíc:** Pacienti a jejich blízcí · Lékaři a sestry · Nemocnice a poskytovatelé péče
 - **Chcete projekt dál rozvíjet s partnery?** Ano
 - **Používáte technologie InterSystems?** Ano (FHIR server v IRIS for Health)
+- **Jak je používáte? (800 znaků):**
+
+```
+Běží to. InterSystems IRIS for Health (Docker) slouží jako FHIR server s endpointy R4 a R5. Stanice po uložení podnosu zapíše výsledek jako R4 Observation a zároveň jako R5 NutritionIntake (snědeno po složkách, energie, bílkoviny, čtvrtina pro pole P.1146 nového NIS FNUSA). Oprava se uloží jako nová verze téhož záznamu, ne jako duplikát. Obrazovka NIS v aplikaci čte kartu pacienta živě z IRIS přes FHIR vyhledávání, stejně jako by ji četl nemocniční systém. Ověřuje to 7 testů (zápis, čtení zpět, verze, celý tok přes server). FNUSA staví integrační platformu na InterSystems, takže je to cesta, kudy by data tekla i v pilotu.
+Další krok: Vector Search v IRIS jako paměť zvážených podnosů. K nové fotce najde nejpodobnější už zvážené podnosy a model se podle nich zpřesňuje bez ručního značkování.
+```
 
 ## 4 · Odkazy a obrázek
 - **Repozitář:** veřejný a bez citlivých dat (formulář to chce). Týmové repo je privátní a v historii má fotky z FNUSA, proto čistá veřejná kopie.
