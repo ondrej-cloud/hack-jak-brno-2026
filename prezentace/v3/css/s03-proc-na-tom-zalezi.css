@@ -1,67 +1,111 @@
-/* 03 · Proč na tom záleží. Porcelánové pozadí, obří nadpis a dva sloupce se stejnou stavbou:
-   nadpis sloupce (y 284) · obraz (y 343–679) · obří číslo (y 709) · popisek (y 908).
-   Vlevo 3.1 talíře (3D z slajdu 6) s pruhem rizika 1 : 2, vpravo 3.2 mřížka 100 pacientů, 10 → 7.
-   Barvy z css/00-tema.css: rajčatová = problém a zbytky, tužka = dnes (10 %), bylinková = včasná podpora (7 %). */
-#s-proc { padding: 0; }
+/* 03 · Proč na tom záleží. Teplý 3D svět jako slajdy 5–7: dřevěný stůl z renderu v odpoledním světle (okno vlevo nahoře,
+   stejný směr jako stíny talířů), vlevo porcelánový závoj s obřími čísly, vpravo skutečné 3D talíře a karta se 100 pacienty.
+   Barvy z css/00-tema.css: rajčatová = problém a zbytky, tužka = dnes a celá porce, bylinková = včasná podpora (7 %).
+   Polohy v pixelech plochy 1920 × 1080, obsah drží aspoň 140 px od okrajů (na 16:10 se po stranách ořezává asi 96 px).
+   Časování od stisku: 3.1 talíře přijedou zprava 0–900 ms (druhý o 140 ms později), 2× 250 ms, lístečky 650 ms, pruhy 1000–1900 ms ·
+   3.2 talíře ustoupí 0–450 ms, karta 150–800 ms, tečky od 450 ms, 3 přejdou do bylinkové kolem 2,1 s spolu s „→ 7 %“. */
+#s-proc { padding: 0; overflow: hidden; }
+
+/* vrstvy pozadí: stůl, světlo z okna a viněta, porcelánový závoj pod textem vlevo a pás pod nadpisem */
+#s-proc .pr-stul { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+#s-proc .pr-svetlo { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(116deg, transparent 40%, color-mix(in srgb, var(--maslo) 9%, transparent) 52%, transparent 66%),
+    radial-gradient(ellipse 1500px 1050px at 16% -10%, color-mix(in srgb, var(--bila) 34%, transparent) 0%, transparent 64%),
+    radial-gradient(ellipse 1500px 1100px at 64% 48%, transparent 50%, color-mix(in srgb, var(--inkoust) 30%, transparent) 100%); }
+#s-proc .pr-zavoj { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 95%, transparent) 0%, color-mix(in srgb, var(--porcelan) 88%, transparent) 33%, transparent 48%),
+    linear-gradient(180deg, color-mix(in srgb, var(--porcelan) 84%, transparent) 0, color-mix(in srgb, var(--porcelan) 50%, transparent) 130px, transparent 240px); }
+
+/* pruhy slunce přes žaluzie: padají na stůl i na talíře (ztmavení jako stín), vlevo pod textem a nahoře mizí */
+#s-proc .pr-slunce { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(124deg, transparent 0 150px, color-mix(in srgb, var(--inkoust) 11%, transparent) 196px 252px, transparent 298px 430px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 62%); mask-image: linear-gradient(90deg, transparent 40%, #000 62%); }
+#s-proc[data-k="2"] .pr-slunce { opacity: 0.7; }
+
 #s-proc .pr-nadpis { font-size: 104px; line-height: 1.02; letter-spacing: -0.04em; }
 
-#s-proc .pr-sloupec { position: absolute; top: 284px; width: 760px; }
-#s-proc .pr-a { left: var(--sz-x); }
-#s-proc .pr-b { left: 1060px; width: 710px; }
-#s-proc .pr-delitko { position: absolute; left: 980px; top: 290px; width: 2px; height: 700px; border-radius: 1px; background: var(--linka-j); }
-
-#s-proc .pr-hlava { margin: 0; font: 700 26px/1.2 var(--pismo-nadpis); letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust-2); }
-#s-proc .pr-obraz { height: 336px; margin-top: 28px; }
-#s-proc .pr-cislo { margin: 30px 0 0; font-size: 210px; line-height: 0.86; letter-spacing: -0.05em; }
+/* obří čísla vlevo */
+#s-proc .pr-blok { position: absolute; left: var(--sz-x); }
+#s-proc .pr-a { top: 282px; }
+#s-proc .pr-b { top: 650px; }
+#s-proc .pr-cislo { margin: 0; line-height: 0.86; letter-spacing: -0.05em; }
+#s-proc .pr-2x { font-size: 250px; color: var(--rajce); }
+#s-proc .pr-pomer { display: flex; align-items: baseline; gap: 0.08em; font-size: 180px; }
 #s-proc .pr-cislo small { font-size: 0.4em; }
-#s-proc .pr-popis { margin: 18px 0 0; font: 600 40px/1.16 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); white-space: nowrap; }
+#s-proc .pr-popis { margin: 22px 0 0; font: 600 42px/1.16 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); white-space: nowrap; }
+#s-proc .pr-a { transition: opacity 480ms var(--ven) 250ms, transform 600ms var(--ven) 250ms; }
+#s-proc[data-k="2"] .pr-a { opacity: 0.5; transition-delay: 0ms; }
+#s-proc .pr-pred { color: var(--tuzka); }
+#s-proc .pr-sipka { font-size: 0.46em; font-weight: 500; color: var(--tuzka); }
+#s-proc .pr-po { color: var(--bylinka); }
+#s-proc .pr-sipka, #s-proc .pr-po { opacity: 0; transform: translateX(-18px); transition: opacity 600ms var(--ven) 2000ms, transform 600ms var(--ven) 2000ms; }
+#s-proc .pr-b.je .pr-sipka, #s-proc .pr-b.je .pr-po { opacity: 1; transform: none; }
+#s-proc .pr-b { transition-delay: 150ms; }
 
-/* 3.1 talíře a pruhy rizika (pruh u ¼ je přesně dvojnásobek) */
-#s-proc .pr-t { display: flex; align-items: center; gap: 34px; height: 160px; }
-#s-proc .pr-t + .pr-t { margin-top: 16px; }
-#s-proc .pr-img { width: 160px; height: 160px; flex: none; filter: drop-shadow(0 6px 10px rgba(30, 26, 22, 0.1)); }
-#s-proc .pr-t-telo { flex: 1; }
-#s-proc .pr-t-co { margin: 0 0 14px; font: 600 32px/1.1 var(--pismo-nadpis); color: var(--inkoust); }
-#s-proc .pr-t2 .pr-t-co b { color: var(--rajce); font-weight: 700; }
-#s-proc .pr-pruh { display: block; width: 500px; height: 30px; }
-#s-proc .pr-pruh i { display: block; height: 100%; border-radius: 15px; transform-origin: 0 50%; transform: scaleX(0);
-  transition: transform 900ms var(--ven); }
-#s-proc .pr-t1 .pr-pruh i { width: 50%; background: var(--tuzka); transition-delay: 350ms; }
-#s-proc .pr-t2 .pr-pruh i { width: 100%; background: var(--rajce); transition-delay: 750ms; }
-#s-proc .pr-a.je .pr-pruh i { transform: none; }
-#s-proc .pr-2x, #s-proc .pr-a .pr-popis { opacity: 0; transform: translateY(14px); transition: opacity 600ms var(--ven) 1150ms, transform 600ms var(--ven) 1150ms; }
-#s-proc .pr-a.je .pr-2x, #s-proc .pr-a.je .pr-popis { opacity: 1; transform: none; }
-#s-proc .pr-2x { color: var(--rajce); }
+/* 3.1 dva skutečné talíře na stole (render 1200 × 1200, talíř = 82,9 % šířky, střed 599,5), pod každým lísteček s pruhem rizika */
+#s-proc .pr-talire { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+  transition: opacity 450ms var(--ven), transform 450ms var(--ven); }
+#s-proc[data-k="2"] .pr-talire { opacity: 0; transform: scale(0.97); transform-origin: 1370px 560px; }
+#s-proc .pr-t { position: absolute; top: 254px; width: 484px; height: 484px;
+  opacity: 0; transform: translateX(190px); transition: opacity 600ms var(--ven), transform 900ms var(--ven); }
+#s-proc .pr-t1 { left: 918px; }
+#s-proc .pr-t2 { left: 1338px; transition-delay: 140ms; }
+#s-proc .pr-talire.je .pr-t { opacity: 1; transform: none; }
+#s-proc .pr-img { position: absolute; inset: 0; width: 484px; height: 484px;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 86%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 86%, transparent 100%); }
 
-/* 3.2 mřížka 100 pacientů: 10 vyplněných, pak 3 zhasnou a číslo přejde z 10 % na 7 % */
-#s-proc .pr-obraz-b { display: flex; align-items: center; gap: 44px; }
+/* lísteček: bílý papírek pod talířem, jako dietní lístek na podnosu */
+#s-proc .pr-listek { position: absolute; left: 50%; top: 462px; width: 336px; box-sizing: border-box; translate: -50% 0;
+  padding: 18px 24px 20px; border-radius: 18px; background: var(--bila);
+  box-shadow: 0 1px 2px rgba(30, 26, 22, 0.08), 0 18px 36px rgba(30, 26, 22, 0.16);
+  opacity: 0; transform: translateY(14px); transition: opacity 450ms var(--ven) 650ms, transform 500ms var(--ven) 650ms; }
+#s-proc .pr-t2 .pr-listek { transition-delay: 760ms; }
+#s-proc .pr-talire.je .pr-listek { opacity: 1; transform: none; }
+#s-proc .pr-co { margin: 0; font: 700 30px/1.15 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--inkoust); white-space: nowrap; }
+#s-proc .pr-co b { color: var(--rajce); }
+#s-proc .pr-riziko { display: flex; align-items: center; gap: 14px; margin: 12px 0 0; }
+#s-proc .pr-pruh { flex: 1; height: 18px; border-radius: 9px; background: var(--linka-j); overflow: hidden; }
+#s-proc .pr-pruh i { display: block; height: 100%; border-radius: 9px; transform-origin: 0 50%; transform: scaleX(0); transition: transform 900ms var(--ven) 1000ms; }
+#s-proc .pr-t1 .pr-pruh i { width: 50%; background: var(--tuzka); }
+#s-proc .pr-t2 .pr-pruh i { width: 100%; background: var(--rajce); }
+#s-proc .pr-talire.je .pr-pruh i { transform: none; }
+#s-proc .pr-riziko b { min-width: 2.1ch; font: 800 30px/1 var(--pismo-nadpis); letter-spacing: -0.02em; text-align: right; }
+#s-proc .pr-t1 .pr-riziko b { color: var(--tuzka); }
+#s-proc .pr-t2 .pr-riziko b { color: var(--rajce); }
+
+/* 3.2 karta se 100 pacienty: dopadne na stůl, 10 teček se vyplní, 3 z nich přejdou do bylinkové */
+#s-proc .pr-karta { position: absolute; left: 1004px; top: 300px; width: 760px; box-sizing: border-box; padding: 40px 46px 46px;
+  border-radius: 30px; background: var(--bila);
+  box-shadow: 0 2px 4px rgba(30, 26, 22, 0.08), 0 34px 80px rgba(30, 26, 22, 0.22);
+  opacity: 0; transform: translateY(30px) rotate(-0.6deg); transition: opacity 500ms var(--ven) 150ms, transform 700ms var(--ven) 150ms; }
+#s-proc .pr-karta.je { opacity: 1; transform: rotate(-0.6deg); }
+#s-proc .pr-hlava { margin: 0; font: 700 26px/1.2 var(--pismo-nadpis); letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust-2); }
+#s-proc .pr-karta-telo { display: flex; align-items: center; gap: 46px; margin-top: 30px; }
 #s-proc .pr-mrizka { flex: none; overflow: visible; }
-#s-proc .pr-d { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 2; }
-#s-proc .pr-umrti { transition: fill 380ms var(--ven), stroke 380ms var(--ven); transition-delay: calc(300ms + var(--i) * 55ms); }
-#s-proc .pr-b.je .pr-umrti { fill: var(--inkoust-2); stroke: var(--inkoust-2); }
-/* tři z deseti se nejdřív vyplní jako ostatní a v 1,9 s (s „7 %“) přejdou do bylinkové */
-#s-proc .pr-b.je .pr-umrti.pr-ubude { fill: var(--bylinka-svetle); stroke: var(--bylinka); animation: pr-ubude 2500ms linear calc(300ms + var(--i) * 55ms) both; }
+#s-proc .pr-d { fill: var(--porcelan); stroke: var(--linka-j2); stroke-width: 2; }
+#s-proc .pr-umrti { transition: fill 380ms var(--ven), stroke 380ms var(--ven); transition-delay: calc(450ms + var(--i) * 55ms); }
+#s-proc .pr-karta.je .pr-umrti { fill: var(--inkoust-2); stroke: var(--inkoust-2); }
+#s-proc .pr-karta.je .pr-umrti.pr-ubude { fill: var(--bylinka-svetle); stroke: var(--bylinka); animation: pr-ubude 2500ms linear calc(450ms + var(--i) * 55ms) both; }
 @keyframes pr-ubude {
-  0% { fill: var(--bila); stroke: var(--linka-j2); }
+  0% { fill: var(--porcelan); stroke: var(--linka-j2); }
   15%, 46% { fill: var(--inkoust-2); stroke: var(--inkoust-2); }
   70%, 100% { fill: var(--bylinka-svetle); stroke: var(--bylinka); }
 }
-#s-proc .pr-legenda p { margin: 0; font: 500 28px/1.3 var(--pismo-nadpis); color: var(--inkoust-2); white-space: nowrap; }
-#s-proc .pr-legenda p + p { margin-top: 16px; }
+#s-proc .pr-legenda p { margin: 0; font: 600 30px/1.22 var(--pismo-nadpis); color: var(--inkoust-2); white-space: nowrap; }
+#s-proc .pr-legenda p + p { margin-top: 30px; }
 #s-proc .pr-legenda b { color: var(--inkoust); }
-#s-proc .pr-vzor { display: inline-block; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--inkoust-2); vertical-align: -2px; }
-#s-proc .pr-pomer { display: flex; align-items: baseline; gap: 0.1em; }
-#s-proc .pr-pred { color: var(--tuzka); }
-#s-proc .pr-sipka { font-size: 0.46em; font-weight: 500; color: var(--tuzka); }
-#s-proc .pr-sipka, #s-proc .pr-po { opacity: 0; transform: translateX(-18px); transition: opacity 600ms var(--ven) 1900ms, transform 600ms var(--ven) 1900ms; }
-#s-proc .pr-b.je .pr-sipka, #s-proc .pr-b.je .pr-po { opacity: 1; transform: none; }
-#s-proc .pr-po { color: var(--bylinka); }
+#s-proc .pr-vzor { display: inline-block; width: 24px; height: 24px; margin-right: 10px; border-radius: 50%; background: var(--inkoust-2); vertical-align: -2px; }
 
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
 #s-proc.hned *, #s-proc.pr-ihned * { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-proc * { transition: none !important; animation: none !important; } }
 @media print {
-  #s-proc .pr-pruh i, #s-proc .pr-2x, #s-proc .pr-a .pr-popis, #s-proc .pr-sipka, #s-proc .pr-po { transform: none !important; opacity: 1 !important; }
+  #s-proc * { transition: none !important; }
+  #s-proc .pr-talire { display: none; }   /* tisk = konečný stav 3.2 */
+  #s-proc .pr-a { opacity: 0.5 !important; }
+  #s-proc .pr-pruh i, #s-proc .pr-sipka, #s-proc .pr-po, #s-proc .pr-karta { transform: none !important; opacity: 1 !important; }
   #s-proc .pr-umrti { fill: var(--inkoust-2); stroke: var(--inkoust-2); }
   #s-proc .pr-umrti.pr-ubude { animation: none !important; fill: var(--bylinka-svetle); stroke: var(--bylinka); }
 }
