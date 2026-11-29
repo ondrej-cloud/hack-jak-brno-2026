@@ -73,6 +73,11 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 **Na plátně:** **1 stanice = celá nemocnice** (jedna centrální jídelna pro celou FNUSA) · **~600 porcí pro pacienty denně jen ve FNUSA** (fnusa.cz, 2025) · tři ikony: nemocnice (výstup ve FHIR, nasazení v další nemocnici bez psaní propojení na míru), domovy pro seniory, školní jídelny (náš projekt Dojezeno, pilot od prosince).
 **Řeč:** „A škáluje se to snadno. ▸ Jedna stanice obslouží celou nemocnici, ▸ stejně tak další nemocnice a domovy pro seniory, ▸ a výstup ve standardu FHIR přečte každá nemocnice.“
 
+### 9a · 2:55–3:08 · Paměť podnosů (Ondra)
+**Obraz:** osa růstu paměti v IRIS: dnes 48 ukázkových podnosů → pilot (1 oddělení, 4 týdny, každý podnos zvážený) → celá FNUSA (~600 porcí denně). Pod ní tři karty: celá nemocnice, ne jen pacient · další nemocnice nezačínají od nuly · méně externí AI.
+**Na plátně:** **Čím víc podnosů, tím víc umíme.** Dole poctivě: platí, až bude zvážených podnosů dost; paměť plní váha, ne odhad.
+**Řeč:** „Každý zvážený podnos zůstává v IRIS. Čím víc jich je, tím víc umíme. ▸ Kuchyně uvidí celou nemocnici: co se vrací a jaké porce dávat podle skutečnosti, ne podle tabulky. ▸ Další nemocnice nezačínají od nuly, ▸ a až bude podnosů dost, zvládne odhad samotné vyhledávání v IRIS, bez externí AI. Začínáme ale vážením, ne odhadem.“
+
 ### 10 · 2:46–3:00 · Snědl půlku? Teď to víme. (Ondra)
 **Obraz:** prázdný talíř, kruh kolem něj se zavře a vznikne nápis Dosyta, vedle prázdná karta.
 **Na plátně:** **až 1,5× delší pobyt** podvyživených (Favaretto 2026, přehled literatury) · nadpis **Snědl půlku? Teď to víme.** · pilot: 1 oddělení · 4 týdny · každý den proti váze · jména.

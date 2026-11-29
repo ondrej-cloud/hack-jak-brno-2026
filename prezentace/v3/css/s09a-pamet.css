@@ -1,0 +1,24 @@
+/* 09a · Paměť zvážených podnosů. Osa růstu paměti (dnes → pilot → celá FNUSA) a tři karty, které se odemknou s daty.
+   Barvy z css/00-tema.css: podnos = data a nemocnice, bylinka = Dosyta. */
+#s-pamet .pa-osa { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 262px; height: 120px; }
+#s-pamet .pa-linka { position: absolute; left: 12px; right: 40px; top: 15px; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--podnos-svetle) 0%, var(--podnos) 55%, var(--bylinka) 100%); }
+#s-pamet .pa-linka::after { content: ""; position: absolute; right: -22px; top: -9px; border: 12px solid transparent; border-left: 22px solid var(--bylinka); }
+#s-pamet .pa-bod { position: absolute; top: 0; }
+#s-pamet .pa-bod i { display: block; width: 36px; height: 36px; border-radius: 50%; background: var(--bila); border: 6px solid var(--podnos); box-shadow: var(--stin-j); }
+#s-pamet .pa-b1 { left: 0; } #s-pamet .pa-b1 i { border-color: var(--podnos-svetle); }
+#s-pamet .pa-b2 { left: 46%; } #s-pamet .pa-b3 { right: 60px; } #s-pamet .pa-b3 i { border-color: var(--bylinka); }
+#s-pamet .pa-bod p { margin: 12px 0 0; font-size: 24px; line-height: 1.25; color: var(--inkoust-2); white-space: nowrap; }
+#s-pamet .pa-bod p b { display: block; font-family: var(--pismo-nadpis); font-size: 30px; color: var(--inkoust); }
+#s-pamet .pa-b3 p { text-align: right; } #s-pamet .pa-b3 { display: flex; flex-direction: column; align-items: flex-end; }
+#s-pamet .pa-popis { position: absolute; right: 0; top: -38px; margin: 0; font-size: 20px; font-weight: 600; color: var(--inkoust-2); }
+
+#s-pamet .pa-karty { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 470px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+#s-pamet .pa-karta { background: var(--bila); border-radius: 24px; padding: 30px 32px 34px; box-shadow: var(--stin-j); border-top: 8px solid var(--podnos); }
+#s-pamet .pa-karta:nth-child(3) { border-top-color: var(--bylinka); }
+#s-pamet .pa-cislo { margin: 0 0 6px; font-family: var(--pismo-nadpis); font-size: 26px; font-weight: 700; color: var(--podnos); }
+#s-pamet .pa-karta:nth-child(3) .pa-cislo { color: var(--bylinka); }
+#s-pamet .pa-karta h2 { margin: 0 0 14px; font-family: var(--pismo-nadpis); font-size: 36px; line-height: 1.1; letter-spacing: -0.015em; }
+#s-pamet .pa-karta p:not(.pa-cislo) { margin: 0; font-size: 25px; line-height: 1.35; color: var(--inkoust-2); }
+#s-pamet .pa-pozor { position: absolute; left: var(--sz-x); right: var(--sz-x); bottom: 92px; margin: 0; padding: 16px 22px; border-radius: 16px;
+  background: var(--rajce-svetle); color: var(--inkoust); font-size: 24px; font-weight: 600; }
