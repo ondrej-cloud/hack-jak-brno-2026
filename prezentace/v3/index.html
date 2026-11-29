@@ -26,6 +26,9 @@
 <link rel="stylesheet" href="css/s10-konec.css">
 <link rel="stylesheet" href="css/s88-z-architektura.css">
 <link rel="stylesheet" href="css/s89-z-fhir-iris.css">
+<link rel="stylesheet" href="css/s89-z-nis-napojeni.css">
+<link rel="stylesheet" href="css/s89a-z-listecek.css">
+<link rel="stylesheet" href="css/s89b-z-pilot.css">
 <link rel="stylesheet" href="css/s90-zalohy.css">
 <link rel="stylesheet" href="css/s98-z-nis.css">
 </head>
@@ -1086,7 +1089,7 @@
 <!-- 89 · záložní slajd hned za koncem prezentace: jak používáme FHIR a InterSystems IRIS for Health. Jen na otázky (klávesa Z).
      Fakta podle integrace/README.md (ověřeno 29. 11. 2026 na IRIS for Health Community 2026.1: R4 4.0.1 a R5 5.0.0, test_fhir.py 7 testů,
      zápis 0,2–0,6 s, NIS do 5 s), docs/ARCHITEKTURA.md (zdroje, identifikátory, proxy jen pro čtení) a podklady/PRIPRAVA-PROSECKY.md
-     (platforma FNUSA Tsm/2025/650/Lt, sběrnice FHIR STU3 a R4, P.1146). Vektorové vyhledávání je návrh (slajd 93). -->
+     (platforma FNUSA Tsm/2025/650/Lt, sběrnice FHIR STU3 a R4, P.1146). Paměť podnosů ve vektorovém vyhledávání běží (integrace/pamet_iris.py, 48 ukázkových podnosů). -->
 <section class="slajd zal" id="s-z-fhir-iris" data-nazev="Záloha: jak používáme FHIR a IRIS" data-kroky="0" data-zaloha>
   <p class="sz-nad">Záloha · InterSystems IRIS for Health · FHIR</p>
   <h1 class="sz-nadpis">Zapisujeme do IRIS standardem FHIR.</h1>
@@ -1094,7 +1097,7 @@
   <div class="fi-schema" aria-label="Server Dosyta zapisuje do IRIS for Health, NIS z IRIS čte">
     <div class="fi-uzel fi-dosyta">
       <h3>Server Dosyta</h3>
-      <p>fúze fotky a váhy</p>
+      <p>fúze fotky a&nbsp;váhy</p>
     </div>
 
     <div class="fi-sipka" aria-hidden="true"><span>zápis</span><b>PUT</b><i></i></div>
@@ -1134,10 +1137,10 @@
   <div class="fi-karty">
     <div class="fi-karta">
       <h4>Proč IRIS</h4>
-      <p>FNUSA na něm má integrační platformu, přes ni jde i nový NIS.</p>
+      <p>FNUSA na něm má integrační platformu, přes ni jde i&nbsp;nový NIS.</p>
     </div>
     <div class="fi-karta">
-      <h4>Proč R4 i R5</h4>
+      <h4>Proč R4 i&nbsp;R5</h4>
       <p>Sběrnice umí R4. Příjem stravy je až v&nbsp;R5.</p>
     </div>
     <div class="fi-karta fi-overeno">
@@ -1145,13 +1148,143 @@
       <p>7 testů FHIR, zápis za 0,2–0,6&nbsp;s.</p>
     </div>
     <div class="fi-karta fi-dal">
-      <h4><span>Návrh</span></h4>
-      <p>Paměť zvážených podnosů ve vektorovém vyhledávání IRIS.</p>
+      <h4>Paměť podnosů</h4>
+      <p>Vektorové vyhledávání v&nbsp;IRIS běží, zatím na 48 ukázkových podnosech.</p>
     </div>
   </div>
 
   <p class="sz-zdroj">IRIS for Health Community 2026.1, ověřeno 29. 11. 2026 · integrace/dosyta_fhir.py · platforma FNUSA Tsm/2025/650/Lt</p>
-  <script type="application/json" class="poznamky-data">["záloha · otázky", "InterSystems IRIS for Health používáme jako FHIR server. Každé jídlo, které stanice uloží, server Dosyty zapíše do IRIS: najde pacienta podle kódu z lístečku a jeho probíhající hospitalizaci a zapíše záznam jídla.", "Totéž jídlo jde dvakrát: jako R4 Observation, kterou dnes přijme sběrnice FNUSA a čte NIS, a jako R5 NutritionIntake, což je cílový zdroj FHIR pro příjem stravy. Oba spojuje jeden identifikátor pacient, den a chod.", "Oprava není duplikát. Když se jídlo uloží znovu, IRIS vytvoří novou verzi téhož záznamu a historie zůstane.", "NIS čte obyčejným FHIR vyhledáváním. V Observation je čtvrtina pro pole P.1146 nového NIS a vedle ní přesná procenta, kalorie, bílkoviny a gramy po složkách.", "Proč IRIS: FNUSA na InterSystems už má integrační platformu a nový NIS se napojuje přes ni. Napojení tedy nepíšeme na míru, mění se jen adresa endpointu.", "Ověřené: 7 testů proti běžícímu IRIS 2026.1, zápis za 0,2 až 0,6 sekundy. Návrh: paměť zvážených podnosů ve vektorovém vyhledávání IRIS, a v nemocnici zápis přes sběrnici s jejím zabezpečením."]</script>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "InterSystems IRIS for Health používáme jako FHIR server. Každé jídlo, které stanice uloží, server Dosyty zapíše do IRIS: najde pacienta podle kódu z lístečku a jeho probíhající hospitalizaci a zapíše záznam jídla.", "Totéž jídlo jde dvakrát: jako R4 Observation, kterou dnes přijme sběrnice FNUSA a čte NIS, a jako R5 NutritionIntake, což je cílový zdroj FHIR pro příjem stravy. Oba spojuje jeden identifikátor pacient, den a chod.", "Oprava není duplikát. Když se jídlo uloží znovu, IRIS vytvoří novou verzi téhož záznamu a historie zůstane.", "NIS čte obyčejným FHIR vyhledáváním. V Observation je čtvrtina pro pole P.1146 nového NIS a vedle ní přesná procenta, kalorie, bílkoviny a gramy po složkách.", "Proč IRIS: FNUSA na InterSystems už má integrační platformu a nový NIS se napojuje přes ni. Napojení tedy nepíšeme na míru, mění se jen adresa endpointu.", "Ověřené: 7 testů proti běžícímu IRIS 2026.1, zápis za 0,2 až 0,6 sekundy. Navíc paměť zvážených podnosů: IRIS vektorovým vyhledáváním (VECTOR_COSINE) najde nejpodobnější zvážené podnosy a podle jejich skutečných gramů zpřesní rozdělení na složky. Běží zatím na 48 ukázkových podnosech, v pilotu se naplní vážením."]</script>
+</section>
+
+<!-- 89 · záložní slajd hned za FHIR a IRIS: jak se Dosyta napojí na NIS FNUSA (případná implementace). Jen na otázky (klávesa Z).
+     Fakta: podklady/PRIPRAVA-PROSECKY.md (integrační platforma FNUSA na InterSystems HealthShare a IRIS for Health, Tsm/2025/650/Lt,
+     sběrnice FHIR STU3 a R4; nový NIS Tsm/2026/060: P.1145 objednávky diet, P.1146 snědeno ¼–celá, P.162–165 štítky; zavádí se
+     postupně do začátku 2028; produkt v pitchi nejmenovat), podklady/nis-reserse.md (modul Sledování nutrice, sloupec „Snědl“
+     0/25/50/100 %; dnešní NIS umí otevřít webový formulář nového systému), integrace/README.md oddíl Omezení (kódy a profil,
+     OAuth 2.0 / SMART Backend Services a TLS přes sběrnici, identita pacienta přes index pacientů, fronta na serveru,
+     „proti jinému FHIR serveru stačí změnit proměnné, kód zůstává“), docs/HODNOCENI.md (DPIA, MDR), slajd 98 (P.596 žádanka). -->
+<section class="slajd zal" id="s-z-nis-napojeni" data-nazev="Záloha: napojení na NIS" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Napojení na NIS</p>
+  <h1 class="sz-nadpis">Do NIS přes platformu, kterou FNUSA má.</h1>
+
+  <ol class="nn-cesta" aria-label="Cesta záznamu od stanice do NIS">
+    <li><h3>Stanice v&nbsp;jídelně</h3><p>fotka, váha, číslo lůžka</p></li>
+    <li><h3>Server Dosyta</h3><p>v&nbsp;nemocnici, výsledek po složkách</p></li>
+    <li class="nn-platforma"><h3>Integrační platforma FNUSA</h3><p>InterSystems HealthShare a&nbsp;IRIS, FHIR R4</p></li>
+    <li class="nn-nis"><h3>NIS · Sledování nutrice</h3><p>ve sloupci „Snědl“ <b>69 %</b> místo ½</p></li>
+  </ol>
+
+  <div class="nn-karty">
+    <div class="nn-karta">
+      <h4>Co nastavit s&nbsp;IT FNUSA</h4>
+      <ul>
+        <li>účet a&nbsp;zabezpečení sběrnice (OAuth 2.0, TLS)</li>
+        <li>kdo leží na kterém lůžku (obsazenost z&nbsp;NIS)</li>
+        <li>kódy LOINC a&nbsp;SNOMED místo našich</li>
+        <li>posouzení DPIA a&nbsp;MDR</li>
+      </ul>
+    </div>
+    <div class="nn-karta nn-rychle">
+      <h4>Proč to jde rychle</h4>
+      <p>Výstup je standardní FHIR a&nbsp;pole P.1146 v&nbsp;novém NIS už je. Kód se nemění, mění se jen adresa sběrnice.</p>
+    </div>
+  </div>
+
+  <p class="sz-zdroj">Nový NIS FNUSA: smlouva Tsm/2026/060 (P.1146 snědeno ¼–celá) · platforma: Tsm/2025/650/Lt · kód: integrace/dosyta_fhir.py</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Jak se napojíte na nemocniční systém? Přes integrační platformu, kterou FNUSA už má. Běží na InterSystems HealthShare a IRIS for Health a nový NIS se napojuje přes ni. Napojení tedy nepíšeme na míru pro každý systém.", "Kam přesně to zapíšete? Nový NIS FNUSA má v ošetřovatelském záznamu pole, kam sestra dnes odhadem dává čtvrtinu, půlku, tři čtvrtiny nebo celou porci. Je to požadavek P.1146 ve smlouvě na nový NIS, v modulu sledování nutrice je to sloupec Snědl. Dosyta tam dá změřenou hodnotu a vedle ní přesná procenta, kalorie, bílkoviny a gramy po složkách.", "Proč FHIR R4? Sběrnice FNUSA podle smlouvy umí FHIR STU3 a R4, proto posíláme R4 Observation. Totéž jídlo zapisujeme i jako R5 NutritionIntake, to je cílový stav.", "Jak poznáte pacienta? Podle čísla lůžka a času. Kdo na lůžku ležel, ví nemocniční systém, server Dosyty se ho zeptá přes sběrnici. Ven nic z toho nejde.", "Co je potřeba nastavit s IT nemocnice: účet a zabezpečení na sběrnici (OAuth 2.0, TLS), přístup k obsazenosti lůžek, dohodnout kódy LOINC a SNOMED místo našich lokálních a udělat posouzení vlivu na ochranu dat (DPIA). Upozornění a doporučení musí nemocnice před rutinním provozem posoudit podle MDR. Měření v pilotu jde udělat i před tím.", "Kdy? Nový NIS se ve FNUSA zavádí postupně do začátku roku 2028. Do té doby jede většina oddělení ve starém systému. Podle dokumentace výrobce umí starý systém otevřít webový formulář nového, takže ošetřovatelský záznam jde vidět i v přechodném období.", "Navíc: nový NIS umí žádanku o nutriční intervenci. Když je pacient pátý den pod 75 procenty cíle, systém ji může nabídnout a lékař jen klikne. Název produktu NIS v prezentaci neříkáme."]</script>
+</section>
+
+<!-- 89a · záložní slajd hned za FHIR a IRIS: lísteček na podnosu podle lůžka (návrh týmu 29. 11.). Jen na otázky (klávesa Z).
+     U každého lůžka zásobník lístečků s velkým číslem lůžka (bez jména, bez čárového kódu). Sestra jeden nalepí, když po jídle odnáší podnos. Kamera stanice přečte číslo
+     (OCR na počítači stanice, do Claude jde dál jen výřez talíře) a čas vrácení, pacienta doplní NIS podle obsazenosti lůžek (karta pacienta v NIS FNUSA uvádí lůžko, podklady/nis-reserse.md).
+     Lísteček se rozpustí v myčce: rozpustné etikety Zebra 8000D Dissolvable, Avery Dennison DISSOLVX (ve vodě do ~30 s, bez lepidla),
+     weby výrobců 28. 11. 2026. Kuchyně pacienta znát nemusí, funguje i bez objednávek po pacientech (P.1145). -->
+<section class="slajd zal" id="s-z-listecek" data-nazev="Záloha: lísteček na podnosu" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Lísteček na podnosu</p>
+  <h1 class="sz-nadpis">Lísteček nikdo nestrhává.</h1>
+  <p class="li-navrh">Návrh</p>
+
+  <ol class="li-cesta" aria-label="Cesta lístečku od lůžka po myčku">
+    <li>
+      <span class="li-c">1</span>
+      <h3>U&nbsp;každého lůžka</h3>
+      <p>Lístečky s&nbsp;číslem lůžka. Jméno ani kód na nich není.</p>
+    </li>
+    <li>
+      <span class="li-c">2</span>
+      <h3>Sestra ho nalepí</h3>
+      <p>Když po jídle odnáší podnos. Nic nepíše ani nehledá.</p>
+    </li>
+    <li>
+      <span class="li-c">3</span>
+      <h3>Kamera přečte číslo</h3>
+      <p>Bez čtečky. Kdo na lůžku leží, ví NIS.</p>
+    </li>
+    <li class="li-mycka">
+      <span class="li-c">4</span>
+      <h3>Rozpustí se v&nbsp;myčce</h3>
+      <p>Rozpustná etiketa: ve&nbsp;vodě do 30&nbsp;s, bez lepidla.</p>
+    </li>
+  </ol>
+
+  <div class="li-kdyz">
+    <p><b>Nový pacient?</b> U&nbsp;lůžka se nic nemění. Změní se jen záznam v&nbsp;NIS.</p>
+    <p><b>Tisk na míru?</b> Ne. Lístečky lůžka se tisknou hromadně, role vydrží týdny.</p>
+  </div>
+
+  <p class="sz-zdroj">Lůžko pacienta: karta pacienta v&nbsp;NIS FNUSA · rozpustné etikety: Zebra 8000D, Avery DISSOLVX</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Jak budete lístečky strhávat? Nijak. Lísteček je rozpustná etiketa a podnos jde po vysypání do myčky tak jako tak. Ve vodě se rozpadne zhruba do půl minuty a nezůstane lepidlo. Takové etikety vyrábí třeba Zebra nebo Avery Dennison.", "Odkud se lísteček vezme? U každého lůžka je zásobník lístečků s velkým číslem toho lůžka. Jméno ani kód na nich není. Když sestra po jídle odnáší podnos, jeden nalepí. Na podnos sahá tak jako tak, nic nepíše a nic nehledá.", "Jak poznáte pacienta? Kamera nad stanicí podnos stejně fotí, takže číslo lůžka přečte z fotky, žádná čtečka kódů. Číslo čte počítač stanice v nemocnici, do Claude jde dál jen výřez talíře. Kdo na lůžku v tu dobu ležel, ví nemocniční systém. Kuchyně pacienta znát nemusí.", "Co když číslo nejde přečíst? Obsluha ho naťuká na displeji stanice. Když lísteček chybí, podnos jde do fronty nepřiřazeno a oddělení ho přiřadí jedním klepnutím.", "Co když se pacient změní? U lůžka se nic nemění. Při příjmu nebo přesunu se změní jen záznam v NIS, a to se dělá i dnes.", "Nemusíte lístečky tisknout pro každého pacienta? Ne. Lístečky lůžka se tisknou hromadně na obyčejné termotiskárně štítků, role vydrží jednomu lůžku týdny.", "Kdyby rozpustné etikety nešly, pracovník lísteček strhne do koše na papír mimo váhu, váží desetiny gramu."]</script>
+</section>
+
+<!-- 89b · záložní slajd za lístečky: pilot a kolik stojí. Jen na otázky (klávesa Z). Pilot podle README oddíl 9 (návrh, ne dohoda s FNUSA):
+     1 oddělení II. interní kliniky, 4 týdny, každý den proti váze. Odhad podnosů: 25 lůžek × 3 jídla × 28 dní ≈ 2 100.
+     Ceny s DPH, orientační, dohledané 29. 11. 2026:
+       stolní váha Steinberg Systems 30 kg / 1 g 1 355–1 610 Kč (Kaufland) + webkamera na displej (odhad 800 Kč) → 2 400 Kč;
+         displej čte kamera a model: v testu 28. 11. (podklady/test-api, varianta B) přečetl displej správně u 12 z 12 nádob,
+       3D kamera Orbbec Gemini 335 (stereo, barevná kamera 1920×1080, ideální vzdálenost 0,26–3 m; stanice ji má 0,42 m nad deskou)
+         343,77–403,06 € s DPH (Robotshop EU, openelab.io, Reichelt; 29. 11. 2026, část vyprodaná) ≈ 8 400–9 800 Kč + držák → 9 000 Kč;
+         nahrazuje 4K webkameru (Logitech Brio 4K 2 719–3 219 Kč), barevnou fotku pro Claude dává sama,
+       mini PC Intel N100 (Alza, 8 GB modely 5 490–6 990 Kč) odhad 6 500 Kč + displej pro obsluhu 15,6″ odhad 3 000 Kč → 9 500 Kč,
+       tiskárna Zebra ZD220d (přímý tisk) 4 910 Kč (AB-com) + rozpustné etikety Zebra 8000D 39,51 $ za roli 2 044 ks, 2 role → 6 900 Kč,
+       čtečka kódů není potřeba (číslo lůžka čte kamera stanice), kontrolní kuchyňská váha (odhad) 1 500 Kč, držáky a kabeláž (odhad) 2 500 Kč,
+       Claude API claude-opus-5-5 4 $ / 20 $ za 1M tokenů; fotka 1 568 px ≈ 2 350 tokenů obrázku + výřez displeje + zadání a odpověď → asi 1 Kč na podnos.
+     Položky 34 100 Kč + rezerva 10 % 3 400 Kč = 37 500 Kč. Zdarma: InterSystems IRIS for Health Community, software Dosyta. Práce týmu není v ceně. -->
+<section class="slajd zal" id="s-z-pilot" data-nazev="Záloha: pilot a cena" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Pilot</p>
+  <h1 class="sz-nadpis">Pilot do 40 tisíc korun.</h1>
+  <p class="pi-odhad">Odhad · ceny s&nbsp;DPH</p>
+
+  <div class="pi-levy">
+    <p class="pi-rozsah">1 oddělení II. interní<br>4 týdny · ~2 100 podnosů</p>
+    <p class="pi-nadpis">Pilot ukáže</p>
+    <ul class="pi-ukaze">
+      <li>chybu s&nbsp;3D kamerou i&nbsp;bez</li>
+      <li>čas na jeden podnos</li>
+      <li>jestli podpora přijde dřív</li>
+    </ul>
+  </div>
+
+  <table class="pi-tab" aria-label="Rozpočet pilotu">
+    <tbody>
+      <tr><td>Váha pod koš a&nbsp;kamera na její displej</td><td>2 400</td></tr>
+      <tr><td>3D kamera nad talířem s&nbsp;držákem</td><td>9 000</td></tr>
+      <tr><td>Malý počítač a&nbsp;displej pro obsluhu</td><td>9 500</td></tr>
+      <tr><td>Tiskárna a&nbsp;rozpustné lístečky</td><td>6 900</td></tr>
+      <tr><td>Kontrolní váha na vážení složek</td><td>1 500</td></tr>
+      <tr><td>Omyvatelné držáky a&nbsp;kabeláž</td><td>2 500</td></tr>
+      <tr><td>Claude API, ~1 Kč na podnos</td><td>2 300</td></tr>
+      <tr class="pi-rezerva"><td>Rezerva 10&nbsp;%</td><td>3 400</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td>Celkem</td><td>37 500 Kč</td></tr>
+    </tfoot>
+  </table>
+
+  <p class="pi-zdarma"><b>Zdarma:</b> InterSystems IRIS for Health Community a&nbsp;software Dosyta.</p>
+
+  <p class="sz-zdroj">Ceny 29. 11. 2026, část odhadem · displej váhy čte kamera (náš test 28. 11.: 12 z&nbsp;12) · práce týmu není v&nbsp;ceně</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Kolik stojí pilot? Zhruba 37 a půl tisíce korun s DPH, jednorázově, včetně desetiprocentní rezervy. Je to jedna stanice pro jedno oddělení na čtyři týdny, zhruba dva tisíce sto podnosů.", "Proč je váha tak levná? Stačí obyčejná stolní váha 30 kg s krokem 1 gram, kolem 1 600 korun. Číslo do počítače neposílá kabelem, displej přečte kamera. V našem testu 28. listopadu Claude přečetl displej váhy z fotky správně u všech dvanácti nádob. Kamera nad talířem přečte i číslo lůžka na lístečku, takže nepotřebujeme ani čtečku kódů.", "Proč 3D kamera? Změří objem zbytků, takže zbytek líp rozdělí na složky. Je to nejdražší položka, Orbbec Gemini 335 stojí kolem 8 400 až 9 800 korun. Má v sobě i barevnou kameru, takže obyčejnou kameru nahradí. Pilot proti váze ukáže, kolik přesnosti po složkách 3D kamera přidá. Naše 90 procent je zatím odhad.", "Existuje taková tiskárna? Ano, běžná termotiskárna štítků jako v obchodech nebo v nemocničních laboratořích, třeba Zebra ZD220d za 4 910 korun. Rozpustné etikety Zebra jsou vyrobené právě pro ni. Nový NIS FNUSA tiskárny štítků stejně počítá.", "Kontrolní váha slouží v pilotu k vážení složek zvlášť, abychom proti ní změřili chybu po složkách. Software nic nestojí: InterSystems IRIS for Health Community je zdarma a aplikace Dosyta je naše. Práci týmu do ceny nepočítáme.", "Co pilot ukáže: chybu po složkách proti váze, s 3D kamerou i bez ní, čas na jeden podnos a jestli nutriční podpora přijde dřív. Pilot je náš návrh, ne dohoda s nemocnicí.", "Ceny jsou orientační z e-shopů k 29. listopadu 2026, s DPH: stolní váha Steinberg 1 355 až 1 610 korun, 3D kamera Orbbec Gemini 335 344 až 403 eur, tedy asi 8 400 až 9 800 korun, tiskárna Zebra ZD220d 4 910, rozpustné etikety 39,51 dolaru za roli 2 044 kusů. Malý počítač, displej, webkamera na displej, držáky a kontrolní váha jsou odhady."]</script>
 </section>
 
 <!-- 90 · záložní slajd Stanice v jídelně (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
@@ -1383,10 +1516,10 @@
      - Novinky 2024.1 a 2024.3 (KEY=GCRN_new20241, GCRN_new20243): Vector Search od 2024.1 experimentálně, od 2024.3 plně podporované;
        poznámky IRIS for Health 2024.1 (KEY=HXIHRN_new20241) Vector Search uvádějí taky.
      Tabulka a dotaz jsou návrh (názvy sloupců a délka 512 jsou příklad), ne kód z repa. -->
-<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: paměť v IRIS (návrh)" data-kroky="0" data-zaloha>
+<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: paměť v IRIS" data-kroky="0" data-zaloha>
   <p class="sz-nad">Záloha · InterSystems IRIS · vektorové vyhledávání</p>
   <h1 class="sz-nadpis">Paměť zvážených podnosů v IRIS</h1>
-  <p class="zal-navrh">Návrh · zatím nepostavené</p>
+  <p class="zal-navrh">Běží na 48 ukázkových podnosech · vektor z celé fotky je další krok</p>
 
   <div class="zal-pamet">
     <ol class="zal-kroky">
@@ -1413,17 +1546,17 @@
 
   <p class="zal-pruh"><b>Proč v IRIS:</b> paměť leží v nemocnici ve stejné databázi jako záznamy FHIR. Žádná další databáze, žádná další služba venku.</p>
   <p class="sz-zdroj">IRIS Vector Search (VECTOR, TO_VECTOR, VECTOR_COSINE, HNSW): docs.intersystems.com, „Using Vector Search“. Od 2024.1, plně od 2024.3.</p>
-  <script type="application/json" class="poznamky-data">["záloha · otázky", "Tohle je návrh, zatím nepostavený. Postavené máme FHIR zápis do IRIS, ten běží.", "Princip: každý podnos, který projde stanicí, má skutečné gramy z váhy. Uložíme k němu vektor výřezu talíře, tedy číselný otisk toho, jak talíř vypadá, a jídlo z jídelníčku.", "U nové fotky IRIS přímo v SQL najde tři nejpodobnější zvážené podnosy téhož jídla, funkcí VECTOR_COSINE. Ty dostane Claude jako vzory se skutečnými gramy. Nebo z nich díly spočítáme rovnou bez modelu.", "Proč IRIS: typ VECTOR a podobnostní funkce jsou v IRIS SQL od verze 2024.1, od 2024.3 plně podporované, pro velké objemy index HNSW. Paměť je ve stejné databázi jako FHIR záznamy, v nemocnici. Nic dalšího ven.", "Odkud vektor: počítá ho obrazový model uvnitř nemocnice, IRIS umí embeddingy počítat i přes Embedded Python. Druhá varianta: Claude talíř popíše větou a IRIS ji převede typem EMBEDDING. Ven tím nic navíc nejde.", "Gramy po složkách do paměti jen ze skutečného vážení, v pilotu vážením každé složky zvlášť. V běžném provozu celkové gramy z váhy. Odhady do paměti nikdy."]</script>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Paměť běží: tabulka Dosyta.Podnos, profil podnosu jako vektor, index HNSW, dotaz VECTOR_COSINE (integrace/pamet_iris.py), zatím na 48 ukázkových podnosech. Vektor z celé fotky, jak je tady v návrhu tabulky, je další krok.", "Princip: každý podnos, který projde stanicí, má skutečné gramy z váhy. Uložíme k němu vektor výřezu talíře, tedy číselný otisk toho, jak talíř vypadá, a jídlo z jídelníčku.", "U nové fotky IRIS přímo v SQL najde tři nejpodobnější zvážené podnosy téhož jídla, funkcí VECTOR_COSINE. Ty dostane Claude jako vzory se skutečnými gramy. Nebo z nich díly spočítáme rovnou bez modelu.", "Proč IRIS: typ VECTOR a podobnostní funkce jsou v IRIS SQL od verze 2024.1, od 2024.3 plně podporované, pro velké objemy index HNSW. Paměť je ve stejné databázi jako FHIR záznamy, v nemocnici. Nic dalšího ven.", "Odkud vektor: počítá ho obrazový model uvnitř nemocnice, IRIS umí embeddingy počítat i přes Embedded Python. Druhá varianta: Claude talíř popíše větou a IRIS ji převede typem EMBEDDING. Ven tím nic navíc nejde.", "Gramy po složkách do paměti jen ze skutečného vážení, v pilotu vážením každé složky zvlášť. V běžném provozu celkové gramy z váhy. Odhady do paměti nikdy."]</script>
 </section>
 
 <!-- 93a · záložní slajd Jak se to „trénuje“ (Ondra). Jen na otázky (klávesa Z). Claude se nedotrénovává (claude-opus-5-5 bez dotrénování,
      docs/HODNOCENI.md, Metodika: Model). „Učení“ = rostoucí paměť zvážených podnosů v IRIS ze slajdu 93: NÁVRH, ZATÍM NEPOSTAVENÉ.
      Co do paměti nesmí: odhad bez váhy, záznam ke kontrole (status preliminary), nepřiřazený podnos (APLIKACE.md, „Když něco nesedí“).
      Že paměť pomáhá, netvrdíme: změří to pilot (1 oddělení, 4 týdny, každý den proti váze). -->
-<section class="slajd zal" id="s-z-uceni" data-nazev="Záloha: jak se model učí (návrh)" data-kroky="0" data-zaloha>
+<section class="slajd zal" id="s-z-uceni" data-nazev="Záloha: jak se model učí" data-kroky="0" data-zaloha>
   <p class="sz-nad">Záloha · Trénování modelu</p>
   <h1 class="sz-nadpis">Model nepřeučujeme. Roste paměť</h1>
-  <p class="zal-navrh">Návrh · zatím nepostavené</p>
+  <p class="zal-navrh">Paměť běží na ukázkových datech · zpřesnění ověří pilot</p>
 
   <div class="zal-mriz zal-uceni" style="grid-template-columns: repeat(3, 1fr)">
     <div class="zal-karta"><h3>Co se nemění</h3><p>Claude bez dotrénování, stejný model a stejný pokyn. Model nevidí pacienta, jen talíř a seznam složek.</p></div>
