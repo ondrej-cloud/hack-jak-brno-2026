@@ -14,8 +14,7 @@
 #s-pamet .pa-popis { position: absolute; right: 0; top: -38px; margin: 0; font-size: 20px; font-weight: 600; color: var(--inkoust-2); }
 
 #s-pamet .pa-karty { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 470px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-#s-pamet .pa-karta { background: var(--bila); border-radius: 24px; padding: 30px 32px 34px; box-shadow: var(--stin-j); border-top: 8px solid var(--podnos); }
-#s-pamet .pa-karta:nth-child(3) { border-top-color: var(--bylinka); }
+#s-pamet .pa-karta { background: var(--bila); border-radius: 24px; padding: 30px 32px 34px; box-shadow: var(--stin-j); }
 #s-pamet .pa-cislo { margin: 0 0 6px; font-family: var(--pismo-nadpis); font-size: 26px; font-weight: 700; color: var(--podnos); }
 #s-pamet .pa-karta:nth-child(3) .pa-cislo { color: var(--bylinka); }
 #s-pamet .pa-karta h2 { margin: 0 0 14px; font-family: var(--pismo-nadpis); font-size: 36px; line-height: 1.1; letter-spacing: -0.015em; }
