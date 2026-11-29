@@ -74,7 +74,7 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 **Řeč:** „A škáluje se to snadno. ▸ Jedna stanice obslouží celou nemocnici, ▸ stejně tak další nemocnice a domovy pro seniory, ▸ a výstup ve standardu FHIR přečte každá nemocnice.“
 
 ### 9a · 2:55–3:08 · Paměť podnosů (Ondra)
-**Obraz:** vlevo paměť v IRIS: mřížka zvážených podnosů, nový podnos se čárkovaně napojí na 5 nejpodobnějších. Vpravo tři výhody s ikonami.
+**Obraz:** vlevo tmavý panel IRIS Vector Search: 30 skutečných 3D talířů, nový podnos se čarami napojí na 5 nejpodobnějších (podobnost 0,999–0,995). Vpravo tři výhody s ikonami.
 **Na plátně:** **Čím víc podnosů, tím víc umíme.** · Celá nemocnice, ne jen pacient · Další nemocnice od prvního dne · Fotka nemusí ven. Dole: platí, až bude zvážených podnosů dost; paměť plní váha z pilotu, ne odhad.
 **Řeč:** „Každý zvážený podnos zůstává v IRIS. K novému talíři najde nejpodobnější, a čím víc jich je, tím víc umíme. ▸ Kuchyně uvidí celou nemocnici: co se vrací a jaké porce dávat podle skutečnosti. ▸ Další nemocnice nezačínají od nuly, ▸ a až bude podnosů dost, zvládne odhad samotné vyhledávání v IRIS, fotka nemusí ven. Začínáme ale vážením, ne odhadem.“
 
