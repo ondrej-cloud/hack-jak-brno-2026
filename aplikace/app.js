@@ -1852,6 +1852,7 @@
           ${stitky}
         </figure>
         <p class="sp-pod">${vstup.oblasti ? 'fotka shora · ukázka z 3D modelu' : 'fotka talíře'}</p>
+        <div class="sp-pamet" id="sp-pamet" hidden></div>
       </div>
       <div class="sp-vaha">
         <div class="lcd sp-lcd"><span class="lcd-stav">NULA</span><span class="lcd-cislo" data-zdroj="vaha">0</span><span class="lcd-jednotka">g</span></div>
@@ -1872,6 +1873,7 @@
         ${vstup.ulozit ? `<button type="button" class="tlacitko hlavni velke" data-sp="ulozit">Uložit k pacientovi ${IKONY.vpred}</button>
         <p class="sp-pod">${p ? `${h(p.jmeno)}, lísteček ${h(p.id)} · oběd dnes` : ''}</p>` : `<button type="button" class="tlacitko druhotne velke" data-sp="zpet">Zavřít</button>`}
       </div>`;
+    if (vstup.oblasti) spPamet();
     sp.predtim = document.activeElement;
     el.hidden = false;
     sp.otevreno = true;
@@ -1879,6 +1881,21 @@
     requestAnimationFrame(() => el.classList.add('otevreno'));
     nastavFazi(0);
     $('[data-sp="dalsi"]', el).focus({ preventScroll: true });
+  }
+
+  /* Stanice: fotka jde nejdřív jako dotaz do paměti zvážených podnosů v IRIS (vektorové vyhledávání podobných talířů).
+     Ukázka z 3D modelu má skutečnou odpověď IRIS v pamet-zaznam.json (integrace/pamet_priprav.py). */
+  async function spPamet() {
+    const z = await zaznamPameti(), m = z && z.pamet, box = $('#sp-pamet');
+    if (!box || !m || !m.pripojeno || !(m.sousede || []).length) return;
+    const top = m.sousede.slice(0, 3).map(x => `<li><span class="spm-pod">${cislo(x.podobnost, 3)}</span>${h(x.jidlo)}<span class="spm-g">${kc(x.gramy_vaha)} g</span></li>`).join('');
+    const zm = (m.rozdeleni || []).filter(r => r.puvodne_g || r.zpresneno_g)
+      .map(r => `<li>${h(r.nazev)} <s>${kc(r.puvodne_g)} g</s> → <b>${kc(r.zpresneno_g)} g</b></li>`).join('');
+    box.innerHTML = `<p class="spm-hlava"><span class="spm-znak">IRIS</span><span><b>Dotaz do paměti zvážených podnosů</b>
+        <small>vektorové vyhledávání · <code>VECTOR_COSINE</code> · ${kc(m.pocet_podnosu || 0)} podnosů · ${cislo(m.ms || 0, 0)} ms</small></span></p>
+      <ol class="spm-sousede">${top}</ol>
+      <ul class="spm-zmeny">${zm}</ul>`;
+    box.hidden = false;
   }
 
   function zavriSpojeni() {

@@ -789,3 +789,18 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
 .pm-sql i { font-style: normal; color: var(--lcd-tlumene); filter: brightness(1.9); }
 .pm-sql b { color: var(--plocha); }
 .pm-stitek { margin-top: 12px; font-size: 13px; color: var(--text-2); }
+
+/* Stanice → fotka + váha: dotaz do paměti v IRIS pod fotkou (spPamet v app.js) */
+.sp-pamet { width: 100%; max-width: 460px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.06);
+  animation: objevitBlok 450ms var(--ven) 900ms both; text-align: left; }
+.spm-hlava { margin: 0 0 8px; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.25; }
+.spm-hlava small { display: block; font-size: 12.5px; color: var(--text-2); }
+.spm-hlava code { font-size: 12px; }
+.spm-znak { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--lcd-pozadi); color: var(--lcd); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.spm-sousede { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.spm-sousede li { display: flex; gap: 10px; padding: 3px 0; border-top: 1px solid rgba(0,0,0,.06); }
+.spm-pod { color: var(--zelena); font-weight: 700; font-variant-numeric: tabular-nums; }
+.spm-g { margin-left: auto; color: var(--text-2); }
+.spm-zmeny { margin: 6px 0 0; padding: 0; list-style: none; display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+.spm-zmeny s { color: var(--text-2); }
+.sp-plocha[data-faze="3"] .sp-pamet { display: none; }
