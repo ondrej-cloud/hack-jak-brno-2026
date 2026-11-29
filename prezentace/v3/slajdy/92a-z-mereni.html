@@ -1,0 +1,42 @@
+<!-- 92a · záložní slajd Měření 28. 11. (Ondra; do 29. 11. soubor 95-z-test). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní.
+     Všech 12 nádob z testu přes Claude API v kuchyni FNUSA. Tabulku mezi značkami MĚŘENÍ:START a MĚŘENÍ:KONEC generuje skript
+     z podklady/test-api/sada.json a vysledky.json (nic se neopisuje ručně): pravda = displej váhy − prázdná nádoba (pravda_g),
+     jen fotka = varianta A celkem_g, chyba = A − pravda, s váhou = varianta B celkem_g. Souhrn vlevo skript ověřuje (61 g, 26 %, 1 z 12, 12 z 12). -->
+<section class="slajd zal" id="s-z-test" data-nazev="Záloha: měření 28. 11." data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Měření 28. 11. · 12 nádob z kuchyně FNUSA</p>
+  <h1 class="sz-nadpis">Samotná fotka se plete, váha ne.</h1>
+  <div class="zal-mereni">
+    <div class="zal-cisla">
+      <p class="sz-cislo chladne">61<small>g</small></p><p class="sz-popis">průměrná chyba jen z fotky<br>(26 % součtu všech gramů)</p>
+      <p class="zal-rozpad"><span class="chladne">do ±10 %: jen 1 z 12</span></p>
+      <p class="zal-rozpad"><span class="teple">s váhou: 12 z 12 celkových gramů</span></p>
+      <div class="zal-misto" data-misto="mereni-po-slozkach">
+        <!-- MĚŘENÍ PO SLOŽKÁCH: doplní Ondra -->
+        <!-- Místo asi 440 × 250 px (nejvýš 270 px vysoké, víc se ořízne) pro druhé měření (rozdělení zbytků na složky proti vážení každé složky zvlášť).
+             Hotový vzhled: <table class="zal-mini"><tr><th>složka</th><th>váha</th><th>odhad</th></tr><tr><td>…</td><td>…</td><td>…</td></tr></table>
+             nebo řádky <p class="zal-rozpad">…</p>. Čísla jen ze skutečného měření týmu. Prázdné místo je na slajdu neviditelné. -->
+      </div>
+    </div>
+    <table class="zal-tab zal-cislice zal-tab-mereni">
+      <thead><tr><th>Nádoba · čas fotky</th><th>pravda<br>z váhy</th><th>jen<br>fotka</th><th>chyba<br>fotky</th><th>fotka<br>s váhou</th></tr></thead>
+      <tbody>
+<!-- MĚŘENÍ:START (generuje skript ze sada.json a vysledky.json, ručně neupravovat) -->
+        <tr><td><span class="zal-cas">10:33</span> polévka plná, miska</td><td>196</td><td>120</td><td class="zal-chyba">−76</td><td>196</td></tr>
+        <tr><td><span class="zal-cas">10:33</span> miska po polévce</td><td>2</td><td>5</td><td class="zal-chyba">+3</td><td>2</td></tr>
+        <tr class="je-do10"><td><span class="zal-cas">10:33</span> frikasé se špeclemi</td><td>494</td><td>485</td><td class="zal-chyba">−9</td><td>494</td></tr>
+        <tr><td><span class="zal-cas">10:37</span> špecle</td><td>292</td><td>100</td><td class="zal-chyba">−192</td><td>292</td></tr>
+        <tr><td><span class="zal-cas">10:43</span> rizoto se sýrem</td><td>386</td><td>430</td><td class="zal-chyba">+44</td><td>386</td></tr>
+        <tr><td><span class="zal-cas">10:44</span> rizoto rozjedené</td><td>230</td><td>190</td><td class="zal-chyba">−40</td><td>230</td></tr>
+        <tr><td><span class="zal-cas">10:46</span> rizoto skoro snědené</td><td>18</td><td>10</td><td class="zal-chyba">−8</td><td>18</td></tr>
+        <tr><td><span class="zal-cas">10:47</span> polévka</td><td>200</td><td>140</td><td class="zal-chyba">−60</td><td>200</td></tr>
+        <tr><td><span class="zal-cas">10:49</span> rizoto</td><td>266</td><td>205</td><td class="zal-chyba">−61</td><td>266</td></tr>
+        <tr><td><span class="zal-cas">10:50</span> talíř po rizotu</td><td>6</td><td>9</td><td class="zal-chyba">+3</td><td>6</td></tr>
+        <tr><td><span class="zal-cas">11:29</span> frikasé se špeclemi, kuchyně</td><td>382</td><td>475</td><td class="zal-chyba">+93</td><td>382</td></tr>
+        <tr><td><span class="zal-cas">11:30</span> frikasé se špeclemi, kuchyně</td><td>338</td><td>480</td><td class="zal-chyba">+142</td><td>338</td></tr>
+<!-- MĚŘENÍ:KONEC -->
+      </tbody>
+    </table>
+  </div>
+  <p class="sz-zdroj">Gramy jídla bez nádoby. Pravda = displej váhy − prázdná nádoba. claude-opus-5-5, jen fotka a fotka s displejem váhy. Data: podklady/test-api.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Dvanáct nádob z kuchyně FNUSA, 28. 11. Každou jsme zvážili, vyfotili a poslali do Claude API dvakrát: jen fotku, a fotku s displejem váhy. Vše v gramech jídla bez nádoby.", "Jen z fotky: průměrná chyba 61 gramů na nádobu, 26 procent součtu. Do deseti procent trefil jen jednu nádobu z dvanácti. Interval: bootstrap 31 až 95 g, Wilson 1 až 35 procent, vzorek je malý.", "Nejzajímavější řádky: kuchyně naložila 338 g a fotka řekla 480 g, protože se drží porce z jídelníčku. U špeclí naopak 292 g proti odhadu 100 g.", "S váhou 12 z 12: model přečetl displej. V aplikaci gramy dává váha jako číslo a fúzi počítá kód, ne model.", "Co tenhle test neověřuje: rozdělení na složky. To je druhé měření po složkách (místo vlevo dole), a hlavně pilot.", "Kdyby se ptali, proč ne víc nádob: jeden den, jedna kuchyně, za víkend. Netvrdíme víc, než ukazuje."]</script>
+</section>

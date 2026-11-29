@@ -1,12 +1,44 @@
-<!-- 93 · záložní slajd InterSystems IRIS a FHIR (Ondra). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní. -->
-<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: InterSystems IRIS a FHIR" data-kroky="0" data-zaloha>
-  <p class="sz-nad">Záloha · InterSystems IRIS a FHIR</p>
-  <h1 class="sz-nadpis">Pro lékaře záznam, pro AI paměť.</h1>
-  <div class="zal-mriz" style="grid-template-columns: repeat(3, 1fr)">
-    <div class="zal-karta"><h3>FHIR server · pro lékaře</h3><p>Za každý podnos záznam o jídle (NutritionIntake): snědeno po složkách, energie, bílkoviny. Původ čísel: z jaké fotky a váhy. Upozornění terapeutovi.</p></div>
-    <div class="zal-karta"><h3>Vektorové vyhledávání · paměť</h3><p>Claude fotku popíše větou, IRIS ji převede na vektor a uloží k ní, co vážila váha. U nového podnosu najde tři nejpodobnější zvážené jako vzory.</p></div>
-    <div class="zal-karta"><h3>K čemu je paměť</h3><p>Rozdělení zbytků na složky, odhad naložené porce, kontrola podezřelých podnosů, telefon tam, kde váha není. Do paměti jen změřené, nikdy odhady.</p></div>
+<!-- 93 · záložní slajd Paměť zvážených podnosů v InterSystems IRIS (vektorové vyhledávání). NÁVRH, ZATÍM NEPOSTAVENÉ: v repu není
+     (docs/HODNOCENI.md, docs/ARCHITEKTURA.md). Jen na otázky: klávesa Z skočí na první záložní, číslem v adrese na konkrétní.
+     Fakta o IRIS ověřená v oficiální dokumentaci InterSystems (docs.intersystems.com, InterSystems IRIS 2026.3, 29. 11. 2026):
+     - „Using Vector Search“ (KEY=GSQL_vecsearch): typy VECTOR a EMBEDDING, prvky FLOAT (výchozí), DOUBLE, DECIMAL, INTEGER; TO_VECTOR převádí text
+       na VECTOR; podobnost VECTOR_COSINE a VECTOR_DOT_PRODUCT („čím větší hodnota, tím podobnější“); nejpodobnější = SELECT TOP n … ORDER BY … DESC;
+       index HNSW (přibližné hledání) jen na VECTOR nebo EMBEDDING pevné délky typu DOUBLE nebo DECIMAL; embeddingy lze počítat v Embedded Python
+       libovolným balíkem, nebo typem EMBEDDING s pojmenovanou konfigurací modelu (z textu).
+     - SQL reference VECTOR_COSINE (KEY=RSQL_vectorcosine): vrací double od −1 do 1, vektory stejného typu a délky.
+     - SQL datové typy (KEY=RSQL_datatype): VECTOR(type,length), délku doporučeno uvést v CREATE TABLE.
+     - Novinky 2024.1 a 2024.3 (KEY=GCRN_new20241, GCRN_new20243): Vector Search od 2024.1 experimentálně, od 2024.3 plně podporované;
+       poznámky IRIS for Health 2024.1 (KEY=HXIHRN_new20241) Vector Search uvádějí taky.
+     Tabulka a dotaz jsou návrh (názvy sloupců a délka 512 jsou příklad), ne kód z repa. -->
+<section class="slajd zal" id="s-z-iris" data-nazev="Záloha: paměť v IRIS (návrh)" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · InterSystems IRIS · vektorové vyhledávání</p>
+  <h1 class="sz-nadpis">Paměť zvážených podnosů v IRIS.</h1>
+  <p class="zal-navrh">Návrh · zatím nepostavené</p>
+
+  <div class="zal-pamet">
+    <ol class="zal-kroky">
+      <li><b>Uložit:</b> každý zvážený podnos jako řádek. Vektor (embedding) výřezu talíře, jídlo z jídelníčku, gramy z váhy. Vektor počítá model uvnitř nemocnice.</li>
+      <li><b>Najít:</b> k nové fotce tři nejpodobnější zvážené podnosy téhož jídla, <code>VECTOR_COSINE</code> a <code>TOP 3</code>.</li>
+      <li><b>Použít:</b> dát je Claudovi jako vzory se skutečnými gramy, nebo z nich díly složek dopočítat přímo.</li>
+      <li><b>Hlídat:</b> když nový odhad sousedům nesedí, podnos jde ke kontrole.</li>
+    </ol>
+    <pre class="zal-kod" aria-label="Návrh tabulky a dotazu v IRIS SQL"><span class="c">-- paměť: jen zvážené podnosy, nikdy odhady</span>
+<span class="m">CREATE TABLE</span> Dosyta.Podnos (
+  Jidlo    VARCHAR(40),          <span class="c">-- „pecene“</span>
+  Den      DATE,
+  ZbytkyG  NUMERIC(6,1),         <span class="c">-- z váhy</span>
+  SlozkyG  VARCHAR(400),         <span class="c">-- po složkách</span>
+  Obraz    <span class="m">VECTOR</span>(DOUBLE, <span class="n">512</span>)   <span class="c">-- výřez talíře</span>
+)
+
+<span class="c">-- nová fotka: 3 nejpodobnější podnosy</span>
+<span class="m">SELECT TOP</span> <span class="n">3</span> ZbytkyG, SlozkyG
+<span class="m">FROM</span> Dosyta.Podnos <span class="m">WHERE</span> Jidlo = ?
+<span class="m">ORDER BY</span> <span class="m">VECTOR_COSINE</span>(Obraz,
+         <span class="m">TO_VECTOR</span>(?, DOUBLE)) <span class="m">DESC</span></pre>
   </div>
-  <p class="sz-zdroj">Obojí běží v IRIS uvnitř nemocnice, FNUSA platformu InterSystems používá. FHIR R5 NutritionIntake (zatím trial use).</p>
-  <script type="application/json" class="poznamky-data">["záloha · otázky", "Pro InterSystems: FHIR server je pro lékaře, vektorová tabulka je paměť pro AI. Celkové gramy dává váha, paměť pomáhá s rozdělením a s porcí."]</script>
+
+  <p class="zal-pruh"><b>Proč v IRIS:</b> paměť leží v nemocnici ve stejné databázi jako záznamy FHIR. Žádná další databáze, žádná další služba venku.</p>
+  <p class="sz-zdroj">IRIS Vector Search (VECTOR, TO_VECTOR, VECTOR_COSINE, HNSW): docs.intersystems.com, „Using Vector Search“. Od 2024.1, plně od 2024.3.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Tohle je návrh, zatím nepostavený. Postavené máme FHIR zápis do IRIS, ten běží.", "Princip: každý podnos, který projde stanicí, má skutečné gramy z váhy. Uložíme k němu vektor výřezu talíře, tedy číselný otisk toho, jak talíř vypadá, a jídlo z jídelníčku.", "U nové fotky IRIS přímo v SQL najde tři nejpodobnější zvážené podnosy téhož jídla, funkcí VECTOR_COSINE. Ty dostane Claude jako vzory se skutečnými gramy. Nebo z nich díly spočítáme rovnou bez modelu.", "Proč IRIS: typ VECTOR a podobnostní funkce jsou v IRIS SQL od verze 2024.1, od 2024.3 plně podporované, pro velké objemy index HNSW. Paměť je ve stejné databázi jako FHIR záznamy, v nemocnici. Nic dalšího ven.", "Odkud vektor: počítá ho obrazový model uvnitř nemocnice, IRIS umí embeddingy počítat i přes Embedded Python. Druhá varianta: Claude talíř popíše větou a IRIS ji převede typem EMBEDDING. Ven tím nic navíc nejde.", "Gramy po složkách do paměti jen ze skutečného vážení, v pilotu vážením každé složky zvlášť. V běžném provozu celkové gramy z váhy. Odhady do paměti nikdy."]</script>
 </section>

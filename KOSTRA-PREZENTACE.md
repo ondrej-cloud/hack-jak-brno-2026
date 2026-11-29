@@ -60,7 +60,7 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 
 ### 7 · 1:52–2:12 · Funguje to (Honza)
 **Obraz:** vlevo skutečné video z dnešního měření, vpravo záznam aplikace v telefonu. Štítek ZÁZNAM OBRAZOVKY.
-**Na plátně:** **Sedí s váhou do ±10 %**: **od oka 28 %** (Padova · 362 podnosů, Favaretto et al., Nutrients 2026) · **jen fotka 8 %** (náš test · 12 nádob: 1 z 12 do ±10 %, test přes Claude API 28. 11., `podklady/test-api/`, záložní slajd 95) · **s váhou 100 %** (celkem · váha: celkové gramy přesně, rozdělení na složky jsme neověřovali).
+**Na plátně:** **Sedí s váhou do ±10 %**: **od oka 28 %** (Padova · 362 podnosů, Favaretto et al., Nutrients 2026) · **jen fotka 8 %** (náš test · 12 nádob: 1 z 12 do ±10 %, test přes Claude API 28. 11., `podklady/test-api/`, záložní slajd Měření) · **s váhou 100 %** (celkem · váha: celkové gramy přesně, rozdělení na složky jsme neověřovali).
 **Řeč:** „Kolik odhadů sedí s váhou, s tolerancí deset procent? Od oka jen 28 procent. Změřili to v Padově na 362 podnosech. Samotná fotka v našem testu 8 procent, jedna nádoba z dvanácti. S váhou sto procent: celkové gramy máme přesně.“
 
 ### 8 · 2:12–2:34 · Jak to děláme (Ondra)

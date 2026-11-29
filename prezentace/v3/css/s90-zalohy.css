@@ -54,3 +54,92 @@
 #s-z-test .zal-rozpad .chladne { color: var(--tuzka); }
 #s-z-test .zal-rozpad .teple { color: var(--bylinka); }
 #s-z-data .zal-tab th:first-child { color: var(--podnos); }                /* zůstává v nemocnici */
+
+/* ---------------------------------------------------------------- 29. 11.: záložní slajdy na obhajobu (měření, tok dat, FHIR, paměť IRIS, zdroje) */
+/* štítek NÁVRH: velkým písmem, máslová = jediné zvýraznění slajdu */
+.zal .zal-navrh { position: absolute; left: var(--sz-x); top: 190px; margin: 0; padding: 8px 20px 9px; border-radius: 12px; background: var(--maslo);
+  font: 800 30px/1.2 var(--pismo-nadpis); letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust); }
+
+/* kód a FHIR: tmavý displej jako u váhy (stejně jako výňatek na 98), jen čtení */
+.zal .zal-kod { margin: 0; padding: 26px 32px; border-radius: 20px; background: var(--lcd-pozadi); box-shadow: var(--stin-j);
+  color: var(--linka-j); font: 500 20px/1.42 var(--pismo-lcd); white-space: pre; overflow: hidden; tab-size: 2; }
+.zal .zal-kod .k { color: var(--lcd); }                  /* klíče */
+.zal .zal-kod .s { color: var(--maslo); }                /* texty a kódy */
+.zal .zal-kod .n { color: var(--bylinka-svetle); font-weight: 700; }   /* čísla */
+.zal .zal-kod .m { color: var(--lcd); font-weight: 700; } /* metoda HTTP, klíčová slova SQL */
+.zal .zal-kod .c { color: var(--linka-j2); font-style: italic; }       /* zkráceno, komentář */
+
+/* 92a měření: souhrn vlevo, všech 12 nádob vpravo */
+.zal .zal-mereni { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 244px; display: grid; grid-template-columns: 440px 1fr; gap: 56px; align-items: start; }
+.zal .zal-mereni .sz-popis { white-space: normal; }
+.zal .zal-mereni .zal-rozpad { font-size: 30px; }
+.zal .zal-mereni .zal-tab { position: static; width: 100%; font-size: 24px; }
+.zal .zal-tab-mereni th { padding-top: 20px; padding-bottom: 10px; font-size: 19px; line-height: 1.2; vertical-align: bottom; }
+.zal .zal-tab-mereni td { padding-top: 9px; padding-bottom: 9px; line-height: 1.3; }
+.zal .zal-tab-mereni td:first-child { white-space: nowrap; }
+.zal .zal-tab-mereni .zal-cas { margin-right: 10px; font-size: 22px; font-variant-numeric: tabular-nums; color: var(--inkoust-2); }
+.zal .zal-tab-mereni .zal-chyba { color: var(--rajce); font-weight: 600; }
+.zal .zal-tab-mereni tr.je-do10 .zal-chyba { color: var(--bylinka); }
+/* místo pro druhé měření po složkách (doplní tým): prázdné je neviditelné, s obsahem jako bílá karta */
+.zal .zal-misto { margin-top: 30px; min-height: 250px; }
+.zal .zal-misto:has(> :not(script)) { min-height: 0; max-height: 270px; overflow: hidden; padding: 18px 26px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+.zal .zal-mini { width: 100%; border-collapse: collapse; font-size: 23px; font-variant-numeric: tabular-nums; }
+.zal .zal-mini th { padding: 0 0 8px; text-align: left; font-size: 18px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust-2); }
+.zal .zal-mini td { padding: 7px 0; border-top: 1px solid var(--linka-j); }
+.zal .zal-mini td:not(:first-child), .zal .zal-mini th:not(:first-child) { text-align: right; }
+
+/* 92b tok dat: čtyři zastávky v řadě, pod nimi požadavky HTTP, dole cesta v pilotu */
+.zal .zal-tok { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 244px; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 52px; }
+.zal .zal-tok li { position: relative; min-height: 206px; padding: 26px 28px 24px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+.zal .zal-tok li:not(:last-child)::after { content: '→'; position: absolute; right: -44px; top: 50%; transform: translateY(-50%);
+  font: 700 36px/1 var(--pismo-nadpis); color: var(--podnos); }
+.zal .zal-tok h3 { margin: 12px 0 8px; font: 700 30px/1.15 var(--pismo-nadpis); color: var(--inkoust); }
+.zal .zal-tok p { font-size: 24px; line-height: 1.35; color: var(--inkoust-2); }
+.zal .zal-tok-c { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--podnos-svetle);
+  font: 700 22px/1 var(--pismo-nadpis); color: var(--podnos); }
+.zal .zal-tok li.je-iris .zal-tok-c, .zal .zal-tok li.je-nis .zal-tok-c { background: var(--podnos); color: var(--bila); }
+.zal .zal-kod-tok { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 524px; }
+.zal .zal-pilot { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 852px; margin: 0; padding: 22px 32px 24px; border-radius: 22px;
+  background: var(--podnos-svetle); font-size: 27px; line-height: 1.35; color: var(--inkoust); }
+.zal .zal-pilot b { color: var(--podnos); }
+
+/* 92c a 92d formát FHIR: výpis vlevo, co je co vpravo */
+.zal .zal-kod-fhir { position: absolute; left: var(--sz-x); top: 236px; width: 1040px; }
+.zal .zal-bok { position: absolute; left: calc(var(--sz-x) + 1080px); right: var(--sz-x); top: 236px; }
+.zal .zal-legenda { margin: 0; padding: 22px 28px 6px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+.zal .zal-legenda dt { font: 700 21px/1.3 var(--pismo-lcd); color: var(--podnos); }
+.zal .zal-legenda dd { margin: 3px 0 18px; font-size: 23px; line-height: 1.33; color: var(--inkoust); }
+.zal .zal-legenda dd b { color: var(--bylinka); }
+.zal .zal-proc { margin: 22px 0 0; padding: 20px 28px 22px; border-radius: 22px; background: var(--podnos-svetle); font-size: 24px; line-height: 1.36; color: var(--inkoust); }
+.zal .zal-proc b { color: var(--podnos); }
+
+/* 93 paměť v IRIS a 93a učení: kroky vlevo, SQL vpravo; pod tím proč */
+.zal .zal-pamet { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 276px; display: grid; grid-template-columns: 1fr 790px; gap: 40px; align-items: start; }
+.zal .zal-pamet .zal-kroky { font-size: 25px; line-height: 1.36; padding: 28px 34px 8px 70px; }
+.zal .zal-pamet .zal-kroky li { margin-bottom: 16px; }
+.zal .zal-pamet .zal-kroky code, .zal .zal-uceni code { font: 600 0.88em var(--pismo-lcd); color: var(--podnos); }
+.zal .zal-pruh { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 852px; margin: 0; padding: 22px 32px 24px; border-radius: 22px;
+  background: var(--bylinka-svetle); font-size: 27px; line-height: 1.35; color: var(--inkoust); }
+.zal .zal-pruh b { color: var(--bylinka); }
+.zal .zal-uceni { top: 276px; }
+.zal .zal-uceni .zal-karta { min-height: 0; }
+.zal .zal-uceni .zal-karta p { font-size: 26px; }
+.zal .zal-smycka { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 676px; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 52px; counter-reset: smycka; }
+.zal .zal-smycka li { position: relative; padding: 18px 24px 20px; border-radius: 18px; background: var(--bila); box-shadow: var(--stin-j);
+  font-size: 24px; line-height: 1.3; color: var(--inkoust); }
+.zal .zal-smycka li:not(:last-child)::after { content: '→'; position: absolute; right: -42px; top: 50%; transform: translateY(-50%);
+  font: 700 34px/1 var(--pismo-nadpis); color: var(--bylinka); }
+.zal .zal-smycka li:last-child { background: var(--bylinka-svetle); }
+.zal .zal-smycka b { color: var(--bylinka); }
+
+#s-z-iris .zal-pruh { top: 772px; }                                       /* hned pod kroky a SQL */
+#s-z-uceni .zal-smycka { top: 604px; }
+#s-z-uceni .zal-pruh { top: 772px; }
+.zal .zal-nz { white-space: nowrap; }
+
+/* 97 a 97a zdroje: hustší seznam na dvou slajdech */
+.zal .zal-zdroje.zal-zdroje-hust { top: 236px; padding: 4px 34px; font-size: 23px; line-height: 1.32; }
+.zal .zal-zdroje.zal-zdroje-hust li { padding: 11px 0; }
+.zal .zal-zdroje b { color: var(--podnos); }

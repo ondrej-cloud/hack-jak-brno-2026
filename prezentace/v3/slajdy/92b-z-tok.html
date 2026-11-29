@@ -1,0 +1,29 @@
+<!-- 92b · záložní slajd Tok dat: stanice → server Dosyta → InterSystems IRIS for Health (FHIR) → NIS (Ondra). Jen na otázky (klávesa Z).
+     Endpointy a identifikátory přesně podle kódu: aplikace/server.py (POST /api/analyza, POST /api/fhir/zapis, GET /api/fhir/pacient/<kód>),
+     integrace/dosyta_fhir.py (zapis_jidla: najdi_nebo_vytvor_pacienta, aktivni_pobyt, uloz_podle_identifikatoru = GET podle identifier, pak PUT
+     nebo POST; zaznamy_pacienta = GET Observation?subject=…&code=urn:dosyta:kod|snedeno-porce). Čísla ukázkového oběda 4127 z nahraj-pacienty.py.
+     Časy zápisu a obnovy z integrace/README.md (ověřeno 29. 11. 2026 na IRIS for Health Community 2026.1). Pilot: podklady/PRIPRAVA-PROSECKY.md. -->
+<section class="slajd zal" id="s-z-tok" data-nazev="Záloha: tok dat do IRIS a NIS" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Tok dat · InterSystems IRIS a NIS</p>
+  <h1 class="sz-nadpis">Ze stanice rovnou do karty pacienta.</h1>
+
+  <ol class="zal-tok" aria-label="Tok záznamu: stanice, server Dosyta, IRIS for Health, NIS">
+    <li><span class="zal-tok-c">1</span><h3>Stanice v jídelně</h3><p>fotka talíře, váha zbytků 108&nbsp;g, kód z&nbsp;lístečku 4127</p></li>
+    <li><span class="zal-tok-c">2</span><h3>Server Dosyta</h3><p>fúze fotky a váhy, kontrola záznamu. Ven jen výřez talíře.</p></li>
+    <li class="je-iris"><span class="zal-tok-c">3</span><h3>IRIS for Health</h3><p>FHIR server: R4 Observation a R5 NutritionIntake</p></li>
+    <li class="je-nis"><span class="zal-tok-c">4</span><h3>NIS · karta pacienta</h3><p>pole P.1146: ¾ porce, vedle 69&nbsp;%, 482&nbsp;kcal, 24,8&nbsp;g bílkovin</p></li>
+  </ol>
+
+  <pre class="zal-kod zal-kod-tok" aria-label="Požadavky HTTP v pořadí"><span class="c">1 → 2</span>  <span class="m">POST</span> /api/analyza        <span class="c">fotka, složky z jídelníčku, gramy z váhy</span>
+<span class="c">1 → 2</span>  <span class="m">POST</span> /api/fhir/zapis     <span class="c">kód z lístečku a čísla, bez fotky</span>
+<span class="c">2 → 3</span>  <span class="m">GET </span> /fhir/r4/Patient?identifier=<span class="s">urn:dosyta:listecek|4127</span>
+<span class="c">2 → 3</span>  <span class="m">GET </span> /fhir/r4/Encounter?subject=Patient/&lt;id&gt;&amp;status=<span class="s">in-progress</span>
+<span class="c">2 → 3</span>  <span class="m">GET </span> /fhir/r4/Observation?identifier=<span class="s">urn:dosyta:zaznam|4127-2026-11-29-obed</span>
+<span class="c">2 → 3</span>  <span class="m">PUT </span> /fhir/r4/Observation/&lt;id&gt;   <span class="c">už existuje: nová verze · jinak POST</span>
+<span class="c">2 → 3</span>  <span class="m">PUT </span> /fhir/r5/NutritionIntake/&lt;id&gt;   <span class="c">totéž jídlo, stejný identifier</span>
+<span class="c">4 ← 3</span>  <span class="m">GET </span> /fhir/r4/Observation?subject=Patient/&lt;id&gt;&amp;code=<span class="s">urn:dosyta:kod|snedeno-porce</span></pre>
+
+  <p class="zal-pilot"><b>V pilotu:</b> stanice → integrační platforma FNUSA (InterSystems HealthShare a IRIS for Health) → nový NIS. Sběrnice umí FHIR STU3 a R4, proto R4 Observation.</p>
+  <p class="sz-zdroj">Kód: aplikace/server.py, integrace/dosyta_fhir.py. IRIS for Health 2026.1, ověřeno 29. 11.: zápis 0,2–0,6 s, NIS do 5 s. Platforma FNUSA: Tsm/2025/650/Lt.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Stanice pošle na server Dosyty fotku, složky z jídelníčku a gramy z váhy. Server spočítá výsledek po složkách. Do Claude API jde jen výřez talíře, nic o pacientovi.", "Po uložení server zapíše záznam do FHIR serveru InterSystems IRIS for Health: najde pacienta podle kódu z lístečku, jeho probíhající hospitalizaci a podle identifikátoru záznamu (pacient, den, chod) buď záznam vytvoří, nebo přepíše jako novou verzi. Oprava tedy není duplikát, historie zůstává.", "Totéž jídlo jde jako R4 Observation (to čte NIS a sběrnice FNUSA) a jako R5 NutritionIntake (cílový zdroj pro příjem stravy).", "NIS čte obyčejným FHIR vyhledáváním: Observation podle pacienta a kódu snedeno-porce. Prohlížeč s IRIS nemluví přímo, heslo zůstává na serveru.", "Otázka: kudy v nemocnici? FNUSA má integrační platformu na InterSystems HealthShare a IRIS for Health a nový NIS se napojuje přes ni. Napojení se nepíše na míru, mění se jen adresa endpointu (DOSYTA_FHIR_URL).", "Otázka: co když IRIS neběží? Záznam počká a zapíše se, až bude spojení. V provozu patří fronta na server, zatím ji drží prohlížeč.", "Zabezpečení v ukázce: Basic auth s výchozím heslem, jen localhost. V nemocnici přes sběrnici s jejím zabezpečením (OAuth 2.0, TLS)."]</script>
+</section>

@@ -1,0 +1,26 @@
+<!-- 93a · záložní slajd Jak se to „trénuje“ (Ondra). Jen na otázky (klávesa Z). Claude se nedotrénovává (claude-opus-5-5 bez dotrénování,
+     docs/HODNOCENI.md, Metodika: Model). „Učení“ = rostoucí paměť zvážených podnosů v IRIS ze slajdu 93: NÁVRH, ZATÍM NEPOSTAVENÉ.
+     Co do paměti nesmí: odhad bez váhy, záznam ke kontrole (status preliminary), nepřiřazený podnos (APLIKACE.md, „Když něco nesedí“).
+     Že paměť pomáhá, netvrdíme: změří to pilot (1 oddělení, 4 týdny, každý den proti váze). -->
+<section class="slajd zal" id="s-z-uceni" data-nazev="Záloha: jak se model učí (návrh)" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Trénování modelu</p>
+  <h1 class="sz-nadpis">Model nepřeučujeme. Roste paměť.</h1>
+  <p class="zal-navrh">Návrh · zatím nepostavené</p>
+
+  <div class="zal-mriz zal-uceni" style="grid-template-columns: repeat(3, 1fr)">
+    <div class="zal-karta"><h3>Co se nemění</h3><p>Claude bez dotrénování, stejný model a stejný pokyn. Model nevidí pacienta, jen talíř a seznam složek.</p></div>
+    <div class="zal-karta"><h3>Co roste</h3><p>Paměť zvážených podnosů v IRIS. Každé vážení je kontrola i označený příklad. Štítek dodá váha, nikdo nic ručně neznačkuje.</p></div>
+    <div class="zal-karta"><h3>Co do paměti nesmí</h3><p>Odhad bez váhy, podnos ke kontrole (<code>preliminary</code>), nepřiřazený podnos. Jen změřené.</p></div>
+  </div>
+
+  <ol class="zal-smycka" aria-label="Smyčka učení">
+    <li>Podnos projede stanicí: <b>fotka</b></li>
+    <li>Váha změří zbytky: <b>skutečné gramy</b></li>
+    <li>Záznam pro lékaře (FHIR) a <b>vzor do paměti</b></li>
+    <li>Další podnos téhož jídla má <b>víc vzorů</b></li>
+  </ol>
+
+  <p class="zal-pruh"><b>Jak poznáme, že to pomáhá:</b> pilot měří chybu po složkách proti váze týden po týdnu, se vzory z paměti a bez nich. Do té doby nic neslibujeme.</p>
+  <p class="sz-zdroj">Model claude-opus-5-5 bez dotrénování, výstup jako JSON schéma (aplikace/server.py). Paměť v IRIS je návrh ze slajdu Paměť zvážených podnosů, v repu zatím není.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Model netrénujeme. Claude používáme tak, jak je, bez dotrénování. Dostane fotku talíře a seznam složek z jídelníčku a vrátí, jaký díl každé složky zbyl.", "To, čemu říkáme učení, je paměť. Každý podnos, který projde stanicí, má skutečné gramy z váhy. Je to zároveň kontrola odhadu i hotový označený příklad, bez ručního značkování.", "Ty příklady dostane model jako vzory u dalšího podobného talíře. Čím víc podnosů téhož jídla, tím víc vzorů. To je návrh, zatím nepostavený.", "Do paměti jde jen změřené. Odhad bez váhy, podnos ke kontrole nebo nepřiřazený podnos ne, jinak by se chyby učily samy od sebe.", "Jestli to opravdu zlepšuje přesnost, změří pilot: chyba po složkách proti váze týden po týdnu, se vzory a bez nich.", "Kdyby nemocnice jednou chtěla vlastní lokální model, paměť zvážených podnosů je hotová trénovací sada. To je ale až další krok."]</script>
+</section>

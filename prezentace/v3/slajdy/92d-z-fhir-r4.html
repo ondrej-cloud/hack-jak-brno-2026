@@ -1,0 +1,45 @@
+<!-- 92d · záložní slajd Formát FHIR: R4 Observation, které čte NIS, a proč R4 i R5 (Ondra). Jen na otázky (klávesa Z).
+     Výpis mezi značkami FHIR-R4:START a FHIR-R4:KONEC generuje skript voláním integrace/dosyta_fhir.py (observation_jidla) na stejný ukázkový
+     oběd 4127 jako 92c. Zkrácený: jedna celá komponenta p1146 a jedna celá složka, ostatní komponenty shrnuté na řádcích „…“.
+     Proč R4 i R5: podklady/PRIPRAVA-PROSECKY.md (sběrnice FNUSA nativně FHIR STU3 a R4, smlouva Tsm/2025/650/Lt), integrace/README.md. -->
+<section class="slajd zal" id="s-z-fhir-r4" data-nazev="Záloha: FHIR R4 Observation" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Formát FHIR · R4 Observation · totéž jídlo pro NIS</p>
+  <h1 class="sz-nadpis">Totéž jídlo, jak ho čte NIS.</h1>
+
+  <pre class="zal-kod zal-kod-fhir" aria-label="Zkrácený záznam FHIR R4 Observation">
+<!-- FHIR-R4:START (generuje skript z integrace/dosyta_fhir.py, ručně neupravovat) -->{ <span class="k">&quot;resourceType&quot;</span>: <span class="s">&quot;Observation&quot;</span>,
+  <span class="k">&quot;identifier&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:zaznam&quot;</span>,
+                  <span class="k">&quot;value&quot;</span>: <span class="s">&quot;4127-2026-11-29-obed&quot;</span> }],
+  <span class="k">&quot;status&quot;</span>: <span class="s">&quot;final&quot;</span>,  <span class="k">&quot;category&quot;</span>: [{ <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Výživa · příjem stravy&quot;</span> }],
+  <span class="k">&quot;code&quot;</span>: { <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:kod&quot;</span>,
+                         <span class="k">&quot;code&quot;</span>: <span class="s">&quot;snedeno-porce&quot;</span> }] },
+  <span class="k">&quot;subject&quot;</span>: { <span class="k">&quot;reference&quot;</span>: <span class="s">&quot;Patient/&lt;id&gt;&quot;</span> },
+  <span class="k">&quot;effectiveDateTime&quot;</span>: <span class="s">&quot;2026-11-29T11:45:00+01:00&quot;</span>,
+  <span class="k">&quot;valueQuantity&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">69.4</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;%&quot;</span> },
+  <span class="k">&quot;method&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Fotka talíře (podíl složek) a váha zbytků&quot;</span> },
+  <span class="k">&quot;component&quot;</span>: [
+    { <span class="k">&quot;code&quot;</span>: { <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:kod&quot;</span>, <span class="k">&quot;code&quot;</span>: <span class="s">&quot;p1146&quot;</span> }] },
+      <span class="k">&quot;valueCodeableConcept&quot;</span>: { <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:p1146&quot;</span>,
+        <span class="k">&quot;code&quot;</span>: <span class="s">&quot;3/4&quot;</span> }], <span class="k">&quot;text&quot;</span>: <span class="s">&quot;¾ porce&quot;</span> } },
+    <span class="c">… energie-snedeno 482 kcal · energie-porce 695 kcal · zbytky 108 g</span>
+    <span class="c">… bilkoviny-snedeno 24,8 g · bilkoviny-porce 39 g · chod, jidlo</span>
+    { <span class="k">&quot;code&quot;</span>: { <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:slozka&quot;</span>, <span class="k">&quot;code&quot;</span>: <span class="s">&quot;maso&quot;</span> }] },
+      <span class="k">&quot;valueRatio&quot;</span>: { <span class="k">&quot;numerator&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">78</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;g&quot;</span> },
+                      <span class="k">&quot;denominator&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">150</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;g&quot;</span> } } },
+    <span class="c">… polevka 200/200 g · brambory 134/170 g · kapusta 150/150 g</span>
+  ] }<!-- FHIR-R4:KONEC -->
+</pre>
+
+  <div class="zal-bok">
+  <dl class="zal-legenda">
+    <dt>code</dt><dd>snedeno-porce: podle něj NIS záznamy hledá</dd>
+    <dt>valueQuantity</dt><dd>% snědené energie porce, místo odhadu od oka</dd>
+    <dt>component p1146</dt><dd>¼ · ½ · ¾ · celá: přesně pole P.1146 nového NIS</dd>
+    <dt>component</dt><dd>energie a bílkoviny snědeno i v porci, zbytky z váhy, po složkách snědeno / naloženo g</dd>
+    <dt>status · method</dt><dd>final, nebo preliminary ke kontrole · odkud číslo je</dd>
+  </dl>
+  <p class="zal-proc"><b>Proč R4 i R5:</b> sběrnice FNUSA dnes umí FHIR STU3 a R4. NutritionIntake je až v R5. Oba záznamy spojuje stejný identifier.</p>
+  </div>
+  <p class="sz-zdroj">HL7 FHIR R4 (4.0.1) Observation. Kód: integrace/dosyta_fhir.py, observation_jidla(). Sběrnice FNUSA: smlouva Tsm/2025/650/Lt. Pole P.1146: smlouva Tsm/2026/060.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Stejný oběd jako R4 Observation. To je dnes nejbližší standardní cesta, kterou sběrnice FNUSA přijme beze změny.", "Hodnota je 69,4 procenta snědené energie porce. Komponenta p1146 nese čtvrtinu ¾, přesně pole, kam sestra dnes kreslí odhadem. Vedle jsou energie a bílkoviny snědené i v porci, zbytky 108 g z váhy a po složkách snědeno ku naloženo, třeba maso 78 ze 150 g.", "Čtvrtina se počítá ze snědené energie: pod 12,5 procenta méně než čtvrtina, pod 37,5 čtvrtina, pod 62,5 půlka, pod 87,5 tři čtvrtiny, jinak celá.", "Proč dvakrát: R4 umí sběrnice dnes, R5 NutritionIntake je cílový zdroj pro příjem stravy. IRIS for Health umí obě verze vedle sebe. Když R5 zápis selže, R4 platí.", "Status preliminary znamená, že se fotka a váha rozcházely a záznam jde ke kontrole. Method a note říkají, odkud číslo je.", "Kategorie výživa v číselníku HL7 pro Observation není, proto zatím vlastní kódy urn:dosyta. Pro provoz LOINC nebo SNOMED CT a profil s IT nemocnice."]</script>
+</section>

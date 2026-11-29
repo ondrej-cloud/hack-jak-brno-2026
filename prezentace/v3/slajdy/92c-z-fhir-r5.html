@@ -1,0 +1,43 @@
+<!-- 92c · záložní slajd Formát FHIR: R5 NutritionIntake (Ondra). Jen na otázky (klávesa Z).
+     Výpis mezi značkami FHIR-R5:START a FHIR-R5:KONEC generuje skript voláním integrace/dosyta_fhir.py (nutrition_intake) na ukázkový oběd
+     z integrace/nahraj-pacienty.py (ukazkovy_obed: 4127, 29. 11., váha 108 g → maso 72 g, brambory 36 g zbytků). Zkrácený: bez coding u jednotek
+     a bez display, další složky shrnuté na řádku „…“. Prvky R5 ověřené proti hl7.org/fhir/R5/nutritionintake.html (Trial Use). -->
+<section class="slajd zal" id="s-z-fhir-r5" data-nazev="Záloha: FHIR R5 NutritionIntake" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Formát FHIR · R5 NutritionIntake · oběd pacienta 4127</p>
+  <h1 class="sz-nadpis">Co přesně zapisujeme: příjem stravy.</h1>
+
+  <pre class="zal-kod zal-kod-fhir" aria-label="Zkrácený záznam FHIR R5 NutritionIntake">
+<!-- FHIR-R5:START (generuje skript z integrace/dosyta_fhir.py, ručně neupravovat) -->{ <span class="k">&quot;resourceType&quot;</span>: <span class="s">&quot;NutritionIntake&quot;</span>,
+  <span class="k">&quot;identifier&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:zaznam&quot;</span>,
+                  <span class="k">&quot;value&quot;</span>: <span class="s">&quot;4127-2026-11-29-obed&quot;</span> }],
+  <span class="k">&quot;status&quot;</span>: <span class="s">&quot;completed&quot;</span>,  <span class="k">&quot;code&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Oběd&quot;</span> },
+  <span class="k">&quot;subject&quot;</span>: { <span class="k">&quot;reference&quot;</span>: <span class="s">&quot;Patient/&lt;id&gt;&quot;</span> },
+  <span class="k">&quot;occurrenceDateTime&quot;</span>: <span class="s">&quot;2026-11-29T11:45:00+01:00&quot;</span>,
+  <span class="k">&quot;consumedItem&quot;</span>: [
+    { <span class="k">&quot;type&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;jídlo&quot;</span> },
+      <span class="k">&quot;nutritionProduct&quot;</span>: { <span class="k">&quot;concept&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Vepřová pečeně&quot;</span>,
+        <span class="k">&quot;coding&quot;</span>: [{ <span class="k">&quot;system&quot;</span>: <span class="s">&quot;urn:dosyta:slozka&quot;</span>, <span class="k">&quot;code&quot;</span>: <span class="s">&quot;maso&quot;</span> }] } },
+      <span class="k">&quot;amount&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">78</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;g&quot;</span> } },
+    <span class="c">… Polévka 200 g · Brambory 134 g · Dušená kapusta 150 g</span>
+  ],
+  <span class="k">&quot;ingredientLabel&quot;</span>: [
+    { <span class="k">&quot;nutrient&quot;</span>: { <span class="k">&quot;concept&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Energie&quot;</span> } },
+      <span class="k">&quot;amount&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">482</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;kcal&quot;</span> } },
+    { <span class="k">&quot;nutrient&quot;</span>: { <span class="k">&quot;concept&quot;</span>: { <span class="k">&quot;text&quot;</span>: <span class="s">&quot;Bílkoviny&quot;</span> } },
+      <span class="k">&quot;amount&quot;</span>: { <span class="k">&quot;value&quot;</span>: <span class="n">24.8</span>, <span class="k">&quot;unit&quot;</span>: <span class="s">&quot;g&quot;</span> } } ],
+  <span class="k">&quot;note&quot;</span>: [{ <span class="k">&quot;text&quot;</span>: <span class="s">&quot;… Zbytky z váhy 108 g, složení z fotky.&quot;</span> }],
+  <span class="k">&quot;meta&quot;</span>: { <span class="k">&quot;tag&quot;</span>: [{ <span class="k">&quot;code&quot;</span>: <span class="s">&quot;dosyta&quot;</span> }, { <span class="k">&quot;code&quot;</span>: <span class="s">&quot;ukazkova-data&quot;</span> }] } }<!-- FHIR-R5:KONEC -->
+</pre>
+
+  <div class="zal-bok">
+  <dl class="zal-legenda">
+    <dt>consumedItem</dt><dd>co snědl po složkách: složka z jídelníčku, snědené gramy, jídlo nebo tekutina</dd>
+    <dt>ingredientLabel</dt><dd><b>„nutrition values“:</b> součty snědených živin, energie a bílkoviny</dd>
+    <dt>notConsumed</dt><dd>jen příznak ano/ne u složky, kterou nesnědl vůbec. Gramy zbytků nese R4 Observation.</dd>
+    <dt>identifier</dt><dd>pacient, den a chod. Oprava = nová verze téhož záznamu.</dd>
+    <dt>note · meta.tag</dt><dd>původ čísla větou · štítky <span class="zal-nz">„dosyta“</span> a <span class="zal-nz">„ukazkova-data“</span></dd>
+  </dl>
+  </div>
+  <p class="sz-zdroj">HL7 FHIR R5 (5.0.0), NutritionIntake, Trial Use. Celý záznam: integrace/dosyta_fhir.py, funkce nutrition_intake(). Zkráceno: bez kódů jednotek UCUM.</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "Za každý podnos jeden záznam NutritionIntake. To je zdroj FHIR přímo pro příjem stravy, existuje od verze R5.", "consumedItem: po složkách, co snědl a kolik gramů. Tady vepřová pečeně 78 g ze 150, brambory 134 ze 170, polévku a kapustu celé.", "Nutriční hodnoty nejsou samostatný zdroj. Jsou to ingredientLabel: součty snědených živin, 482 kcal a 24,8 g bílkovin. V R4 Observation jsou stejná čísla jako komponenty energie a bílkoviny, snědeno i v porci.", "notConsumed je jen příznak, že složku nesnědl vůbec. Gramy zbytků (108 g z váhy) jsou v R4 Observation a ve větě v note.", "Kódy jsou zatím lokální, urn:dosyta. Pro provoz se s nemocnicí dohodne LOINC nebo SNOMED CT a profil.", "Kdyby padlo totalIntake: to je název z rozpracované další verze FHIR. V R5, kterou IRIS umí a kterou používáme, je to ingredientLabel."]</script>
+</section>
