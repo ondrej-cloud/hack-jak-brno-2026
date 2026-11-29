@@ -46,3 +46,18 @@
   - H2 pokus přes GPT 1.
 - **Druhý účet:** asi 1,5 z 10.
   - H2 snímek 1,5, video 6, zvětšení zhruba 1.
+
+Kredity po noci: 0,29 z 10 (H1 snímek 1,5 + video 6 + zvětšení 1,21 + H2 snímek 1).
+
+## Konec: slajd 10, časosběr snědeného oběda (Ondra)
+Výsledek: `prezentace/v3/media/konec-ai.mp4` (1920 × 1080, 24 fps, 7,4 s, štítek „AI vizualizace“ dělá slajd).
+1. **Klíčový snímek** `konec-klicovy-snimek.jpg`
+   - Model Seedream 5.5, úprava obrázku 2K, 1,5 kreditu.
+   - Vstup: `../test-1-jip-podnos.jpg`.
+   - Úprava: talíř snědený do čista se šmouhami šťávy a vidličkou, prázdná miska a zlaté podvečerní slunce přes žaluzie.
+2. **Video**
+   - Model Hailuo (variant `minimax`, 02), 6 s, 768p, 6 kreditů. Kling 3.0 na bezplatném plánu nejde.
+   - První snímek je `../test-1-jip-podnos.jpg`, poslední je klíčový snímek.
+   - Prompt: statická kamera z pohledu pacienta, časosběr odpoledne, jídlo postupně mizí, slunce zezlátne, bez lidí a rukou.
+3. **Úprava**
+   - ffmpeg: zvětšení na 1080p (lanczos), poslední snímek držený 1,5 s, Honzovo zrno `noise=alls=4:allf=t`, crf 20.

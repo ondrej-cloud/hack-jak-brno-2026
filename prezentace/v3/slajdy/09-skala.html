@@ -1,41 +1,83 @@
-<!-- 09 · Škálovatelnost (Ondra). Hero přes celou plochu: řez budovou nemocnice se stanicí v každé jídelně (media/hero-rez.jpg, stanice zeleně vpravo). Vše na stisk (data-kroky="3"):
-     9.0 obří „1 stanice = 1 jídelna“ · 9.1 displej ~600 porcí denně ve FNUSA · 9.2 tablet se skutečnou aplikací a pruh
-     „FHIR → libovolný nemocniční systém, žádné propojení na míru“ · 9.3 mapa Česka jako menší panel, talířky vlnou od Brna.
-     Obrys Česka: Natural Earth 50m (volné dílo). Talířky skládá js/s09-skala.js, rozmístění je ilustrační. -->
+<!-- 09 · Škálovatelnost (Ondra). Jeden plynulý oddálený záběr („powers of ten“): každý stisk oddálí o úroveň a předchozí obraz se zmenší
+     do bodu v novém (data-kroky="3"; kameru, vrstvy, vozíky a body skládá js/s09-skala.js, animace jen jako reakce na stisk):
+     9.0 obří „1 stanice = celá nemocnice“ přes velký obraz stanice (media/s09-stanice.jpg, 3D svět v teplém vzhledu) ·
+     9.1 oddálení: stanice se zmenší do centrální jídelny v řezu budovou (media/hero-rez.jpg, nejnižší bod z media/hero-rez.json),
+         ze všech ostatních pater k ní dojedou vozíky s podnosy (tenké linky), vlevo obří ~600 porcí denně, jedna stanice pro celou FNUSA,
+         pod ním mřížka 600 talířků (40 × 15), která se vlnou zaplní zeleně, zatímco číslo napočítá do 600 ·
+     9.2 další oddálení: budova se zmenší do bodu FNUSA Brno na mapě Česka a od Brna se vlnou rozsvítí nemocnice, domovy a školy ·
+     9.3 „Jeden standard, každá nemocnice.“: mapa se zmenší doleva, z bodu FNUSA vede linka do karty záznamu FHIR · NutritionIntake
+         (jedna zástrčka, čísla z ukázkových dat: lísteček 4127, oběd 69 %, 482 kcal, 25 g bílkovin) a z ní do tří obecných nemocničních
+         systémů (NIS A, B, C, každý jiného vzhledu, žádný výrobce); nemocnice na mapě jednou bliknou.
+     Fakt (ověřeno ve FNUSA): podnosy ze všech oddělení se vracejí do jedné centrální jídelny, proto stačí jedna stanice (při velkém provozu dvě vedle sebe).
+     Obrys Česka: Natural Earth 50m (volné dílo). Rozmístění bodů na mapě je ilustrační. -->
 <section class="slajd" id="s-skala" data-nazev="Škálovatelnost" data-kroky="3">
-  <img class="sk-hero bez-vstupu" src="media/hero-rez.jpg" alt="Řez budovou nemocnice, v každé jídelně stanice Dosyta" width="1920" height="1080" decoding="async">
-  <div class="sk-zavoj bez-vstupu" aria-hidden="true"></div>
-
-  <p class="sz-nad">Škálovatelnost</p>
-  <h1 class="sz-nadpis sk-nadpis">1 stanice<br>= 1 jídelna</h1>
-
-  <div class="sk-cislo" data-krok="1">
-    <div class="lcd sk-lcd" aria-label="Asi 600 porcí denně"><span class="lcd-cislo" data-duch="~888">~600</span><span class="lcd-stav">STABILNÍ</span></div>
-    <p class="sk-popis">porcí pro pacienty denně<br>jen ve&nbsp;FNUSA</p>
-  </div>
-
-  <div class="sk-tablet" data-krok="2">
-    <img class="sk-tablet-img" src="media/hero-tablet.png" alt="" width="720" height="540" decoding="async">
-    <img class="sk-tablet-displej" src="media/app-vysledek.png" alt="Aplikace Dosyta: výsledek pro pacienta po složkách" width="1180" height="820" decoding="async">
-  </div>
-  <p class="sk-pruh" data-krok="2"><b>FHIR → libovolný nemocniční systém</b><span>žádné propojení na míru</span></p>
-
-  <div class="sk-panel" data-krok="3">
-    <div class="sk-mapa-obal">
-      <svg class="sk-mapa" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
-        <defs><filter id="sk-stin-talir" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#1e1a16" flood-opacity="0.2"/></filter></defs>
-        <path class="sk-cesko" d="M1767.8 532.2L1765.7 532.2L1760.9 534.3L1754.4 534.9L1748.0 534.9L1742.6 538.1L1737.7 544.0L1732.4 547.8L1729.7 551.5L1728.1 554.8L1710.8 565.0L1708.7 569.3L1706.5 575.2L1704.4 590.3L1701.7 594.0L1692.6 597.3L1689.9 598.9L1688.3 602.6L1677.0 613.4L1665.7 619.3L1653.8 621.5L1638.3 619.3L1629.1 617.2L1624.3 619.3L1618.4 627.4L1611.9 640.8L1609.2 651.0L1607.1 648.3L1603.3 637.6L1593.1 634.9L1588.8 633.3L1579.6 627.4L1574.8 625.2L1569.4 624.7L1563.5 628.4L1559.7 632.7L1547.4 632.7L1533.9 630.6L1514.0 616.6L1509.2 616.1L1503.8 617.2L1495.2 613.4L1478.5 604.2L1470.5 602.1L1465.6 603.2L1461.3 605.3L1458.1 605.9L1456.5 602.6L1450.0 598.9L1444.1 598.9L1442.0 601.0L1440.4 621.5L1438.2 628.4L1429.6 628.4L1419.9 641.9L1418.3 651.0L1407.0 649.4L1401.1 647.3L1396.8 648.9L1390.9 654.3L1376.4 653.7L1364.5 650.5L1359.2 638.7L1353.8 634.4L1344.7 629.0L1340.9 623.1L1333.9 615.0L1322.1 604.2L1312.9 604.2L1309.7 602.1L1304.3 590.8L1300.0 586.0L1295.2 584.3L1287.7 577.9L1278.0 565.0L1268.8 555.8L1260.2 555.8L1254.8 551.0L1248.9 544.6L1244.6 538.6L1238.2 523.6L1233.9 515.5L1230.1 510.1L1225.8 505.8L1224.2 502.1L1233.3 487.6L1235.0 484.3L1235.0 482.2L1230.1 474.1L1224.2 468.2L1215.1 462.8L1209.1 455.3L1206.5 445.1L1202.2 440.8L1198.9 433.2L1198.9 428.9L1200.0 427.9L1202.7 427.9L1206.5 430.6L1211.3 436.5L1215.1 444.5L1217.2 441.3L1221.5 432.7L1230.1 422.5L1237.6 417.1L1245.2 416.6L1251.1 415.0L1255.9 411.7L1264.5 413.3L1271.0 415.0L1273.1 413.9L1277.4 404.2L1291.4 402.1L1296.3 392.9L1298.4 393.5L1301.6 391.8L1304.3 388.6L1307.5 387.0L1309.7 389.2L1312.9 389.7L1315.6 387.5L1320.5 377.9L1322.6 376.2L1335.0 374.6L1351.6 368.7L1360.2 363.9L1368.3 361.2L1376.9 355.8L1391.4 351.0L1392.0 348.8L1385.5 344.0L1383.4 340.8L1381.8 337.5L1383.9 334.3L1387.1 333.2L1390.9 334.3L1402.7 336.5L1406.5 338.6L1407.6 344.0L1410.3 348.3L1412.9 348.8L1411.9 356.9L1415.6 359.6L1421.0 361.7L1424.8 361.7L1427.5 358.5L1428.5 356.3L1435.5 355.8L1443.1 352.6L1443.6 347.2L1443.1 337.5L1444.1 335.9L1454.9 338.6L1466.2 342.9L1467.8 353.1L1474.2 362.3L1478.0 364.4L1483.9 364.4L1499.0 370.3L1506.0 371.9L1513.5 375.7L1520.0 380.0L1524.8 380.5L1526.9 385.4L1529.6 388.6L1534.5 385.9L1552.8 382.7L1559.2 387.5L1564.0 393.5L1560.8 401.0L1559.2 403.1L1552.8 405.3L1546.3 412.8L1548.5 417.1L1553.3 419.8L1557.1 420.3L1558.1 423.6L1570.0 435.9L1579.1 452.6L1582.9 454.8L1586.1 455.3L1589.9 453.1L1594.7 447.8L1600.1 444.0L1612.4 437.5L1612.4 434.3L1606.0 423.6L1602.2 414.4L1602.8 412.8L1611.4 413.9L1625.9 419.3L1647.9 434.9L1652.2 434.9L1660.3 433.8L1668.4 431.1L1672.7 428.4L1673.7 429.5L1675.4 438.1L1673.2 442.9L1662.5 447.8L1663.5 449.9L1666.2 453.1L1670.5 455.3L1675.9 461.2L1680.2 467.7L1683.4 470.3L1687.2 472.0L1696.3 468.2L1699.0 465.5L1699.6 463.4L1701.7 463.9L1704.9 467.1L1706.0 469.3L1714.6 473.0L1723.2 479.5L1727.0 477.3L1741.0 481.1L1745.3 483.8L1746.3 489.2L1745.3 491.9L1748.0 499.9L1765.7 518.7Z"/>
-        <g class="sk-talire" filter="url(#sk-stin-talir)"></g>
+  <!-- svět: tři vrstvy do sebe (mapa ⊃ řez budovou ⊃ stanice) a jedna kamera; polohy a přiblížení počítá JS -->
+  <div class="sk-svet bez-vstupu" aria-hidden="true">
+    <div class="sk-vrstva sk-v-mapa">
+      <svg class="sk-mapa" viewBox="0 0 1920 1080" width="1920" height="1080">
+        <defs><filter id="sk-stin-bod" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#1e1a16" flood-opacity="0.22"/></filter></defs>
+        <g class="sk-mapa-g"><path class="sk-cesko" d="M1767.8 532.2L1765.7 532.2L1760.9 534.3L1754.4 534.9L1748.0 534.9L1742.6 538.1L1737.7 544.0L1732.4 547.8L1729.7 551.5L1728.1 554.8L1710.8 565.0L1708.7 569.3L1706.5 575.2L1704.4 590.3L1701.7 594.0L1692.6 597.3L1689.9 598.9L1688.3 602.6L1677.0 613.4L1665.7 619.3L1653.8 621.5L1638.3 619.3L1629.1 617.2L1624.3 619.3L1618.4 627.4L1611.9 640.8L1609.2 651.0L1607.1 648.3L1603.3 637.6L1593.1 634.9L1588.8 633.3L1579.6 627.4L1574.8 625.2L1569.4 624.7L1563.5 628.4L1559.7 632.7L1547.4 632.7L1533.9 630.6L1514.0 616.6L1509.2 616.1L1503.8 617.2L1495.2 613.4L1478.5 604.2L1470.5 602.1L1465.6 603.2L1461.3 605.3L1458.1 605.9L1456.5 602.6L1450.0 598.9L1444.1 598.9L1442.0 601.0L1440.4 621.5L1438.2 628.4L1429.6 628.4L1419.9 641.9L1418.3 651.0L1407.0 649.4L1401.1 647.3L1396.8 648.9L1390.9 654.3L1376.4 653.7L1364.5 650.5L1359.2 638.7L1353.8 634.4L1344.7 629.0L1340.9 623.1L1333.9 615.0L1322.1 604.2L1312.9 604.2L1309.7 602.1L1304.3 590.8L1300.0 586.0L1295.2 584.3L1287.7 577.9L1278.0 565.0L1268.8 555.8L1260.2 555.8L1254.8 551.0L1248.9 544.6L1244.6 538.6L1238.2 523.6L1233.9 515.5L1230.1 510.1L1225.8 505.8L1224.2 502.1L1233.3 487.6L1235.0 484.3L1235.0 482.2L1230.1 474.1L1224.2 468.2L1215.1 462.8L1209.1 455.3L1206.5 445.1L1202.2 440.8L1198.9 433.2L1198.9 428.9L1200.0 427.9L1202.7 427.9L1206.5 430.6L1211.3 436.5L1215.1 444.5L1217.2 441.3L1221.5 432.7L1230.1 422.5L1237.6 417.1L1245.2 416.6L1251.1 415.0L1255.9 411.7L1264.5 413.3L1271.0 415.0L1273.1 413.9L1277.4 404.2L1291.4 402.1L1296.3 392.9L1298.4 393.5L1301.6 391.8L1304.3 388.6L1307.5 387.0L1309.7 389.2L1312.9 389.7L1315.6 387.5L1320.5 377.9L1322.6 376.2L1335.0 374.6L1351.6 368.7L1360.2 363.9L1368.3 361.2L1376.9 355.8L1391.4 351.0L1392.0 348.8L1385.5 344.0L1383.4 340.8L1381.8 337.5L1383.9 334.3L1387.1 333.2L1390.9 334.3L1402.7 336.5L1406.5 338.6L1407.6 344.0L1410.3 348.3L1412.9 348.8L1411.9 356.9L1415.6 359.6L1421.0 361.7L1424.8 361.7L1427.5 358.5L1428.5 356.3L1435.5 355.8L1443.1 352.6L1443.6 347.2L1443.1 337.5L1444.1 335.9L1454.9 338.6L1466.2 342.9L1467.8 353.1L1474.2 362.3L1478.0 364.4L1483.9 364.4L1499.0 370.3L1506.0 371.9L1513.5 375.7L1520.0 380.0L1524.8 380.5L1526.9 385.4L1529.6 388.6L1534.5 385.9L1552.8 382.7L1559.2 387.5L1564.0 393.5L1560.8 401.0L1559.2 403.1L1552.8 405.3L1546.3 412.8L1548.5 417.1L1553.3 419.8L1557.1 420.3L1558.1 423.6L1570.0 435.9L1579.1 452.6L1582.9 454.8L1586.1 455.3L1589.9 453.1L1594.7 447.8L1600.1 444.0L1612.4 437.5L1612.4 434.3L1606.0 423.6L1602.2 414.4L1602.8 412.8L1611.4 413.9L1625.9 419.3L1647.9 434.9L1652.2 434.9L1660.3 433.8L1668.4 431.1L1672.7 428.4L1673.7 429.5L1675.4 438.1L1673.2 442.9L1662.5 447.8L1663.5 449.9L1666.2 453.1L1670.5 455.3L1675.9 461.2L1680.2 467.7L1683.4 470.3L1687.2 472.0L1696.3 468.2L1699.0 465.5L1699.6 463.4L1701.7 463.9L1704.9 467.1L1706.0 469.3L1714.6 473.0L1723.2 479.5L1727.0 477.3L1741.0 481.1L1745.3 483.8L1746.3 489.2L1745.3 491.9L1748.0 499.9L1765.7 518.7Z"/></g>
+        <g class="sk-body" filter="url(#sk-stin-bod)"></g>
+        <g class="sk-pingy"></g>
       </svg>
       <p class="sk-fnusa">FNUSA Brno</p>
+      <ul class="sk-typy" data-krok="2" aria-label="Kde všude">
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="11" class="sk-b-velky"/></svg>Nemocnice</li>
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="8" class="sk-b-stredni"/></svg>Domovy</li>
+        <li><svg class="sk-vzor" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="5" class="sk-b-maly"/></svg>Školy</li>
+      </ul>
     </div>
-    <ul class="sk-typy" aria-label="Kde všude">
-      <li><svg class="sk-vzor" viewBox="-16 -16 32 32" aria-hidden="true"><circle r="10" class="sk-t-velky"/><circle r="6" class="sk-t-stred"/></svg>Nemocnice</li>
-      <li><svg class="sk-vzor" viewBox="-16 -16 32 32" aria-hidden="true"><circle r="7" class="sk-t-stredni"/><circle r="4" class="sk-t-stred"/></svg>Domovy</li>
-      <li><svg class="sk-vzor" viewBox="-16 -16 32 32" aria-hidden="true"><circle r="4.5" class="sk-t-maly"/></svg>Školy</li>
-    </ul>
+    <div class="sk-vrstva sk-v-rez">
+      <img class="sk-rez" src="media/hero-rez.jpg" alt="" width="1920" height="1080" decoding="async">
+      <div class="sk-jidelna-barva"></div>
+      <svg class="sk-voziky" viewBox="0 0 1920 1080" width="1920" height="1080"></svg>
+      <p class="sk-jidelna-popis">centrální jídelna</p>
+    </div>
+    <div class="sk-vrstva sk-v-stanice">
+      <img class="sk-stanice" src="media/s09-stanice.jpg" alt="" width="1920" height="1080" decoding="async">
+    </div>
+  </div>
+  <div class="sk-zavoj bez-vstupu" aria-hidden="true"></div>
+  <div class="sk-zavoj2 bez-vstupu" aria-hidden="true"></div>
+
+  <p class="sz-nad">Škálovatelnost</p>
+  <h1 class="sz-nadpis sk-nadpis">1 stanice<br>= celá nemocnice</h1>
+
+  <h2 class="sz-nadpis sk-nadpis3" data-krok="3">Jeden standard, každá nemocnice.</h2>
+  <p class="sz-pod sk-pod3" data-krok="3">Výstup ve FHIR, bez programování na&nbsp;míru.</p>
+
+  <!-- 9.1 obří počet a mřížka 600 talířků (kreslí js/s09-skala.js) -->
+  <div class="sk-cislo" data-krok="1">
+    <p class="sk-pocet" aria-label="Asi 600"><small>~</small><span class="sk-pocet-n">600</span></p>
+    <p class="sk-popis">porcí denně<span>jedna stanice pro&nbsp;celou FNUSA</span></p>
+  </div>
+  <svg class="sk-mrizka" data-krok="1" viewBox="0 0 560 210" width="560" height="210" aria-hidden="true"></svg>
+
+  <!-- 9.3 FHIR: jeden záznam (zástrčka) → tři různé nemocniční systémy; linky kreslí JS podle poloh krabiček -->
+  <div class="sk-fhir bez-vstupu" role="img" aria-label="Záznam FHIR NutritionIntake z Dosyty jde do tří různých nemocničních systémů">
+    <svg class="sk-fhir-cary" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true"></svg>
+    <div class="sk-zaznam">
+      <p class="sk-zaznam-hlava">FHIR · NutritionIntake</p>
+      <p><i>pacient</i>lísteček 4127</p>
+      <p><i>jídlo</i>oběd · pečeně</p>
+      <p><i>snědeno</i>69 %</p>
+      <p><i>energie</i>482 kcal · 25 g bílk.</p>
+      <b class="sk-port sk-port-l"></b><b class="sk-port sk-port-p"></b>
+    </div>
+    <div class="sk-okno sk-okno-a">
+      <p class="sk-okno-lista">NIS A</p>
+      <div class="sk-okno-telo"><i></i><i></i><p class="sk-prijato"><span>výživa</span>69 %</p><i></i></div>
+    </div>
+    <div class="sk-okno sk-okno-b">
+      <div class="sk-okno-bok"><i></i><i></i><i></i><i></i></div>
+      <div class="sk-okno-telo"><p class="sk-okno-nazev">NIS B</p><div class="sk-sloupky"><i></i><i></i><i></i><i></i><i class="sk-sloupek-novy"></i></div><p class="sk-prijato"><span>snědeno</span>69 %</p></div>
+    </div>
+    <div class="sk-okno sk-okno-c">
+      <p class="sk-okno-lista"><span class="sk-zal sk-zal-akt">NIS C</span><span class="sk-zal"></span><span class="sk-zal"></span></p>
+      <div class="sk-okno-telo sk-tabulka"><i></i><i></i><p class="sk-prijato"><span>příjem</span>69 %</p><i></i></div>
+    </div>
   </div>
 
-  <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025. Rozmístění talířků je ilustrační. Obrazovka: aplikace Dosyta, ukázková data.</p>
-  <script type="application/json" class="poznamky-data">["2:34–2:46 · Ondra", "A škáluje se to snadno.", "[mezerník] Jedna stanice obslouží celou jídelnu,", "[mezerník] výstup ve standardu FHIR přečte každá nemocnice", "[mezerník] a stejný princip už nasazujeme ve školních jídelnách."]</script>
+  <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA · rozmístění bodů na mapě je ilustrační · záznam FHIR a systémy NIS A–C: ukázka</p>
+  <script type="application/json" class="poznamky-data">["2:43–2:55 · Ondra", "A škáluje se to snadno.", "[mezerník] Jedna stanice obslouží celou nemocnici,", "[mezerník] stejný princip už nasazujeme ve školních jídelnách", "[mezerník] a výstup ve standardu FHIR přečte každá nemocnice."]</script>
 </section>
