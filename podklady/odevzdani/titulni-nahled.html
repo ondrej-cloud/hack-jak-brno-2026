@@ -47,6 +47,15 @@
   .nis { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; padding: 12px 16px; border-radius: 14px; background: #eef2f4; font-size: 19px; font-weight: 600; color: #37474f; white-space: nowrap; }
   .nis .ok { width: 26px; height: 26px; border-radius: 50%; background: #43a047; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .znak { position: absolute; font-size: 84px; font-weight: 700; color: var(--inkoust-2); }
+
+  /* fotka: obrysy toho, co zbylo (souřadnice z prezentace/v3/media/hero-podnos.json, měřítko 0,4) */
+  .ar { position: absolute; z-index: 2; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+  .ar ellipse { fill: rgba(212,81,43,.08); stroke: var(--rajce); stroke-width: 3.5; stroke-dasharray: 10 8; stroke-linecap: round; }
+  .stitek { position: absolute; z-index: 3; margin: 0; padding: 7px 14px 8px; border-radius: 999px; background: #fff; font-size: 21px; font-weight: 700; color: var(--rajce);
+    box-shadow: 0 6px 16px rgba(30,26,22,.16); white-space: nowrap; }
+  .foto-pop { position: absolute; z-index: 3; left: 1090px; top: 88px; margin: 0; display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 600; color: var(--inkoust-2); }
+  .foto-pop i { width: 30px; height: 2px; background: var(--rajce); display: inline-block; border-radius: 1px; }
+  .pruh .m, .pruh .b { position: relative; }
 </style></head><body>
 <div class="zare"></div>
 
@@ -63,6 +72,14 @@
 <p class="tym">Tým Dosyta · Gymnázium Olomouc-Hejčín</p>
 
 <img class="podnos" src="../../prezentace/v3/media/hero-podnos.png" alt="">
+
+<svg class="ar" viewBox="0 0 1920 1080" aria-hidden="true">
+  <ellipse cx="1558" cy="417" rx="104" ry="86"/>
+  <ellipse cx="1449" cy="379" rx="72" ry="82"/>
+</svg>
+<p class="stitek" style="left: 1606px; top: 300px">maso</p>
+<p class="stitek" style="left: 1296px; top: 268px">brambory</p>
+<p class="foto-pop"><i></i>fotka: co zbylo</p>
 
 <div class="lcd"><span class="c">108</span><span class="j">g</span><span class="s">STABILNÍ</span></div>
 <p class="lcd-pop">váha: kolik zbylo</p>
