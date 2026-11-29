@@ -82,7 +82,7 @@ Rozsah: jedna stanice pokryje celou FNUSA (asi 600 porcí denně) a výstup ve F
 - **Používáte technologie InterSystems?** Ano (FHIR server v IRIS for Health)
 
 ## 4 · Odkazy a obrázek
-- **Repozitář:** veřejný a bez citlivých dat (formulář to chce). Týmové repo je privátní a v historii má fotky z FNUSA, proto čistá veřejná kopie.
+- **Repozitář:** https://github.com/ondrej-cloud/dosyta (veřejná kopie bez historie; týmové repo zůstává privátní)
 - **Live demo:** https://dosyta-hack-jak-brno.netlify.app/aplikace/
 - **Video:** odkaz na YouTube, až bude nahrané (`podklady/odevzdani/dosyta-pruchod.mp4`).
 - **Titulní obrázek:** `podklady/odevzdani/titulni-nahled.jpg`
