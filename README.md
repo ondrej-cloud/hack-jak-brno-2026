@@ -48,7 +48,7 @@ Všechny podnosy FNUSA se vracejí do jedné centrální jídelny (ověřeno ve 
 
 ## 4. Rychlé spuštění dema
 **Online, bez instalace a bez klíče:** https://dosyta-hack-jak-brno.netlify.app/aplikace/
-Statický web. Ukázkový režim běží celý v prohlížeči. Živá data z IRIS na obrazovce NIS jsou jen lokálně, online NIS ukáže data z prohlížeče. Starší kopie: https://hack-jak-brno-2026.vercel.app/aplikace/ (může být pozadu).
+Statický web. Ukázkový režim běží celý v prohlížeči. Živá data z IRIS na obrazovce NIS jsou jen lokálně, online NIS ukáže data z prohlížeče.
 
 **Lokálně jedním příkazem** (Python 3.9+, jen standardní knihovna):
 ```
@@ -136,7 +136,9 @@ flowchart LR
 - 12 nádob s jídlem z kuchyně FNUSA: polévka, frikasé se špeclemi, špecle, rizoto, od plných po skoro prázdné.
 - Referenční standard: displej kuchyňské váhy minus hmotnost prázdné nádoby.
 - Model `claude-opus-5-5`, stejné zadání z jídelníčku, varianta A jen fotka, varianta B fotka s displejem váhy.
-- **Jen fotka:** průměrná chyba 61 g na nádobu (26 % součtu). Do ±10 g jen 4 z 12, do ±10 % jen 1 z 12.
+- **Jen fotka:** průměrná chyba 61 g na nádobu (26 % součtu; 95% bootstrap interval 31–95 g). Do ±10 g jen 4 z 12, do ±10 % jen 1 z 12 (Wilsonův 95% interval 1–35 %).
+- **Pro srovnání (slajd 7):** odhad od oka sester sedí do ±10 % u 28 % podnosů (Favaretto 2026, Padova). Je to jiný vzorek (podnosy pacientů proti nádobám v kuchyni) a jiný úkol, s 12 nádobami se od 28 % statisticky neliší. Závěr je jen ten, že ani oko, ani samotná fotka gramy spolehlivě netrefí, proto Dosyta váží.
+- **Co test neověřuje:** test se modelu ptal na celkové gramy v nádobě. Aplikace se ptá na díl každé složky, který zbyl (`POKYN` v `server.py`), a gramy dává váha. Přesnost rozdělení na složky tenhle test neměří.
 - **S váhou:** celkové gramy přesně u 12 z 12. Váha je referenční standard, takže tohle je očekávané. Přínos fotky je rozdělení na složky.
 - Proč samotná fotka nestačí: u nádoby s 338 g jídla odhadla 480 g, protože se drží porce z jídelníčku.
 - Přepočet z uložených výsledků: [docs/HODNOCENI.md](docs/HODNOCENI.md), oddíl „Jak si to ověřit“.

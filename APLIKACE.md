@@ -71,7 +71,7 @@ Nic se tiše nehádá, neznámé je lepší než špatné.
 
 ## Pravidla
 - Doporučení jsou podklad, ne rozhodnutí. U každého je vidět proč a rozhoduje terapeut nebo lékař.
-- Do Clauda jde jen výřez talíře. Data pacienta ne, souhrny a doporučení počítají pravidla a šablony v aplikaci.
+- Do Clauda jde jen fotka jídla (ve stanici výřez talíře, zatím návrh) a seznam složek. Data pacienta ne, souhrny a doporučení počítají pravidla a šablony v aplikaci.
 - Vymyšlení pacienti v ukázce mají viditelný štítek „ukázková data“. Skutečná je jen analýza fotek a vážení.
 
 ## Do neděle stačí

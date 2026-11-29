@@ -139,7 +139,8 @@
   ];
 
   /* ---------- předpočítané odhady z fotky pro ukázkové fotky (díl porce, který zbyl) ----------
-     Stejné hodnoty, jaké Claude vrátil v testu na těchto fotkách (podklady/test-api/vysledky.json).
+     Nastavené ručně podle fotek, ne výstup modelu. Rozpis rizota na suroviny je ukázka. Skutečné výstupy modelu z testu
+     jsou v podklady/test-api/vysledky.json (ten test se ptal na celkové gramy, ne na díl složky).
      Používá je ukázkový režim bez serveru (statický web) i server bez klíče. */
   const UKAZKOVE_ODHADY = {
     /* 3D talíř: z fotky zbylo 60 g masa (40 % ze 150 g) a 30 g brambor (30 ze 170 g), polévka a kapusta snědené */

@@ -26,7 +26,7 @@ Texty jsou návrh. Čísla jsou jen ta, co máme ve slajdech se zdrojem v `KOSTR
 - Lékař a nutriční terapeut vidí u karty pacienta, co jedl a co nechal. Když je pacient 5 dní pod 75 % cíle, dostane nutriční terapeut upozornění (protokol EFFORT).
 - Aplikace navrhne jídla z jídelníčku FNUSA, která pacient opravdu sní.
 
-**Soukromí.** Ven z nemocnice jde jen výřez talíře, bez lístečku a bez jména. S pacientem ho spojí až nemocnice podle kódu.
+**Soukromí.** Do AI jde jen fotka jídla a seznam složek z jídelníčku, bez jména a bez údajů pacienta. Stanice fotku ořízne na talíř, aby na ní nebyl lísteček (zatím návrh). S pacientem výsledek spojí až nemocnice podle kódu.
 
 **Škálování.** Jedna stanice v centrální jídelně obslouží celou FNUSA, asi 600 porcí denně. Výstup je standardní FHIR (NutritionIntake), takže se dá napojit i v dalších nemocnicích bez programování na míru.
 
@@ -46,7 +46,7 @@ Texty jsou návrh. Čísla jsou jen ta, co máme ve slajdech se zdrojem v `KOSTR
 ## Technologie a dopad
 
 **Jak to funguje technicky a kde používáte AI?**
-> Stanice v jídelně: čtečka kódu z lístečku, kamera nad podnosem a koš na podlahové váze. AI (multimodální model Claude od Anthropic) dostane jen výřez talíře a seznam složek z jídelníčku a odhadne, jaký díl každé složky zbyl. Váha dá skutečné gramy zbytků, ty se rozdělí na složky podle hmotnosti. Snědeno = naloženo − zbylo, energie a bílkoviny z receptur FNUSA. Upozornění, vzorce a návrhy jídel počítají pevná pravidla (75 % cíle za 5 dní podle protokolu EFFORT), ne jazykový model. Výstup je FHIR R5 NutritionIntake (záloha R4 Observation). Aplikace je JavaScript bez knihoven a server v Pythonu. Test přesnosti: samotná fotka měla na 12 nádobách chybu 61 g na nádobu, s váhou jsou celkové gramy přesné.
+> Stanice v jídelně: čtečka kódu z lístečku, kamera nad podnosem a koš na podlahové váze. AI (multimodální model Claude od Anthropic) dostane jen fotku jídla (ve stanici výřez talíře, zatím návrh) a seznam složek z jídelníčku a odhadne, jaký díl každé složky zbyl. Váha dá skutečné gramy zbytků, ty se rozdělí na složky podle hmotnosti. Snědeno = naloženo − zbylo, energie a bílkoviny z receptur FNUSA. Upozornění, vzorce a návrhy jídel počítají pevná pravidla (75 % cíle za 5 dní podle protokolu EFFORT), ne jazykový model. Výstup jde do InterSystems IRIS jako FHIR R4 Observation (pro dnešní integrační sběrnici) a zároveň jako R5 NutritionIntake. Aplikace je JavaScript bez frameworku (3D stanice přes three.js) a server v Pythonu (standardní knihovna, pro Claude API volitelně SDK anthropic). Test přesnosti: samotná fotka měla na 12 nádobách průměrnou chybu 61 g na nádobu (26 %), proto gramy dává váha. Rozdělení na složky ověří pilot.
 
 **Jaký dopad může projekt mít?**
 > Podvyživení pacienti leží v nemocnici až o polovinu déle (přehled ve Favaretto et al., Nutrients 2026) a častěji umírají. Dosyta pozná nedostatečný příjem ze skutečně snědeného jídla, ne z odhadu, a nutriční terapeut se o pacientovi dozví včas. Sestry nemusí psát zápisy o jídle. Kuchyně vidí, co se vrací, a může upravit porce i jídelníček. Jedna stanice pokryje celou FNUSA (asi 600 porcí denně) a výstup ve FHIR jde napojit i v dalších nemocnicích.

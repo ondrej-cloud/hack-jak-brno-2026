@@ -175,9 +175,10 @@ Osnova podle bodů TRIPOD+AI. Není to úplná zpráva podle TRIPOD+AI, je to po
 | Referenční standard | kuchyňská váha: displej minus hmotnost prázdné nádoby (`pravda_g`) |
 | Model | `claude-opus-5-5`, bez dotrénování, effort medium, výstup jako JSON schéma ([test_api.py](../podklady/test-api/test_api.py)) |
 | Vstup modelu | fotka a popis jídla z jídelníčku. Varianta A jen fotka. Varianta B fotka s displejem váhy a hmotností nádoby. |
+| Rozdíl proti aplikaci | test se ptal na celkové gramy v nádobě. Aplikace se ptá na díl každé složky, který zbyl (`POKYN` v [server.py](../aplikace/server.py)), a gramy bere z váhy. Test proto ukazuje, proč samotná fotka nestačí, ne přesnost rozdělení na složky. |
 | Výstup | celkové gramy a gramy po složkách ([vysledky.json](../podklady/test-api/vysledky.json)) |
 | Velikost vzorku | 12 nádob, 4 jídla, 1 den, 1 kuchyně. Malý vzorek, bez intervalů spolehlivosti. |
-| Výkon, jen fotka | průměrná absolutní chyba 61 g na nádobu (26 % součtu). Do ±10 g 4 z 12, do ±10 % 1 z 12. Největší chyba 192 g (špecle: 292 g, odhad 100 g). |
+| Výkon, jen fotka | průměrná absolutní chyba 61 g na nádobu (26 % součtu, 95% bootstrap interval 31–95 g). Do ±10 g 4 z 12, do ±10 % 1 z 12 (Wilsonův 95% interval 1–35 %; od oka v Padově 28 %, jiný vzorek, statisticky se neliší). Největší chyba 192 g (špecle: 292 g, odhad 100 g). |
 | Výkon, s váhou | celkové gramy u 12 z 12 podle reference. Model v testu přečetl displej. V aplikaci gramy přicházejí z váhy jako číslo a fúzi počítá kód. |
 | Systematická chyba | fotka se drží porce z jídelníčku: 338 g jídla odhadla na 480 g |
 | Neověřeno | rozdělení na složky proti váze, podnosy pacientů po jídle, další jídla a oddělení, čas na podnos |

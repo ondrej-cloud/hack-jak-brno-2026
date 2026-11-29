@@ -121,7 +121,7 @@ Jen standardní knihovna (`unittest`), potřebuje běžící IRIS. Test:
 6. po sobě smaže všechno, co vytvořil. Ukázkoví pacienti zůstanou.
 
 ## Bez IRIS
-- **Statický web (Vercel):** záložka NIS ukáže „IRIS není připojen · ukázka z prohlížeče“ a data uložená v prohlížeči (a ukázková data). Nic se neposílá. Tlačítko FHIR JSON ukáže, jak by záznam vypadal.
+- **Statický web (Netlify):** záložka NIS ukáže „IRIS není připojen · ukázka z prohlížeče“ a data uložená v prohlížeči (a ukázková data). Nic se neposílá. Tlačítko FHIR JSON ukáže, jak by záznam vypadal.
 - **Server běží, IRIS ne:** uložení funguje jako dřív, hláška řekne „IRIS nedostupný, zapíše se po připojení“. Po spuštění IRIS se čekající jídla dopíšou při otevření záložky NIS.
 - **Napojení úplně vypnout:** `DOSYTA_FHIR_URL=ne python3 aplikace/server.py`.
 

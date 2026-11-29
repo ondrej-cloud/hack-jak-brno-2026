@@ -194,7 +194,8 @@ def spocitej(slozky, podily, vaha_g, jistoty=None):
 # ---------------------------------------------------------------- ukázkový režim (bez klíče)
 
 # Předpočítané odhady z fotky pro ukázkové fotky z měření 28. 11. (díl porce, který zbyl).
-# Hodnoty odpovídají tomu, co Claude na stejných fotkách vrátil v testu (podklady/test-api/vysledky.json).
+# Nastavené ručně podle fotek, ne výstup modelu (rozpis rizota na suroviny je ukázka). Skutečné výstupy modelu
+# z testu jsou v podklady/test-api/vysledky.json; ten test se ptal na celkové gramy, ne na díl složky.
 UKAZKOVE_ODHADY = {
     'model3d': {'podily': {'polevka': 0.0, 'maso': 0.4, 'brambory': 30 / 170, 'kapusta': 0.0},
                 'jistoty': {'polevka': 'stredni', 'maso': 'vysoka', 'brambory': 'vysoka', 'kapusta': 'stredni'},

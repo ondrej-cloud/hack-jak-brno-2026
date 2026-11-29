@@ -15,7 +15,7 @@ integrace/spust-iris.sh               # nepovinné: IRIS for Health s FHIR serve
 python3 aplikace/server.py            # http://localhost:8787, s klíčem volá Clauda, uložená jídla zapisuje do IRIS
 python3 aplikace/server.py --sit      # i pro tablet nebo telefon ve stejné síti
 python3 aplikace/server.py --ukazka   # vždy ukázkový režim (zkouška bez útraty)
-cd aplikace && python3 -m http.server # jen statické soubory, ukázkový režim celý v prohlížeči (jako na Vercelu)
+cd aplikace && python3 -m http.server # jen statické soubory, ukázkový režim celý v prohlížeči (jako na Netlify)
 ```
 Server sám přejde na python z `aplikace/.venv`, kde je knihovna `anthropic`. Když venv chybí:
 `python3 -m venv aplikace/.venv && aplikace/.venv/bin/pip install anthropic`.
@@ -26,7 +26,7 @@ Server sám přejde na python z `aplikace/.venv`, kde je knihovna `anthropic`. K
 `python3 aplikace/nastav_klic.py` uloží klíč do `.local/anthropic-api-key` (práva 600, mimo git). Přednost má proměnná `ANTHROPIC_API_KEY`. Restart serveru není potřeba. Smazání: `--smazat`.
 
 - **S klíčem (jen lokálně se server.py):** fotka jde do `claude-opus-5-5` (effort medium, výstup jako JSON schéma). U každé složky vrátí díl, který zbyl. Spojení s váhou a výpočty dělá aplikace.
-- **Bez klíče nebo bez serveru (Vercel):** ukázkové fotky z měření 28. 11. mají předpočítaný odhad z fotky (`data.js`, `UKAZKOVE_ODHADY`). Spojení s váhou, oprava po čtvrtinách a všechno ostatní běží živě v prohlížeči. Vlastní fotka dostane jen obecný odhad a rozhraní to napíše. Online se žádný klíč nikdy nepoužívá.
+- **Bez klíče nebo bez serveru (Netlify):** ukázkové fotky z měření 28. 11. mají předpočítaný odhad z fotky (`data.js`, `UKAZKOVE_ODHADY`). Spojení s váhou, oprava po čtvrtinách a všechno ostatní běží živě v prohlížeči. Vlastní fotka dostane jen obecný odhad a rozhraní to napíše. Online se žádný klíč nikdy nepoužívá.
 
 ## Soukromí
 Do Clauda jde jen fotka jídla a složky z jídelníčku. Kód z lístečku a údaje pacienta do Clauda nikdy nejdou. Ukládají se do `localStorage` (tlačítko „Obnovit ukázková data“ v Oddělení je smaže) a se serverem a běžícím IRIS ještě do FHIR serveru: kód z lístečku a čísla z měření, bez fotky. Pacienti jsou smyšlení. Upozornění, doporučení, co chybí a návrh jídelníčku počítají pravidla v `app.js`, ne jazykový model.
