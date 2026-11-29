@@ -86,7 +86,7 @@ V neděli porota přidává **škálovatelnost** a **demo a prezentaci** (oddíl
 
 **Jak dobře to funguje**
 - Samotná fotka: průměrná chyba 61 g na nádobu (26 %), do ±10 % jen 1 z 12. Proto gramy dává váha.
-- S váhou jsou celkové gramy dané váhou. Po složkách: v měření týmu fotka + váha bez 3D kamery 80 %, s 3D kamerou čekáme 90 % (odhad, ověří pilot).
+- S váhou jsou celkové gramy dané váhou. Po složkách: v měření týmu fotka + váha bez 3D kamery 80 % složek do ±10 %, s 3D kamerou čekáme 90 % (odhad, ověří pilot).
 - Nic se tiše nehádá: když fotka a váha nesedí, záznam jde ke kontrole (`status: preliminary`). Nejasné jídlo se u pacienta ukáže jako neznámé, ne jako nula ([APLIKACE.md](../APLIKACE.md), „Když něco nesedí“).
 
 **Ověření:** tabulka „Jak si to ověřit“ nahoře (body 1–9).
