@@ -173,10 +173,30 @@
          fotka talíře (výřez z media/hero-podnos.png, obrysy zbytků maso ⅔ a brambory ⅓) + displej váhy 108 g = výsledek po složkách
          (pruh 108 g se rozdělí na maso 72 g a brambory 36 g, snědl 69 %, 482 kcal · 25 g bílkovin; stejná čísla jako slajdy 8 a 9 a aplikace),
          vlevo dole věta pro lékaře a terapeuta a čip InterSystems IRIS · FHIR, ke kterému z karty vede linka.
-     Klip a displej váhy řídí js/s04-dosyta-zmeri-samo.js, zbytek pohybu css/s04-dosyta-zmeri-samo.css. Když klip chybí, zůstane porcelán. -->
+     Ve 4.0 a 4.1 je přes klip vidět, že podnos fotí i kamera: cvaknutí u každého podnosu a štítek „fotka“ u kamery (data media/pribeh-4-stanice.json).
+     Klip, kameru a displej váhy řídí js/s04-dosyta-zmeri-samo.js, zbytek pohybu css/s04-dosyta-zmeri-samo.css. Když klip chybí, zůstane porcelán. -->
 <section class="slajd" id="s-samo" data-nazev="Dosyta to změří samo" data-kroky="2">
   <video class="svet-video sa-v1 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-4-stanice.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
+
+  <!-- 4.0–4.1 kamera nad stanicí fotí každý podnos: kužel záběru, záblesk a rohy hledáčku na podnosu, puls u hlavy kamery
+       a štítek „fotka“, ve kterém se za každý vyfocený podnos vybarví tečka. Časy a polohy jsou v media/pribeh-4-stanice.json
+       (pixely klipu 1920 × 1080), kreslí js podle času klipu. Bez klipu nebo bez json se neukáže nic, ve 4.2 je to schované. -->
+  <div class="sa-kamera bez-vstupu" aria-hidden="true">
+    <svg class="sa-kam-svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+      <polygon class="sa-kam-kuzel" points=""/>
+      <polygon class="sa-kam-blesk" points=""/>
+      <path class="sa-kam-rohy" d=""/>
+      <line class="sa-kam-vod"/>
+      <circle class="sa-kam-kruh" r="9"/>
+      <circle class="sa-kam-bod" r="7"/>
+    </svg>
+    <p class="sa-fotka">
+      <svg class="sa-fotka-znak" viewBox="0 0 32 32" width="32" height="32"><path class="sa-fz-telo" d="M11 6h10l2.2 3.6H26a3 3 0 0 1 3 3V23a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12.6a3 3 0 0 1 3-3h2.8z"/><circle class="sa-fz-cocka" cx="16" cy="17.6" r="5.4"/><circle class="sa-fz-stred" cx="16" cy="17.6" r="2.7"/></svg>
+      <span>fotka</span><span class="sa-fotka-tecky"></span>
+    </p>
+  </div>
+
   <div class="sa-clona bez-posunu" data-krok="2" aria-hidden="true"></div>
 
   <h1 class="sz-nadpis sa-nadpis"><span class="snedeno">Dosyta</span> to<br>změří samo.</h1>
