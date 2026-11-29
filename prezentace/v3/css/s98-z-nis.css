@@ -2,12 +2,12 @@
    Okno NIS má vlastní střídmé barvy cizího systému (výjimka z palety decku, platí jen uvnitř .nis-okno, bez loga a názvu dodavatele).
    Co přináší Dosyta (záložka Výživa, sloupce, upozornění, FHIR), má barvy decku z css/00-tema.css, aby bylo vidět, co je naše. */
 #s-z-nis {
-  --nis-lista: #2e3b4a; --nis-lista-text: #e6ebf0; --nis-lista-tlumene: #aab6c2;
-  --nis-pozadi: #e8ecf0; --nis-panel: #ffffff; --nis-menu: #f3f5f7;
-  --nis-linka: #c3ccd6; --nis-linka-2: #dde3e9;
-  --nis-text: #1d2730; --nis-text-2: #5a6774;
-  --nis-vyber: #2c66a8; --nis-vyber-svetle: #dbe7f4;
-  --nis-pismo: "Segoe UI", system-ui, -apple-system, Tahoma, Arial, sans-serif;
+  --nis-lista: #546e7a; --nis-lista-text: #ffffff; --nis-lista-tlumene: #cfd8dc;
+  --nis-pozadi: #eceff1; --nis-panel: #ffffff; --nis-menu: #f5f7f9;
+  --nis-linka: #cfd8dc; --nis-linka-2: #e3e8eb;
+  --nis-text: #263238; --nis-text-2: #607d8b;
+  --nis-vyber: #43a047; --nis-vyber-svetle: #e8f5e9;
+  --nis-pismo: "Open Sans", "Segoe UI", "Noto Sans", Inter, system-ui, -apple-system, Tahoma, Arial, sans-serif;
 }
 #s-z-nis .nis-nadpis { font-size: 64px; }
 
