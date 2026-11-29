@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/00-pismo.css">
 <link rel="stylesheet" href="css/00-sazba.css">
 <link rel="stylesheet" href="css/00-tema.css">
+<link rel="stylesheet" href="css/s00-start.css">
 <link rel="stylesheet" href="css/s01-predstavte-si.css">
 <link rel="stylesheet" href="css/s02-nikdo-si-nevsimne.css">
 <link rel="stylesheet" href="css/s03-proc-na-tom-zalezi.css">
@@ -30,6 +31,16 @@
 <div class="plocha">
 
 
+
+<!-- 00 · Start (před prezentací). Drží obraz, dokud se nenačtou videa a obrázky hlavních slajdů (js/s00-start.js), a slajd 1
+     s klipem se pustí až mezerníkem nebo šipkou (klip pak běží od začátku). Pro publikum jen logo a podtitul; stav načítání je
+     drobně dole pro řečníka („Připraveno · mezerník“). Žádné kroky: další stisk jde rovnou na slajd 1. Zálohy 90+ se dotahují potichu. -->
+<section class="slajd" id="s-start" data-nazev="Start" data-kroky="0" data-bez-prubehu>
+  <p class="st-logo" role="img" aria-label="Dosyta"><span>D</span><span class="st-o" aria-hidden="true"></span><span>syta</span></p>
+  <p class="st-pod">Kolik toho pacient snědl</p>
+  <div class="st-nacitani bez-vstupu" aria-live="polite"><span class="st-pruh"><i></i></span><span class="st-text">Načítám prezentaci…</span></div>
+  <script type="application/json" class="poznamky-data">["před startem", "Počkej, až dole svítí zeleně „Připraveno“. Pak mezerník: začne slajd 1 a klip se pustí od začátku."]</script>
+</section>
 
 <!-- 01 · Představte si (staví Ondra, mluví Dan). Nad 3D videem media/svet-uvod.mp4: pohled pacienta z lůžka na JIP, otevření očí
      z porcelánové bílé, nájezd na napůl snědený oběd, maso zůstalo celé (talíř je vpravo, střed asi x 1280; poslední snímek = svet-uvod.jpg).
@@ -1366,6 +1377,7 @@
 <div class="cerna" id="cerna" hidden></div>
 
 <script src="js/00-pismo.js"></script>
+<script src="js/s00-start.js"></script>
 <script src="js/s01-predstavte-si.js"></script>
 <script src="js/s02-nikdo-si-nevsimne.js"></script>
 <script src="js/s03-proc-na-tom-zalezi.js"></script>
