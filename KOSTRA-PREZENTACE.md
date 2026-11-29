@@ -73,7 +73,7 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 **Na plátně:** **1 stanice = celá nemocnice** (jedna centrální jídelna pro celou FNUSA) · **~600 porcí pro pacienty denně jen ve FNUSA** (fnusa.cz, 2025) · tři ikony: nemocnice (výstup ve FHIR, nasazení v další nemocnici bez psaní propojení na míru), domovy pro seniory, školní jídelny (náš projekt Dojezeno, pilot od prosince).
 **Řeč:** „A škáluje se to snadno. ▸ Jedna stanice obslouží celou nemocnici, ▸ stejně tak další nemocnice a domovy pro seniory, ▸ a výstup ve standardu FHIR přečte každá nemocnice.“
 
-### 9a · 2:55–3:08 · Paměť podnosů (Ondra)
+### 8b · 2:34–2:47 · Paměť podnosů (Ondra, hned za „Jak to děláme“)
 **Obraz:** vlevo tmavý panel IRIS Vector Search: 30 skutečných 3D talířů, nový podnos se čarami napojí na 5 nejpodobnějších (podobnost 0,999–0,995). Vpravo tři výhody s ikonami.
 **Na plátně:** **Čím víc podnosů, tím víc umíme.** · Celá nemocnice, ne jen pacient · Další nemocnice od prvního dne · Fotka nemusí ven. Dole: platí, až bude zvážených podnosů dost; paměť plní váha z pilotu, ne odhad.
 **Řeč:** „Každý zvážený podnos zůstává v IRIS. K novému talíři najde nejpodobnější, a čím víc jich je, tím víc umíme. ▸ Kuchyně uvidí celou nemocnici: co se vrací a jaké porce dávat podle skutečnosti. ▸ Další nemocnice nezačínají od nuly, ▸ a až bude podnosů dost, zvládne odhad samotné vyhledávání v IRIS, fotka nemusí ven. Začínáme ale vážením, ne odhadem.“
