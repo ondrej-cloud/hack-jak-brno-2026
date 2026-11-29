@@ -32,7 +32,9 @@ VZHLED = {
     'jidelna': dict(slunce=(-32.0, 30.0), sila=14.0, okna=0.06, ostatni=0.06, steny='krem', podlaha='terrazzo', vytahnout=1.95),
 }
 # teplá výplň za kamerou (W) a expozice podle klipu: cíl průměrný jas šedi 0,42–0,46, 90. percentil 0,62–0,75
-SVETLOST = {'uvod': (55.0, 0.75), 'konec': (55.0, 0.75), 'stanice': (30.0, 0.45)}
+SVETLOST = {'uvod': (10.0, 0.55), 'konec': (55.0, 0.75), 'stanice': (30.0, 0.45)}
+# úvod: pohled z pokoje sklouzne na bílý stolek přes lůžko, expozice ho plynule doprovodí (jako oko, které se přizpůsobí)
+EXPOZICE_UVOD_KONEC = float(os.environ.get('TEPLY_EXPOZICE_KONEC', '0.05'))
 an = A.animace
 args = SimpleNamespace(engine='EEVEE', rozliseni='1920x1080', procenta=A.procenta, vzorky=A.vzorky, vzorky_video=A.vzorky,
                        vystup=A.vystup, snimky='', jen_snimky=A.jen_snimky)
@@ -50,6 +52,14 @@ TV.aplikuj(MISTO[an], slunce=p['slunce'], sila=p['sila'], uhel=2.5, obloha=0.5, 
            steny=p['steny'], podlaha=p['podlaha'], zaluzie=0.65, engine='EEVEE', vzorky=A.vzorky,
            expozice=p['expozice'], procenta=A.procenta, vypln=p['vypln'])
 a = S.ANIMACE[an]
+if an == 'uvod':
+    fce_uvod = a['fce']
+
+    def fce_u(t, _f=fce_uvod):    # stejná kamera, jen klíče expozice podle toho, jak bílý stolek plní záběr (3,0–6,5 s)
+        d = dict(_f(t))
+        d['expozice'] = p['expozice'] + (EXPOZICE_UVOD_KONEC - p['expozice']) * S.faze(t, 3.0, 6.5)
+        return d
+    a['fce'] = fce_u
 if an == 'konec':
     # Ondrovo teple_svetlo by vyměnilo svět a světla; z něj zůstane jen bílá vnější strana stěny s okny
     def priprava():
