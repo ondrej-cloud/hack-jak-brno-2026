@@ -1,0 +1,146 @@
+{
+ "ukazka": "model3d",
+ "vaha_g": 108.0,
+ "pamet": {
+  "pripojeno": true,
+  "pocet_podnosu": 48,
+  "pocet_sousedu": 5,
+  "sousede": [
+   {
+    "kod": "U-020",
+    "jidlo": "Kuře na paprice, knedlík",
+    "zdroj": "ukazka",
+    "gramy_vaha": 160.2,
+    "podobnost": 0.9993,
+    "foto_podily": {
+     "maso": 0.687,
+     "priloha": 0.313
+    },
+    "vazeno_podily": {
+     "maso": 0.756,
+     "priloha": 0.244
+    }
+   },
+   {
+    "kod": "U-014",
+    "jidlo": "Kuřecí plátek, rýže, čalamáda",
+    "zdroj": "ukazka",
+    "gramy_vaha": 170.2,
+    "podobnost": 0.9964,
+    "foto_podily": {
+     "maso": 0.623,
+     "priloha": 0.318,
+     "zelenina": 0.059
+    },
+    "vazeno_podily": {
+     "maso": 0.647,
+     "priloha": 0.305,
+     "zelenina": 0.048
+    }
+   },
+   {
+    "kod": "U-004",
+    "jidlo": "Kuře na paprice, knedlík",
+    "zdroj": "ukazka",
+    "gramy_vaha": 245.8,
+    "podobnost": 0.9962,
+    "foto_podily": {
+     "maso": 0.619,
+     "priloha": 0.381
+    },
+    "vazeno_podily": {
+     "maso": 0.666,
+     "priloha": 0.334
+    }
+   },
+   {
+    "kod": "U-008",
+    "jidlo": "Uzené maso, cizrnová kaše",
+    "zdroj": "ukazka",
+    "gramy_vaha": 81.8,
+    "podobnost": 0.9956,
+    "foto_podily": {
+     "maso": 0.721,
+     "priloha": 0.279
+    },
+    "vazeno_podily": {
+     "maso": 0.746,
+     "priloha": 0.254
+    }
+   },
+   {
+    "kod": "U-009",
+    "jidlo": "Vepřová pečeně, brambory, kapusta",
+    "zdroj": "ukazka",
+    "gramy_vaha": 174.1,
+    "podobnost": 0.9954,
+    "foto_podily": {
+     "maso": 0.722,
+     "priloha": 0.278
+    },
+    "vazeno_podily": {
+     "maso": 0.748,
+     "priloha": 0.252
+    }
+   }
+  ],
+  "profil": {
+   "maso": 0.667,
+   "priloha": 0.333,
+   "zelenina": 0.0,
+   "omacka": 0.0,
+   "polevka": 0.0,
+   "pecivo": 0.0,
+   "mlecne": 0.0,
+   "ostatni": 0.0
+  },
+  "oprava": {
+   "maso": 1.057,
+   "priloha": 0.887,
+   "zelenina": 0.811
+  },
+  "rozdeleni": [
+   {
+    "id": "polevka",
+    "nazev": "Polévka",
+    "kategorie": "polevka",
+    "puvodne_g": 0.0,
+    "zpresneno_g": 0.0,
+    "rozdil_g": 0.0,
+    "podil_zbylo": 0.0
+   },
+   {
+    "id": "maso",
+    "nazev": "Vepřová pečeně",
+    "kategorie": "maso",
+    "puvodne_g": 72.0,
+    "zpresneno_g": 76.1,
+    "rozdil_g": 4.1,
+    "podil_zbylo": 0.5072
+   },
+   {
+    "id": "brambory",
+    "nazev": "Brambory",
+    "kategorie": "priloha",
+    "puvodne_g": 36.0,
+    "zpresneno_g": 31.9,
+    "rozdil_g": -4.1,
+    "podil_zbylo": 0.1877
+   },
+   {
+    "id": "kapusta",
+    "nazev": "Dušená kapusta",
+    "kategorie": "zelenina",
+    "puvodne_g": 0.0,
+    "zpresneno_g": 0.0,
+    "rozdil_g": 0.0,
+    "podil_zbylo": 0.0
+   }
+  ],
+  "ms": 15.9,
+  "sql": "SELECT TOP 5 Kod, Jidlo, Zdroj, GramyVaha, Foto, Vazeno,\n       VECTOR_COSINE(Profil, TO_VECTOR('0.666667,0.333333,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000', DOUBLE)) AS Podobnost\nFROM Dosyta.Podnos\nWHERE Vazeno IS NOT NULL\nORDER BY VECTOR_COSINE(Profil, TO_VECTOR('0.666667,0.333333,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000', DOUBLE)) DESC",
+  "iris": "http://localhost:32783 · namespace USER · Dosyta.Podnos",
+  "ukazkova_data": true,
+  "cas": "2026-11-29 09:42:00"
+ }
+}

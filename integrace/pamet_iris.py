@@ -198,6 +198,13 @@ SQL_SOUSEDE = (f'SELECT TOP {POCET_SOUSEDU} Kod, Jidlo, Zdroj, GramyVaha, Foto, 
                f'ORDER BY VECTOR_COSINE(Profil, TO_VECTOR(?, DOUBLE)) DESC')
 
 
+def _json_pole(hodnota):
+    """Sloupec s JSON: IRIS (Atelier API) ho vrátí buď jako text, nebo rovnou jako objekt."""
+    if isinstance(hodnota, dict):
+        return {k: float(v) for k, v in hodnota.items()}
+    return json.loads(hodnota or '{}')
+
+
 def zpresni(slozky, vaha_g):
     """Obal: paměť nikdy neshodí analýzu."""
     try:
@@ -232,8 +239,8 @@ def _zpresni(slozky, vaha_g):
     sousede, opravy_citatel, opravy_jmenovatel = [], {k: 0.0 for k in KATEGORIE}, {k: 0.0 for k in KATEGORIE}
     for r in radky:
         try:
-            foto = json.loads(_pole(r, 'Foto') or '{}')
-            vazeno = json.loads(_pole(r, 'Vazeno') or '{}')
+            foto = _json_pole(_pole(r, 'Foto'))      # Atelier API vrací JSON sloupce někdy už jako objekt
+            vazeno = _json_pole(_pole(r, 'Vazeno'))
             podobnost = float(_pole(r, 'Podobnost') or 0)
         except (ValueError, TypeError):
             continue

@@ -48,7 +48,8 @@ Kritéria pořadatele: **1. Technologie a provedení**, **2. Využitelnost v pra
 ## Co je ukázka a co návrh
 - **Ukázková data:** pacienti a jejich týdny v [aplikace/data.js](aplikace/data.js), 3D talíř s 108 g, karta NIS na slajdech. V aplikaci mají štítek „Ukázková data“, smyšlení pacienti ve FHIR `meta.tag` `ukazkova-data`.
 - **Měřené:** 12 nádob z kuchyně FNUSA proti váze (28. 11.), jídelníček oběda 23. 11.
-- **Návrh, není postavené:** hardware stanice (čtečka, 3D kamera, podlahová váha), čárový kód na lístečku, automatický výřez talíře, vektorové vyhledávání v IRIS, aplikace pro pacienta, pilot ve FNUSA.
+- **Návrh, není postavené:** hardware stanice (čtečka, 3D kamera, podlahová váha), čárový kód na lístečku, automatický výřez talíře, aplikace pro pacienta, pilot ve FNUSA.
+- **Paměť v IRIS:** vektorové vyhledávání podobných zvážených podnosů běží (`integrace/pamet_iris.py`, spuštění `python3 integrace/pamet_priprav.py`), zatím na 48 ukázkových podnosech.
 - **Po složkách:** měření týmu s váhou bez 3D kamery 80 %. S 3D kamerou je 90 % odhad, ověří pilot.
 
 ## Co při hodnocení přeskočit

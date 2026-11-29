@@ -11,7 +11,7 @@ Hotové texty pro odevzdani.hackjakbrno.cz (uzávěrka 29. 11. v 10:00). Délky 
 Místo odhadu od oka: stanice v jídelně zváží a vyfotí vrácený podnos a lékař v NIS vidí, kolik pacient snědl po složkách.
 ```
 
-- **Delší popis (2943 / 3 000, Markdown):**
+- **Delší popis (2913 / 3 000, Markdown):**
 
 ```
 **Problém.** Kolik pacient snědl, dnes sestra odhaduje od oka po čtvrtinách porce. S váhou takový zápis sedí jen v 61 % (Favaretto et al., Nutrients 2026) a nikdo ho nepřepočítá na energii a bílkoviny. „Snědl půlku“ přitom může znamenat jen 28 % bílkovin, když zůstane maso. Kdo sní čtvrtinu porce, má 2× vyšší riziko úmrtí do 30 dnů (Hiesmayr 2009). Včasná nutriční podpora snížila úmrtnost z 10 na 7 % (EFFORT, Lancet 2019).
@@ -32,11 +32,11 @@ Místo odhadu od oka: stanice v jídelně zváží a vyfotí vrácený podnos a 
 
 **Co je nové.** Gramy neodhadujeme, vážíme. AI dělá jen to, co váha neumí: pozná, co zbylo. Stanice stojí tam, kde se dnes zbytky stejně škrábou, jedna pro celou nemocnici.
 
-**Zpřesňuje se provozem (další krok).** Každý zvážený podnos uložíme do IRIS jako vektor fotky se skutečnými gramy po složkách. K nové fotce najde IRIS Vector Search nejpodobnější zvážené podnosy a model se podle nich zpřesní, bez ručního značkování. Cíl: až se naučí jídla nemocnice, bude stačit fotka a váha zůstane jen jako kontrola.
+**Zpřesňuje se provozem.** Každý podnos zvážený po složkách je v IRIS vektor. U nového podnosu IRIS Vector Search najde nejpodobnější (VECTOR_COSINE, index HNSW) a podle jejich skutečných gramů zpřesní rozdělení váhy na složky. Zatím na ukázkových datech, v pilotu se naplní vážením. Cíl: až se naučí jídla nemocnice, bude stačit fotka a váha zůstane jen jako kontrola.
 
 **Škálování a další krok.** Jedna stanice pokryje celou FNUSA (asi 600 porcí denně). Další nemocnice se napojí přes FHIR bez programování na míru. Pilot: 1 oddělení II. interní kliniky, 4 týdny, každý den proti váze.
 
-Prezentace: https://dosyta-hack-jak-brno.netlify.app/prezentace/v3/ · důkazy: README a docs/HODNOCENI.md.
+Důkazy v kódu: README a docs/HODNOCENI.md.
 ```
 
 - **Co jste měli už předtím? (724 / 1 500):**
@@ -59,7 +59,7 @@ Na Hack jak Brno jsme udělali od nuly:
 - **Kontaktní e-mail a členové:** vyplní kapitán (jména a e-maily do repa nepíšeme).
 
 ## 3 · Technologie a dopad
-- **Jak to funguje technicky a kde používáte AI? (920 / 1 000):**
+- **Jak to funguje technicky a kde používáte AI? (925 / 1 000):**
 
 ```
 Stack: aplikace v JavaScriptu bez frameworku (3D stanice v three.js), server v Pythonu, InterSystems IRIS for Health s FHIR R4 a R5 v Dockeru.
@@ -67,7 +67,7 @@ Data: jídelníček a receptury FNUSA, vlastní vážení 12 nádob v kuchyni FN
 AI: multimodální model Claude (Anthropic) dostane fotku jídla a seznam složek z jídelníčku. Vrátí jen díl každé složky, který zbyl, a jistotu. Gramy nedává AI, ale váha.
 Jak hlídáme chyby: když fotka a váha nesedí (o víc než 40 g a 35 %), záznam jde ke kontrole. Nejistou složku obsluha opraví jedním klepnutím po čtvrtinách. Upozornění a doporučení počítají pevná pravidla, ne model, a rozhoduje terapeut. Samotná fotka měla v testu chybu 61 g na nádobu, proto vážíme.
 Testy: 13 testů výpočtu a 7 testů zápisu a čtení přes FHIR v IRIS.
-Další krok: paměť zvážených podnosů v IRIS Vector Search, model se z ní zpřesňuje bez ručního značkování.
+Paměť zvážených podnosů v IRIS Vector Search zpřesňuje rozdělení gramů na složky (zatím na ukázkových datech).
 ```
 
 - **Jaký dopad může projekt mít? (668 / 1 000):**
@@ -82,11 +82,11 @@ Rozsah: jedna stanice pokryje celou FNUSA (asi 600 porcí denně) a výstup ve F
 
 - **Komu projekt pomůže nejvíc:** Pacienti a jejich blízcí · Lékaři a sestry · Nemocnice a poskytovatelé péče
 - **Chcete projekt dál rozvíjet s partnery?** Ano
-- **Používáte technologie InterSystems?** Ano (FHIR server v IRIS for Health)
-- **Jak je používáte? (431 / 500):**
+- **Používáte technologie InterSystems?** Ano (FHIR server a Vector Search v IRIS for Health)
+- **Jak je používáte? (497 / 500):**
 
 ```
-Běží to. InterSystems IRIS for Health (Docker) je náš FHIR server. Stanice zapíše každý podnos jako R4 Observation a R5 NutritionIntake: snědeno po složkách, energie, bílkoviny a čtvrtina pro pole P.1146 nového NIS FNUSA. Oprava je nová verze záznamu. Obrazovka NIS čte kartu pacienta živě z IRIS přes FHIR vyhledávání. Ověřuje to 7 testů. Další krok: Vector Search v IRIS jako paměť zvážených podnosů, ze které se model zpřesňuje.
+Běží to. IRIS for Health (Docker) je náš FHIR server: stanice zapíše každý podnos jako R4 Observation a R5 NutritionIntake (složky, energie, bílkoviny, čtvrtina pro pole P.1146 nového NIS) a NIS čte kartu pacienta živě přes FHIR. Paměť zvážených podnosů: každý podnos zvážený po složkách je v IRIS vektor. U nového podnosu IRIS najde nejpodobnější (VECTOR_COSINE, index HNSW) a podle jejich skutečných gramů zpřesní rozdělení váhy na složky. Zatím na ukázkových datech, v pilotu se naplní vážením.
 ```
 
 ## 4 · Odkazy a obrázek
