@@ -1,23 +1,71 @@
-<!-- 04 · Dosyta to změří samo (staví Ondra, mluví Dan). Nad Danovými 3D klipy: 4.0 media/pribeh-4-stanice.mp4 (tři podnosy stanicí, zbytky do koše na váze),
-     4.2 media/pribeh-5-data.mp4 (fotka a váha se spojí v data, ta jdou do IRIS a na tablet).
-     Vše na stisk (data-kroky="2"): 4.0 nadpis a video · 4.1 obří „0 psaní“ pro sestru · 4.2 kam jdou data (lékaři a terapeutovi).
-     Video řídí js/s04-dosyta-zmeri-samo.js; když chybí, zůstane porcelán. -->
+<!-- 04 · Dosyta to změří samo (staví Ondra, mluví Dan). Pod textem Danův 3D klip media/pribeh-4-stanice.mp4 (tři podnosy stanicí, zbytky do koše na váze).
+     Vše na stisk (data-kroky="2"): 4.0 nadpis a klip stanice · 4.1 obří „0 psaní“ pro sestru ·
+     4.2 klip stojí na posledním snímku pod porcelánovým závojem, „0 psaní“ zmizí a vpravo vyjede 2D rovnice:
+         fotka talíře (výřez z media/hero-podnos.png, obrysy zbytků maso ⅔ a brambory ⅓) + displej váhy 108 g = výsledek po složkách
+         (pruh 108 g se rozdělí na maso 72 g a brambory 36 g, snědl 69 %, 482 kcal · 25 g bílkovin; stejná čísla jako slajdy 8 a 9 a aplikace),
+         vlevo dole věta pro lékaře a terapeuta a čip InterSystems IRIS · FHIR, ke kterému z karty vede linka.
+     Klip a displej váhy řídí js/s04-dosyta-zmeri-samo.js, zbytek pohybu css/s04-dosyta-zmeri-samo.css. Když klip chybí, zůstane porcelán. -->
 <section class="slajd" id="s-samo" data-nazev="Dosyta to změří samo" data-kroky="2">
   <video class="svet-video sa-v1 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-4-stanice.mp4" aria-hidden="true"></video>
-  <video class="svet-video sa-v2 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-5-data.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
+  <div class="sa-clona bez-posunu" data-krok="2" aria-hidden="true"></div>
 
   <h1 class="sz-nadpis sa-nadpis"><span class="snedeno">Dosyta</span> to<br>změří samo.</h1>
 
-  <div class="sa-psani" data-krok="1">
+  <div class="sa-psani" data-jen-krok="1">
     <p class="sz-cislo">0<small>psaní</small></p>
     <p class="sa-popis">pro sestru</p>
   </div>
+
+  <!-- 4.2 rovnice: fotka + váha = výsledek po složkách -->
+  <div class="sa-rovnice bez-posunu" data-krok="2" role="img" aria-label="Fotka zbytků na talíři (maso dvě třetiny, brambory třetina) plus váha 108 g se rovná výsledku po složkách: maso 72 g, brambory 36 g, snědl 69 %, 482 kcal a 25 g bílkovin.">
+    <div class="sa-foto">
+      <div class="sa-talir"></div>
+      <!-- obrysy zbytků ze slajdu 8 (souřadnice hero-podnos.png 2400 × 1600), viewBox = výřez talíře: střed 1436, 814, poloměr 476 -->
+      <svg class="sa-obrysy" viewBox="960 338 952 952" width="300" height="300" aria-hidden="true">
+        <defs>
+          <mask id="sa-m-maso" maskUnits="userSpaceOnUse" x="960" y="338" width="952" height="952"><path class="sa-odhal" pathLength="1" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/></mask>
+          <mask id="sa-m-bramb" maskUnits="userSpaceOnUse" x="960" y="338" width="952" height="952"><path class="sa-odhal sa-odhal-2" pathLength="1" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/></mask>
+        </defs>
+        <path class="sa-obrys" mask="url(#sa-m-maso)" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/>
+        <path class="sa-obrys" mask="url(#sa-m-bramb)" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/>
+      </svg>
+      <p class="sa-stitek sa-st-bramb">brambory&nbsp;⅓</p>
+      <p class="sa-stitek sa-st-maso">maso&nbsp;⅔</p>
+      <p class="sa-co">fotka: co zbylo</p>
+    </div>
+
+    <p class="sa-op sa-plus">+</p>
+
+    <div class="sa-vaha">
+      <div class="lcd stabilni"><span class="lcd-stav">STABILNÍ</span><span class="lcd-cislo">108</span><span class="lcd-jednotka">g</span></div>
+      <p class="sa-co">váha: kolik zbylo</p>
+    </div>
+
+    <p class="sa-op sa-rovno">=</p>
+
+    <div class="sa-vysledek">
+      <p class="sa-v-hlava">zbytky po složkách</p>
+      <div class="sa-pruh">
+        <i class="sa-p-maso"><b>72&nbsp;g</b></i><i class="sa-p-bramb"><b>36&nbsp;g</b></i>
+        <span class="sa-p-cely">108&nbsp;g</span>
+      </div>
+      <div class="sa-pruh-popisky"><span>maso</span><span>brambory</span></div>
+      <p class="sa-snedl"><small>snědl</small> 69&nbsp;%</p>
+      <p class="sa-energie">482&nbsp;kcal · 25&nbsp;g bílkovin</p>
+    </div>
+  </div>
+
+  <!-- linka z karty výsledku k čipu systému (souřadnice plochy 1920 × 1080) -->
+  <svg class="sa-linka bez-posunu" data-krok="2" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+    <path class="sa-linka-cara" pathLength="1" d="M1580 714V904Q1580 928 1556 928H476"/>
+    <path class="sa-linka-hrot" d="M490 916L476 928L490 940"/>
+  </svg>
 
   <div class="sa-kam" data-krok="2">
     <p class="sa-veta">Po složkách rovnou<br>lékaři a terapeutovi.</p>
     <p class="sa-cip">InterSystems IRIS · FHIR</p>
   </div>
 
-  <script type="application/json" class="poznamky-data">["0:55–1:15 · Dan", "Dosyta to změří samo.", "[mezerník] Sestra podnos jen odnese jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha", "[mezerník] a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování."]</script>
+  <script type="application/json" class="poznamky-data">["0:55–1:15 · Dan", "Dosyta to změří samo.", "[mezerník] Sestra podnos jen odnese jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha.", "[mezerník] Fotka řekne, co zbylo, váha kolik. Dohromady výsledek po složkách a ten jde rovnou do systému lékaře. Bez psaní a bez přepisování."]</script>
 </section>

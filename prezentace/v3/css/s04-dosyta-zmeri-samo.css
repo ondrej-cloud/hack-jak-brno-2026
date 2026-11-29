@@ -1,8 +1,10 @@
-/* 04 · Dosyta to změří samo. Obří text vlevo nad 3D videem stanice (levá třetina videa je klidná).
-   Barvy z css/00-tema.css: bylinková = Dosyta a co přináší (0 psaní), modrošedá = nemocniční systém. */
+/* 04 · Dosyta to změří samo. Obří text vlevo nad 3D klipem stanice (levá třetina klipu je klidná), ve 4.2 klip pod porcelánovým
+   závojem a přes pravé dvě třetiny 2D rovnice fotka + váha = výsledek po složkách (jeden stisk, celá sekvence do 2,5 s, easing --ven).
+   Barvy z css/00-tema.css: bylinková = Dosyta, změřeno a snězeno · rajčatová = zbytky · modrošedá = nemocniční systém · displej váhy .lcd.
+   Polohy v pixelech plochy 1920 × 1080, obsah drží aspoň 140 px od levého i pravého okraje (na 16:10 se po stranách ořezává asi 96 px). */
 #s-samo { padding: 0; }
 
-/* vrstvy: video ze společného 3D světa, jemný porcelánový přechod pod textem vlevo a pod zdrojem */
+/* vrstvy: klip ze společného 3D světa, jemný porcelánový přechod pod textem vlevo a dole; ve 4.2 navíc závoj přes celou plochu */
 #s-samo .svet-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; transition: opacity 300ms var(--ven); }
 #s-samo .svet-video.nacteno { opacity: 1; }
 #s-samo .svet-zavoj {
@@ -11,17 +13,102 @@
     linear-gradient(90deg, color-mix(in srgb, var(--porcelan) 94%, transparent) 0%, color-mix(in srgb, var(--porcelan) 82%, transparent) 30%, transparent 52%),
     linear-gradient(0deg, color-mix(in srgb, var(--porcelan) 88%, transparent) 0%, transparent 150px);
 }
+#s-samo .sa-clona { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+  background: color-mix(in srgb, var(--porcelan) 90%, transparent); transition-duration: 600ms; }
 
 #s-samo .sa-nadpis { font-size: 100px; line-height: 1.02; letter-spacing: -0.04em; }
 
-/* 4.1 obří 0 psaní */
+/* 4.1 obří 0 psaní (jen v kroku 1) */
 #s-samo .sa-psani { position: absolute; left: var(--sz-x); top: 330px; }
 #s-samo .sa-psani .sz-cislo { font-size: 320px; line-height: 0.86; letter-spacing: -0.05em; color: var(--bylinka); }
 #s-samo .sa-psani .sz-cislo small { margin-left: 0.1em; font-size: 0.36em; font-weight: 700; letter-spacing: -0.03em; color: var(--inkoust); }
 #s-samo .sa-popis { margin: 10px 0 0; font: 600 44px/1.15 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust-2); }
 
-/* 4.2 kam jdou data */
-#s-samo .sa-kam { position: absolute; left: var(--sz-x); top: 742px; }
+/* 4.2 rovnice: řada přes pravé dvě třetiny, osa y 504. Časování od stisku:
+   fotka 0 ms, obrysy 200–950 ms, štítky 700 ms · + 500 ms · váha 650 ms, displej váží 750–1450 ms (js) · = 1400 ms ·
+   karta 1500 ms, pruh 108 g se rozdělí 1800–2250 ms, snědl 1900 ms · věta 1600 ms, linka k čipu 2000–2450 ms */
+#s-samo .sa-rovnice { position: absolute; left: 548px; top: 284px; width: 1232px; height: 440px;
+  display: flex; align-items: center; justify-content: space-between; }
+#s-samo .sa-rovnice > * { margin: 0; flex: none; opacity: 0; transform: translateY(18px);
+  transition: opacity 500ms var(--ven) var(--d, 0ms), transform 600ms var(--ven) var(--d, 0ms); }
+#s-samo .sa-rovnice.je > * { opacity: 1; transform: none; }
+#s-samo .sa-plus { --d: 500ms; }
+#s-samo .sa-vaha { --d: 650ms; }
+#s-samo .sa-rovno { --d: 1400ms; }
+#s-samo .sa-vysledek { --d: 1500ms; }
+
+/* popisek pod fotkou a pod váhou */
+#s-samo .sa-co { position: absolute; left: 50%; top: calc(100% + 24px); translate: -50% 0; margin: 0; white-space: nowrap;
+  font: 600 28px/1.2 var(--pismo); letter-spacing: -0.005em; color: var(--inkoust-2); }
+
+/* fotka: kruhový výřez talíře z media/hero-podnos.png (2400 × 1600, talíř střed 1436, 814, r 476 → kruh 300: měřítko 0,31513) */
+#s-samo .sa-foto { position: relative; width: 300px; height: 300px; }
+#s-samo .sa-foto .sa-co { top: calc(100% + 31px); }   /* bílý okraj talíře 7 px */
+#s-samo .sa-talir { position: absolute; inset: 0; border-radius: 50%;
+  background: var(--bila) url(../media/hero-podnos.png) -302.5px -106.5px / 756.3px 504.2px no-repeat;
+  box-shadow: 0 0 0 7px var(--bila), 0 2px 4px rgba(30, 26, 22, 0.08), 0 30px 60px rgba(30, 26, 22, 0.16); }
+#s-samo .sa-obrysy { position: absolute; left: 0; top: 0; width: 300px; height: 300px; overflow: visible; }
+#s-samo .sa-obrys { fill: none; stroke: var(--rajce); stroke-width: 17; stroke-dasharray: 44 30; stroke-linecap: round; }
+#s-samo .sa-odhal { fill: none; stroke: #fff; stroke-width: 90; stroke-dasharray: 1 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 600ms var(--ven) 200ms; }   /* bílá = maska, ne barva */
+#s-samo .sa-odhal-2 { transition-delay: 350ms; }
+#s-samo .sa-rovnice.je .sa-odhal { stroke-dashoffset: 0; }
+#s-samo .sa-stitek { position: absolute; margin: 0; padding: 8px 18px 10px; border-radius: 999px; background: var(--bila); box-shadow: var(--stin-j);
+  font: 700 30px/1.1 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--rajce); white-space: nowrap;
+  opacity: 0; translate: 0 10px; transition: opacity 400ms var(--ven) var(--d), translate 400ms var(--ven) var(--d); }
+#s-samo .sa-st-bramb { --d: 750ms; left: -46px; top: 20px; }
+#s-samo .sa-st-maso { --d: 850ms; left: 168px; top: 226px; }
+#s-samo .sa-rovnice.je .sa-stitek { opacity: 1; translate: 0 0; }
+
+/* + a = */
+#s-samo .sa-op { font: 500 92px/1 var(--pismo-nadpis); color: var(--inkoust-2); }
+
+/* váha: hotový displej .lcd z 00-tema.css, STABILNÍ nahoře vlevo jako na skutečné váze; číslo dováží js */
+#s-samo .sa-vaha { position: relative; }
+#s-samo .sa-vaha .lcd { position: relative; gap: 10px; padding: 42px 28px 20px; }
+#s-samo .sa-vaha .lcd-cislo { min-width: 3ch; text-align: right; font-size: 96px; }
+#s-samo .sa-vaha .lcd-jednotka { font-size: 38px; }
+#s-samo .sa-vaha .lcd-stav { position: absolute; left: 28px; top: 16px; transition: color 250ms var(--ven); }
+
+/* výsledek po složkách: bílá karta, pruh 108 g se rozdělí na maso 72 g (⅔) a brambory 36 g (⅓) */
+#s-samo .sa-vysledek { position: relative; width: 400px; box-sizing: border-box; padding: 28px 32px 30px; border-radius: 28px; background: var(--bila);
+  box-shadow: 0 2px 4px rgba(30, 26, 22, 0.06), 0 30px 70px rgba(30, 26, 22, 0.14); }
+#s-samo .sa-v-hlava { margin: 0 0 14px; font: 600 24px/1.2 var(--pismo); color: var(--inkoust-2); }
+#s-samo .sa-pruh { position: relative; display: flex; height: 64px; column-gap: 0; transition: column-gap 450ms var(--ven) 1800ms; }
+#s-samo .sa-pruh i { display: flex; align-items: center; justify-content: center; min-width: 0; background: var(--rajce); font-style: normal;
+  transition: border-radius 450ms var(--ven) 1800ms; }
+#s-samo .sa-p-maso { flex: 2 1 0; border-radius: 14px 0 0 14px; }
+#s-samo .sa-p-bramb { flex: 1 1 0; border-radius: 0 14px 14px 0; }
+#s-samo .sa-pruh b, #s-samo .sa-p-cely { font: 700 30px/1 var(--pismo-nadpis); letter-spacing: -0.01em; color: var(--bila); white-space: nowrap; }
+#s-samo .sa-pruh b { opacity: 0; transition: opacity 400ms var(--ven) 1900ms; }
+#s-samo .sa-p-cely { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity 250ms var(--ven) 1750ms; }
+#s-samo .sa-pruh-popisky { display: flex; column-gap: 8px; margin-top: 10px; opacity: 0; transition: opacity 400ms var(--ven) 1900ms; }
+#s-samo .sa-pruh-popisky span { min-width: 0; text-align: center; font: 600 26px/1.2 var(--pismo); color: var(--rajce); }
+#s-samo .sa-pruh-popisky span:first-child { flex: 2 1 0; }
+#s-samo .sa-pruh-popisky span:last-child { flex: 1 1 0; }
+#s-samo .sa-rovnice.je .sa-pruh { column-gap: 8px; }
+#s-samo .sa-rovnice.je .sa-p-maso { border-radius: 14px 6px 6px 14px; }
+#s-samo .sa-rovnice.je .sa-p-bramb { border-radius: 6px 14px 14px 6px; }
+#s-samo .sa-rovnice.je :is(.sa-pruh b, .sa-pruh-popisky) { opacity: 1; }
+#s-samo .sa-rovnice.je .sa-p-cely { opacity: 0; }
+#s-samo .sa-snedl { margin: 26px 0 0; padding-top: 20px; border-top: 2px solid var(--linka-j); white-space: nowrap;
+  font: 800 100px/0.95 var(--pismo-nadpis); letter-spacing: -0.045em; color: var(--bylinka); }
+#s-samo .sa-snedl small { font-size: 34px; font-weight: 700; letter-spacing: -0.015em; }
+#s-samo .sa-energie { margin: 12px 0 0; font: 600 27px/1.2 var(--pismo); color: var(--inkoust-2); white-space: nowrap; }
+#s-samo :is(.sa-snedl, .sa-energie) { opacity: 0; translate: 0 10px; transition: opacity 450ms var(--ven) 1900ms, translate 450ms var(--ven) 1900ms; }
+#s-samo .sa-energie { transition-delay: 1980ms; }
+#s-samo .sa-rovnice.je :is(.sa-snedl, .sa-energie) { opacity: 1; translate: 0 0; }
+
+/* linka z karty výsledku k čipu systému: kreslí se po kartě, hrot na konci */
+#s-samo .sa-linka { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; overflow: visible; }
+#s-samo .sa-linka path { fill: none; stroke: var(--podnos); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#s-samo .sa-linka-cara { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 400ms var(--ven) 2000ms; }
+#s-samo .sa-linka-hrot { opacity: 0; transition: opacity 150ms var(--ven) 2300ms; }
+#s-samo .sa-linka.je .sa-linka-cara { stroke-dashoffset: 0; }
+#s-samo .sa-linka.je .sa-linka-hrot { opacity: 1; }
+
+/* 4.2 věta a čip vlevo dole (přijdou s kartou) */
+#s-samo .sa-kam { position: absolute; left: var(--sz-x); top: 760px; transition-delay: 1600ms; }
 #s-samo .sa-veta { margin: 0; font: 700 56px/1.12 var(--pismo-nadpis); letter-spacing: -0.025em; color: var(--inkoust); }
 #s-samo .sa-cip { display: inline-block; margin: 20px 0 0; padding: 8px 18px 10px; border-radius: 999px; background: var(--bila); box-shadow: var(--stin-j);
   font: 700 24px/1.2 var(--pismo); color: var(--podnos); }
@@ -29,7 +116,7 @@
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
 #s-samo.hned *, #s-samo.sa-ihned * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-samo * { transition: none !important; } }
-
-/* dva klipy: 4.0–4.1 stanice, od 4.2 data do IRIS (třída .sa-data dává js) */
-#s-samo:not(.sa-data) .svet-video.sa-v2 { opacity: 0; }
-#s-samo.sa-data .svet-video.sa-v1 { opacity: 0; }
+@media print {
+  #s-samo * { transition: none !important; }
+  #s-samo .sa-psani { opacity: 0 !important; }   /* tisk = konečný stav 4.2, „0 psaní“ tam už není */
+}
