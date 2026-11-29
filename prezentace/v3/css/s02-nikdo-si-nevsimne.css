@@ -65,6 +65,12 @@
 #s-nikdo.ni-papir .ni-video:not(.ni-video2) { opacity: 0 !important; }
 #s-nikdo.ni-ztlum .ni-video.nacteno { opacity: 0.12; }
 @media print { #s-nikdo .ni-video { display: none; } }
+/* pás pod nadpisem jako na slajdech 6 a 7; od 2.2 jsou klipy ztlumené, pás zmizí */
+#s-nikdo .ni-zavoj { position: absolute; left: 0; top: 0; width: 1920px; height: 260px; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--porcelan) 92%, transparent) 0, color-mix(in srgb, var(--porcelan) 70%, transparent) 150px, transparent 260px);
+  transition: opacity 450ms var(--ven); }
+#s-nikdo.ni-ztlum .ni-zavoj { opacity: 0; }
+@media print { #s-nikdo .ni-zavoj { display: none; } }
 
 /* předtištěný arch: tenká tištěná kolečka, předchozí jídla vybarvená tužkou, dnešní kolečko zvýrazněné */
 #s-nikdo .ni-tisk { fill: none; stroke: #b9b0a2; stroke-width: 1.6; }
