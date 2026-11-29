@@ -177,3 +177,27 @@ p, li, .pod-cislem, .duvod { text-wrap: pretty; }
   .souhrn-dne .obri { font-size: 44px; line-height: 1; }
   .souhrn-dne .jednotka { font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--text-2); }
 }
+
+/* karta pacienta rozdělená na části (přepínač vkládá casti.js) */
+@media (max-width: 980px) {
+  .cast-prepinac.cast-pacient { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0 4px; }
+  #obr-pacient[data-cast] section.sekce[data-cast] { display: none; }
+  #obr-pacient[data-cast="dnes"] section.sekce[data-cast="dnes"],
+  #obr-pacient[data-cast="zitra"] section.sekce[data-cast="zitra"],
+  #obr-pacient[data-cast="tyden"] section.sekce[data-cast="tyden"] { display: block; }
+}
+
+/* souhrn dneška na telefonu kompaktně: obě chybějící čísla v jednom řádku, menší kruhy, ať je obsah záložky vidět hned */
+@media (max-width: 680px) {
+  .hlavni-karta { gap: 14px; padding: 18px 18px 20px; }
+  .hk-popis { font-size: 18px; }
+  .hk-cisla { gap: 2px 18px; margin: 2px 0 6px; }
+  .hk-cisla .obri { font-size: 44px; }
+  .hk-cisla .jednotka { font-size: 15px; }
+  .hk-proc { font-size: 17px; }
+  .hk-kruhy .prstence { width: 84px; height: 84px; }
+  .hk-kruhy .pr-legenda { font-size: 14px; }
+}
+@media (max-width: 980px) {
+  #obr-pacient[data-cast] section.sekce[data-cast] { margin-top: 26px; }
+}
