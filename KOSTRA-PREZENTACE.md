@@ -85,7 +85,7 @@ Nepromítají se v pitchi. Klávesou End nebo čísly se na ně dá skočit při
 - **Z3 · Kolik se naložilo:** denně vážené vzorové porce a 3D snímek z tabletového pásu, přesnější varianta: vážit podnos při výdeji i vracení (otázka 34).
 - **Z4 · InterSystems IRIS a FHIR:** za každý podnos záznam o jídle ve FHIR pro lékaře, paměť zvážených podnosů ve vektorovém vyhledávání, co se ukládá kam.
 - **Z5 · Soukromí:** fotka celého podnosu a identifikátor zůstávají v nemocnici, ven jde jen výřez talíře, spojení s pacientem dělá server nemocnice.
-- **Z6 · Test přesnosti:** 12 nádob, jen fotka 61 g chyba na nádobu (26 %), do ±10 % jen 4 z 12; s váhou přesné celkové gramy. Proč: fotka se drží porce z jídelníčku (338 g naloženo, odhad 480 g).
+- **Z6 · Test přesnosti:** 12 nádob, jen fotka 61 g chyba na nádobu (26 %), do ±10 % jen 1 z 12 (do ±10 g 4 z 12, z toho 3 skoro prázdné); s váhou přesné celkové gramy. Proč: fotka se drží porce z jídelníčku (338 g naloženo, odhad 480 g).
 - **Z7 · Zdroje čísel:** seznam z konce kostry.
 
 ## Otázky (4 minuty) – připravené odpovědi
