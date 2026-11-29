@@ -12,8 +12,16 @@ Volby:
 Klíč Claude API: proměnná ANTHROPIC_API_KEY, nebo soubor .local/anthropic-api-key v kořeni repa
 (uloží ho `python3 aplikace/nastav_klic.py`). Bez klíče běží UKÁZKOVÝ REŽIM s předpočítanými odhady.
 
-Soukromí: do Clauda jde jen fotka jídla a seznam složek z jídelníčku. Nikdy jméno ani jiné údaje pacienta,
-server je ani nedostává (ukládání k pacientovi dělá prohlížeč).
+Soukromí: do Clauda jde jen fotka jídla a seznam složek z jídelníčku. Nikdy kód z lístečku, jméno ani jiné údaje
+pacienta. Kód z lístečku a čísla z měření jdou jen do FHIR serveru nemocnice (InterSystems IRIS, integrace/).
+
+Napojení na IRIS FHIR (integrace/README.md):
+  POST /api/fhir/zapis            uložené jídlo → R4 Observation (+ R5 NutritionIntake)
+  GET  /api/fhir/stav             spojení, verze FHIR, počet záznamů
+  GET  /api/fhir/pacienti         pacienti v IRIS (pro obrazovku NIS)
+  GET  /api/fhir/pacient/<kód>    hlavička pacienta a záznamy jídla, jak je čte NIS
+  GET  /api/fhir/r4|r5/<Typ>/<id> surový FHIR JSON z IRIS (proxy, prohlížeč nemá s IRIS CORS ani heslo)
+Adresa a přihlášení: DOSYTA_FHIR_URL, DOSYTA_FHIR_R5_URL, DOSYTA_FHIR_USER, DOSYTA_FHIR_PASS (výchozí lokální IRIS).
 """
 import os
 import sys
@@ -46,6 +54,13 @@ except ImportError:  # ukázkový režim knihovnu nepotřebuje
 
 KOREN_REPA = os.path.dirname(ZDE)
 SOUBOR_KLICE = os.path.join(KOREN_REPA, '.local', 'anthropic-api-key')
+
+# Napojení na FHIR server (InterSystems IRIS for Health), modul je v integrace/dosyta_fhir.py.
+sys.path.insert(0, os.path.join(KOREN_REPA, 'integrace'))
+try:
+    import dosyta_fhir as fhir
+except ImportError:  # bez složky integrace běží aplikace dál, jen bez IRIS
+    fhir = None
 MODEL = 'claude-opus-5-5'
 MAX_TELO = 16 * 1024 * 1024          # největší přijatý požadavek (fotka v base64)
 MAX_OBRAZEK = 10 * 1024 * 1024       # největší fotka po dekódování
@@ -416,6 +431,144 @@ def over_obrazek(b64):
     return b64, typ
 
 
+# ---------------------------------------------------------------- napojení na IRIS FHIR (integrace/dosyta_fhir.py)
+
+TYPY_FHIR = {'Patient', 'Encounter', 'Observation', 'NutritionIntake'}
+_STAV_FHIR = {'cas': 0.0, 'data': None}
+
+
+def _klienti(timeout=8.0):
+    if fhir is None:
+        return None, None
+    return fhir.klienti(timeout)
+
+
+def _chyba_fhir(e):
+    """ChybaFhir → ChybaAnalyzy, kterou HTTP vrstva vrátí jako JSON."""
+    return ChybaAnalyzy(e.zprava, e.kod if e.kod in (400, 404, 503) else 502, e.detail)
+
+
+def fhir_stav(cerstve=False):
+    """Spojení s IRIS, verze FHIR a počty. Na 3 s v mezipaměti (obrazovka NIS se ptá každých pár sekund)."""
+    if not cerstve and _STAV_FHIR['data'] is not None and time.time() - _STAV_FHIR['cas'] < 3:
+        return _STAV_FHIR['data']
+    r4, r5 = _klienti(3.0)
+    if fhir is None:
+        data = {'pripojeno': False, 'duvod': 'Chybí složka integrace (modul dosyta_fhir).'}
+    elif not r4:
+        data = {'pripojeno': False, 'duvod': 'Napojení je vypnuté (DOSYTA_FHIR_URL).'}
+    else:
+        try:
+            meta = r4.metadata()
+            sw = meta.get('software') or {}
+            data = {
+                'pripojeno': True, 'url': r4.zaklad, 'verze': meta.get('fhirVersion'),
+                'software': f'{sw.get("name", "")} {sw.get("version", "")}'.strip(),
+                'pocet_zaznamu': r4.pocet('Observation', {'code': fhir.HLEDAT_JIDLA}),
+                'pocet_pacientu': r4.pocet('Patient', {'identifier': f'{fhir.SYSTEM_LISTECEK}|'}),
+            }
+            if r5:
+                try:
+                    meta5 = r5.metadata()
+                    data['r5'] = {'pripojeno': True, 'url': r5.zaklad, 'verze': meta5.get('fhirVersion'),
+                                  'pocet_zaznamu': r5.pocet('NutritionIntake', {'identifier': f'{fhir.SYSTEM_ZAZNAM}|'})}
+                except fhir.ChybaFhir as e:
+                    data['r5'] = {'pripojeno': False, 'url': r5.zaklad, 'duvod': e.zprava}
+        except fhir.ChybaFhir as e:
+            data = {'pripojeno': False, 'url': r4.zaklad, 'duvod': e.zprava}
+    _STAV_FHIR.update(cas=time.time(), data=data)
+    return data
+
+
+def fhir_pacienti():
+    r4, _ = _klienti()
+    if not r4:
+        raise ChybaAnalyzy('Napojení na IRIS je vypnuté.', 503)
+    try:
+        pacienti = [fhir.pacient_z_patient(p) for p in
+                    r4.hledej('Patient', {'identifier': f'{fhir.SYSTEM_LISTECEK}|', '_count': '100'}, max_stran=3)]
+    except fhir.ChybaFhir as e:
+        raise _chyba_fhir(e)
+    return {'pacienti': sorted(pacienti, key=lambda p: (p['jmeno'] is None, p['kod'] or ''))}
+
+
+def fhir_pacient(kod):
+    """Hlavička pacienta a záznamy jídla tak, jak je NIS přečte z IRIS."""
+    if not re.fullmatch(r'[A-Za-z0-9-]{1,40}', kod or ''):
+        raise ChybaAnalyzy('Kód z lístečku má špatný tvar.', 400)
+    r4, r5 = _klienti()
+    if not r4:
+        raise ChybaAnalyzy('Napojení na IRIS je vypnuté.', 503)
+    try:
+        pat = fhir.najdi_pacienta(r4, kod)
+        if not pat:
+            raise ChybaAnalyzy(f'Pacient s lístečkem {kod} v IRIS není. Nahraj pacienty: python3 integrace/nahraj-pacienty.py', 404)
+        p = fhir.pacient_z_patient(pat)
+        pobyt = fhir.aktivni_pobyt(r4, p['ref'])
+        if pobyt:
+            p['pobyt_ref'] = fhir.reference(pobyt)
+            p['misto'] = (((pobyt.get('location') or [{}])[0]).get('location') or {}).get('display')
+        vahy = r4.hledej('Observation', {'subject': p['ref'], 'code': f'{fhir.LOINC}|29463-7'}, max_stran=1)
+        if vahy:
+            vahy.sort(key=lambda o: o.get('effectiveDateTime') or '', reverse=True)
+            kg = (vahy[0].get('valueQuantity') or {}).get('value')
+            if kg:
+                p.update(vaha_kg=kg, vaha_ref=fhir.reference(vahy[0]),
+                         cil_kcal=round(27 * kg / 10) * 10, cil_bilkoviny=round(kg))   # stejné pravidlo jako app.js
+        zaznamy = fhir.zaznamy_pacienta(r4, p['ref'])
+        r5_info = None
+        if r5:
+            try:
+                pat5 = fhir.najdi_pacienta(r5, kod)
+                if pat5:
+                    podle_id = {fhir.identifikator(ni, fhir.SYSTEM_ZAZNAM): fhir.reference(ni)
+                                for ni in r5.hledej('NutritionIntake', {'subject': fhir.reference(pat5)}, max_stran=2)}
+                    for z in zaznamy:
+                        z['r5_ref'] = podle_id.get(z['identifikator'])
+                    r5_info = {'pacient_ref': fhir.reference(pat5)}
+            except fhir.ChybaFhir as e:
+                r5_info = {'chyba': e.zprava}
+    except fhir.ChybaFhir as e:
+        raise _chyba_fhir(e)
+    return {
+        'pacient': p, 'zaznamy': zaznamy, 'r5': r5_info,
+        'dotaz': f'GET {r4.zaklad}/Observation?subject={p["ref"]}&code={fhir.HLEDAT_JIDLA}',
+        'nacteno': time.strftime('%Y-%m-%dT%H:%M:%S'),
+    }
+
+
+def fhir_surovy(cesta):
+    """/api/fhir/r4/Observation/12 → surový resource z IRIS (jen čtení, jen typy Dosyty)."""
+    m = re.fullmatch(r'/api/fhir/(r4|r5)/([A-Za-z]+)/([A-Za-z0-9.-]{1,64})(?:/_history/(\d{1,6}))?', cesta)
+    if not m or m.group(2) not in TYPY_FHIR:
+        raise ChybaAnalyzy('Neznámá adresa.', 404)
+    r4, r5 = _klienti()
+    klient = r4 if m.group(1) == 'r4' else r5
+    if not klient:
+        raise ChybaAnalyzy('Tento FHIR endpoint není zapnutý.', 503)
+    try:
+        return klient.cti(m.group(2), m.group(3), m.group(4))
+    except fhir.ChybaFhir as e:
+        raise _chyba_fhir(e)
+
+
+def fhir_zapis(data):
+    r4, r5 = _klienti(10.0)
+    if not r4:
+        raise ChybaAnalyzy('Napojení na IRIS je vypnuté.', 503)
+    try:
+        vysledek = fhir.zapis_jidla(r4, r5, data.get('zaznam'))
+    except fhir.ChybaZaznamu as e:
+        raise ChybaAnalyzy(str(e), 400)
+    except fhir.ChybaFhir as e:
+        raise _chyba_fhir(e)
+    _STAV_FHIR['cas'] = 0.0  # počet záznamů se změnil
+    ni = vysledek.get('nutrition_intake') or {}
+    sys.stderr.write(f'  IRIS: {vysledek["observation"]["ref"]} ({vysledek["observation"]["akce"]})'
+                     f'{" + " + ni["ref"] if ni.get("ref") else ""} za {vysledek["trvani_ms"]} ms\n')
+    return vysledek
+
+
 # ---------------------------------------------------------------- HTTP
 
 class Obsluha(SimpleHTTPRequestHandler):
@@ -455,7 +608,23 @@ class Obsluha(SimpleHTTPRequestHandler):
         if cesta == '/api/stav':
             klic = nacti_klic()
             return self._json(200, {'rezim': 'claude' if klic else 'ukazka', 'model': MODEL,
-                                    'sdk': anthropic is not None})
+                                    'sdk': anthropic is not None, 'fhir': fhir is not None})
+        if cesta.startswith('/api/fhir/'):
+            try:
+                if cesta == '/api/fhir/stav':
+                    return self._json(200, fhir_stav())
+                if cesta == '/api/fhir/pacienti':
+                    return self._json(200, fhir_pacienti())
+                if cesta.startswith('/api/fhir/pacient/'):
+                    return self._json(200, fhir_pacient(cesta.rsplit('/', 1)[-1]))
+                return self._json(200, fhir_surovy(cesta))
+            except ChybaAnalyzy as e:
+                if e.detail:
+                    sys.stderr.write(f'  FHIR: {e.zprava} | {e.detail}\n')
+                return self._json(e.kod, {'chyba': e.zprava, 'detail': e.detail})
+            except Exception as e:  # nic nepadá potichu
+                sys.stderr.write(f'  neočekávaná chyba FHIR: {e!r}\n')
+                return self._json(500, {'chyba': 'Na serveru se něco pokazilo.'})
         if cesta.startswith('/api/'):
             return self._json(404, {'chyba': 'Neznámá adresa.'})
         if not self._povoleno(cesta):
@@ -491,6 +660,8 @@ class Obsluha(SimpleHTTPRequestHandler):
                 return self._json(200, self._analyza(self._nacti_json()))
             if cesta == '/api/prepocet':
                 return self._json(200, self._prepocet(self._nacti_json()))
+            if cesta == '/api/fhir/zapis':
+                return self._json(200, fhir_zapis(self._nacti_json()))
             return self._json(404, {'chyba': 'Neznámá adresa.'})
         except ChybaAnalyzy as e:
             if e.detail:
@@ -569,6 +740,14 @@ def main():
         if ip:
             print(f'V síti: http://{ip}:{volby.port}  (každý v síti může spouštět analýzy na tvůj klíč)')
     print(f'Režim: {rezim} · model {MODEL} · knihovna anthropic: {"ano" if anthropic else "ne"}')
+    if fhir:
+        st = fhir_stav(cerstve=True)
+        if st.get('pripojeno'):
+            r5 = st.get('r5') or {}
+            print(f'IRIS FHIR: připojeno {st["url"]} · FHIR {st.get("verze")} · {st.get("pocet_zaznamu")} záznamů jídla'
+                  + (f' · R5 {r5.get("url")}' if r5.get('pripojeno') else ''))
+        else:
+            print(f'IRIS FHIR: nepřipojeno ({st.get("duvod")}). Spuštění: integrace/spust-iris.sh')
     print('Ukončení: Ctrl+C')
     try:
         server.serve_forever()

@@ -1,19 +1,188 @@
-/* 08n · Kde to uvidí (Ondra). Obří nadpis, pod ním monitor s nemocničním informačním systémem (generický, hustý „enterprise“ vzhled
-   v šedomodré), v kroku 1 monitor ustoupí doleva a zprava najede telefon s aplikací pro pacienta. Stav podle data-k na sekci.
-   Barvy jen z css/00-tema.css: šedomodré odstíny NISu jsou míchané z --podnos a --inkoust, rajčatová = nesnědeno a upozornění,
-   bylinková = snědeno a Dosyta. NIS má systémové písmo (cizí systém), telefon a nadpisy kulaté písmo Dosyty. Polohy v px plochy 1920 × 1080. */
-#s-nis {
-  padding: 0;
-  --nis-tma: color-mix(in srgb, var(--podnos) 52%, var(--inkoust));          /* titulek okna */
-  --nis-lista: color-mix(in srgb, var(--podnos) 82%, var(--inkoust));        /* lišta s menu */
-  --nis-plocha: color-mix(in srgb, var(--podnos-svetle) 45%, var(--bila));   /* pozadí obsahu */
-  --nis-bok: color-mix(in srgb, var(--podnos-svetle) 70%, var(--bila));      /* seznam pacientů */
-  --nis-linka: color-mix(in srgb, var(--podnos) 20%, var(--bila));
-  --nis-text: color-mix(in srgb, var(--podnos) 25%, var(--inkoust));
-  --nis-text-2: color-mix(in srgb, var(--podnos) 70%, var(--inkoust));
-  --nis-rajce-svetle: color-mix(in srgb, var(--rajce) 12%, var(--bila));
-  --plynule: cubic-bezier(0.65, 0, 0.35, 1);
+/* 08n · Kde to uvidí (Ondra). Obří nadpis, pod ním monitor s nemocničním informačním systémem, v kroku 1 monitor ustoupí doleva
+   a zprava najede telefon s aplikací pro pacienta. Stav podle data-k na sekci. Polohy v px plochy 1920 × 1080, obsah drží odstup
+   aspoň 100 px od levého a pravého kraje (na 16:10 se plocha po stranách mírně ořízne).
+
+   Obrazovka NIS je samostatná komponenta .ns (třídy ns-*, proměnné --ns-*), nezávislá na slajdu, ať jde převzít do aplikace.
+   Vzhled je simulace webového klienta nového NIS FNUSA podle veřejné dokumentace výrobce (podklady/nis-reserse.md): modrošedá
+   lišta a záhlaví pacienta, světle šedé panely, aktivní záložka bílá se zeleným podtržením, zelená jako barva vybraného a aktivního,
+   šedé kódové štítky, hustá tabulka. Bez loga, názvu a ochranných známek. Barvy cizího systému jsou výjimka z palety decku a platí
+   jen uvnitř .ns (stejně jako na záložním slajdu 98). Co přináší Dosyta (změřená hodnota, štítek, upozornění), má barvy decku
+   z css/00-tema.css přes --ns-dosyta, --ns-rajce, --ns-tuzka (s náhradní hodnotou pro aplikaci). */
+
+/* ================= komponenta NIS ================= */
+.ns {
+  /* cizí systém: modrošedá (Material Blue Grey) a zelená */
+  --ns-chrom: #546e7a;            /* lišta aplikace, záhlaví pacienta, levé menu */
+  --ns-chrom-tmavy: #455a64;      /* podklad jména pacienta */
+  --ns-chrom-tlumeny: #cfd8dc;    /* druhotný text na liště */
+  --ns-panel: #eceff1;            /* pruh záložek */
+  --ns-sekce: #e4eaec;            /* hlavička sekce formuláře */
+  --ns-hlavicka: #f5f7f9;         /* hlavička karty */
+  --ns-plocha: #ffffff;
+  --ns-linka: #cfd8dc;            /* okraje karet, polí a štítků */
+  --ns-linka-2: #e3e8eb;          /* linky mezi řádky tabulky */
+  --ns-pole-okraj: #b0bec5;       /* okraj vstupních polí a přepínačů */
+  --ns-text: #263238;
+  --ns-text-2: #607d8b;
+  --ns-akcent: #43a047;           /* aktivní záložka, zapnutý přepínač, vybraný řádek */
+  --ns-akcent-svetly: #e8f5e9;
+  --ns-cervena: #e53935;          /* rizikové štítky */
+  --ns-muz: #6b93e0;
+  --ns-pismo: "Open Sans", "Segoe UI", "Noto Sans", "Inter", system-ui, sans-serif;
+  /* Dosyta a význam barev: z palety decku, v aplikaci stačí přepsat */
+  --ns-dosyta: var(--bylinka, #2f7a4c);
+  --ns-dosyta-svetla: var(--bylinka-svetle, #dcefe2);
+  --ns-rajce: var(--rajce, #d4512b);
+  --ns-tuzka: var(--tuzka, #8a8278);
+  --ns-sim: var(--maslo, #e8b43c);
+
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--ns-chrom); color: var(--ns-text); font: 400 18px/1.3 var(--ns-pismo); -webkit-font-smoothing: antialiased; text-align: left;
 }
+.ns p { margin: 0; }
+.ns b { font-weight: 700; }
+.ns-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ns-i { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.ns-i-velka { width: 28px; height: 28px; }
+.ns-mala { width: 18px; height: 18px; opacity: 0.75; }
+.ns-zelena { color: var(--ns-akcent); }
+.ns-tlumene { color: var(--ns-text-2); }
+.ns-kod { flex: none; padding: 1px 7px; border-radius: 3px; background: var(--ns-linka); color: var(--ns-text); font-size: 15px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+.ns-kod-tmavy { background: #37474f; color: #ffffff; }
+.ns-kod-rajce { background: var(--ns-cervena); color: #ffffff; }
+
+/* lišta aplikace: štítek simulace v rohu (místo loga), domů, hledat, otevřená karta; vpravo pracoviště a uživatel */
+.ns-lista { flex: 0 0 56px; display: flex; align-items: center; gap: 20px; padding: 0 18px 0 12px; color: #ffffff; white-space: nowrap; }
+.ns-sim { flex: none; padding: 5px 11px; border-radius: 999px; background: var(--ns-sim); color: var(--inkoust, #1e1a16);
+  font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; }
+.ns-hledat { display: inline-flex; align-items: center; gap: 8px; color: var(--ns-chrom-tlumeny); }
+.ns-karta-tab { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 10px 0 12px; border-radius: 4px; background: var(--ns-plocha); color: var(--ns-text); }
+.ns-karta-tab b { font-weight: 800; }
+.ns-karta-tab .ns-mala { margin-left: 4px; }
+.ns-lista-vpravo { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--ns-chrom-tlumeny); font-size: 17px; }
+.ns-lista-vpravo .ns-kod { font-size: 13px; }
+.ns-odsad { margin-left: 14px; }
+.ns-zvonek { position: relative; display: inline-flex; margin-left: 10px; }
+.ns-zvonek i { position: absolute; right: -9px; top: -7px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #2196f3; color: #ffffff;
+  font: 700 12px/18px var(--ns-pismo); font-style: normal; text-align: center; }
+
+/* záhlaví pacienta: dva řádky na modrošedé */
+.ns-pacient { flex: 0 0 88px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 18px 4px 12px; color: #ffffff; }
+.ns-pac-radek { display: flex; align-items: center; gap: 12px; white-space: nowrap; font-size: 18px; }
+.ns-pac-radek > span:not(.ns-kod):not(.ns-jmeno) { margin-right: 10px; }
+.ns-pac-radek > .ns-kod + span { margin-left: -4px; }
+.ns-jmeno { padding: 0 12px; border-radius: 4px; background: var(--ns-chrom-tmavy); font-size: 34px; line-height: 46px; letter-spacing: -0.01em; }
+.ns-jmeno b { font-weight: 800; }
+.ns-pohlavi { display: grid; place-items: center; width: 28px; height: 28px; margin-right: -4px !important; border-radius: 50%; background: var(--ns-muz); }
+.ns-pohlavi .ns-i { width: 20px; height: 20px; stroke-width: 2.2; }
+.ns-s-ikonou { display: inline-flex; align-items: center; gap: 7px; }
+.ns-pac-radek2 { font-size: 17px; color: #eceff1; }
+
+/* tělo: schované levé menu a panel se záložkami */
+.ns-telo { flex: 1; display: flex; min-height: 0; }
+.ns-bok { flex: 0 0 50px; display: flex; flex-direction: column; align-items: center; padding: 12px 0 14px; color: rgba(255, 255, 255, 0.8); }
+.ns-bok-dole { margin-top: auto; }
+.ns-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 2px 12px 0 2px; border-radius: 8px 8px 0 0; overflow: hidden; background: var(--ns-plocha); }
+
+.ns-zalozky { flex: 0 0 50px; display: flex; align-items: stretch; background: var(--ns-panel); white-space: nowrap; }
+.ns-zalozky > span { display: flex; align-items: center; padding: 0 17px; font-size: 18px; color: #455a64; border-right: 1px solid var(--ns-linka); }
+.ns-zalozky > .ns-aktivni { position: relative; gap: 12px; padding: 0 16px 0 18px; border-right: 0; border-radius: 8px 8px 0 0; background: var(--ns-plocha);
+  font-size: 20px; font-weight: 700; color: var(--ns-text); }
+.ns-zalozky > .ns-aktivni::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 4px; border-radius: 2px; background: var(--ns-akcent); }
+
+.ns-nastroje { flex: 0 0 52px; display: flex; align-items: center; gap: 22px; padding: 0 16px 0 14px; border-bottom: 1px solid var(--ns-linka-2); color: #37474f; font-size: 17px; white-space: nowrap; }
+.ns-nastroje > span { display: inline-flex; align-items: center; gap: 8px; }
+.ns-tl-ikona { padding: 5px; margin-right: -8px; border-radius: 4px; background: var(--ns-sekce); }
+.ns-datum { gap: 18px !important; margin-left: 10px; padding: 0 10px; height: 36px; border: 1px solid var(--ns-pole-okraj); border-radius: 4px; font-size: 17px; }
+.ns-sipky { gap: 14px !important; color: #546e7a; }
+.ns-den { margin-left: -6px; font-size: 16px; }
+.ns-puvod { margin-left: auto; font-size: 15px; color: var(--ns-text-2); }
+
+/* přepínač (jako kJ/kcal): rámeček, zapnutý díl zelený */
+.ns-prepinac { position: relative; display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--ns-pole-okraj); border-radius: 4px; background: var(--ns-plocha); }
+.ns-prepinac i { font-style: normal; text-align: center; border-radius: 3px; color: #546e7a; }
+.ns-prepinac .ns-zvoleno { background: var(--ns-akcent); color: #ffffff; }
+.ns-prepinac-maly i { padding: 0 8px; font-size: 16px; line-height: 26px; }
+
+/* obsah záložky */
+.ns-obsah { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 0; }
+
+.ns-upozorneni { flex: 0 0 46px; display: flex; align-items: center; gap: 14px; padding: 0 8px 0 12px; border-radius: 4px; white-space: nowrap;
+  background: color-mix(in srgb, var(--ns-rajce) 9%, #ffffff); border: 1px solid color-mix(in srgb, var(--ns-rajce) 35%, #ffffff); }
+.ns-upozorneni i { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ns-rajce);
+  font: 800 17px/1 var(--ns-pismo); font-style: normal; color: #ffffff; }
+.ns-upozorneni b { font-size: 21px; font-weight: 800; color: var(--ns-rajce); }
+.ns-upozorneni > span { font-size: 16px; color: #546e7a; }
+.ns-tlacitko { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 0 14px; height: 34px; border: 1px solid var(--ns-pole-okraj); border-radius: 4px;
+  background: var(--ns-plocha); font-size: 16px; font-weight: 700; letter-spacing: 0.02em; color: #37474f !important; }
+
+/* sekce formuláře (hlavička se zkratkou v rámečku a šipkou) */
+.ns-sekce { flex: none; border: 1px solid var(--ns-linka); border-radius: 6px; overflow: hidden; background: var(--ns-plocha); }
+.ns-sekce-hlava { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 10px 0 8px; background: var(--ns-sekce); white-space: nowrap; }
+.ns-sekce-hlava b { font-size: 19px; }
+.ns-sekce-hlava .ns-tlumene { font-size: 15px; }
+.ns-pismeno { display: grid; place-items: center; min-width: 32px; height: 28px; padding: 0 4px; border: 1.5px solid #607d8b; border-radius: 3px; background: var(--ns-hlavicka);
+  font-size: 14px; font-weight: 700; color: #37474f; }
+.ns-vpravo { margin-left: auto; color: #455a64; }
+
+/* pole Snědeno: pointa slajdu, čitelné z dálky. Řádek je ve stavu „vybráno“ (zelený rámeček jako vybraná položka v systému) */
+.ns-pole { display: flex; align-items: center; gap: 22px; height: 96px; margin: 4px; padding: 0 18px; border-radius: 4px;
+  background: color-mix(in srgb, var(--ns-akcent-svetly) 70%, #ffffff); box-shadow: inset 0 0 0 2px var(--ns-akcent); }
+.ns-pole-nazev { flex: none; line-height: 1.1; }
+.ns-pole-nazev b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -0.01em; }
+.ns-pole-nazev b i { margin-left: 4px; font-size: 16px; font-style: normal; color: var(--ns-akcent); vertical-align: top; }
+.ns-pole-nazev span { display: block; margin-top: 4px; font-size: 16px; color: var(--ns-text-2); white-space: nowrap; }
+.ns-pole-nad { margin-bottom: 6px !important; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ns-tuzka); white-space: nowrap; line-height: 1.2; }
+.ns-prepinac-velky i { min-width: 62px; padding: 0 12px; font-size: 30px; font-weight: 700; line-height: 48px; }
+/* dnešní odhad od oka: vybraná ½ šedě (ne zeleně, zelená je změřené) a celé přeškrtnuté tužkou */
+.ns-preskrtnuto { border-color: color-mix(in srgb, var(--ns-tuzka) 55%, #ffffff); }
+.ns-preskrtnuto i { color: color-mix(in srgb, var(--ns-tuzka) 85%, #ffffff); }
+.ns-preskrtnuto .ns-zvoleno { background: var(--ns-tuzka); color: #ffffff; }
+.ns-preskrtnuto::after { content: ""; position: absolute; left: -8px; right: -8px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px;
+  background: color-mix(in srgb, var(--ns-tuzka) 85%, #1e1a16); transform: rotate(-5deg); }
+.ns-pole-sipka { font-size: 40px; font-weight: 800; line-height: 1; color: var(--ns-dosyta); }
+.ns-zmereno { display: inline-block; padding: 3px 9px; border-radius: 4px; background: var(--ns-dosyta-svetla); color: var(--ns-dosyta); }
+.ns-hodnota { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px 0 12px; border: 2.5px solid var(--ns-dosyta); border-radius: 4px;
+  background: var(--ns-plocha); font-size: 30px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ns-hodnota b { font-size: 34px; font-weight: 800; color: var(--ns-dosyta); }
+.ns-hodnota .ns-i { width: 32px; height: 32px; padding: 4px; border-radius: 50%; background: var(--ns-dosyta); color: #ffffff; stroke-width: 3; }
+.ns-zmena { margin-left: auto !important; font-size: 14px; line-height: 1.45; color: var(--ns-text-2); white-space: nowrap; }
+.ns-zmena b { color: var(--ns-text); }
+
+/* spodek: tabulka příjmu stravy a bilance */
+.ns-dole { flex: 1; min-height: 0; display: grid; grid-template-columns: 1050px 1fr; gap: 12px; align-items: start; }
+.ns-karta { border: 1px solid var(--ns-linka); border-radius: 6px; overflow: hidden; background: var(--ns-plocha); }
+.ns-karta-hlava { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px; background: var(--ns-hlavicka); border-bottom: 1px solid var(--ns-linka-2); white-space: nowrap; }
+.ns-karta-hlava b { font-size: 18px; }
+.ns-karta-hlava .ns-tlumene { margin-left: auto; font-size: 15px; }
+.ns-karta-hlava .ns-kod { margin-left: auto; }
+
+.ns-tab { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 16.5px; }
+.ns-tab th { height: 28px; padding: 0 10px; background: var(--ns-linka); text-align: left; font-size: 14.5px; font-weight: 600; color: #37474f; white-space: nowrap; }
+.ns-tab td { height: 30px; padding: 0 10px; border-bottom: 1px solid var(--ns-linka-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-tab tr:last-child td { border-bottom: 0; }
+.ns-tab th:nth-child(1) { width: 78px; } .ns-tab th:nth-child(2) { width: 96px; } .ns-tab th:nth-child(3) { width: 330px; } .ns-tab th:nth-child(4) { width: 82px; }
+.ns-tab td:nth-child(1) { color: var(--ns-text-2); font-variant-numeric: tabular-nums; }
+.ns-tab td:nth-child(5) { font-size: 16px; color: #37474f; }
+.ns-tab .ns-cislo { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ns-tab .ns-vybrany td { background: var(--ns-akcent-svetly); }
+.ns-tab .ns-vybrany td:first-child { box-shadow: inset 4px 0 0 var(--ns-akcent); }
+.ns-malo { color: var(--ns-rajce); font-weight: 800 !important; }
+
+.ns-kpi { position: relative; padding: 10px 18px 13px; border-bottom: 1px solid var(--ns-linka-2); }
+.ns-kpi:last-child { border-bottom: 0; }
+.ns-kpi-nad { font-size: 17px; font-weight: 600; color: #455a64; }
+.ns-kpi-velke { position: absolute; right: 18px; top: 9px; font-size: 42px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ns-dosyta); }
+.ns-kpi-velke.ns-pod-cilem { color: var(--ns-rajce); }
+.ns-kpi-cislo { margin-top: 6px !important; font-size: 17px; color: var(--ns-text-2); white-space: nowrap; }
+.ns-kpi-cislo b { font-size: 26px; font-weight: 800; color: var(--ns-text); font-variant-numeric: tabular-nums; }
+.ns-pruh { position: relative; height: 12px; margin-top: 8px; border-radius: 6px; background: var(--ns-panel); box-shadow: inset 0 0 0 1px var(--ns-linka); }
+.ns-pruh i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 1%); border-radius: 6px; background: var(--ns-dosyta); }
+.ns-pruh-pod i { background: var(--ns-rajce); }
+.ns-pruh::after { content: ""; position: absolute; left: 75%; top: -4px; bottom: -4px; width: 2.5px; border-radius: 1px; background: var(--ns-text); }   /* ryska 75 % cíle */
+
+/* ================= slajd ================= */
+#s-nis { padding: 0; --plynule: cubic-bezier(0.65, 0, 0.35, 1); }
 
 /* nadpis: 8n.0 podtitul, 8n.1 se nadpis doplní (stejné místo, prolnutí) */
 #s-nis .nis-nadpis { font-size: 112px; line-height: 1.0; letter-spacing: -0.045em; }
@@ -21,137 +190,15 @@
 #s-nis .nis-pod2 { position: absolute; left: var(--sz-x); top: 204px; margin: 0; font: 700 76px/1.05 var(--pismo-nadpis); letter-spacing: -0.035em; color: var(--bylinka); white-space: nowrap; }
 #s-nis .nis-pod2.je { transition-delay: 350ms; }
 
-/* monitor: tenký tmavý rámeček, obrazovka 1592 × 742; v kroku 1 se zmenší a ustoupí, ať je místo pro telefon */
+/* monitor: tenký tmavý rámeček, obrazovka 1592 × 742 (150 až 1770 px plochy); v kroku 1 se zmenší a ustoupí, ať je místo pro telefon */
 #s-nis .nis-obal { position: absolute; left: var(--sz-x); top: 296px; width: 1620px; height: 770px; }
 #s-nis .nis-monitor { position: absolute; inset: 0; padding: 14px; border-radius: 22px; background: var(--inkoust); transform-origin: 0 0;
   box-shadow: inset 0 0 0 1px #3a342e, 0 2px 4px rgba(30, 26, 22, 0.08), 0 34px 80px rgba(30, 26, 22, 0.2);
   transition: transform 900ms var(--plynule); }
-#s-nis[data-k="1"] .nis-monitor { transform: translateY(40px) scale(0.8); }
-#s-nis .nis-obrazovka { position: relative; width: 1592px; height: 742px; overflow: hidden; border-radius: 9px; background: var(--nis-plocha);
-  font-family: var(--pismo); color: var(--nis-text); display: flex; flex-direction: column; }
-#s-nis .nis-obrazovka p { margin: 0; }
+#s-nis[data-k="1"] .nis-monitor { transform: translateY(44px) scale(0.73); }   /* pravý kraj 150 + 1620 × 0,73 = 1333 px, telefon začíná na 1360 */
+#s-nis .ns { width: 1592px; height: 742px; border-radius: 9px; }
 
-/* titulek okna a lišta s menu */
-#s-nis .nis-titulek { flex: 0 0 34px; display: flex; align-items: center; gap: 28px; padding: 0 18px; background: var(--nis-tma);
-  font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--bila) 78%, transparent); white-space: nowrap; }
-#s-nis .nis-app { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--bila); }
-#s-nis .nis-app i { width: 16px; height: 16px; border-radius: 4px; background:
-  linear-gradient(var(--bila), var(--bila)) center / 10px 2.5px no-repeat, linear-gradient(var(--bila), var(--bila)) center / 2.5px 10px no-repeat,
-  color-mix(in srgb, var(--podnos) 70%, var(--bila)); }
-#s-nis .nis-titulek-vpravo { margin-left: auto; }
-#s-nis .nis-menu { flex: 0 0 48px; display: flex; align-items: flex-end; gap: 4px; padding: 0 14px; background: var(--nis-lista); white-space: nowrap; }
-#s-nis .nis-menu > span { padding: 0 20px; line-height: 40px; border-radius: 7px 7px 0 0; font-size: 19px; font-weight: 600; color: color-mix(in srgb, var(--bila) 88%, transparent); }
-#s-nis .nis-menu > .nis-aktivni { background: var(--nis-plocha); color: var(--nis-text); }
-#s-nis .nis-menu .nis-hledat { align-self: center; margin-left: auto; width: 270px; padding: 0 14px; line-height: 32px; border-radius: 7px;
-  background: color-mix(in srgb, var(--bila) 16%, transparent); font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--bila) 70%, transparent); }
-
-#s-nis .nis-telo { flex: 1; display: flex; min-height: 0; }
-
-/* vlevo pacienti oddělení */
-#s-nis .nis-oddeleni { flex: 0 0 292px; display: flex; flex-direction: column; background: var(--nis-bok); border-right: 1px solid var(--nis-linka); }
-#s-nis .nis-odd-hlava { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 18px 12px; border-bottom: 1px solid var(--nis-linka); }
-#s-nis .nis-odd-hlava b { font-size: 17px; }
-#s-nis .nis-odd-hlava span { font-size: 14px; color: var(--nis-text-2); }
-#s-nis .nis-pacienti { margin: 0; padding: 6px 0; list-style: none; }
-#s-nis .nis-pacienti li { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 18px; border-left: 4px solid transparent; }
-#s-nis .nis-luzko { flex: 0 0 48px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--nis-text-2); }
-#s-nis .nis-pacienti b { font-size: 18px; font-weight: 600; }
-#s-nis .nis-vek { font-size: 15px; color: var(--nis-text-2); }
-#s-nis .nis-pacienti .nis-vlajka { margin-left: auto; }
-#s-nis .nis-pacienti .nis-vybrany { background: var(--bila); border-left-color: var(--podnos); }
-#s-nis .nis-pacienti .nis-vybrany b { font-weight: 800; }
-#s-nis .nis-vlajka { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
-#s-nis .nis-v-rajce { background: var(--rajce); }
-#s-nis .nis-v-maslo { background: var(--maslo); }
-#s-nis .nis-odd-legenda { display: flex; align-items: center; gap: 7px; margin-top: auto !important; padding: 14px 18px; border-top: 1px solid var(--nis-linka);
-  font-size: 13px; color: var(--nis-text-2); white-space: nowrap; }
-#s-nis .nis-odd-legenda .nis-vlajka { width: 9px; height: 9px; }
-#s-nis .nis-odd-legenda .nis-vlajka + .nis-vlajka, #s-nis .nis-odd-legenda .nis-v-maslo { margin-left: 10px; }
-
-/* karta pacienta */
-#s-nis .nis-karta { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-#s-nis .nis-pacient { flex: 0 0 86px; display: flex; align-items: center; gap: 18px; padding: 0 24px; background: var(--bila); border-bottom: 1px solid var(--nis-linka); }
-#s-nis .nis-avatar { flex: 0 0 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--podnos-svetle);
-  font-size: 19px; font-weight: 700; color: var(--podnos); }
-#s-nis .nis-pacient-text { min-width: 0; }
-#s-nis .nis-jmeno { font-size: 30px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.1; color: var(--inkoust); }
-#s-nis .nis-udaje { margin-top: 4px !important; font-size: 17px; color: var(--nis-text-2); white-space: nowrap; }
-#s-nis .nis-cip { flex: none; padding: 5px 11px; border-radius: 6px; background: var(--nis-plocha); border: 1px solid var(--nis-linka);
-  font-size: 14px; font-weight: 600; color: var(--nis-text-2); white-space: nowrap; }
-#s-nis .nis-pacient .nis-cip:first-of-type { margin-left: auto; }
-#s-nis .nis-cip-ukazka { text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; background: var(--bila); }
-#s-nis .nis-zalozky { flex: 0 0 44px; display: flex; align-items: stretch; gap: 6px; padding: 0 20px; background: var(--bila); border-bottom: 1px solid var(--nis-linka); white-space: nowrap; }
-#s-nis .nis-zalozky > span { display: flex; align-items: center; padding: 0 14px; font-size: 17px; font-weight: 600; color: var(--nis-text-2); border-bottom: 3px solid transparent; }
-#s-nis .nis-zalozky > .nis-aktivni { color: var(--inkoust); border-bottom-color: var(--bylinka); }
-#s-nis .nis-zalozky > .nis-puvod { margin-left: auto; padding: 0; font-size: 14px; font-weight: 500; }
-
-/* obsah záložky Výživa · Dosyta */
-#s-nis .nis-obsah { flex: 1; min-height: 0; padding: 14px 22px 0; }
-#s-nis .nis-alarm { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 10px 0 14px; border-radius: 9px;
-  background: var(--nis-rajce-svetle); border: 1px solid color-mix(in srgb, var(--rajce) 45%, var(--bila)); border-left: 6px solid var(--rajce); }
-#s-nis .nis-alarm i { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--rajce);
-  font-style: normal; font-size: 17px; font-weight: 800; color: var(--bila); }
-#s-nis .nis-alarm b { font-size: 23px; font-weight: 800; color: var(--rajce); letter-spacing: -0.01em; white-space: nowrap; }
-#s-nis .nis-alarm-pozn { font-size: 15px; color: var(--nis-text-2); white-space: nowrap; }
-#s-nis .nis-tlacitko { margin-left: auto; padding: 7px 14px; border-radius: 7px; background: var(--rajce); font-size: 15px; font-weight: 700; color: var(--bila); white-space: nowrap; }
-
-#s-nis .nis-mriz { display: grid; grid-template-columns: 1fr 322px; gap: 20px; margin-top: 10px; }
-
-/* pole „Snědeno“ ze záznamu ošetřovatelské péče: dnešní čtvrtiny od oka přeškrtnuté, vedle změřená hodnota z Dosyty */
-#s-nis .nis-pole { display: flex; align-items: center; gap: 18px; height: 80px; margin-top: 10px; padding: 0 14px 0 18px; border-radius: 10px;
-  background: var(--bila); box-shadow: inset 0 0 0 2.5px var(--bylinka); }
-#s-nis .nis-pole-nazev { flex: 0 0 auto; line-height: 1.15; }
-#s-nis .nis-pole-nazev b { display: block; font-size: 23px; font-weight: 800; color: var(--inkoust); }
-#s-nis .nis-pole-nazev span { display: block; font-size: 13px; color: var(--nis-text-2); white-space: nowrap; }
-#s-nis .nis-pole-nad { margin-bottom: 5px !important; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tuzka); white-space: nowrap; }
-#s-nis .nis-prepinace { position: relative; display: flex; gap: 3px; padding: 3px; border-radius: 8px; background: var(--nis-plocha); box-shadow: inset 0 0 0 1px var(--nis-linka); }
-#s-nis .nis-prepinace span { min-width: 46px; padding: 0 8px; line-height: 28px; border-radius: 6px; text-align: center; font-size: 17px; font-weight: 700; color: color-mix(in srgb, var(--tuzka) 75%, var(--bila)); }
-#s-nis .nis-prepinace .nis-zvoleno { background: color-mix(in srgb, var(--tuzka) 55%, var(--bila)); color: var(--bila); }
-#s-nis .nis-prepinace::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 2.5px; margin-top: -1px; border-radius: 2px; background: var(--tuzka); transform: rotate(-4deg); }   /* přeškrtnuto */
-#s-nis .nis-pole-sipka { font-size: 30px; font-weight: 800; color: var(--bylinka); }
-#s-nis .nis-zmereno { display: inline-block; padding: 2px 8px; border-radius: 5px; background: var(--bylinka-svetle); color: var(--bylinka); }
-#s-nis .nis-pole-hodnota { padding: 0 14px; line-height: 34px; border-radius: 8px; background: var(--bylinka); font-size: 21px; font-weight: 800; letter-spacing: -0.01em; color: var(--bila); white-space: nowrap; }
-#s-nis .nis-pole-pozn { position: relative; margin-left: auto !important; padding: 7px 14px 8px; border-radius: 10px; background: var(--inkoust); font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--bila); white-space: nowrap; }
-#s-nis .nis-pole-pozn::before { content: ""; position: absolute; left: -7px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-left: 0; border-right-color: var(--inkoust); }
-
-/* tabulka jídel */
-#s-nis .nis-tab { padding: 0 18px 4px; border-radius: 10px; background: var(--bila); border: 1px solid var(--nis-linka); }
-#s-nis .nis-tab-hlava, #s-nis .nis-radek { display: grid; grid-template-columns: 236px 1fr 84px; column-gap: 16px; align-items: center; }
-#s-nis .nis-tab-hlava { height: 28px; border-bottom: 1px solid var(--nis-linka); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nis-text-2); }
-#s-nis .nis-tab-hlava span:last-child { text-align: right; }
-#s-nis .nis-den { height: 24px; display: flex; align-items: flex-end; font-size: 15px; font-weight: 800; color: var(--podnos); }
-#s-nis .nis-radek { height: 46px; border-bottom: 1px solid color-mix(in srgb, var(--nis-linka) 60%, var(--bila)); }
-#s-nis .nis-radek:last-child { border-bottom: 0; }
-#s-nis .nis-jidlo { min-width: 0; line-height: 1.15; }
-#s-nis .nis-jidlo b { display: block; font-size: 19px; font-weight: 700; color: var(--inkoust); }
-#s-nis .nis-jidlo span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--nis-text-2); }
-#s-nis .nis-slozky { display: flex; gap: 12px; }
-#s-nis .nis-sl { flex: 0 0 118px; display: grid; grid-template-columns: 1fr auto; row-gap: 5px; align-items: baseline; }
-#s-nis .nis-sl i { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 14px; color: var(--nis-text); }
-#s-nis .nis-sl b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--inkoust); }
-#s-nis .nis-sl::after { content: ""; grid-column: 1 / -1; height: 8px; border-radius: 4px;
-  background: linear-gradient(90deg, var(--bylinka) calc(var(--p) * 1%), var(--rajce) 0); }
-#s-nis .nis-malo b { color: var(--rajce); }
-#s-nis .nis-proc { text-align: right; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--inkoust); }
-
-/* energie a bílkoviny proti cíli: velké procento, gramy, pruh s ryskou 75 %; pod tím vzorec z talířů */
-#s-nis .nis-kpi { display: flex; flex-direction: column; gap: 10px; }
-#s-nis .nis-kpi-karta { position: relative; padding: 13px 20px 15px; border-radius: 10px; background: var(--bila); border: 1px solid var(--nis-linka); }
-#s-nis .nis-kpi-nad { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nis-text-2); }
-#s-nis .nis-kpi-velke { position: absolute; right: 20px; top: 10px; font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--bylinka); }
-#s-nis .nis-kpi-velke.nis-pod-cilem { color: var(--rajce); }
-#s-nis .nis-kpi-cislo { margin-top: 18px !important; font-size: 18px; color: var(--nis-text-2); white-space: nowrap; }
-#s-nis .nis-kpi-cislo b { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--inkoust); }
-#s-nis .nis-pruh { position: relative; height: 14px; margin-top: 12px; border-radius: 7px; background: var(--nis-plocha); box-shadow: inset 0 0 0 1px var(--nis-linka); }
-#s-nis .nis-pruh i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 1%); border-radius: 7px; background: var(--bylinka); }
-#s-nis .nis-pruh-pod i { background: var(--rajce); }
-#s-nis .nis-pruh::after { content: ""; position: absolute; left: 75%; top: -5px; bottom: -5px; width: 2.5px; border-radius: 1px; background: var(--inkoust); }   /* ryska 75 % */
-#s-nis .nis-vzorec { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 10px; background: var(--nis-rajce-svetle);
-  border: 1px solid color-mix(in srgb, var(--rajce) 30%, var(--bila)); font-size: 19px; font-weight: 800; color: var(--rajce); white-space: nowrap; }
-#s-nis .nis-vzorec i { flex: 0 0 26px; height: 26px; border-radius: 50%; border: 3px solid var(--rajce);
-  background: linear-gradient(135deg, transparent 45%, var(--rajce) 45% 58%, transparent 58%); }   /* škrtnutý talíř */
-
-/* 8n.1 telefon: čistý moderní rám, žádné logo; najede zprava */
+/* 8n.1 telefon: čistý moderní rám, žádné logo; najede zprava (pravý kraj 1812 px, 108 px od kraje plochy) */
 #s-nis .nis-telefon-obal { position: absolute; left: 1360px; top: 128px; width: 452px; height: 924px; }
 #s-nis .nis-telefon { position: absolute; inset: 0; padding: 12px; border-radius: 68px; background: var(--inkoust);
   box-shadow: inset 0 0 0 2px #4a433b, inset 0 0 0 5px var(--inkoust), 0 2px 4px rgba(30, 26, 22, 0.1), 0 40px 90px rgba(30, 26, 22, 0.28);

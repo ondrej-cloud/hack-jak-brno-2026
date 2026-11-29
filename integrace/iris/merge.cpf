@@ -1,0 +1,7 @@
+[Actions]
+# Databáze a namespace pro FHIR server (stejně jako v iris-fhir-template)
+CreateResource:Name=%DB_FHIRSERVER_DATA,Description="FHIRSERVER_DATA database"
+CreateDatabase:Name=FHIRSERVER_DATA,Directory=/usr/irissys/mgr/FHIRSERVER_DATA
+CreateResource:Name=%DB_FHIRSERVER_CODE,Description="FHIRSERVER_CODE database"
+CreateDatabase:Name=FHIRSERVER_CODE,Directory=/usr/irissys/mgr/FHIRSERVER_CODE
+CreateNamespace:Name=FHIRSERVER,Globals=FHIRSERVER_DATA,Routines=FHIRSERVER_CODE,Interop=1

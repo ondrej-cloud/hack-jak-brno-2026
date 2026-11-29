@@ -1,0 +1,16 @@
+    zn "HSLIB"
+    set ns="FHIRSERVER", strategie="HS.FHIRServer.Storage.JsonAdvSQL.InteractionsStrategy"
+    write !,"=== Dosyta: FHIR namespace ",ns,!
+    do ##class(HS.Util.Installer.Foundation).Install(ns)
+    zn ns
+    do ##class(HS.FHIRServer.Installer).InstallNamespace()
+    write !,"=== Dosyta: endpoint /fhir/r4 (hl7.fhir.r4.core@4.0.1)",!
+    if '##class(HS.FHIRServer.ServiceAdmin).EndpointExists("/fhir/r4") { do ##class(HS.FHIRServer.Installer).InstallInstance("/fhir/r4", strategie, $lb("hl7.fhir.r4.core@4.0.1")) }
+    set s=##class(HS.FHIRServer.API.InteractionsStrategy).GetStrategyForEndpoint("/fhir/r4"), c=s.GetServiceConfigData(), c.DebugMode=4 do s.SaveServiceConfigData(c)
+    write !,"=== Dosyta: endpoint /fhir/r5 (hl7.fhir.r5.core@5.0.0)",!
+    try { if '##class(HS.FHIRServer.ServiceAdmin).EndpointExists("/fhir/r5") { do ##class(HS.FHIRServer.Installer).InstallInstance("/fhir/r5", strategie, $lb("hl7.fhir.r5.core@5.0.0")) } set s=##class(HS.FHIRServer.API.InteractionsStrategy).GetStrategyForEndpoint("/fhir/r5"), c=s.GetServiceConfigData(), c.DebugMode=4 do s.SaveServiceConfigData(c) } catch chyba { write !,"R5 se nenainstaloval: ",chyba.DisplayString(),! }
+    write !,"=== Dosyta: odemčení výchozích hesel (_SYSTEM/SYS, jako -a v iris-fhir-template)",!
+    zn "%SYS"
+    do ##class(Security.Users).UnExpireUserPasswords("*")
+    write !,"=== Dosyta: hotovo",!
+    halt

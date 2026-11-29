@@ -26,6 +26,7 @@
         <a href="#/stanice" data-nav="stanice">Stanice</a>
         <a href="#/oddeleni" data-nav="oddeleni">Oddělení</a>
         <a href="#/pacient/4127" data-nav="pacient">Pacient</a>
+        <a href="#/nis/4127" data-nav="nis" title="NIS (napojení): karta pacienta z IRIS FHIR">NIS</a>
       </nav>
       <span class="rezim" id="rezim" hidden></span>
     </div>
@@ -128,12 +129,15 @@
 
     <!-- Oddělení -->
     <section id="obr-oddeleni" class="obrazovka" aria-label="Oddělení" hidden></section>
+
+    <!-- NIS (napojení): karta pacienta živě z IRIS FHIR (bez IRIS ukázka z prohlížeče) -->
+    <section id="obr-nis" class="obrazovka" aria-label="NIS (napojení)" hidden></section>
   </main>
 
   <dialog id="fhir" aria-labelledby="fhir-titulek">
     <div class="dialog-hlava">
       <div>
-        <p class="cap">FHIR R5 · NutritionIntake</p>
+        <p class="cap" id="fhir-cap">FHIR R5 · NutritionIntake</p>
         <h2 id="fhir-titulek">Záznam posledního jídla</h2>
         <p class="drobne sede" id="fhir-popis"></p>
       </div>
@@ -143,7 +147,7 @@
     </div>
     <pre class="json" id="fhir-json" tabindex="0"></pre>
     <div class="dialog-pata">
-      <p class="drobne sede">Takový záznam zapíše server nemocnice do FHIR serveru (např. InterSystems IRIS). Tady jen ukázka, nic se neodesílá.</p>
+      <p class="drobne sede" id="fhir-pata">Takový záznam zapíše server nemocnice do FHIR serveru (InterSystems IRIS). Živá data z IRIS: záložka NIS.</p>
       <div class="tlacitka">
         <button type="button" class="tlacitko druhotne" id="fhir-stahnout">Stáhnout .json</button>
         <button type="button" class="tlacitko hlavni" id="fhir-kopirovat">Kopírovat</button>

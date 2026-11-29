@@ -7,3 +7,4 @@ prezentace/v3/nahled-*.html
 .local/
 aplikace/.venv/
 aplikace/__pycache__/
+integrace/__pycache__/

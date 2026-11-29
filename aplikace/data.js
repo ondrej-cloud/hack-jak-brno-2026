@@ -161,7 +161,7 @@
      oblasti = kde na fotce leží maso a brambory (v procentech obrázku), podle stavby zbytků ve stanice3d.js. */
   const SPOJENI = {
     jidlo: 'pecene', ukazka: 'model3d', vaha_g: 108, foto: 'ukazky/talir-3d.jpg', pacient: '4127',
-    oblasti: { maso: { x: 61, y: 43, rx: 24, ry: 18 }, brambory: { x: 32, y: 69, rx: 16, ry: 13, dole: true } },
+    oblasti: { maso: { x: 62.3, y: 56.3, rx: 25, ry: 20.6, dole: true }, brambory: { x: 37.1, y: 47.6, rx: 16.8, ry: 18.8 } },
   };
 
   /* ---------- nabídka pro návrh jídelníčku (názvy z jídelníčků FNUSA, hodnoty UKÁZKOVÁ DATA) ----------

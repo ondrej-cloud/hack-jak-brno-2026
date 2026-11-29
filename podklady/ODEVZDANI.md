@@ -58,7 +58,7 @@ Texty jsou návrh. Čísla jsou jen ta, co máme ve slajdech se zdrojem v `KOSTR
 **Používáte technologie InterSystems?** Ano
 
 **Jak je používáte?**
-> Za každý podnos vznikne záznam o jídle ve FHIR (NutritionIntake) pro FHIR server InterSystems IRIS for Health. FNUSA staví integrační platformu nemocnice na InterSystems a nový NIS se napojuje přes ni. Zvážené podnosy si pamatujeme ve vektorovém vyhledávání IRIS: popis talíře od AI a skutečná váha. U nového podnosu najdeme tři nejpodobnější jako vzory. [Ondra: potvrdit, co z toho v ukázce opravdu běží. V repu je zatím jen export FHIR z aplikace, kód napojení na IRIS jsem nenašel.]
+> Běží to. Stanice po uložení zapíše každý podnos do FHIR serveru InterSystems IRIS for Health (Docker, IRIS for Health Community 2026.1): jako R4 Observation pro dnešní sběrnici a zároveň jako R5 NutritionIntake. Obrazovka NIS v aplikaci čte kartu pacienta živě z IRIS a vyplní pole „Snědeno ¼–celá“, které nový NIS FNUSA požaduje v ošetřovatelském záznamu (P.1146), změřenými procenty, kcal a bílkovinami. Ověřuje to test `integrace/test_fhir.py` (zápis, čtení zpět, oprava jako nová verze, celý tok přes server). FNUSA staví integrační platformu nemocnice na InterSystems, takže je to cesta, kudy by data tekla i v pilotu. Jako další krok navrhujeme vektorové vyhledávání v IRIS: paměť zvážených podnosů, ke kterým se nová fotka porovná. To zatím postavené není.
 
 ## Odkazy a obrázek
 
@@ -66,5 +66,5 @@ Texty jsou návrh. Čísla jsou jen ta, co máme ve slajdech se zdrojem v `KOSTR
   - `titulni-stanice.jpg`: stanice v jídelně s váhou, ukazuje, co jsme postavili,
   - `titulni-pokoj.jpg`: pokoj pacienta v odpoledním slunci, jídlo na stolku.
 - **Repozitář:** viz upozornění nahoře.
-- **Live demo:** [pokud je někde nasazená prezentace nebo aplikace]
+- **Live demo:** https://dosyta-hack-jak-brno.netlify.app (prezentace), https://dosyta-hack-jak-brno.netlify.app/aplikace/ (aplikace v ukázkovém režimu). Pozor: obsahuje ukázkové fotky jídla z FNUSA v `aplikace/ukazky/`, [Ondra: potvrdit, že je smíme ukazovat porotě].
 - **Video:** nepovinné.

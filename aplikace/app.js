@@ -1,6 +1,8 @@
 /* Dosyta · aplikace (vanilla JS, bez knihoven a bez build kroku).
    Upozornění, vzorce, doporučení a souhrny počítají pravidla v tomhle souboru, ne jazykový model.
-   Na server (a dál do Clauda) jde jen fotka jídla a složky z jídelníčku. Údaje pacienta zůstávají v prohlížeči. */
+   Do Clauda jde jen fotka jídla a složky z jídelníčku. Uložené jídlo (kód z lístečku a čísla, bez fotky) pošle
+   prohlížeč na server Dosyty a ten ho zapíše do FHIR serveru nemocnice (InterSystems IRIS, integrace/README.md).
+   Obrazovka NIS čte z IRIS přes server. Bez serveru (statický web) zůstává všechno v prohlížeči. */
 (function () {
   'use strict';
   const D = window.DOSYTA_DATA;
@@ -926,7 +928,58 @@
     stav.cerstvy = p.id;
     stav.cerstvyPodnos = zaznam.cas;
     ukazHlasku(`Uloženo k pacientovi ${p.id}`);
+    zapisDoIris(zaznam).then(vysl => {
+      if (vysl) {
+        ukazHlasku(`Uloženo k pacientovi ${p.id} · v IRIS FHIR jako ${vysl.observation.ref}`);
+        const radek = $('#podnosy li.cerstvy .stav');
+        if (radek && !zaznam.kontrola) radek.textContent = '✓ v IRIS';
+      }
+      else if (zaznam.fhir && zaznam.fhir.stav === 'ceka') ukazHlasku(`Uloženo k pacientovi ${p.id} · IRIS nedostupný, zapíše se po připojení`);
+      if (aktualniObrazovka === 'nis') nactiNis();
+    });
     if (navigovat !== false) location.hash = `#/pacient/${p.id}`;
+  }
+
+  /* ================================================================ zápis do IRIS FHIR (přes server Dosyty)
+     Jde jen kód z lístečku a čísla z měření. Fotka ne. Bez serveru (statický web) se nic neposílá. */
+  function zaznamProIris(z) {
+    return { pacient: z.pacient, den: z.den, kdy: z.kdy, jidlo_id: z.jidlo_id, nazev: z.nazev, vaha_g: z.vaha_g, faktor: z.faktor,
+      rezim: z.rezim, kontrola: z.kontrola, cas: z.cas,
+      slozky: z.slozky.map(s => ({ id: s.id, nazev: s.nazev, nalozeno_g: s.nalozeno_g, kcal: s.kcal, bilkoviny_g: s.bilkoviny_g,
+        podil_snedeno: s.podil_snedeno, snedeno_g: s.snedeno_g, zbylo_g: s.zbylo_g, kcal_snedeno: s.kcal_snedeno,
+        bilkoviny_snedeno_g: s.bilkoviny_snedeno_g })) };
+  }
+
+  async function zapisDoIris(z) {
+    if (stav.rezim === 'staticky') return null;
+    try {
+      const odp = await fetch('api/fhir/zapis', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ zaznam: zaznamProIris(z) }) });
+      const data = await odp.json().catch(() => null);
+      if (odp.status === 404 && !data) return null;          /* server bez napojení (starší verze) */
+      if (!odp.ok || !data || !data.observation) throw new Error((data && data.chyba) || `HTTP ${odp.status}`);
+      const ni = data.nutrition_intake || {};
+      z.fhir = { stav: 'zapsano', ref: data.observation.ref, verze: data.observation.verze, r5: ni.ref || null, cas: isoCas(new Date()) };
+      Uloziste.uloz(stav.zaznamy);
+      return data;
+    } catch (e) {
+      z.fhir = { stav: 'ceka', chyba: String((e && e.message) || e) };
+      Uloziste.uloz(stav.zaznamy);
+      return null;
+    }
+  }
+
+  /* záznamy, které se nepovedlo zapsat (IRIS byl vypnutý), se zapíšou, jakmile je spojení */
+  let dozapisBezi = false;
+  async function dozapisCekajici() {
+    if (dozapisBezi) return 0;
+    dozapisBezi = true;
+    let n = 0;
+    try {
+      for (const z of stav.zaznamy.filter(x => x.fhir && x.fhir.stav === 'ceka')) if (await zapisDoIris(z)) n++;
+    } finally { dozapisBezi = false; }
+    if (n) ukazHlasku(`Do IRIS dopsáno ${n} ${tvar(n, 'čekající jídlo', 'čekající jídla', 'čekajících jídel')}.`);
+    return n;
   }
 
   /* ================================================================ stav pacienta: V pořádku / Sledovat / Terapeut */
@@ -1031,7 +1084,8 @@
         <h2 id="h-jidla">Jídla</h2>
         ${jidla}
       </section>
-      <p class="fhir-odkaz"><button type="button" class="tlacitko text male" data-akce="fhir">Export FHIR (NutritionIntake)</button></p>`;
+      <p class="fhir-odkaz"><button type="button" class="tlacitko text male" data-akce="fhir">Export FHIR (NutritionIntake)</button>
+        <a class="tlacitko text male" href="#/nis/${h(pac.id)}">Jak to vidí NIS ${IKONY.vpred}</a></p>`;
     el.dataset.pacient = pac.id;
   }
 
@@ -1066,7 +1120,8 @@
     const dnes = OKNO[6].iso;
     const ulozene = stav.zaznamy.filter(z => z.den === dnes).map(z => {
       const kcal = soucet(z.slozky, 'kcal'), sn = soucet(z.slozky, 'kcal_snedeno');
-      return { cas: z.cas, kod: z.pacient, foto: z.foto, podil: kcal ? sn / kcal : 0, kcal: sn, b: soucet(z.slozky, 'bilkoviny_snedeno_g'), stav: z.kontrola ? 'kos' : 'ok', nove: true };
+      return { cas: z.cas, kod: z.pacient, foto: z.foto, podil: kcal ? sn / kcal : 0, kcal: sn, b: soucet(z.slozky, 'bilkoviny_snedeno_g'),
+        stav: z.kontrola ? 'kos' : z.fhir && z.fhir.stav === 'zapsano' ? 'iris' : 'ok', nove: true };
     }).sort((a, b) => (a.cas < b.cas ? 1 : -1));
     const zaklad = new Date(Date.now() - 6 * 60000);   /* ukázkové podnosy: posledních pár minut */
     const vzor = D.PACIENTI.map((p, i) => {
@@ -1084,8 +1139,8 @@
   function vykresliStanici() {
     const { ulozene, vzor } = podnosyDnes();
     const vse = [...ulozene, ...vzor];
-    const kontrola = vse.filter(r => r.stav !== 'ok').length;
-    const STAV = { ok: ['ok', '✓ uloženo'], kos: ['sledovat', 'zkontroluj koš'], neprirazeno: ['terapeut', 'nepřiřazeno'] };
+    const kontrola = vse.filter(r => r.stav !== 'ok' && r.stav !== 'iris').length;
+    const STAV = { ok: ['ok', '✓ uloženo'], iris: ['ok', '✓ v IRIS'], kos: ['sledovat', 'zkontroluj koš'], neprirazeno: ['terapeut', 'nepřiřazeno'] };
     $('#souhrn-dne').innerHTML = `
       <div><span class="obri">${37 + ulozene.length}</span><span class="jednotka">podnosů změřeno</span></div>
       <div><span class="obri zelene">0</span><span class="jednotka">minut psaní</span></div>
@@ -1102,12 +1157,256 @@
     }).join('');
   }
 
+  /* ================================================================ NIS (napojení): karta pacienta, jak ji čte nemocniční systém
+     Živě z IRIS FHIR přes server Dosyty (R4 Observation). Bez IRIS: ukázka z prohlížeče (localStorage + ukázková data). */
+  const CTVRTINY = [[0.125, '0', 'méně než ¼'], [0.375, '1/4', '¼ porce'], [0.625, '1/2', '½ porce'], [0.875, '3/4', '¾ porce'], [9, '1', 'celá porce']];
+  const VOLBY_P1146 = [['1/4', '¼'], ['1/2', '½'], ['3/4', '¾'], ['1', 'celá']];
+  const ctvrtinaZ = podil => { const c = CTVRTINY.find(([hr]) => podil < hr) || CTVRTINY[4]; return { kod: c[1], text: c[2] }; };
+  const OBNOVA_NIS_MS = 5000;
+  const nis = { kod: null, nacitaniKod: null, stav: null, data: null, pacienti: null, chyba: null, vybrany: null, otisk: '', videne: null, cerstve: new Set(), casovac: null, nacitani: null };
+
+  async function ziskejJson(url) {
+    try {
+      const odp = await fetch(url, { cache: 'no-store' });
+      const data = await odp.json().catch(() => null);
+      return { ok: odp.ok, status: odp.status, data };
+    } catch (e) { return { ok: false, status: 0, data: null }; }
+  }
+
+  function kdyText(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const den = isoDen(d);
+    const popis = den === OKNO[6].iso ? 'dnes' : den === OKNO[5].iso ? 'včera' : datumKratce(d);
+    return `${popis} ${d.getHours()}:${dvojmistne(d.getMinutes())}`;
+  }
+
+  /* řádek NIS ze záznamu v prohlížeči nebo z ukázkových dat (stejný tvar, jaký vrací server z Observation) */
+  function radekZJidla(pac, den, j) {
+    const cas = new Date(den.datum);
+    cas.setHours(CAS[j.kdy][0], CAS[j.kdy][1], 0, 0);
+    const podil = j.kcal ? j.kcal_snedeno / j.kcal : 0, c = ctvrtinaZ(podil);
+    const z = j.zdroj === 'dosyta' && stav.zaznamy.find(x => x.pacient === pac.id && x.den === den.iso && x.kdy === j.kdy);
+    return { ref: null, zdroj: j.zdroj === 'dosyta' ? 'prohlizec' : 'ukazka', fhir: z && z.fhir, cas: isoCas(cas), chod: j.kdy, chod_text: NAZVY[j.kdy],
+      jidlo: j.nazev, procent: Math.round(podil * 1000) / 10, kcal: j.kcal_snedeno, kcal_porce: j.kcal, bilkoviny: j.bilkoviny_snedeno_g,
+      bilkoviny_porce: j.bilkoviny_g, ctvrtina: c.kod, ctvrtina_text: c.text, stav: j.kontrola ? 'preliminary' : 'final',
+      slozky: j.slozky.map(s => ({ id: s.id, nazev: s.nazev, snedeno_g: s.snedeno_g, nalozeno_g: s.nalozeno_g, procent: proc(s.podil_snedeno) })),
+      den, j, pac };
+  }
+
+  function nisZProhlizece(kod) {
+    const p = pacientPodleId(kod) || pacientPodleId(vychoziPacient());
+    const pac = sestavPacienta(p, OKNO, stav.zaznamy);
+    const zaznamy = [];
+    for (const den of pac.dny.slice(-2).reverse()) {
+      for (const j of den.jidla.slice().reverse()) if (j.stav === 'zmereno' && j.kdy !== 'sipping') zaznamy.push(radekZJidla(pac, den, j));
+    }
+    zaznamy.sort((a, b) => (a.cas < b.cas ? 1 : -1));
+    /* naposledy uložené jídlo ze stanice má přednost před ukázkovými daty */
+    const ulozene = zaznamy.filter(x => x.zdroj === 'prohlizec').map(x => ({ x, z: stav.zaznamy.find(y => y.pacient === p.id && y.den === x.den.iso && y.kdy === x.chod) }))
+      .filter(o => o.z).sort((a, b) => (a.z.cas < b.z.cas ? 1 : -1))[0];
+    return { vychozi: ulozene ? ulozene.x.chod + ulozene.x.cas : null, pacient: { kod: p.id, jmeno: p.jmeno, vek: p.vek, narozen: String(new Date().getFullYear() - p.vek), vaha_kg: p.kg,
+      misto: `${D.ODDELENI} · pokoj ${p.pokoj}`, cil_kcal: pac.cil_kcal, cil_bilkoviny: pac.cil_b, ukazkova_data: true }, zaznamy };
+  }
+
+  async function nactiNis() {
+    if (nis.nacitani) return nis.nacitaniKod === nis.kod ? nis.nacitani : nis.nacitani.then(nactiNis);
+    nis.nacitaniKod = nis.kod;
+    nis.nacitani = (async () => {
+      await null;   /* až po dokončení trasa(), ať aktualniObrazovka už platí */
+      const kod = nis.kod;
+      const st = stav.rezim === 'staticky' ? { ok: false, status: 0, data: null } : await ziskejJson('api/fhir/stav');
+      nis.stav = st.ok && st.data ? st.data : { pripojeno: false, bezServeru: true };
+      if (nis.stav.pripojeno) {
+        await dozapisCekajici();
+        const [pac, seznam] = await Promise.all([ziskejJson(`api/fhir/pacient/${encodeURIComponent(kod)}`), ziskejJson('api/fhir/pacienti')]);
+        if (seznam.ok && seznam.data) nis.pacienti = seznam.data.pacienti.filter(x => x.kod);
+        nis.data = pac.ok ? pac.data : null;
+        nis.chyba = pac.ok ? null : ((pac.data && pac.data.chyba) || 'Data z IRIS se nepodařilo načíst.');
+        if (nis.data) for (const z of nis.data.zaznamy) z.zdroj = 'iris';
+      } else {
+        nis.pacienti = null;
+        nis.data = nisZProhlizece(kod);
+        nis.chyba = null;
+      }
+      /* nové nebo změněné záznamy se na chvíli zvýrazní (zápis ze stanice se objeví sám) */
+      const klice = new Set((nis.data ? nis.data.zaznamy : []).map(z => `${z.ref || z.chod + z.cas}@${z.verze || ''}`));
+      nis.cerstve = new Set(nis.videne && nis.videne.kod === kod ? [...klice].filter(k => !nis.videne.klice.has(k)) : []);
+      if (nis.cerstve.size && nis.data && nis.data.zaznamy[0]) nis.vybrany = null;   /* ukaž nejnovější */
+      nis.videne = { kod, klice };
+      if (aktualniObrazovka !== 'nis' || kod !== nis.kod) return;
+      const otisk = JSON.stringify([nis.stav, nis.data && { ...nis.data, nacteno: null }, nis.pacienti, nis.chyba, nis.vybrany]);
+      if (otisk !== nis.otisk) { nis.otisk = otisk; vykresliNis(); } else aktualizujCasNis();
+    })().finally(() => { nis.nacitani = null; });
+    return nis.nacitani;
+  }
+
+  function aktualizujCasNis() {
+    const el = $('#nis-nacteno');
+    if (el) el.textContent = `načteno ${casText(new Date().toISOString())}:${dvojmistne(new Date().getSeconds())}`;
+  }
+
+  function spustNis(kod) {
+    const novy = kod || nis.kod || stav.pacient || vychoziPacient();
+    const zmena = novy !== nis.kod;
+    if (zmena) { nis.kod = novy; nis.vybrany = null; nis.otisk = ''; nis.data = null; nis.chyba = null; }
+    stav.pacient = pacientPodleId(novy) ? novy : stav.pacient;
+    if (!nis.stav || zmena) vykresliNis();   /* hned: výběr pacienta a „načítám“ */
+    nactiNis();
+    clearInterval(nis.casovac);
+    nis.casovac = setInterval(() => { if (document.visibilityState === 'visible' && aktualniObrazovka === 'nis') nactiNis(); }, OBNOVA_NIS_MS);
+  }
+  function zastavNis() { clearInterval(nis.casovac); nis.casovac = null; }
+
+  function stavSpojeniHtml(st) {
+    if (!st) return `<p class="nis-spojeni ceka" role="status"><span class="nis-tecka"></span>Připojuji k IRIS FHIR…</p>`;
+    if (st.pripojeno) {
+      const r5 = st.r5 && st.r5.pripojeno ? ` · R5 NutritionIntake` : '';
+      return `<p class="nis-spojeni ok" role="status" title="${h(st.software || '')} · ${h(st.url || '')}"><span class="nis-tecka"></span>
+        <b>Připojeno k IRIS FHIR</b> · R4 ${h(st.verze || '')} · ${cislo(st.pocet_zaznamu || 0)} ${tvar(st.pocet_zaznamu || 0, 'záznam', 'záznamy', 'záznamů')}${r5}</p>`;
+    }
+    const popis = st.bezServeru ? 'ukázka z prohlížeče' : `ukázka z prohlížeče · ${h(st.duvod || '')}`;
+    return `<p class="nis-spojeni vypnuto" role="status"><span class="nis-tecka"></span><b>IRIS není připojen</b> · ${popis}</p>`;
+  }
+
+  function zdrojHtml(z) {
+    if (z.zdroj === 'iris') {
+      return `<span class="nis-ref">IRIS FHIR · ${h(z.ref)}${z.verze && z.verze !== '1' ? ` · verze ${h(z.verze)}` : ''}</span>
+        <button type="button" class="tlacitko text male" data-fhir="r4/${h(z.ref)}">FHIR JSON</button>${z.r5_ref ? `<button type="button" class="tlacitko text male" data-fhir="r5/${h(z.r5_ref)}">R5 NutritionIntake</button>` : ''}`;
+    }
+    const popis = z.zdroj === 'prohlizec' ? 'prohlížeč · uloženo na stanici' : 'ukázková data';
+    const fronta = z.fhir && z.fhir.stav === 'ceka' ? ' · čeká na zápis do IRIS' : z.fhir && z.fhir.ref ? ` · v IRIS ${h(z.fhir.ref)}` : '';
+    return `<span class="nis-ref">${popis}${fronta}</span><button type="button" class="tlacitko text male" data-fhir-mistni="${h(z.chod)}|${h(z.den.iso)}">FHIR JSON</button>`;
+  }
+
+  function vykresliNis() {
+    const el = $('#obr-nis');
+    const st = nis.stav, d = nis.data;
+    const zive = !!(st && st.pripojeno);
+    const pacienti = zive && nis.pacienti && nis.pacienti.length ? nis.pacienti : D.PACIENTI.map(p => ({ kod: p.id, jmeno: p.jmeno }));
+    const vyber = `<div class="nis-vyber" role="group" aria-label="Pacient">${pacienti.map(p =>
+      `<a href="#/nis/${h(p.kod)}" class="${p.kod === nis.kod ? 'vybrany' : ''}" ${p.kod === nis.kod ? 'aria-current="true"' : ''}><b>${h(p.jmeno || 'bez jména')}</b><span>${h(p.kod)}</span></a>`).join('')}</div>`;
+    const hlava = `
+      <header class="titul">
+        <p class="krok">NIS · napojení na nemocniční systém</p>
+        <h1>Karta pacienta</h1>
+        <p class="podtitul">Jak změřené jídlo uvidí sestra v nemocničním systému. ${zive ? 'Čte se živě z FHIR serveru IRIS, ne z aplikace.' : 'Bez IRIS ukazujeme data uložená v tomto prohlížeči.'}</p>
+        ${stavSpojeniHtml(st)}
+      </header>${vyber}`;
+    if (!st || (!d && !nis.chyba)) { el.innerHTML = hlava + `<div class="nacitani" role="status"><span class="tocitko" aria-hidden="true"></span><p>${zive || !st ? 'Načítám z IRIS' : 'Načítám'}</p></div>`; return; }
+    if (!d) {
+      el.innerHTML = hlava + `<div class="chyba" role="alert"><h2>Pacienta se nepodařilo načíst</h2><p>${h(nis.chyba || '')}</p>
+        <div class="tlacitka"><button type="button" class="tlacitko druhotne" data-akce="nis-obnovit">Zkusit znovu</button></div></div>`;
+      return;
+    }
+
+    const p = d.pacient, zaznamy = d.zaznamy || [];
+    const z = zaznamy.find(x => (x.ref || x.chod + x.cas) === nis.vybrany) || zaznamy.find(x => !x.ref && x.chod + x.cas === d.vychozi) || zaznamy[0];
+    const dnes = zaznamy.filter(x => x.cas && isoDen(new Date(x.cas)) === OKNO[6].iso);
+    const dnesKcal = soucet(dnes, 'kcal'), dnesB = soucet(dnes, 'bilkoviny');
+    const refy = [p.ref, p.pobyt_ref, p.vaha_ref].filter(Boolean).map(h).join(' · ');
+    const karta = `
+      <section class="nis-karta" aria-label="Hlavička pacienta">
+        <div class="nis-kdo">
+          <h2>${h(p.jmeno || 'Pacient')}${p.ukazkova_data ? ' <span class="ukazkova">Ukázková data</span>' : ''}</h2>
+          <p>lísteček <b>${h(p.kod)}</b>${p.narozen ? ` · nar. ${h(p.narozen)}${p.vek ? ` (${h(p.vek)} let)` : ''}` : ''}${p.vaha_kg ? ` · ${cislo(p.vaha_kg)} kg` : ''}</p>
+        </div>
+        <div class="nis-kde">
+          <p>${h(p.misto || D.ODDELENI)}</p>
+          ${refy ? `<p class="nis-ref">IRIS FHIR · ${refy}</p>` : '<p class="nis-ref">prohlížeč · ukázka</p>'}
+        </div>
+        ${p.cil_kcal ? `<div class="nis-dnes"><span class="cap">Dnes z Dosyty</span>
+          <p><b>${kc(dnesKcal)}</b> z ${kc(p.cil_kcal)} kcal <span class="sede">(${proc(dnesKcal / p.cil_kcal)} %)</span> · <b>${kc(dnesB)}</b> z ${kc(p.cil_bilkoviny)} g bílkovin <span class="sede">(${proc(dnesB / p.cil_bilkoviny)} %)</span></p></div>` : ''}
+      </section>`;
+
+    let zapis;
+    if (!z) {
+      zapis = `<div class="nis-zapis nis-prazdny"><p><b>V IRIS zatím není žádný záznam jídla tohoto pacienta.</b></p>
+        <p class="sede">Na Stanici: Naskenovat další podnos → Uložit k pacientovi. Za pár sekund se záznam objeví tady.</p></div>`;
+    } else {
+      const volby = VOLBY_P1146.map(([kod, text]) => `<li class="${kod === z.ctvrtina ? 'vybrana' : ''}"${kod === z.ctvrtina ? ' aria-current="true"' : ''}>${text}</li>`).join('');
+      const slozky = (z.slozky || []).map(s => `<li><span class="js-nazev">${h(s.nazev)}</span>${pruh((s.procent || 0) / 100, s.nazev + ': ')}<span class="js-cisla">${s.procent == null ? '?' : s.procent} %</span><span class="nis-gramy">${kc(s.snedeno_g)} z ${kc(s.nalozeno_g)} g</span></li>`).join('');
+      zapis = `
+      <div class="nis-zapis${nis.cerstve.has(`${z.ref || z.chod + z.cas}@${z.verze || ''}`) ? ' cerstvy' : ''}">
+        <div class="nis-zapis-hlava"><b>${h(z.chod_text || NAZVY[z.chod] || '')} · ${h(kdyText(z.cas))}</b><span>${h(z.jidlo || '')}</span>
+          ${z.stav === 'preliminary' ? '<span class="stav stav-sledovat">ke kontrole</span>' : ''}</div>
+        <div class="nis-pole">
+          <span class="nis-pole-nazev">Snědeno</span>
+          <ol class="nis-volby" aria-label="Snědeno: ¼, ½, ¾ nebo celá porce">${volby}</ol>
+          <span class="nis-vyplneno">${z.ctvrtina === '0' ? 'méně než ¼ · ' : ''}vyplnila Dosyta</span>
+        </div>
+        <div class="nis-mereni">
+          <div><span class="nis-cislo zelene">${cislo(Math.round(z.procent || 0))}<small> %</small></span><span class="pod-cislem">změřeno místo odhadu ¼ až celá</span></div>
+          <div><span class="nis-cislo">${kc(z.kcal)}</span><span class="jednotka">kcal</span><span class="pod-cislem">z ${kc(z.kcal_porce)} kcal porce</span></div>
+          <div><span class="nis-cislo">${cislo(z.bilkoviny, 1)}</span><span class="jednotka">g bílkovin</span><span class="pod-cislem">z ${cislo(z.bilkoviny_porce, 1)} g</span></div>
+        </div>
+        ${slozky ? `<ul class="jidlo-slozky nis-slozky">${slozky}</ul>` : ''}
+        <p class="nis-zdroj">Zdroj: ${zdrojHtml(z)}</p>
+      </div>`;
+    }
+
+    const radky = zaznamy.slice(0, 12).map(x => {
+      const klic = x.ref || x.chod + x.cas;
+      return `<li class="${x === z ? 'vybrany' : ''}${nis.cerstve.has(`${klic}@${x.verze || ''}`) ? ' cerstvy' : ''}" data-nis-zaznam="${h(klic)}" tabindex="0" role="button" aria-label="${h((x.chod_text || '') + ' ' + kdyText(x.cas))}">
+        <span class="nz-kdy"><b>${h(x.chod_text || NAZVY[x.chod] || '')}</b><span>${h(kdyText(x.cas))}</span></span>
+        <span class="nz-jidlo">${h(x.jidlo || '')}</span>
+        <span class="nz-ctvrt" title="${h(x.ctvrtina_text || '')}">${h((VOLBY_P1146.find(v => v[0] === x.ctvrtina) || ['', '<¼'])[1])}</span>
+        <span class="nz-proc${(x.procent || 0) < 50 ? ' rajce' : ''}">${cislo(Math.round(x.procent || 0))} %</span>
+        <span class="nz-ziv">${kc(x.kcal)} kcal · ${cislo(x.bilkoviny, 1)} g</span>
+        <span class="nz-zdroj">${x.zdroj === 'iris' ? `IRIS · ${h(x.ref)}` : x.zdroj === 'prohlizec' ? 'prohlížeč' : 'ukázka'}</span></li>`;
+    }).join('');
+    const pata = zive
+      ? `Dotaz NIS: <code>${h(d.dotaz || '')}</code><br><span id="nis-nacteno"></span> · obnovuje se samo každých ${OBNOVA_NIS_MS / 1000} s · <button type="button" class="tlacitko text male" data-akce="nis-obnovit">Načíst teď</button>`
+      : `IRIS FHIR není připojen (statická verze nebo server bez IRIS). Spuštění: <code>integrace/spust-iris.sh</code> a <code>python3 aplikace/server.py</code>.`;
+
+    el.innerHTML = `${hlava}${karta}
+      <section class="sekce" aria-labelledby="h-nis-zapis"><h2 id="h-nis-zapis">Ošetřovatelský záznam · příjem stravy</h2>${zapis}</section>
+      ${radky ? `<section class="sekce" aria-labelledby="h-nis-posledni"><h2 id="h-nis-posledni">Poslední záznamy</h2><ul class="skupina nis-zaznamy">${radky}</ul></section>` : ''}
+      <p class="poznamka-pod nis-pata">${pata}</p>`;
+    aktualizujCasNis();
+  }
+
+  async function ukazFhirZIris(cesta) {
+    const [verze, typ, id] = cesta.split('/');
+    const dlg = $('#fhir');
+    $('#fhir-cap').textContent = `IRIS FHIR · ${verze.toUpperCase()} · ${typ}`;
+    $('#fhir-titulek').textContent = `${typ}/${id}`;
+    $('#fhir-popis').textContent = 'Načítám z IRIS…';
+    $('#fhir-json').textContent = '';
+    $('#fhir-pata').textContent = `Surový záznam živě z IRIS: GET ${(nis.stav && (verze === 'r5' ? (nis.stav.r5 || {}).url : nis.stav.url)) || ''}/${typ}/${id} (přes server Dosyty, prohlížeč heslo k IRIS nemá).`;
+    dlg.dataset.soubor = `${typ}-${id}.json`;
+    $('#fhir-kopirovat').textContent = 'Kopírovat';
+    if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+    const odp = await ziskejJson(`api/fhir/${verze}/${typ}/${encodeURIComponent(id)}`);
+    if (!odp.ok || !odp.data) { $('#fhir-popis').textContent = (odp.data && odp.data.chyba) || 'Záznam se nepodařilo načíst.'; return; }
+    const meta = odp.data.meta || {};
+    $('#fhir-popis').textContent = `verze ${meta.versionId || '1'}${meta.lastUpdated ? ` · změněno ${kdyText(meta.lastUpdated)}` : ''}`;
+    $('#fhir-json').textContent = JSON.stringify(odp.data, null, 2);
+  }
+
+  function ukazFhirMistni(chod, denIso) {
+    const z = nis.data && nis.data.zaznamy.find(x => x.chod === chod && x.den && x.den.iso === denIso);
+    if (!z) return;
+    const dlg = $('#fhir');
+    $('#fhir-cap').textContent = 'Ukázka z prohlížeče · FHIR R5 · NutritionIntake';
+    $('#fhir-titulek').textContent = 'Záznam jídla';
+    $('#fhir-popis').textContent = `${NAZVY[chod]} ${z.den.popis} · ${z.jidlo}`;
+    $('#fhir-json').textContent = JSON.stringify(fhirZaznam(z.pac, z.den, z.j), null, 2);
+    $('#fhir-pata').textContent = 'IRIS není připojen. Takový záznam zapíše server Dosyty do FHIR serveru nemocnice (InterSystems IRIS).';
+    dlg.dataset.soubor = `NutritionIntake-${z.pac.id}-${denIso}-${chod}.json`;
+    $('#fhir-kopirovat').textContent = 'Kopírovat';
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
   /* ---------- FHIR ---------- */
   function ukazFhir(pacId) {
     const pac = vsichniPacienti().find(p => p.id === pacId);
     const posl = pac && posledniJidlo(pac);
     if (!posl) return;
     const dlg = $('#fhir');
+    $('#fhir-cap').textContent = 'FHIR R5 · NutritionIntake';
+    $('#fhir-titulek').textContent = 'Záznam posledního jídla';
+    $('#fhir-pata').textContent = 'Takový záznam zapíše server nemocnice do FHIR serveru (InterSystems IRIS). Živá data z IRIS: záložka NIS.';
     $('#fhir-popis').textContent = `${NAZVY[posl.j.kdy]} ${posl.den.popis} · ${posl.j.nazev}${posl.j.zdroj === 'dosyta' ? ' · změřeno Dosytou' : ' · ukázková data'}`;
     $('#fhir-json').textContent = JSON.stringify(fhirZaznam(pac, posl.den, posl.j), null, 2);
     dlg.dataset.soubor = `NutritionIntake-${pac.id}-${posl.den.iso}-${posl.j.kdy}.json`;
@@ -1129,18 +1428,21 @@
   function trasa() {
     const hash = location.hash || '#/stanice';
     const shoda = hash.match(/^#\/pacient(?:\/([\w-]+))?/);
-    const obrazovka = shoda ? 'pacient' : hash.startsWith('#/oddeleni') ? 'oddeleni' : hash.startsWith('#/snimani') ? 'snimani' : 'stanice';
+    const shodaNis = hash.match(/^#\/nis(?:\/([\w-]+))?/);
+    const obrazovka = shoda ? 'pacient' : shodaNis ? 'nis' : hash.startsWith('#/oddeleni') ? 'oddeleni' : hash.startsWith('#/snimani') ? 'snimani' : 'stanice';
     OKNO = okno();
-    for (const o of ['stanice', 'snimani', 'pacient', 'oddeleni']) $(`#obr-${o}`).hidden = o !== obrazovka;
+    for (const o of ['stanice', 'snimani', 'pacient', 'oddeleni', 'nis']) $(`#obr-${o}`).hidden = o !== obrazovka;
     if (obrazovka === 'stanice') vykresliStanici();
     if (obrazovka === 'oddeleni') vykresliOddeleni();
     if (obrazovka === 'pacient') vykresliPacienta((shoda && shoda[1]) || vychoziPacient());
+    if (obrazovka === 'nis') spustNis(shodaNis[1]); else zastavNis();
     const zalozka = obrazovka === 'snimani' ? 'stanice' : obrazovka;
     $$('[data-nav]').forEach(a => {
       if (a.dataset.nav === zalozka) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       if (a.dataset.nav === 'pacient') a.setAttribute('href', `#/pacient/${vychoziPacient()}`);
+      if (a.dataset.nav === 'nis') a.setAttribute('href', `#/nis/${nis.kod || vychoziPacient()}`);
     });
-    document.title = { stanice: 'Stanice', snimani: 'Ruční snímání', pacient: 'Pacient', oddeleni: 'Oddělení' }[obrazovka] + ' · Dosyta';
+    document.title = { stanice: 'Stanice', snimani: 'Ruční snímání', pacient: 'Pacient', oddeleni: 'Oddělení', nis: 'NIS (napojení)' }[obrazovka] + ' · Dosyta';
     if (aktualniObrazovka !== null && (aktualniObrazovka !== obrazovka || obrazovka === 'pacient')) window.scrollTo(0, 0);
     aktualniObrazovka = obrazovka;
     window.dispatchEvent(new CustomEvent('dosyta:obrazovka', { detail: obrazovka }));
@@ -1249,6 +1551,20 @@
         if (otevreno) $('#obr-pacient details.tyden').open = true;
         if (stav.zadaneAkce.has(klic)) ukazHlasku('Zadáno (ukázka, nic se neodesílá).');
       }
+    });
+
+    $('#obr-nis').addEventListener('click', e => {
+      const f = e.target.closest('[data-fhir]');
+      if (f) return ukazFhirZIris(f.dataset.fhir);
+      const fm = e.target.closest('[data-fhir-mistni]');
+      if (fm) { const [chod, den] = fm.dataset.fhirMistni.split('|'); return ukazFhirMistni(chod, den); }
+      if (e.target.closest('[data-akce="nis-obnovit"]')) { nis.otisk = ''; return nactiNis(); }
+      const r = e.target.closest('[data-nis-zaznam]');
+      if (r) { nis.vybrany = r.dataset.nisZaznam; nis.otisk = ''; vykresliNis(); const k = $('#h-nis-zapis'); if (k) k.scrollIntoView({ block: 'start', behavior: snizenyPohyb() ? 'auto' : 'smooth' }); }
+    });
+    $('#obr-nis').addEventListener('keydown', e => {
+      const r = e.target.closest('[data-nis-zaznam]');
+      if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); }
     });
 
     const dlg = $('#fhir');
