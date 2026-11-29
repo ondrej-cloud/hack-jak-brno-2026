@@ -75,8 +75,8 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 
 ### 8b · 2:34–2:47 · Paměť podnosů (Ondra, hned za „Jak to děláme“)
 **Obraz:** vlevo tmavý panel IRIS Vector Search: 30 skutečných 3D talířů, nový podnos se čarami napojí na 5 nejpodobnějších (podobnost 0,999–0,995). Vpravo tři výhody s ikonami.
-**Na plátně:** **Čím víc podnosů, tím víc umíme.** · Celá nemocnice, ne jen pacient · Další nemocnice od prvního dne · Fotka nemusí ven. Dole: platí, až bude zvážených podnosů dost; paměť plní váha z pilotu, ne odhad.
-**Řeč:** „Každý zvážený podnos zůstává v IRIS. K novému talíři najde nejpodobnější, a čím víc jich je, tím víc umíme. ▸ Kuchyně uvidí celou nemocnici: co se vrací a jaké porce dávat podle skutečnosti. ▸ Další nemocnice nezačínají od nuly, ▸ a až bude podnosů dost, zvládne odhad samotné vyhledávání v IRIS, fotka nemusí ven. Začínáme ale vážením, ne odhadem.“
+**Na plátně:** **Čím víc podnosů, tím víc umíme.** · Celá nemocnice a skutečné porce · Další nemocnice od prvního dne · Fotka nemusí ven. Dole: platí, až bude zvážených podnosů dost; paměť plní váha z pilotu, ne odhad.
+**Řeč:** „Každý zvážený podnos zůstává v IRIS. K novému talíři najde nejpodobnější, a čím víc jich je, tím víc umíme. ▸ Kuchyně uvidí celou nemocnici: co se vrací. A když v pilotu zvážíme i výdej, paměť se naučí skutečné porce každého jídla a nebudeme se spoléhat na tabulkové porce z jídelníčku. ▸ Další nemocnice nezačínají od nuly, ▸ a až bude podnosů dost, zvládne odhad samotné vyhledávání v IRIS, fotka nemusí ven. Začínáme ale vážením, ne odhadem.“
 
 ### 10 · 2:46–3:00 · Snědl půlku? Teď to víme. (Ondra)
 **Obraz:** prázdný talíř, kruh kolem něj se zavře a vznikne nápis Dosyta, vedle prázdná karta.
