@@ -36,7 +36,10 @@
       text.textContent = `Načítám videa a obrázky ${hotovo} / ${seznam.length}`;
     }
   }
-  if (location.protocol === 'file:') { hotovo = seznam.length; ukaz(); return; }
+  /* videa mají v HTML preload="none", aby se nestahovala dvakrát (přehrávač + tohle přednačtení). Bez sítě (file://)
+     nebo když se soubor nestáhne, dostane přehrávač zpátky preload="auto" a načte si video sám. */
+  const samo = u => document.querySelectorAll('video').forEach(v => { if (!u || v.getAttribute('src') === u) { v.preload = 'auto'; try { v.load(); } catch (e) {} } });
+  if (location.protocol === 'file:') { samo(); hotovo = seznam.length; ukaz(); return; }
   ukaz();
 
   /* Videa se stáhnou CELÁ do paměti a přehrávač dostane hotový soubor (blob:), ne adresu na síti. Dřív se jen předehřála
@@ -107,7 +110,7 @@
     if (i >= fronta.length) return;
     const [u, jeHlavni] = fronta[i++];
     nacti(u)
-      .catch(() => { if (jeHlavni) chyby++; })
+      .catch(() => { if (jeHlavni) chyby++; if (jeVideo(u)) samo(u); })
       .finally(() => { if (jeHlavni) { hotovo++; ukaz(); } dalsi(); });
   }
   for (let k = 0; k < 4; k++) dalsi();

@@ -54,8 +54,8 @@
      Realistický AI záběr se sestrou se nepoužívá (rozhodnutí 28. 11. večer: lidé jen jako figuríny ve stylu 3D světa), archiv je v podklady/3d/teply/ai/.
      Video řídí js/s01-predstavte-si.js; když chybí, zůstane porcelán. -->
 <section class="slajd" id="s-uvod" data-nazev="Představte si" data-kroky="2">
-  <video class="svet-video uv-v1 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-1-prinasi.mp4" aria-hidden="true"></video>
-  <video class="svet-video uv-v2 bez-vstupu" muted playsinline preload="auto" src="media/svet-uvod.mp4" aria-hidden="true"></video>
+  <video class="svet-video uv-v1 bez-vstupu" muted playsinline preload="none" src="media/pribeh-1-prinasi.mp4" aria-hidden="true"></video>
+  <video class="svet-video uv-v2 bez-vstupu" muted playsinline preload="none" src="media/svet-uvod.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
   <div class="uv-pulka" data-krok="1">
@@ -81,10 +81,10 @@
   <!-- při příchodu ze slajdu 1: nahoře stejný poslední snímek (talíř zblízka, media/svet-uvod.jpg), pod ním klip, který jím začíná;
        snímek se rozplyne bez skoku (třídy .ni-z-uvodu a .ni-jede) -->
   <div class="ni-kamera bez-vstupu" aria-hidden="true">
-    <video class="ni-video bez-vstupu" muted playsinline preload="auto" src="media/pribeh-2-odnasi.mp4" aria-hidden="true"></video>
+    <video class="ni-video bez-vstupu" muted playsinline preload="none" src="media/pribeh-2-odnasi.mp4" aria-hidden="true"></video>
   </div>
   <img class="ni-most bez-vstupu" src="media/svet-uvod.jpg" alt="" width="1920" height="1080" decoding="async" aria-hidden="true">
-  <video class="ni-video ni-video2 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-3-papir.mp4" aria-hidden="true"></video>
+  <video class="ni-video ni-video2 bez-vstupu" muted playsinline preload="none" src="media/pribeh-3-papir.mp4" aria-hidden="true"></video>
   <!-- porcelánový pás pod nadpisem, dokud jdou klipy naplno (2.0, 2.1); teplé klipy jsou tmavší než dřívější bílé -->
   <div class="ni-zavoj bez-vstupu" aria-hidden="true"></div>
   <h1 class="sz-nadpis ni-nadpis">Nikdo si toho nevšimne</h1>
@@ -193,7 +193,7 @@
      Ve 4.0 a 4.1 je přes klip vidět, že podnos fotí i kamera: cvaknutí u každého podnosu a štítek „fotka“ u kamery (data media/pribeh-4-stanice.json).
      Klip, kameru a displej váhy řídí js/s04-dosyta-zmeri-samo.js, zbytek pohybu css/s04-dosyta-zmeri-samo.css. Když klip chybí, zůstane porcelán. -->
 <section class="slajd" id="s-samo" data-nazev="Dosyta to změří samo" data-kroky="2">
-  <video class="svet-video sa-v1 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-4-stanice.mp4" aria-hidden="true"></video>
+  <video class="svet-video sa-v1 bez-vstupu" muted playsinline preload="none" src="media/pribeh-4-stanice.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
   <!-- 4.0–4.1 kamera nad stanicí fotí každý podnos: kužel záběru, záblesk a rohy hledáčku na podnosu, puls u hlavy kamery
@@ -287,8 +287,8 @@
        Bez renderu zůstane kreslená varianta níž. -->
   <div class="p5-scena bez-vstupu" aria-hidden="true">
     <img class="p5-scena-img" alt="" decoding="async">
-    <video class="p5-scena-klip" muted playsinline preload="auto"></video>
-    <video class="p5-prichod-klip" muted playsinline preload="auto"></video>
+    <video class="p5-scena-klip" muted playsinline preload="none"></video>
+    <video class="p5-prichod-klip" muted playsinline preload="none"></video>
     <i class="p5-zavoj"></i>
     <i class="p5-zavoj-horni"></i>
   </div>
@@ -395,7 +395,7 @@
        Když je v media/ klip s06-kuchyne.mp4 (kamera najede k vozíku s vrácenými podnosy), přehraje se místo statického snímku. -->
   <div class="p6-svet bez-posunu" data-krok="3" aria-hidden="true">
     <img class="p6-kuchyne po-kroku" src="media/svet-kuchyne.jpg" alt="" decoding="async">
-    <video class="p6-kuchyne-klip" muted playsinline preload="auto"></video>
+    <video class="p6-kuchyne-klip" muted playsinline preload="none"></video>
     <i class="p6-zavoj"></i>
   </div>
 
@@ -482,7 +482,7 @@
   <!-- skutečné měření: fotka (nebo video, viz MEDIA v js) -->
   <figure class="p7-mereni">
     <img class="p7-foto" src="media/s07-vazeni.jpg" alt="Porce frikasé se špeclemi na kuchyňské váze v kuchyni FNUSA">
-    <video class="p7-video" muted playsinline preload="auto" hidden></video>
+    <video class="p7-video" muted playsinline preload="none" hidden></video>
     <i class="p7-pravda" aria-hidden="true"></i><!-- rámeček kolem skutečného displeje váhy: proti němu se měří -->
 
     <figcaption class="p7-cip"><span class="p7-cip-text">Foto · vážení porce · FNUSA</span></figcaption>
@@ -984,7 +984,7 @@
   <!-- záběr: video nad záložním posledním snímkem; při 10.2 se celé přiblíží do talíře -->
   <div class="ko-scena bez-vstupu" aria-hidden="true">
     <img class="ko-zaloha" src="media/konec-teply.jpg" alt="" width="1920" height="1080">
-    <video class="svet-video" muted playsinline preload="auto" src="media/konec-teply.mp4"></video>
+    <video class="svet-video" muted playsinline preload="none" src="media/konec-teply.mp4"></video>
   </div>
   <div class="svet-zavoj bez-posunu" data-krok="1" aria-hidden="true"></div>
 
