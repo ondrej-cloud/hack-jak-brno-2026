@@ -1,23 +1,32 @@
-/* 09a · Paměť zvážených podnosů. Osa růstu paměti (dnes → pilot → celá FNUSA) a tři karty, které se odemknou s daty.
-   Barvy z css/00-tema.css: podnos = data a nemocnice, bylinka = Dosyta. */
-#s-pamet .pa-osa { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 262px; height: 120px; }
-#s-pamet .pa-linka { position: absolute; left: 12px; right: 40px; top: 15px; height: 6px; border-radius: 3px;
-  background: linear-gradient(90deg, var(--podnos-svetle) 0%, var(--podnos) 55%, var(--bylinka) 100%); }
-#s-pamet .pa-linka::after { content: ""; position: absolute; right: -22px; top: -9px; border: 12px solid transparent; border-left: 22px solid var(--bylinka); }
-#s-pamet .pa-bod { position: absolute; top: 0; }
-#s-pamet .pa-bod i { display: block; width: 36px; height: 36px; border-radius: 50%; background: var(--bila); border: 6px solid var(--podnos); box-shadow: var(--stin-j); }
-#s-pamet .pa-b1 { left: 0; } #s-pamet .pa-b1 i { border-color: var(--podnos-svetle); }
-#s-pamet .pa-b2 { left: 46%; } #s-pamet .pa-b3 { right: 60px; } #s-pamet .pa-b3 i { border-color: var(--bylinka); }
-#s-pamet .pa-bod p { margin: 12px 0 0; font-size: 24px; line-height: 1.25; color: var(--inkoust-2); white-space: nowrap; }
-#s-pamet .pa-bod p b { display: block; font-family: var(--pismo-nadpis); font-size: 30px; color: var(--inkoust); }
-#s-pamet .pa-b3 p { text-align: right; } #s-pamet .pa-b3 { display: flex; flex-direction: column; align-items: flex-end; }
-#s-pamet .pa-popis { position: absolute; right: 0; top: -38px; margin: 0; font-size: 20px; font-weight: 600; color: var(--inkoust-2); }
+/* 09a · Paměť zvážených podnosů. Vlevo paměť v IRIS (mřížka talířů, nový podnos se napojí na 5 nejpodobnějších), vpravo tři výhody.
+   Barvy z css/00-tema.css: podnos = data, bylinka = Dosyta a nalezené podobné, rajče-světlé = zbytky na talířích. */
+#s-pamet .pa-pamet { position: absolute; left: var(--sz-x); top: 250px; width: 760px; height: 700px; margin: 0; padding: 22px 20px 0; border-radius: 28px;
+  background: var(--bila); box-shadow: var(--stin-j); }
+#s-pamet .pa-hlava { display: flex; align-items: center; gap: 14px; margin: 0 0 0 20px; font-size: 24px; font-weight: 600; color: var(--inkoust-2); }
+#s-pamet .pa-iris { display: inline-grid; place-items: center; width: 64px; height: 40px; border-radius: 10px; background: var(--lcd-pozadi); color: var(--lcd);
+  font-family: var(--pismo-lcd); font-size: 17px; font-weight: 700; letter-spacing: .1em; }
+#s-pamet .pa-svg { display: block; margin-top: 4px; overflow: visible; }
+#s-pamet .pa-okraj { fill: #fbfaf7; stroke: var(--linka-j2); stroke-width: 1.5; }
+#s-pamet .pa-dno { fill: var(--bila); stroke: var(--linka-j); stroke-width: 1.5; }
+#s-pamet .pa-zb { fill: var(--rajce-svetle); }
+#s-pamet .pa-hl .pa-okraj { stroke: var(--bylinka); stroke-width: 4; }
+#s-pamet .pa-cara { stroke: var(--bylinka); stroke-width: 2.5; stroke-dasharray: 6 6; opacity: .9; }
+#s-pamet .pa-novy .pa-okraj { stroke: var(--inkoust); stroke-width: 3; }
+#s-pamet .pa-novy-t { font-family: var(--pismo-nadpis); font-size: 26px; font-weight: 700; fill: var(--inkoust); }
+#s-pamet .pa-novy-s { font-size: 20px; font-weight: 600; fill: var(--bylinka); }
+/* talíře se při příchodu naskládají vlnou, pak se rozsvítí podobné a čáry */
+@keyframes pa-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes pa-objev { from { opacity: 0; } to { opacity: 1; } }
+#s-pamet .pa-t { transform-box: fill-box; transform-origin: center; }
+#s-pamet.kresli .pa-t { animation: pa-pop 420ms var(--ven) calc(var(--i) * 9ms) both; }
+#s-pamet.kresli .pa-cary, #s-pamet.kresli .pa-novy, #s-pamet.kresli .pa-novy-t, #s-pamet.kresli .pa-novy-s { animation: pa-objev 500ms var(--ven) 900ms both; }
 
-#s-pamet .pa-karty { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 470px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-#s-pamet .pa-karta { background: var(--bila); border-radius: 24px; padding: 30px 32px 34px; box-shadow: var(--stin-j); }
-#s-pamet .pa-cislo { margin: 0 0 6px; font-family: var(--pismo-nadpis); font-size: 26px; font-weight: 700; color: var(--podnos); }
-#s-pamet .pa-karta:nth-child(3) .pa-cislo { color: var(--bylinka); }
-#s-pamet .pa-karta h2 { margin: 0 0 14px; font-family: var(--pismo-nadpis); font-size: 36px; line-height: 1.1; letter-spacing: -0.015em; }
-#s-pamet .pa-karta p:not(.pa-cislo) { margin: 0; font-size: 25px; line-height: 1.35; color: var(--inkoust-2); }
-#s-pamet .pa-pozor { position: absolute; left: var(--sz-x); right: var(--sz-x); bottom: 92px; margin: 0; padding: 16px 22px; border-radius: 16px;
-  background: var(--rajce-svetle); color: var(--inkoust); font-size: 24px; font-weight: 600; }
+#s-pamet .pa-vyhody { position: absolute; left: 990px; right: var(--sz-x); top: 300px; margin: 0; padding: 0; list-style: none; display: grid; gap: 64px; }
+#s-pamet .pa-vyhody li { display: flex; gap: 26px; align-items: flex-start; }
+#s-pamet .pa-ikona { flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 26px; background: var(--bylinka-svetle); }
+#s-pamet .pa-ikona svg { width: 54px; height: 54px; fill: none; stroke: var(--bylinka); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#s-pamet .pa-vyhody h2 { margin: 4px 0 8px; font-family: var(--pismo-nadpis); font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; }
+#s-pamet .pa-vyhody p { margin: 0; font-size: 27px; line-height: 1.3; color: var(--inkoust-2); }
+#s-pamet .pa-pozor { position: absolute; left: 990px; right: var(--sz-x); bottom: 130px; margin: 0; padding-top: 18px; border-top: 2px solid var(--linka-j);
+  font-size: 22px; font-weight: 600; color: var(--inkoust-2); }
+@media (prefers-reduced-motion: reduce) { #s-pamet * { animation: none !important; } }

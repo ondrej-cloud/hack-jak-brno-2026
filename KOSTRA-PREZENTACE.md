@@ -74,9 +74,9 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 **Řeč:** „A škáluje se to snadno. ▸ Jedna stanice obslouží celou nemocnici, ▸ stejně tak další nemocnice a domovy pro seniory, ▸ a výstup ve standardu FHIR přečte každá nemocnice.“
 
 ### 9a · 2:55–3:08 · Paměť podnosů (Ondra)
-**Obraz:** osa růstu paměti v IRIS: dnes 48 ukázkových podnosů → pilot (1 oddělení, 4 týdny, každý podnos zvážený) → celá FNUSA (~600 porcí denně). Pod ní tři karty: celá nemocnice, ne jen pacient · další nemocnice nezačínají od nuly · méně externí AI.
-**Na plátně:** **Čím víc podnosů, tím víc umíme.** Dole poctivě: platí, až bude zvážených podnosů dost; paměť plní váha, ne odhad.
-**Řeč:** „Každý zvážený podnos zůstává v IRIS. Čím víc jich je, tím víc umíme. ▸ Kuchyně uvidí celou nemocnici: co se vrací a jaké porce dávat podle skutečnosti, ne podle tabulky. ▸ Další nemocnice nezačínají od nuly, ▸ a až bude podnosů dost, zvládne odhad samotné vyhledávání v IRIS, bez externí AI. Začínáme ale vážením, ne odhadem.“
+**Obraz:** vlevo paměť v IRIS: mřížka zvážených podnosů, nový podnos se čárkovaně napojí na 5 nejpodobnějších. Vpravo tři výhody s ikonami.
+**Na plátně:** **Čím víc podnosů, tím víc umíme.** · Celá nemocnice, ne jen pacient · Další nemocnice od prvního dne · Fotka nemusí ven. Dole: platí, až bude zvážených podnosů dost; paměť plní váha z pilotu, ne odhad.
+**Řeč:** „Každý zvážený podnos zůstává v IRIS. K novému talíři najde nejpodobnější, a čím víc jich je, tím víc umíme. ▸ Kuchyně uvidí celou nemocnici: co se vrací a jaké porce dávat podle skutečnosti. ▸ Další nemocnice nezačínají od nuly, ▸ a až bude podnosů dost, zvládne odhad samotné vyhledávání v IRIS, fotka nemusí ven. Začínáme ale vážením, ne odhadem.“
 
 ### 10 · 2:46–3:00 · Snědl půlku? Teď to víme. (Ondra)
 **Obraz:** prázdný talíř, kruh kolem něj se zavře a vznikne nápis Dosyta, vedle prázdná karta.
