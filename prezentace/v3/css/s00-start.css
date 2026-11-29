@@ -1,0 +1,19 @@
+/* 00 · Start: porcelán, logo Dosyta uprostřed („o“ je talíř snědený dokola, bylinková = snědeno), podtitul a drobný stav
+   načítání dole pro řečníka. Barvy z css/00-tema.css. */
+#s-start { padding: 0; }
+#s-start .st-logo { position: absolute; left: 0; top: 352px; width: 1920px; margin: 0; text-align: center; white-space: nowrap;
+  font: 800 230px/1 var(--pismo-nadpis); letter-spacing: -0.045em; color: var(--inkoust); }
+#s-start .st-o { display: inline-block; width: 0.5em; height: 0.5em; margin: 0 0.04em 0 0.02em; border-radius: 50%;
+  box-shadow: inset 0 0 0 0.09em var(--bylinka); vertical-align: baseline; }
+#s-start .st-pod { position: absolute; left: 0; top: 636px; width: 1920px; margin: 0; text-align: center;
+  font: 600 44px/1.2 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust-2); }
+
+/* stav načítání: tenký pruh a věta, nenápadně (řečník ho vidí, publikum ho nevnímá) */
+#s-start .st-nacitani { position: absolute; left: 0; bottom: 64px; width: 1920px; display: flex; justify-content: center; align-items: center; gap: 18px;
+  font: 600 20px/1 var(--pismo); color: var(--inkoust-2); opacity: 0.75; }
+#s-start .st-pruh { width: 220px; height: 4px; border-radius: 2px; background: var(--linka-j); overflow: hidden; }
+#s-start .st-pruh i { display: block; height: 100%; width: calc(var(--podil, 0) * 100%); border-radius: 2px; background: var(--tuzka);
+  transition: width 300ms var(--ven); }
+#s-start.st-hotovo .st-pruh i { background: var(--bylinka); }
+#s-start.st-hotovo .st-text { color: var(--bylinka); }
+@media print { #s-start .st-nacitani { display: none; } }
