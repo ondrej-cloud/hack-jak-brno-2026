@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><title>Dosyta · karty k videu</title>
+<!-- Úvodní a závěrečná karta, titulky a náhled videa „Dosyta: průchod aplikací“. Vykresluje karty.mjs (snímek po snímku).
+     Adresa: karty.html#uvod · #zaver · #titulek-1 … #titulek-4 · #nahled. Barvy a písmo jako titulni-nahled.html a deck (prezentace/v3/css/00-tema.css). -->
+<style>
+  :root { --porcelan: #f6f2ea; --inkoust: #1e1a16; --inkoust-2: #6a6258; --bylinka: #2f7a4c; --bylinka-sv: #dcefe2; --linka: #e4dcce;
+    --pismo: "SF Pro Rounded", ui-rounded, "Nunito", system-ui, sans-serif; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: var(--pismo); color: var(--inkoust); background: transparent; }
+  .scena { position: absolute; inset: 0; display: none; }
+  .zare { position: absolute; inset: 0; background: radial-gradient(1200px 760px at 50% 46%, #fbf8f2 0%, rgba(251,248,242,0) 72%), linear-gradient(180deg, #f6f2ea 0%, #f1ebe0 100%); }
+  .o { display: inline-block; width: 0.545em; height: 0.545em; border-radius: 50%; background: var(--bylinka); margin: 0 0.004em 0 0.014em; vertical-align: -0.011em; }
+  .stred { position: absolute; left: 0; right: 0; text-align: center; }
+  .nad { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bylinka); }
+  .logo { margin: 0; font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; white-space: nowrap; }
+
+  /* ---------- úvod ---------- */
+  #uvod .nad { top: 300px; }
+  #uvod .logo { top: 360px; font-size: 230px; }
+  #uvod .pod { top: 618px; margin: 0; font-size: 70px; font-weight: 600; letter-spacing: -0.02em; color: var(--inkoust-2); }
+  #uvod .tok { top: 790px; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; padding: 0; list-style: none; font-size: 30px; font-weight: 650; color: var(--inkoust); }
+  #uvod .tok li { display: inline-flex; align-items: center; gap: 12px; }
+  #uvod .tok .t { width: 14px; height: 14px; border-radius: 50%; background: var(--bylinka); }
+  #uvod .tok .s { color: #9a907f; font-weight: 500; }
+  @keyframes vyjed { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+  @keyframes objev { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tecka { 0% { transform: scale(0); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  #uvod .nad { animation: vyjed 800ms cubic-bezier(.2,.8,.2,1) 250ms both; }
+  #uvod .logo { animation: vyjed 950ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+  #uvod .logo .o { animation: tecka 700ms cubic-bezier(.3,.9,.3,1.2) 420ms both; }
+  #uvod .pod { animation: vyjed 850ms cubic-bezier(.2,.8,.2,1) 650ms both; }
+  #uvod .tok li { animation: vyjed 700ms cubic-bezier(.2,.8,.2,1) both; }
+
+  /* ---------- závěr ---------- */
+  #zaver .logo { top: 250px; font-size: 170px; }
+  #zaver .veta { top: 470px; margin: 0; font-size: 84px; font-weight: 700; letter-spacing: -0.03em; }
+  #zaver .veta span { color: var(--bylinka); }
+  #zaver .url { top: 640px; }
+  #zaver .url span { display: inline-block; padding: 16px 34px 18px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(30,26,22,.06), 0 18px 40px rgba(30,26,22,.10);
+    font-size: 40px; font-weight: 650; letter-spacing: -0.01em; color: var(--inkoust); }
+  #zaver .url b { color: var(--bylinka); font-weight: 700; }
+  #zaver .akce { top: 800px; margin: 0; font-size: 32px; font-weight: 650; color: var(--inkoust-2); }
+  #zaver .drobne { top: 990px; margin: 0; font-size: 21px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #766d60; }
+  #zaver .logo { animation: vyjed 900ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  #zaver .logo .o { animation: tecka 700ms cubic-bezier(.3,.9,.3,1.2) 380ms both; }
+  #zaver .veta { animation: vyjed 900ms cubic-bezier(.2,.8,.2,1) 450ms both; }
+  #zaver .url { animation: vyjed 900ms cubic-bezier(.2,.8,.2,1) 850ms both; }
+  #zaver .akce { animation: vyjed 900ms cubic-bezier(.2,.8,.2,1) 1150ms both; }
+  #zaver .drobne { animation: objev 900ms ease 1500ms both; }
+
+  /* ---------- titulek: karta vlevo dole ---------- */
+  .titulek { position: absolute; left: 56px; bottom: 56px; display: inline-flex; align-items: center; gap: 22px; padding: 16px 34px 16px 16px; border-radius: 26px;
+    background: rgba(255,255,255,0.97); box-shadow: 0 1px 3px rgba(30,26,22,.10), 0 22px 56px rgba(30,26,22,.20); white-space: nowrap; }
+  .titulek .c { flex: none; width: 58px; height: 58px; border-radius: 50%; background: var(--bylinka); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 700; }
+  .titulek .t { font-size: 38px; font-weight: 700; letter-spacing: -0.015em; color: var(--inkoust); }
+  .titulek .t em { font-style: normal; color: var(--bylinka); }
+
+  /* ---------- náhled (thumbnail) ---------- */
+  #nahled .levy { position: absolute; left: 110px; top: 0; bottom: 0; width: 760px; display: flex; flex-direction: column; justify-content: center; }
+  #nahled .nad { margin-bottom: 30px; font-size: 25px; }
+  #nahled .logo { font-size: 196px; }
+  #nahled .pod { margin: 30px 0 0; font-size: 76px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; }
+  #nahled .pod span { color: var(--bylinka); }
+  #nahled .tok { margin: 46px 0 0; font-size: 30px; font-weight: 650; color: var(--inkoust-2); }
+  #nahled .tok b { color: var(--bylinka); }
+  #nahled .snimek { position: absolute; left: 880px; top: 150px; width: 1240px; border-radius: 26px; overflow: hidden;
+    box-shadow: 0 2px 4px rgba(30,26,22,.08), 0 40px 90px rgba(30,26,22,.24); }
+  #nahled .snimek img { display: block; width: 100%; }
+  #nahled .snimek.druhy { left: 1000px; top: 560px; width: 860px; }
+  #nahled .stitek { position: absolute; z-index: 3; left: 1032px; top: 504px; padding: 10px 20px 12px; border-radius: 999px; background: var(--bylinka); color: #fff;
+    font-size: 26px; font-weight: 700; box-shadow: 0 10px 24px rgba(47,122,76,.35); }
+</style></head><body>
+
+<section class="scena" id="uvod">
+  <div class="zare"></div>
+  <p class="stred nad">Hack jak Brno 2026 · FNUSA · Kolik toho pacient snědl</p>
+  <p class="stred logo" aria-label="Dosyta">D<span class="o"></span>syta</p>
+  <p class="stred pod">průchod aplikací</p>
+  <ul class="stred tok">
+    <li style="animation-delay: 1150ms"><i class="t"></i>Stanice v jídelně</li><li class="s" style="animation-delay: 1250ms">→</li>
+    <li style="animation-delay: 1350ms"><i class="t"></i>InterSystems IRIS</li><li class="s" style="animation-delay: 1450ms">→</li>
+    <li style="animation-delay: 1550ms"><i class="t"></i>Pacient</li><li class="s" style="animation-delay: 1650ms">→</li>
+    <li style="animation-delay: 1750ms"><i class="t"></i>NIS</li>
+  </ul>
+</section>
+
+<section class="scena" id="zaver">
+  <div class="zare"></div>
+  <p class="stred logo" aria-label="Dosyta">D<span class="o"></span>syta</p>
+  <p class="stred veta">Změřeno, <span>ne od oka.</span></p>
+  <p class="stred url"><span>https://<b>dosyta-hack-jak-brno</b>.netlify.app</span></p>
+  <p class="stred akce">Hack jak Brno 2026 · FNUSA</p>
+  <p class="stred drobne">Ukázková data · pacienti jsou smyšlení</p>
+</section>
+
+<section class="scena" id="titulek-1"><div class="titulek"><span class="c">1</span><span class="t">Fotka řekne <em>co</em>, váha <em>kolik</em></span></div></section>
+<section class="scena" id="titulek-2"><div class="titulek"><span class="c">2</span><span class="t">Záznam jde do InterSystems IRIS přes FHIR</span></div></section>
+<section class="scena" id="titulek-3"><div class="titulek"><span class="c">3</span><span class="t">Terapeut vidí, co chybí a proč</span></div></section>
+<section class="scena" id="titulek-4"><div class="titulek"><span class="c">4</span><span class="t">Lékař to vidí ve své kartě pacienta v NIS</span></div></section>
+
+<section class="scena" id="nahled">
+  <div class="zare"></div>
+  <div class="levy">
+    <p class="nad">Hack jak Brno 2026 · FNUSA</p>
+    <p class="logo" aria-label="Dosyta">D<span class="o"></span>syta</p>
+    <p class="pod">Průchod aplikací<br><span>za minutu</span></p>
+    <p class="tok">Stanice <b>→</b> IRIS FHIR <b>→</b> pacient <b>→</b> NIS</p>
+  </div>
+  <div class="snimek"><img id="snimek-1" alt=""></div>
+  <div class="snimek druhy"><img id="snimek-2" alt=""></div>
+</section>
+
+<script>
+  const id = decodeURIComponent(location.hash.slice(1) || 'uvod');
+  document.getElementById(id.split('?')[0]).style.display = 'block';
+  if (id === 'nahled') {
+    const q = new URLSearchParams(location.search);
+    document.getElementById('snimek-1').src = q.get('a') || '';
+    document.getElementById('snimek-2').src = q.get('b') || '';
+  }
+  /* pozadí: karty neprůhledné (porcelán), titulky průhledné */
+  if (!id.startsWith('titulek')) document.body.style.background = '#f6f2ea';
+</script>
+</body></html>

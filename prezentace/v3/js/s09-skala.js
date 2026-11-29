@@ -1,7 +1,7 @@
 /* 09 · Škálovatelnost (Ondra). Jeden plynulý oddálený záběr („powers of ten“), vše na stisk (data-kroky="3"), animace jen jako reakce na stisk:
    9.0 → 9.1 kamera se oddálí z obrazu stanice do řezu budovou: obraz stanice se zmenší do centrální jídelny (nejnižší bod z media/hero-rez.json)
              a rozplyne se, ze všech ostatních pater k jídelně dojedou vozíky s podnosy, mřížka 600 talířků se vlnou zaplní a číslo napočítá do 600 ·
-   9.1 → 9.2 kamera se oddálí z řezu na mapu Česka: budova se zmenší do bodu FNUSA Brno, od Brna se vlnou rozsvítí nemocnice, domovy a školy ·
+   9.1 → 9.2 kamera se oddálí z řezu na mapu Česka: budova se zmenší do bodu FNUSA Brno, od Brna se vlnou rozsvítí nemocnice a domovy ·
    9.2 → 9.3 mapa se zmenší doleva, nemocnice jednou bliknou modrošedě; z bodu FNUSA vede linka do karty záznamu FHIR a z ní
              do tří různých nemocničních systémů, po linkách jede zelený paket a v oknech se rozsvítí přijatá hodnota.
    Vrstvy jsou do sebe vnořené světy: mapa (souřadnice plochy) ⊃ řez budovou (zmenšený 30× do Brna) ⊃ stanice (zmenšená 13× do jídelny).
@@ -64,7 +64,7 @@
     [14.15, 49.31], [12.37, 50.08], [15.91, 50.56], [17.99, 49.34], [17.46, 49.07], [17.13, 48.85], [16.88, 48.76], [14.90, 50.41],
     [13.29, 49.40], [16.16, 50.42], [16.57, 49.20]];                       // poslední leží v Brně, bod FNUSA ho zakryje, proto se přeskočí
 
-  /* body: nemocnice (krajská města), domovy (další města), školy (dvě u každého města); pevné semínko, ať vypadá pokaždé stejně.
+  /* body: nemocnice (krajská města), domovy (další města); pevné semínko, ať vypadá pokaždé stejně.
      t = zpoždění ve vlně od Brna (ms po dosednutí kamery) */
   let seme = 7;
   const nah = () => (seme = (seme * 16807) % 2147483647) / 2147483647;
@@ -78,16 +78,6 @@
   body.push({ p: BRNO, r: R.fnusa, typ: 'fnusa', t: 0 });
   KRAJE.forEach(k => { const p = bod(k[0], k[1]); if (volno(p, R.velky)) body.push({ p, r: R.velky, typ: 'velky', t: vzd(p) * 1.05 }); });
   MESTA.forEach(k => { const p = bod(k[0], k[1]); if (volno(p, R.stredni)) body.push({ p, r: R.stredni, typ: 'stredni', t: 120 + vzd(p) * 1.1 + nah() * 120 }); });
-  [...KRAJE, ...MESTA].forEach(k => {
-    const [x, y] = bod(k[0], k[1]);
-    let n = 0;
-    for (let pokus = 0; pokus < 30 && n < 2; pokus++) {
-      const p = [x + gauss() * 42, y + gauss() * 30];
-      if (!uvnitr(p) || !volno(p, R.maly)) continue;
-      body.push({ p, r: R.maly, typ: 'maly', t: 240 + vzd(p) * 1.15 + nah() * 200 });
-      n++;
-    }
-  });
   const vrstvaBodu = $('.sk-body'), vrstvaPingu = $('.sk-pingy');
   body.sort((a, b) => a.t - b.t).forEach(t => {
     const g = el('g', { transform: `translate(${t.p[0].toFixed(1)} ${t.p[1].toFixed(1)})` }, vrstvaBodu);

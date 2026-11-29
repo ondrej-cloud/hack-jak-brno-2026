@@ -1,9 +1,7 @@
-/* 07 · Funguje to (Honza). Všechno na stisk (data-kroky="3"), nic podle času: 7.1 od oka · 7.2 jen fotka · 7.3 s váhou.
-   Jedna metrika pro všechny tři: kolik odhadů sedí s váhou do ±10 %. ČÍSLA JSOU V HTML (data-cil na řádku, v %), jen z ověřených
-   zdrojů: od oka 28 % (Favaretto 2026, Padova, 362 podnosů), jen fotka 8 % (1 z 12 nádob, náš test přes Claude API 28. 11.),
-   s váhou 100 % (celkové gramy přesně). Délka pruhu (jen varianta bez 3D) = procenta. Po stisku displej procenta „dováží“
-   (rychle nahoru, malý zákmit, obnova po 70 ms jako na váze, stejně jako ~600 na slajdu 9) a naskočí STABILNÍ.
-   Skok, cesta zpět, tisk: hned konečný stav. */
+/* 07 · Funguje to (Honza). Všechno na stisk (data-kroky="2"), nic podle času: 7.1 fotka + váha bez 3D kamery (80 %, měření týmu)
+   · 7.2 + 3D kamera (90 %, ODHAD týmu, ověří pilot). Metrika: přesnost po složkách. ČÍSLA JSOU V HTML (data-cil na řádku, v %).
+   Délka pruhu (jen varianta bez 3D) = procenta. Po stisku displej procenta „dováží“ (rychle nahoru, malý zákmit, obnova po 70 ms
+   jako na váze) a naskočí stav z HTML (STABILNÍ, u odhadu ODHAD). Skok, cesta zpět, tisk: hned konečný stav. */
 (function () {
   'use strict';
 

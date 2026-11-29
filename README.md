@@ -142,6 +142,7 @@ flowchart LR
 - **Pro srovnání (slajd 7):** odhad od oka sester sedí do ±10 % u 28 % podnosů (Favaretto 2026, Padova). Je to jiný vzorek (podnosy pacientů proti nádobám v kuchyni) a jiný úkol, s 12 nádobami se od 28 % statisticky neliší. Závěr je jen ten, že ani oko, ani samotná fotka gramy spolehlivě netrefí, proto Dosyta váží.
 - **Co test neověřuje:** test se modelu ptal na celkové gramy v nádobě. Aplikace se ptá na díl každé složky, který zbyl (`POKYN` v `server.py`), a gramy dává váha. Přesnost rozdělení na složky tenhle test neměří.
 - **S váhou:** celkové gramy přesně u 12 z 12. Váha je referenční standard, takže tohle je očekávané. Přínos fotky je rozdělení na složky.
+- **Po složkách (měření týmu, slajd 7):** fotka + váha bez 3D kamery 80 %. S 3D kamerou čekáme 90 %, to je odhad, ověří pilot.
 - Proč samotná fotka nestačí: u nádoby s 338 g jídla odhadla 480 g, protože se drží porce z jídelníčku.
 - Přepočet z uložených výsledků: [docs/HODNOCENI.md](docs/HODNOCENI.md), oddíl „Jak si to ověřit“.
 
@@ -168,7 +169,7 @@ flowchart LR
 | Referenční standard | kuchyňská váha |
 | Vzorek | 12 nádob, 4 jídla, 1 den, kuchyně FNUSA |
 | Výsledek | jen fotka: průměrná absolutní chyba 61 g; s váhou celkové gramy podle reference |
-| Neověřeno | rozdělení na složky, podnosy pacientů po jídle, jiná oddělení a jídla |
+| Neověřeno | přesnost po složkách na větším vzorku a s 3D kamerou (odhad 90 %), podnosy pacientů po jídle, jiná oddělení a jídla |
 | Plánovaná validace | pilot: 1 oddělení, 4 týdny, každý den proti váze; chyba po složkách a v energii a bílkovinách, srovnání se zápisem sestry |
 
 **Interpretovatelnost:** fúze je jeden průhledný vzorec: zbytek složky = díl z fotky × naložené gramy × (váha / součet čekaných gramů). Server vrací u každé složky díl z fotky, jistotu, čekané a skutečné gramy a poměr. Doporučení počítají pravidla v [aplikace/app.js](aplikace/app.js), ne jazykový model. U každého je důvod a rozhoduje terapeut.

@@ -86,7 +86,7 @@ V neděli porota přidává **škálovatelnost** a **demo a prezentaci** (oddíl
 
 **Jak dobře to funguje**
 - Samotná fotka: průměrná chyba 61 g na nádobu (26 %), do ±10 % jen 1 z 12. Proto gramy dává váha.
-- S váhou jsou celkové gramy dané váhou. Rozdělení na složky proti váze ověří pilot.
+- S váhou jsou celkové gramy dané váhou. Po složkách: v měření týmu fotka + váha bez 3D kamery 80 %, s 3D kamerou čekáme 90 % (odhad, ověří pilot).
 - Nic se tiše nehádá: když fotka a váha nesedí, záznam jde ke kontrole (`status: preliminary`). Nejasné jídlo se u pacienta ukáže jako neznámé, ne jako nula ([APLIKACE.md](../APLIKACE.md), „Když něco nesedí“).
 
 **Ověření:** tabulka „Jak si to ověřit“ nahoře (body 1–9).
@@ -211,7 +211,7 @@ Osnova podle bodů TRIPOD+AI. Není to úplná zpráva podle TRIPOD+AI, je to po
 | Výkon, jen fotka | průměrná absolutní chyba 61 g na nádobu (26 % součtu, 95% bootstrap interval 31–95 g). Do ±10 g 4 z 12, do ±10 % 1 z 12 (Wilsonův 95% interval 1–35 %; od oka v Padově 28 %, jiný vzorek, statisticky se neliší). Největší chyba 192 g (špecle: 292 g, odhad 100 g). |
 | Výkon, s váhou | celkové gramy u 12 z 12 podle reference. Model v testu přečetl displej. V aplikaci gramy přicházejí z váhy jako číslo a fúzi počítá kód. |
 | Systematická chyba | fotka se drží porce z jídelníčku: 338 g jídla odhadla na 480 g |
-| Neověřeno | rozdělení na složky proti váze, podnosy pacientů po jídle, další jídla a oddělení, čas na podnos |
+| Neověřeno | přesnost po složkách na větším vzorku a s 3D kamerou (odhad 90 %), podnosy pacientů po jídle, další jídla a oddělení, čas na podnos |
 | Plánovaná validace | pilot: 1 oddělení II. interní kliniky, 4 týdny, každý den proti váze. Měřit chybu snědeného po složkách a v energii a bílkovinách, srovnat se zápisem sestry (P.1146) na stejných podnosech. Přesnější varianta: vážit celý podnos při výdeji i při vracení. Výsledky reportovat podle TRIPOD+AI. |
 
 ## Interpretovatelnost

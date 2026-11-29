@@ -59,19 +59,19 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 **Řeč:** „Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní, a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá. Rozhoduje terapeut. A kuchyně vidí, co se vrací. V nemocnicích je to zhruba třetina jídla.“
 
 ### 7 · 1:52–2:12 · Funguje to (Honza)
-**Obraz:** vlevo skutečné video z dnešního měření, vpravo záznam aplikace v telefonu. Štítek ZÁZNAM OBRAZOVKY.
-**Na plátně:** **Sedí s váhou do ±10 %**: **od oka 28 %** (Padova · 362 podnosů, Favaretto et al., Nutrients 2026) · **jen fotka 8 %** (náš test · 12 nádob: 1 z 12 do ±10 %, test přes Claude API 28. 11., `podklady/test-api/`, záložní slajd Měření) · **s váhou 100 %** (celkem · váha: celkové gramy přesně, rozdělení na složky jsme neověřovali).
-**Řeč:** „Kolik odhadů sedí s váhou, s tolerancí deset procent? Od oka jen 28 procent. Změřili to v Padově na 362 podnosech. Samotná fotka v našem testu 8 procent, jedna nádoba z dvanácti. S váhou sto procent: celkové gramy máme přesně.“
+**Obraz:** stolek shora: vytištěná fotka z vážení ve FNUSA, talíř na váze a talíř pod 3D kamerou (hledáček a obrysy složek).
+**Na plátně:** **Přesnost po složkách**: **s váhou 80 %** (měření týmu, fotka + váha bez 3D kamery) · **s 3D kamerou 90 %** (odhad týmu, ověří pilot). Test samotné fotky na 12 nádobách (61 g, 26 %) je na záložním slajdu Měření.
+**Řeč:** „Jak přesně to sedí po složkách? ▸ Fotka a váha bez 3D kamery: v našem měření 80 procent. ▸ S 3D kamerou čekáme kolem 90 procent. To ověří pilot.“
 
 ### 8 · 2:12–2:34 · Jak to děláme (Ondra)
 **Obraz:** jen stručně, čtyři ikony nad jídelnou: 3D kamera · váha · InterSystems IRIS · kód z lístečku. Pak kruh talíře přeletí čárkovanou hranici VEN, lísteček s identifikátorem zůstane v nemocnici. Podrobnosti jsou až v záložních slajdech.
 **Na plátně:** **Ven jde jen talíř. Pacienta zná jen nemocnice.**
-**Řeč:** „Technicky: 3D kamera změří objem, váha gramy a každý zvážený podnos si pamatuje InterSystems IRIS, takže se odhad zpřesňuje. Ven jde jen anonymní výřez talíře. S pacientem ho spojí až nemocnice uvnitř, podle kódu z lístečku.“
+**Řeč:** „Technicky: 3D kamera změří objem, váha gramy a každý zvážený podnos se zapíše do InterSystems IRIS. Další krok je, aby se z té paměti odhad zpřesňoval. Ven jde jen fotka talíře, bez jména. S pacientem ji spojí až nemocnice uvnitř, podle kódu z lístečku.“
 
 ### 9 · 2:34–2:46 · Škálovatelnost (Ondra)
-**Obraz:** z jedné jídelny FNUSA se kamera vzdálí na mapu: další nemocnice, domovy pro seniory, školní jídelny. V každé se rozsvítí stejná stanice.
+**Obraz:** z jedné jídelny FNUSA se kamera vzdálí na mapu: další nemocnice a domovy pro seniory. V každé se rozsvítí stejná stanice.
 **Na plátně:** **1 stanice = celá nemocnice** (jedna centrální jídelna pro celou FNUSA) · **~600 porcí pro pacienty denně jen ve FNUSA** (fnusa.cz, 2025) · tři ikony: nemocnice (výstup ve FHIR, nasazení v další nemocnici bez psaní propojení na míru), domovy pro seniory, školní jídelny (náš projekt Dojezeno, pilot od prosince).
-**Řeč:** „A škáluje se to snadno. Jedna stanice obslouží celou nemocnici, výstup ve standardu FHIR přečte každá nemocnice a stejný princip už nasazujeme ve školních jídelnách.“
+**Řeč:** „A škáluje se to snadno. ▸ Jedna stanice obslouží celou nemocnici, ▸ stejně tak další nemocnice a domovy pro seniory, ▸ a výstup ve standardu FHIR přečte každá nemocnice.“
 
 ### 10 · 2:46–3:00 · Snědl půlku? Teď to víme. (Ondra)
 **Obraz:** prázdný talíř, kruh kolem něj se zavře a vznikne nápis Dosyta, vedle prázdná karta.

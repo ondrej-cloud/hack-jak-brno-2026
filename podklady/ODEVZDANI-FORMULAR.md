@@ -11,7 +11,7 @@ Hotové texty pro odevzdani.hackjakbrno.cz (uzávěrka 29. 11. v 10:00). Délky 
 Místo odhadu od oka: stanice v jídelně zváží a vyfotí vrácený podnos a lékař v NIS vidí, kolik pacient snědl po složkách.
 ```
 
-- **Delší popis (2559 / 3 000, Markdown):**
+- **Delší popis (2642 / 3 000, Markdown):**
 
 ```
 **Problém.** Kolik pacient snědl, dnes sestra odhaduje od oka po čtvrtinách porce. S váhou takový zápis sedí jen v 61 % (Favaretto et al., Nutrients 2026) a nikdo ho nepřepočítá na energii a bílkoviny. „Snědl půlku“ přitom může znamenat jen 28 % bílkovin, když zůstane maso. Kdo sní čtvrtinu porce, má 2× vyšší riziko úmrtí do 30 dnů (Hiesmayr 2009). Včasná nutriční podpora snížila úmrtnost z 10 na 7 % (EFFORT, Lancet 2019).
@@ -22,7 +22,7 @@ Místo odhadu od oka: stanice v jídelně zváží a vyfotí vrácený podnos a 
 3. Výsledek po složkách, energie a bílkoviny jde přes FHIR do InterSystems IRIS a odtud do karty pacienta v NIS, do pole „snědeno ¼–celá“ (P.1146 nového NIS FNUSA).
 4. Pravidla protokolu EFFORT upozorní nutričního terapeuta (5. den pod 75 % cíle) a navrhnou jídlo, které pacient opravdu sní. Rozhoduje terapeut.
 
-**Co za víkend běží.** Aplikace (stanice, oddělení, pacient, karta v NIS) online i lokálně. Fúze fotky a váhy s kontrolami, odhad z fotky přes Claude API, zápis FHIR R4 Observation a R5 NutritionIntake do IRIS for Health, čtení zpět a verze. 13 testů výpočtu a 7 testů FHIR. V kuchyni FNUSA jsme vážili: samotná fotka se na 12 nádobách spletla průměrně o 61 g (26 %), proto gramy dává váha.
+**Co za víkend běží.** Aplikace (stanice, oddělení, pacient, karta v NIS) online i lokálně. Fúze fotky a váhy s kontrolami, odhad z fotky přes Claude API, zápis FHIR R4 Observation a R5 NutritionIntake do IRIS for Health, čtení zpět a verze. 13 testů výpočtu a 7 testů FHIR. V kuchyni FNUSA jsme vážili: samotná fotka se na 12 nádobách spletla průměrně o 61 g (26 %), proto gramy dává váha. Po složkách vychází fotka + váha v našem měření na 80 %, s 3D kamerou čekáme 90 %.
 
 **Využitelnost v praxi.**
 - Sestra nic nepíše, obsluha jídelny podnos vysype jako dnes. Lékař výsledek vidí v kartě pacienta, kterou zná.
@@ -82,7 +82,7 @@ Rozsah: jedna stanice pokryje celou FNUSA (asi 600 porcí denně) a výstup ve F
 - **Používáte technologie InterSystems?** Ano (FHIR server v IRIS for Health)
 
 ## 4 · Odkazy a obrázek
-- **Repozitář:** https://github.com/ondrej-cloud/dosyta (veřejná kopie bez historie; týmové repo zůstává privátní)
+- **Repozitář:** veřejný a bez citlivých dat (formulář to chce). Týmové repo je privátní a v historii má fotky z FNUSA, proto čistá veřejná kopie.
 - **Live demo:** https://dosyta-hack-jak-brno.netlify.app/aplikace/
 - **Video:** odkaz na YouTube, až bude nahrané (`podklady/odevzdani/dosyta-pruchod.mp4`).
 - **Titulní obrázek:** `podklady/odevzdani/titulni-nahled.jpg`
