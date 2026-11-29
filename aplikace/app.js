@@ -1163,7 +1163,7 @@
   const VOLBY_P1146 = [['1/4', '¼'], ['1/2', '½'], ['3/4', '¾'], ['1', 'celá']];
   const ctvrtinaZ = podil => { const c = CTVRTINY.find(([hr]) => podil < hr) || CTVRTINY[4]; return { kod: c[1], text: c[2] }; };
   const OBNOVA_NIS_MS = 5000;
-  const nis = { kod: null, nacitaniKod: null, stav: null, data: null, pacienti: null, chyba: null, vybrany: null, otisk: '', videne: null, cerstve: new Set(), casovac: null, nacitani: null };
+  const nis = { kod: null, nacitaniKod: null, stav: null, data: null, pacienti: null, chyba: null, vybrany: null, den: null, otisk: '', videne: null, cerstve: new Set(), casovac: null, nacitani: null };
 
   async function ziskejJson(url) {
     try {
@@ -1232,10 +1232,10 @@
       /* nové nebo změněné záznamy se na chvíli zvýrazní (zápis ze stanice se objeví sám) */
       const klice = new Set((nis.data ? nis.data.zaznamy : []).map(z => `${z.ref || z.chod + z.cas}@${z.verze || ''}`));
       nis.cerstve = new Set(nis.videne && nis.videne.kod === kod ? [...klice].filter(k => !nis.videne.klice.has(k)) : []);
-      if (nis.cerstve.size && nis.data && nis.data.zaznamy[0]) nis.vybrany = null;   /* ukaž nejnovější */
+      if (nis.cerstve.size && nis.data && nis.data.zaznamy[0]) { nis.vybrany = null; nis.den = null; }   /* ukaž nejnovější */
       nis.videne = { kod, klice };
       if (aktualniObrazovka !== 'nis' || kod !== nis.kod) return;
-      const otisk = JSON.stringify([nis.stav, nis.data && { ...nis.data, nacteno: null }, nis.pacienti, nis.chyba, nis.vybrany]);
+      const otisk = JSON.stringify([nis.stav, nis.data && { ...nis.data, nacteno: null }, nis.pacienti, nis.chyba, nis.vybrany, nis.den]);
       if (otisk !== nis.otisk) { nis.otisk = otisk; vykresliNis(); } else aktualizujCasNis();
     })().finally(() => { nis.nacitani = null; });
     return nis.nacitani;
@@ -1249,7 +1249,7 @@
   function spustNis(kod) {
     const novy = kod || nis.kod || stav.pacient || vychoziPacient();
     const zmena = novy !== nis.kod;
-    if (zmena) { nis.kod = novy; nis.vybrany = null; nis.otisk = ''; nis.data = null; nis.chyba = null; }
+    if (zmena) { nis.kod = novy; nis.vybrany = null; nis.den = null; nis.otisk = ''; nis.data = null; nis.chyba = null; }
     stav.pacient = pacientPodleId(novy) ? novy : stav.pacient;
     if (!nis.stav || zmena) vykresliNis();   /* hned: výběr pacienta a „načítám“ */
     nactiNis();
@@ -1269,14 +1269,76 @@
     return `<p class="nis-spojeni vypnuto" role="status"><span class="nis-tecka"></span><b>IRIS není připojen</b> · ${popis}</p>`;
   }
 
-  function zdrojHtml(z) {
+  /* ---------- vzhled: karta pacienta webového klienta NIS, jak ji otevře lékař (kořen .nisw, styly v styl.css pod .nisw) ----------
+     Stejně jako slajd 8n prezentace, podle veřejné dokumentace výrobce (podklady/nis-reserse.md): modrošedé okno, horní lišta
+     s otevřenými kartami pacientů, záhlaví pacienta se štítky, sbalené levé menu, záložky panelu a modul Sledování nutrice
+     s tabulkou „Příjem nutričních složek“ (sloupec Snědl) a „Nutriční souhrn“. Bez loga a názvu výrobce, místo loga štítek
+     „Simulace · ukázková data“. Ikony jsou vlastní čárové. Data jsou pořád živě z IRIS (nebo z prohlížeče), jen jinak oblečená. */
+  const NWI = {
+    domu: '<path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h4.4v-5.6h3.2V20H18V9.6"/>',
+    hledat: '<circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 5.3 5.3"/>',
+    oko: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3.2"/>',
+    zavrit: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    dolu: '<path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>',
+    nahoru: '<path d="m6.5 14.5 5.5-5.5 5.5 5.5"/>',
+    uzivatel: '<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="10.2" r="3"/><path d="M6.6 18.2c1.3-2 3.1-3 5.4-3s4.1 1 5.4 3"/>',
+    napoveda: '<circle cx="12" cy="12" r="8.8"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.8v.4M12 16.9v.1"/>',
+    alarm: '<path d="M7 17v-4.5a5 5 0 0 1 10 0V17M4.5 17h15v3h-15ZM12 3.5V5M5.2 6.2l1 1M18.8 6.2l-1 1"/>',
+    zvonek: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4"/>',
+    luzko: '<path d="M3 6v13M3 15.5h18V19M21 15.5V13a3 3 0 0 0-3-3h-7v5.5"/><circle cx="7" cy="12" r="1.8"/>',
+    zpravy: '<path d="M6 3.5h8l4 4v13H6ZM14 3.5v4h4M12 10.5v6M9 13.5h6"/>',
+    pozadavky: '<path d="M6 3.5h8l4 4v13H6ZM14 3.5v4h4M9 14h6M12.6 11.4 15.2 14l-2.6 2.6"/>',
+    lab: '<path d="M7.5 4v12a2 2 0 0 0 4 0V4M13.5 4v12a2 2 0 0 0 4 0V4M6.2 4h6.6M12.2 4h6.6M7.5 11h4M13.5 13h4"/>',
+    ordinace: '<path d="M3.5 6.5h7M3.5 12h5M3.5 17.5h5M13 16.5l5-5a2.6 2.6 0 0 1 3.7 3.7l-5 5a2.6 2.6 0 0 1-3.7-3.7ZM15.5 14l3.7 3.7"/>',
+    nutrice: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0ZM9 3.8c-.9 1 .9 2.2 0 3.6M12.5 3.8c-.9 1 .9 2.2 0 3.6M16 3.8c-.9 1 .9 2.2 0 3.6"/>',
+    teplotka: '<path d="M4 4v16h16M7 15l3.5-4 3 2.5L19 7"/>',
+    rx: '<path d="M6.5 20V4h5a3.5 3.5 0 0 1 0 7h-5M10.5 11l8 9.5M18.5 13.5 12.8 20"/>',
+    tecky: '<circle cx="12" cy="5.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor" stroke="none"/>',
+    menu: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9 4v16M12.8 9.4 15.4 12l-2.6 2.6"/>',
+    zmensit: '<path d="M14 10l6-6M14 10V5.6M14 10h4.4M10 14l-6 6M10 14v4.4M10 14H5.6"/>',
+    zvetsit: '<path d="M14 10l6-6M20 4h-4.4M20 4v4.4M10 14l-6 6M4 20h4.4M4 20v-4.4"/>',
+    podani: '<path d="M3.5 15h3l3.5 2h5a1.5 1.5 0 0 0 0-3h-3M6.5 15v5h-3M15.5 15.5l3.6-2.1a1.5 1.5 0 0 1 1.5 2.6l-5.1 3.4-1 .4M12 3.5v7.5M9 6.5l3-3 3 3"/>',
+    bezNutrice: '<path d="M3.8 12.6l4.8-4.8a3 3 0 0 1 4.2 4.2L8 16.8a3 3 0 0 1-4.2-4.2ZM6.2 10.2l4.2 4.2"/><circle cx="17" cy="16.5" r="3.8"/><path d="m14.3 19.2 5.4-5.4"/>',
+    obnovit: '<path d="M19.5 12a7.5 7.5 0 0 1-13.1 5M4.5 12a7.5 7.5 0 0 1 13.1-5M17.8 3.4V7h-3.6M6.2 20.6V17h3.6"/>',
+    kalendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    kalendarDen: '<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><rect x="10" y="13" width="4" height="3.5" fill="currentColor" stroke="none"/>',
+    dvaVlevo: '<path d="m12 6-6 6 6 6M18 6l-6 6 6 6"/>',
+    vlevo: '<path d="m14.5 6-6 6 6 6"/>',
+    vpravo: '<path d="m9.5 6 6 6-6 6"/>',
+    naKonec: '<path d="M4 12h11.5M11.5 8l4 4-4 4M19.5 6v12"/>',
+    json: '<path d="M8.5 4.5c-2 0-2.5 1-2.5 2.5v2.2c0 1.3-.7 2.3-2 2.8 1.3.5 2 1.5 2 2.8V17c0 1.5.5 2.5 2.5 2.5M15.5 4.5c2 0 2.5 1 2.5 2.5v2.2c0 1.3.7 2.3 2 2.8-1.3.5-2 1.5-2 2.8V17c0 1.5-.5 2.5-2.5 2.5"/>',
+  };
+  const nwi = (id, trida) => `<svg class="nwi${trida ? ' ' + trida : ''}" viewBox="0 0 24 24" aria-hidden="true">${NWI[id]}</svg>`;
+  const DNY_PLNE = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
+  const klicZaznamu = x => x.ref || x.chod + x.cas;
+  const denZaznamu = x => (x && x.cas ? isoDen(new Date(x.cas)) : null);
+  const datumNis = d => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+  const datumPoleNis = d => `${dvojmistne(d.getDate())}.${dvojmistne(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const casNis = iso => { if (!iso) return ''; const d = new Date(iso); return `${datumNis(d)}&nbsp;&nbsp;${d.getHours()}:${dvojmistne(d.getMinutes())}`; };
+  const dvaMista = n => (n == null || Number.isNaN(Number(n)) ? '' : cislo(n, 2));
+  /* „Jaroslav N.“ → příjmení tučně napřed, jako v záhlaví NIS: „N. Jaroslav“ */
+  function jmenoNis(jmeno, kod) {
+    const t = String(jmeno || '').trim().split(/\s+/).filter(Boolean);
+    if (!t.length) return h(kod || 'bez jména');
+    if (t.length === 1) return `<b>${h(t[0])}</b>`;
+    const prijmeni = t.pop();
+    return `<b>${h(prijmeni)}</b> ${h(t.join(' '))}`;
+  }
+
+  /* odkud záznam je a tlačítka na surový FHIR (IRIS živě, nebo záznam sestavený v prohlížeči) */
+  function zdrojNisHtml(z) {
     if (z.zdroj === 'iris') {
-      return `<span class="nis-ref">IRIS FHIR · ${h(z.ref)}${z.verze && z.verze !== '1' ? ` · verze ${h(z.verze)}` : ''}</span>
-        <button type="button" class="tlacitko text male" data-fhir="r4/${h(z.ref)}">FHIR JSON</button>${z.r5_ref ? `<button type="button" class="tlacitko text male" data-fhir="r5/${h(z.r5_ref)}">R5 NutritionIntake</button>` : ''}`;
+      return {
+        text: `zdroj: <b>Dosyta</b> · IRIS FHIR R4 ${h(z.ref)}${z.verze && z.verze !== '1' ? ` (verze ${h(z.verze)})` : ''}${z.r5_ref ? ` · R5 ${h(z.r5_ref)}` : ''}`,
+        tlacitka: `<button type="button" class="nisw-tl" data-fhir="r4/${h(z.ref)}">${nwi('json')}FHIR JSON</button>${z.r5_ref ? `<button type="button" class="nisw-tl" data-fhir="r5/${h(z.r5_ref)}">${nwi('json')}R5 NutritionIntake</button>` : ''}`,
+      };
     }
-    const popis = z.zdroj === 'prohlizec' ? 'prohlížeč · uloženo na stanici' : 'ukázková data';
+    const popis = z.zdroj === 'prohlizec' ? 'uloženo na stanici v tomto prohlížeči' : 'ukázková data';
     const fronta = z.fhir && z.fhir.stav === 'ceka' ? ' · čeká na zápis do IRIS' : z.fhir && z.fhir.ref ? ` · v IRIS ${h(z.fhir.ref)}` : '';
-    return `<span class="nis-ref">${popis}${fronta}</span><button type="button" class="tlacitko text male" data-fhir-mistni="${h(z.chod)}|${h(z.den.iso)}">FHIR JSON</button>`;
+    return {
+      text: `zdroj: <b>Dosyta</b> · FHIR NutritionIntake · ${popis}${fronta}`,
+      tlacitka: `<button type="button" class="nisw-tl" data-fhir-mistni="${h(z.chod)}|${h(z.den.iso)}">${nwi('json')}FHIR JSON</button>`,
+    };
   }
 
   function vykresliNis() {
@@ -1284,85 +1346,174 @@
     const st = nis.stav, d = nis.data;
     const zive = !!(st && st.pripojeno);
     const pacienti = zive && nis.pacienti && nis.pacienti.length ? nis.pacienti : D.PACIENTI.map(p => ({ kod: p.id, jmeno: p.jmeno }));
-    const vyber = `<div class="nis-vyber" role="group" aria-label="Pacient">${pacienti.map(p =>
-      `<a href="#/nis/${h(p.kod)}" class="${p.kod === nis.kod ? 'vybrany' : ''}" ${p.kod === nis.kod ? 'aria-current="true"' : ''}><b>${h(p.jmeno || 'bez jména')}</b><span>${h(p.kod)}</span></a>`).join('')}</div>`;
     const hlava = `
       <header class="titul">
         <p class="krok">NIS · napojení na nemocniční systém</p>
-        <h1>Karta pacienta</h1>
-        <p class="podtitul">Jak změřené jídlo uvidí sestra v nemocničním systému. ${zive ? 'Čte se živě z FHIR serveru IRIS, ne z aplikace.' : 'Bez IRIS ukazujeme data uložená v tomto prohlížeči.'}</p>
+        <h1>Karta pacienta v NIS</h1>
+        <p class="podtitul">Lékař otevře kartu pacienta a v záložce Sledování nutrice vidí, co zapsala Dosyta. ${zive ? 'Čte se živě z FHIR serveru IRIS, ne z aplikace.' : 'Bez IRIS ukazujeme data uložená v tomto prohlížeči.'}</p>
         ${stavSpojeniHtml(st)}
-      </header>${vyber}`;
-    if (!st || (!d && !nis.chyba)) { el.innerHTML = hlava + `<div class="nacitani" role="status"><span class="tocitko" aria-hidden="true"></span><p>${zive || !st ? 'Načítám z IRIS' : 'Načítám'}</p></div>`; return; }
+      </header>`;
+
+    /* výběr pacienta (seznam z IRIS, bez IRIS ukázkoví pacienti): ovládání ukázky nad oknem NIS */
+    const vyber = `<div class="nis-vyber" role="group" aria-label="Pacient">${pacienti.map(p =>
+      `<a href="#/nis/${h(p.kod)}" class="${p.kod === nis.kod ? 'vybrany' : ''}" ${p.kod === nis.kod ? 'aria-current="true"' : ''}><b>${h(p.jmeno || 'bez jména')}</b><span>${h(p.kod)}</span></a>`).join('')}</div>`;
+    /* horní lišta: štítek simulace místo loga, domů, Vyhledat, otevřená karta pacienta, vpravo pracoviště a lékař */
+    const aktivniP = pacienti.find(p => p.kod === nis.kod) || { kod: nis.kod, jmeno: d && d.pacient && d.pacient.jmeno };
+    const karty = `<span class="nisw-karta aktivni" title="lísteček ${h(aktivniP.kod)}">${nwi('oko', 'nisw-karta-ik')}<span>${jmenoNis(aktivniP.jmeno, aktivniP.kod)}</span>${nwi('zavrit', 'nisw-x')}</span>`;
+    const lista = `
+      <div class="nisw-lista">
+        <span class="nisw-sim">Simulace · ukázková data</span>
+        ${nwi('domu', 'nisw-lista-ik')}
+        <span class="nisw-hledat">${nwi('hledat', 'nisw-lista-ik')}Vyhledat</span>
+        ${karty}
+        <span class="nisw-lista-vpravo">
+          <span class="nisw-kod-tmavy">INT-B</span><span>${h(D.ODDELENI)}</span>${nwi('dolu', 'nisw-sipka')}
+          <span class="nisw-uziv">${nwi('uzivatel')}lékař · INT-B</span>${nwi('dolu', 'nisw-sipka')}
+          ${nwi('napoveda', 'nisw-lista-mala')}${nwi('alarm', 'nisw-lista-mala')}${nwi('zvonek', 'nisw-lista-mala')}
+        </span>
+      </div>`;
+    const menu = `
+      <div class="nisw-menu" aria-hidden="true">
+        ${nwi('zpravy')}${nwi('pozadavky')}${nwi('lab')}${nwi('ordinace')}${nwi('nutrice', 'nisw-menu-aktivni')}${nwi('teplotka')}${nwi('rx')}${nwi('tecky')}
+        ${nwi('menu', 'nisw-menu-dole')}
+      </div>`;
+    const zalozky = `
+      <div class="nisw-zalozky" aria-hidden="true">
+        <span class="nisw-aktivni">Sledování nutrice${nwi('zavrit', 'nisw-x')}</span>
+        <span>Vše</span><span>Dekurzy</span><span>Lék. dokumentace</span><span>Konzilia</span><span>LAB</span><span>Ošetřovatelská dokumentace</span><span>Ordinace</span>
+        <span class="nisw-zal-vpravo">${nwi('zmensit')}${nwi('zvetsit')}</span>
+      </div>`;
+    const nastroje = `
+      <div class="nisw-nastroje">
+        <span>${nwi('podani')}Po podáních</span>
+        <span>${nwi('bezNutrice')}Včetně léků bez nutrice</span>
+        <button type="button" class="nisw-nastroj" data-akce="nis-obnovit">${nwi('obnovit')}Obnovit</button>
+        ${nwi('tecky')}
+        <span class="nisw-nacteno" id="nis-nacteno"></span>
+      </div>`;
+    const okno = (pacientHtml, telo) => `${hlava}${vyber}
+      <div class="nisw-obal"><div class="nisw" role="region" aria-label="Simulace karty pacienta v nemocničním informačním systému">
+        ${lista}${pacientHtml}
+        <div class="nisw-telo">${menu}<div class="nisw-panel">${zalozky}${nastroje}${telo}</div></div>
+      </div></div>`;
+    const prazdnaHlava = `<div class="nisw-pacient"><p class="nisw-pac-1"><span class="nisw-jmeno">${h((pacienti.find(p => p.kod === nis.kod) || {}).jmeno || nis.kod || '')}</span></p><p class="nisw-pac-2"><span>lísteček ${h(nis.kod || '')}</span></p></div>`;
+
+    if (!st || (!d && !nis.chyba)) {
+      el.innerHTML = okno(prazdnaHlava, `<div class="nisw-hlaska" role="status"><span class="nisw-tocitko" aria-hidden="true"></span>${zive || !st ? 'Načítám z IRIS…' : 'Načítám…'}</div>`);
+      return;
+    }
     if (!d) {
-      el.innerHTML = hlava + `<div class="chyba" role="alert"><h2>Pacienta se nepodařilo načíst</h2><p>${h(nis.chyba || '')}</p>
-        <div class="tlacitka"><button type="button" class="tlacitko druhotne" data-akce="nis-obnovit">Zkusit znovu</button></div></div>`;
+      el.innerHTML = okno(prazdnaHlava, `<div class="nisw-hlaska nisw-chyba" role="alert"><b>Pacienta se nepodařilo načíst.</b> ${h(nis.chyba || '')}
+        <button type="button" class="nisw-tl" data-akce="nis-obnovit">${nwi('obnovit')}Zkusit znovu</button></div>`);
       return;
     }
 
     const p = d.pacient, zaznamy = d.zaznamy || [];
-    const z = zaznamy.find(x => (x.ref || x.chod + x.cas) === nis.vybrany) || zaznamy.find(x => !x.ref && x.chod + x.cas === d.vychozi) || zaznamy[0];
-    const dnes = zaznamy.filter(x => x.cas && isoDen(new Date(x.cas)) === OKNO[6].iso);
-    const dnesKcal = soucet(dnes, 'kcal'), dnesB = soucet(dnes, 'bilkoviny');
-    const refy = [p.ref, p.pobyt_ref, p.vaha_ref].filter(Boolean).map(h).join(' · ');
-    const karta = `
-      <section class="nis-karta" aria-label="Hlavička pacienta">
-        <div class="nis-kdo">
-          <h2>${h(p.jmeno || 'Pacient')}${p.ukazkova_data ? ' <span class="ukazkova">Ukázková data</span>' : ''}</h2>
-          <p>lísteček <b>${h(p.kod)}</b>${p.narozen ? ` · nar. ${h(p.narozen)}${p.vek ? ` (${h(p.vek)} let)` : ''}` : ''}${p.vaha_kg ? ` · ${cislo(p.vaha_kg)} kg` : ''}</p>
-        </div>
-        <div class="nis-kde">
-          <p>${h(p.misto || D.ODDELENI)}</p>
-          ${refy ? `<p class="nis-ref">IRIS FHIR · ${refy}</p>` : '<p class="nis-ref">prohlížeč · ukázka</p>'}
-        </div>
-        ${p.cil_kcal ? `<div class="nis-dnes"><span class="cap">Dnes z Dosyty</span>
-          <p><b>${kc(dnesKcal)}</b> z ${kc(p.cil_kcal)} kcal <span class="sede">(${proc(dnesKcal / p.cil_kcal)} %)</span> · <b>${kc(dnesB)}</b> z ${kc(p.cil_bilkoviny)} g bílkovin <span class="sede">(${proc(dnesB / p.cil_bilkoviny)} %)</span></p></div>` : ''}
-      </section>`;
+    /* medikační den: jeden den jako v modulu; výchozí je den vybraného (nebo nejnovějšího) záznamu, šipkami po dnech se záznamy */
+    const dny = [...new Set(zaznamy.map(denZaznamu).filter(Boolean))].sort();
+    let z = zaznamy.find(x => klicZaznamu(x) === nis.vybrany) || zaznamy.find(x => !x.ref && x.chod + x.cas === d.vychozi) || zaznamy[0];
+    const den = nis.den && dny.includes(nis.den) ? nis.den : (denZaznamu(z) || dny[dny.length - 1] || OKNO[6].iso);
+    const radkyDne = zaznamy.filter(x => denZaznamu(x) === den)
+      .sort((a, b) => (PORADI.indexOf(a.chod) - PORADI.indexOf(b.chod)) || (a.cas < b.cas ? -1 : 1));
+    if (!radkyDne.includes(z)) z = radkyDne[radkyDne.length - 1];
+    const iDne = dny.indexOf(den);
+    const denD = new Date(`${den}T12:00:00`), dalsiD = new Date(denD.getTime() + DEN_MS);
+    const posledni = radkyDne.map(x => x.zmeneno || x.zapsano || x.cas).filter(Boolean).sort().pop();
 
-    let zapis;
-    if (!z) {
-      zapis = `<div class="nis-zapis nis-prazdny"><p><b>V IRIS zatím není žádný záznam jídla tohoto pacienta.</b></p>
-        <p class="sede">Na Stanici: Naskenovat další podnos → Uložit k pacientovi. Za pár sekund se záznam objeví tady.</p></div>`;
-    } else {
-      const volby = VOLBY_P1146.map(([kod, text]) => `<li class="${kod === z.ctvrtina ? 'vybrana' : ''}"${kod === z.ctvrtina ? ' aria-current="true"' : ''}>${text}</li>`).join('');
-      const slozky = (z.slozky || []).map(s => `<li><span class="js-nazev">${h(s.nazev)}</span>${pruh((s.procent || 0) / 100, s.nazev + ': ')}<span class="js-cisla">${s.procent == null ? '?' : s.procent} %</span><span class="nis-gramy">${kc(s.snedeno_g)} z ${kc(s.nalozeno_g)} g</span></li>`).join('');
-      zapis = `
-      <div class="nis-zapis${nis.cerstve.has(`${z.ref || z.chod + z.cas}@${z.verze || ''}`) ? ' cerstvy' : ''}">
-        <div class="nis-zapis-hlava"><b>${h(z.chod_text || NAZVY[z.chod] || '')} · ${h(kdyText(z.cas))}</b><span>${h(z.jidlo || '')}</span>
-          ${z.stav === 'preliminary' ? '<span class="stav stav-sledovat">ke kontrole</span>' : ''}</div>
-        <div class="nis-pole">
-          <span class="nis-pole-nazev">Snědeno</span>
-          <ol class="nis-volby" aria-label="Snědeno: ¼, ½, ¾ nebo celá porce">${volby}</ol>
-          <span class="nis-vyplneno">${z.ctvrtina === '0' ? 'méně než ¼ · ' : ''}vyplnila Dosyta</span>
-        </div>
-        <div class="nis-mereni">
-          <div><span class="nis-cislo zelene">${cislo(Math.round(z.procent || 0))}<small> %</small></span><span class="pod-cislem">změřeno místo odhadu ¼ až celá</span></div>
-          <div><span class="nis-cislo">${kc(z.kcal)}</span><span class="jednotka">kcal</span><span class="pod-cislem">z ${kc(z.kcal_porce)} kcal porce</span></div>
-          <div><span class="nis-cislo">${cislo(z.bilkoviny, 1)}</span><span class="jednotka">g bílkovin</span><span class="pod-cislem">z ${cislo(z.bilkoviny_porce, 1)} g</span></div>
-        </div>
-        ${slozky ? `<ul class="jidlo-slozky nis-slozky">${slozky}</ul>` : ''}
-        <p class="nis-zdroj">Zdroj: ${zdrojHtml(z)}</p>
+    const refy = [p.ref, p.pobyt_ref].filter(Boolean).map(h).join(' · ');
+    const pacientHtml = `
+      <div class="nisw-pacient">
+        <p class="nisw-pac-1">
+          <span class="nisw-jmeno">${jmenoNis(p.jmeno, p.kod)}</span>
+          ${p.vek ? `<span>${h(p.vek)} let</span>` : ''}
+          <span class="nisw-par"><span class="nisw-stitek">lísteček</span>${h(p.kod)}</span>
+          ${p.narozen ? `<span>nar. ${h(p.narozen)}</span>` : ''}
+          ${p.ukazkova_data ? '<span class="nisw-stitek">ukázková data</span>' : ''}
+        </p>
+        <p class="nisw-pac-2">
+          ${p.vaha_kg ? `<span>${cislo(p.vaha_kg)} kg</span>` : ''}
+          <span class="nisw-par">${nwi('luzko')}${h(p.misto || D.ODDELENI)}</span>
+          ${refy ? `<span class="nisw-par"><span class="nisw-stitek">${zive ? 'IRIS FHIR' : 'prohlížeč'}</span>${refy}</span>` : `<span class="nisw-par"><span class="nisw-stitek">prohlížeč</span>ukázka bez IRIS</span>`}
+        </p>
       </div>`;
-    }
 
-    const radky = zaznamy.slice(0, 12).map(x => {
-      const klic = x.ref || x.chod + x.cas;
-      return `<li class="${x === z ? 'vybrany' : ''}${nis.cerstve.has(`${klic}@${x.verze || ''}`) ? ' cerstvy' : ''}" data-nis-zaznam="${h(klic)}" tabindex="0" role="button" aria-label="${h((x.chod_text || '') + ' ' + kdyText(x.cas))}">
-        <span class="nz-kdy"><b>${h(x.chod_text || NAZVY[x.chod] || '')}</b><span>${h(kdyText(x.cas))}</span></span>
-        <span class="nz-jidlo">${h(x.jidlo || '')}</span>
-        <span class="nz-ctvrt" title="${h(x.ctvrtina_text || '')}">${h((VOLBY_P1146.find(v => v[0] === x.ctvrtina) || ['', '<¼'])[1])}</span>
-        <span class="nz-proc${(x.procent || 0) < 50 ? ' rajce' : ''}">${cislo(Math.round(x.procent || 0))} %</span>
-        <span class="nz-ziv">${kc(x.kcal)} kcal · ${cislo(x.bilkoviny, 1)} g</span>
-        <span class="nz-zdroj">${x.zdroj === 'iris' ? `IRIS · ${h(x.ref)}` : x.zdroj === 'prohlizec' ? 'prohlížeč' : 'ukázka'}</span></li>`;
+    const sipka = (smer, ik, cil, popis) => `<button type="button" class="nisw-sipka-tl" data-nis-den="${cil == null ? '' : h(cil)}"${cil == null ? ' disabled' : ''} aria-label="${popis}" title="${popis}">${nwi(ik)}</button>`;
+    const datumRadek = `
+      <div class="nisw-datum-radek">
+        <span class="nisw-datum">${datumPoleNis(denD)}${nwi('kalendar')}</span>
+        <b>09:00 - ${datumNis(dalsiD)} 8:59</b>
+        <b>${DNY_PLNE[denD.getDay()]}</b>
+        <span class="nisw-sipky">
+          ${sipka('prvni', 'dvaVlevo', iDne > 0 ? dny[0] : null, 'První den se záznamy')}
+          ${sipka('predchozi', 'vlevo', iDne > 0 ? dny[iDne - 1] : null, 'Předchozí den')}
+          ${sipka('dnes', 'kalendarDen', dny.includes(OKNO[6].iso) && den !== OKNO[6].iso ? OKNO[6].iso : null, 'Dnes')}
+          ${sipka('dalsi', 'vpravo', iDne >= 0 && iDne < dny.length - 1 ? dny[iDne + 1] : null, 'Další den')}
+          ${sipka('posledni', 'naKonec', iDne >= 0 && iDne < dny.length - 1 ? dny[dny.length - 1] : null, 'Poslední den se záznamy')}
+        </span>
+        <b>akt. epizoda</b>
+        <span class="nisw-prepinac" aria-hidden="true"><i>kJ</i><i class="nisw-zap">kcal</i></span>
+        ${posledni ? `<span class="nisw-zmena">Poslední změna: Dosyta&nbsp;&nbsp;${casNis(posledni)}</span>` : ''}
+      </div>`;
+
+    /* Příjem nutričních složek: řádek = jídlo ze záznamu FHIR; Snědl = změřený podíl energie (místo odhadu 0/25/50/100 %) */
+    const radky = radkyDne.map(x => {
+      const klic = klicZaznamu(x), cerstvy = nis.cerstve.has(`${klic}@${x.verze || ''}`), vybrany = x === z;
+      const ctvrt = (VOLBY_P1146.find(v => v[0] === x.ctvrtina) || ['', 'méně než ¼'])[1];
+      let radek = `<tr class="nisw-radek${vybrany ? ' vybrany' : ''}${cerstvy ? ' cerstvy' : ''}" data-nis-zaznam="${h(klic)}" tabindex="0" aria-label="${h((x.chod_text || NAZVY[x.chod] || '') + ' ' + kdyText(x.cas))}"${vybrany ? ' aria-current="true"' : ''}>
+        <td class="ro">Dieta</td>
+        <td class="ro">${h(x.chod_text || NAZVY[x.chod] || '')} - ${h(x.jidlo || '')}${cerstvy ? ' <span class="nisw-novy">nový</span>' : ''}${x.stav === 'preliminary' ? ' <span class="nisw-kontrola">ke kontrole</span>' : ''}</td>
+        <td class="nisw-snedl" title="P.1146 snědeno: ${h(ctvrt)}"><b>${x.procent == null ? '' : `${cislo(Math.round(x.procent))}%`}</b></td>
+        <td>${casNis(x.cas)}</td>
+        <td class="c">${dvaMista(x.kcal)}</td>
+        <td class="c">${dvaMista(x.bilkoviny)}</td>
+        <td class="nisw-akce">${x.zdroj === 'iris'
+          ? `<button type="button" class="nisw-ik-tl" data-fhir="r4/${h(x.ref)}" title="FHIR JSON z IRIS" aria-label="FHIR JSON">${nwi('json')}</button>`
+          : `<button type="button" class="nisw-ik-tl" data-fhir-mistni="${h(x.chod)}|${h(x.den.iso)}" title="FHIR JSON" aria-label="FHIR JSON">${nwi('json')}</button>`}</td>
+      </tr>`;
+      if (vybrany) {
+        const zdroj = zdrojNisHtml(x);
+        const slozky = (x.slozky || []).map(s => `${(s.procent || 0) < 50 ? `<b class="nisw-malo">${h(s.nazev)} ${s.procent == null ? '?' : s.procent} %</b>` : `${h(s.nazev)} ${s.procent == null ? '?' : s.procent} %`}`).join(' · ');
+        radek += `<tr class="nisw-detail"><td></td><td colspan="6"><div>
+          <span>${zdroj.text} · P.1146 snědeno: ${h(ctvrt)}${x.kcal_porce ? ` · z porce ${kc(x.kcal_porce)} kcal a ${cislo(x.bilkoviny_porce || 0, 1)} g bílkovin` : ''}</span>
+          ${slozky ? `<span>${slozky}</span>` : ''}
+          <span class="nisw-detail-tl">${zdroj.tlacitka}</span></div></td></tr>`;
+      }
+      return radek;
     }).join('');
+    const prazdne = `<tr class="nisw-prazdny"><td colspan="7"><b>${zaznamy.length ? 'Tento den není žádný záznam jídla.' : `V ${zive ? 'IRIS' : 'prohlížeči'} zatím není žádný záznam jídla tohoto pacienta.`}</b>
+      Na Stanici: Naskenovat další podnos → Uložit k pacientovi. Za pár sekund se záznam objeví tady.</td></tr>`;
+    const prijem = `
+      <div class="nisw-sekce">
+        <p class="nisw-sekce-hlava"><b>Příjem nutričních složek</b>${nwi('nahoru')}</p>
+        <table class="nisw-tab nisw-prijem">
+          <colgroup><col style="width:56px"><col><col style="width:84px"><col style="width:140px"><col style="width:112px"><col style="width:172px"><col style="width:52px"></colgroup>
+          <thead><tr><th>Typ</th><th>Položka</th><th>Snědl</th><th>Datum a čas</th><th>Energie v kcal</th><th>Bílkoviny (proteiny) [g]</th><th>Akce</th></tr></thead>
+          <tbody>${radky || prazdne}</tbody>
+        </table>
+      </div>`;
+
+    /* Nutriční souhrn: příjem dne proti dennímu plánu (cíl z hmotnosti, stejné pravidlo jako zbytek aplikace) */
+    const sumK = soucet(radkyDne.map(x => x.kcal || 0)), sumB = soucet(radkyDne.map(x => x.bilkoviny || 0));
+    const radekSouhrnu = (nazev, prijato, plan) => {
+      const pl = plan ? proc(prijato / plan) : null;
+      return `<tr><td class="ro">${nazev}</td><td class="c"><b>${kc(prijato)}</b></td><td class="c">${plan ? kc(plan) : ''}</td>
+        <td class="c${pl != null && pl < 75 && radkyDne.length ? ' nisw-pod-planem' : ''}">${pl == null ? '' : `${pl} %`}</td><td class="c">${plan ? kc(prijato - plan) : ''}</td><td></td></tr>`;
+    };
+    const souhrn = `
+      <div class="nisw-sekce">
+        <p class="nisw-sekce-hlava"><b>Nutriční souhrn</b>${nwi('nahoru')}</p>
+        <table class="nisw-tab nisw-souhrn">
+          <colgroup><col style="width:236px"><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:160px"><col></colgroup>
+          <thead><tr><th>Nutriční složka</th><th>Příjem celkem</th><th>Denní plán</th><th>Plnění plánu</th><th>Deficit/přebytek</th><th></th></tr></thead>
+          <tbody>${radekSouhrnu('Energie v kcal', sumK, p.cil_kcal)}${radekSouhrnu('Bílkoviny (proteiny) [g]', sumB, p.cil_bilkoviny)}</tbody>
+        </table>
+      </div>`;
+
     const pata = zive
-      ? `Dotaz NIS: <code>${h(d.dotaz || '')}</code><br><span id="nis-nacteno"></span> · obnovuje se samo každých ${OBNOVA_NIS_MS / 1000} s · <button type="button" class="tlacitko text male" data-akce="nis-obnovit">Načíst teď</button>`
+      ? `Dotaz NIS: <code>${h(d.dotaz || '')}</code><br>obnovuje se samo každých ${OBNOVA_NIS_MS / 1000} s · <button type="button" class="tlacitko text male" data-akce="nis-obnovit">Načíst teď</button>`
       : `IRIS FHIR není připojen (statická verze nebo server bez IRIS). Spuštění: <code>integrace/spust-iris.sh</code> a <code>python3 aplikace/server.py</code>.`;
 
-    el.innerHTML = `${hlava}${karta}
-      <section class="sekce" aria-labelledby="h-nis-zapis"><h2 id="h-nis-zapis">Ošetřovatelský záznam · příjem stravy</h2>${zapis}</section>
-      ${radky ? `<section class="sekce" aria-labelledby="h-nis-posledni"><h2 id="h-nis-posledni">Poslední záznamy</h2><ul class="skupina nis-zaznamy">${radky}</ul></section>` : ''}
-      <p class="poznamka-pod nis-pata">${pata}</p>`;
+    el.innerHTML = okno(pacientHtml, `${datumRadek}<div class="nisw-obsah">${prijem}${souhrn}</div>`) + `<p class="poznamka-pod nis-pata">${pata}</p>`;
     aktualizujCasNis();
   }
 
@@ -1560,7 +1711,9 @@
       if (fm) { const [chod, den] = fm.dataset.fhirMistni.split('|'); return ukazFhirMistni(chod, den); }
       if (e.target.closest('[data-akce="nis-obnovit"]')) { nis.otisk = ''; return nactiNis(); }
       const r = e.target.closest('[data-nis-zaznam]');
-      if (r) { nis.vybrany = r.dataset.nisZaznam; nis.otisk = ''; vykresliNis(); const k = $('#h-nis-zapis'); if (k) k.scrollIntoView({ block: 'start', behavior: snizenyPohyb() ? 'auto' : 'smooth' }); }
+      const dn = e.target.closest('[data-nis-den]');
+      if (dn) { if (!dn.disabled && dn.dataset.nisDen) { nis.den = dn.dataset.nisDen; nis.vybrany = null; nis.otisk = ''; vykresliNis(); } return; }
+      if (r) { nis.vybrany = r.dataset.nisZaznam; nis.otisk = ''; vykresliNis(); const k = $(`#obr-nis [data-nis-zaznam="${CSS.escape(nis.vybrany)}"]`); if (k) k.focus({ preventScroll: true }); }
     });
     $('#obr-nis').addEventListener('keydown', e => {
       const r = e.target.closest('[data-nis-zaznam]');

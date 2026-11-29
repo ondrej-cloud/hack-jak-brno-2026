@@ -608,74 +608,153 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
 .nis-spojeni.ok .nis-tecka { background: var(--zelena); box-shadow: 0 0 0 4px var(--zelena-svetla); }
 .nis-spojeni.ceka .nis-tecka { animation: blikani 1.2s ease-in-out infinite; }
 @keyframes blikani { 50% { opacity: 0.25; } }
-.nis-vyber { display: flex; gap: 8px; overflow-x: auto; margin: -8px 0 28px; padding: 2px 2px 6px; scrollbar-width: thin; }
+.nis-vyber { display: flex; gap: 8px; overflow-x: auto; margin: -8px 0 22px; padding: 2px 2px 6px; scrollbar-width: thin; }
 .nis-vyber a { display: grid; flex: none; padding: 9px 14px; border-radius: 12px; background: var(--plocha); color: var(--text); text-decoration: none; line-height: 1.2; box-shadow: inset 0 0 0 1px transparent; }
 .nis-vyber a b { font-size: 16px; font-weight: 600; }
 .nis-vyber a span { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .nis-vyber a:hover b { color: var(--zelena); }
 .nis-vyber a.vybrany { box-shadow: inset 0 0 0 2px var(--zelena); }
-.nis-karta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 28px; background: var(--plocha); border-radius: 22px; padding: 24px 28px; }
-.nis-kdo h2 { font-size: 32px; letter-spacing: -0.02em; }
-.nis-kdo p, .nis-kde p { margin-top: 6px; font-size: 17px; color: var(--text-2); }
-.nis-kdo p b { color: var(--text); font-variant-numeric: tabular-nums; }
-.nis-kde { text-align: right; }
-.nis-kde p:first-child { margin-top: 2px; color: var(--text); font-weight: 600; }
-.nis-ref { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text-2); }
-.nis-dnes { grid-column: 1 / -1; border-top: 0.5px solid var(--oddelovac); padding-top: 14px; display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
-.nis-dnes .cap { margin: 0; }
-.nis-dnes p { font-size: 18px; font-variant-numeric: tabular-nums; }
-#obr-nis .sekce { margin-top: 44px; }
-.nis-zapis { background: var(--plocha); border-radius: 22px; padding: 22px 28px 20px; border-left: 8px solid var(--zelena); }
-.nis-zapis.cerstvy { animation: cerstvy 3.2s var(--ven) both; }
-.nis-prazdny { border-left-color: var(--seda); }
-.nis-prazdny p + p { margin-top: 6px; }
-.nis-zapis-hlava { display: flex; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; }
-.nis-zapis-hlava b { font-size: 20px; }
-.nis-zapis-hlava > span:not(.stav) { color: var(--text-2); font-size: 17px; }
-.nis-pole { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; margin-top: 16px; padding: 14px 0; border-top: 0.5px solid var(--oddelovac); border-bottom: 0.5px solid var(--oddelovac); }
-.nis-pole-nazev { font-size: 17px; font-weight: 600; min-width: 84px; }
-.nis-volby { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
-.nis-volby li { min-width: 62px; min-height: 42px; padding: 0 10px; display: grid; place-items: center; border-radius: 10px; background: var(--ovladac); color: var(--text-2); font-weight: 600; font-size: 18px; }
-.nis-volby li.vybrana { background: var(--zelena); color: #fff; }
-.nis-vyplneno { font-size: 14px; font-weight: 700; color: var(--zelena-tmava); background: var(--zelena-svetla); padding: 4px 10px; border-radius: 8px; }
-.nis-mereni { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 20px 0 18px; }
-.nis-cislo { font-family: var(--pismo-cisla); font-size: 60px; font-weight: 700; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
-.nis-cislo small { font-size: 28px; letter-spacing: 0; }
-.nis-mereni .pod-cislem { font-size: 15px; }
-.nis-slozky { padding: 0; margin-bottom: 4px; }
-.nis-slozky li { grid-template-columns: minmax(110px, 1fr) minmax(80px, 1.2fr) 52px 110px; }
-.nis-gramy { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.nis-zdroj { display: flex; align-items: center; gap: 2px 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--oddelovac); font-size: 15px; color: var(--text-2); }
-.nis-zdroj .nis-ref { color: var(--text); }
-.nis-zaznamy li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 46px 64px 150px 190px; align-items: center; gap: 14px; padding: 14px 0; cursor: pointer; }
-.nis-zaznamy li.cerstvy { animation: cerstvy 3.2s var(--ven) both; }
-.nis-zaznamy li:hover .nz-jidlo, .nis-zaznamy li:focus-visible .nz-jidlo { color: var(--zelena); }
-.nis-zaznamy li.vybrany .nz-kdy b { color: var(--zelena); }
-.nz-kdy { display: grid; line-height: 1.25; }
-.nz-kdy b { font-size: 17px; }
-.nz-kdy span, .nz-ziv { font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.nz-jidlo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nz-ctvrt { justify-self: center; min-width: 40px; text-align: center; padding: 3px 6px; border-radius: 8px; background: var(--ovladac); font-weight: 600; }
-.nz-proc { text-align: right; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.nz-zdroj { font: 13px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nis-pata { margin-top: 18px; }
 .nis-pata code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; word-break: break-all; color: var(--text); }
-@media (max-width: 980px) {
-  .nis-zaznamy li { grid-template-columns: 110px minmax(0, 1fr) 46px 64px; grid-template-areas: "kdy jidlo ctvrt proc" "kdy ziv zdroj zdroj"; row-gap: 4px; }
-  .nz-kdy { grid-area: kdy; } .nz-jidlo { grid-area: jidlo; } .nz-ctvrt { grid-area: ctvrt; } .nz-proc { grid-area: proc; } .nz-ziv { grid-area: ziv; } .nz-zdroj { grid-area: zdroj; text-align: right; }
+
+/* ---------- karta pacienta ve vzhledu webového klienta NIS (lékař, modul Sledování nutrice) ----------
+   Všechno pod kořenem .nisw (a obalem .nisw-obal), nic nesahá na zbytek aplikace. Barvy, rozměry a písmo podle snímků veřejné
+   dokumentace výrobce (podklady/nis-reserse.md), stejně jako slajd 8n prezentace: Material Blue Grey a Green, písmo 13–15 px,
+   řádek tabulky 24 px. Bez loga a názvu výrobce, místo loga štítek „Simulace · ukázková data“. Okno je široké jako skutečný
+   klient (vyleze z 1180 px sloupce aplikace až na 1400 px), na úzké obrazovce se posouvá do strany. */
+@font-face { font-family: "nisw-open-sans"; src: url("fonts/opensans-latin.woff2") format("woff2"); font-weight: 300 800; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "nisw-open-sans"; src: url("fonts/opensans-latin-ext.woff2") format("woff2"); font-weight: 300 800; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Open Sans © The Open Sans Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org) */
+
+.nisw-obal { --nisw-sirka: min(1400px, calc(100vw - 56px)); width: var(--nisw-sirka); margin-left: calc((100% - var(--nisw-sirka)) / 2);
+  overflow-x: auto; border-radius: 9px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 18px 50px rgba(38, 50, 56, 0.18); }
+.nisw {
+  --nw-chrom: #546e7a; --nw-chrom-tmavy: #455a64; --nw-chrom-text: #cfd8dc;
+  --nw-zalozky: #eceff1; --nw-zalozky-linka: #dfe5e8; --nw-sekce: #f5f7f9; --nw-thead: #e4eaec; --nw-plocha: #ffffff; --nw-linka: #cfd8dc;
+  --nw-text: #263238; --nw-text-2: #455a64; --nw-text-3: #78909c;
+  --nw-zelena: #43a047; --nw-zelena-zalozka: #4caf50; --nw-zelena-svetla: #e8f5e9;
+  --nw-cervena-bunka: #f2cccc; --nw-cervena-text: #c62828; --nw-oranzova: #e8750a; --nw-oranzova-svetla: #ffe4ca;
+  --nw-pismo: "nisw-open-sans", "Open Sans", "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  min-width: 1060px; display: flex; flex-direction: column; min-height: 560px; background: var(--nw-chrom); color: var(--nw-text);
+  font: 400 13px/1.35 var(--nw-pismo); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; text-align: left;
 }
-@media (max-width: 680px) {
-  .nis-karta { grid-template-columns: 1fr; padding: 20px; }
-  .nis-kde { text-align: left; }
-  .nis-kdo h2 { font-size: 26px; }
-  .nis-zapis { padding: 18px 18px 16px; border-left-width: 6px; }
-  .nis-mereni { grid-template-columns: 1fr 1fr; gap: 18px; }
-  .nis-mereni > div:first-child { grid-column: 1 / -1; }
-  .nis-cislo { font-size: 46px; }
-  .nis-volby li { min-width: 52px; }
-  .nis-slozky li { grid-template-columns: minmax(0, 1fr) 64px 54px; }
-  .nis-slozky .js-cisla { white-space: nowrap; }
-  .nis-slozky .nis-gramy { display: none; }
-  .nis-zaznamy li { grid-template-columns: 84px minmax(0, 1fr) 40px 54px; gap: 4px 10px; }
-  .nz-proc { font-size: 17px; }
-  .nz-zdroj { grid-column: 1 / -1; grid-row: 3; text-align: left; }
-}
+.nisw p { margin: 0; }
+.nisw b { font-weight: 700; }
+.nisw a { color: inherit; text-decoration: none; }
+.nisw button { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; }
+.nisw :focus-visible { outline: 2px solid var(--nw-zelena); outline-offset: 1px; border-radius: 3px; }
+.nisw .nwi { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* horní lišta: štítek simulace místo loga, domů, Vyhledat, otevřené karty pacientů; vpravo pracoviště, lékař, ?, upozornění */
+.nisw-lista { flex: 0 0 52px; display: flex; align-items: center; gap: 16px; padding: 0 14px 0 10px; color: #ffffff; white-space: nowrap; }
+.nisw-sim { flex: none; padding: 5px 9px; border-radius: 999px; background: #e8b43c; color: #1e1a16; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; }
+.nisw .nisw-lista-ik { width: 26px; height: 26px; }
+.nisw-hledat { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: #dfe5e8; }
+.nisw-karta { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 36px; padding: 0 8px 0 9px; border-radius: 4px; background: var(--nw-plocha);
+  color: var(--nw-text-2); font-size: 15px; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+.nisw .nisw-karta-ik { width: 23px; height: 23px; color: var(--nw-zelena); stroke-width: 2.1; }
+.nisw .nisw-x { width: 15px; height: 15px; stroke-width: 2.4; }
+.nisw-lista-vpravo { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; color: #eceff1; }
+.nisw-kod-tmavy { padding: 2px 5px; border-radius: 3px; background: var(--nw-chrom-tmavy); color: var(--nw-chrom-text); font-size: 11.5px; font-weight: 700; line-height: 1.35; }
+.nisw .nisw-sipka { width: 17px; height: 17px; color: var(--nw-chrom-text); }
+.nisw-uziv { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; }
+.nisw-uziv .nwi { width: 20px; height: 20px; }
+.nisw .nisw-lista-mala { width: 22px; height: 22px; margin-left: 12px; }
+
+/* záhlaví pacienta: dva řádky na modrošedé, jméno 30 px s tučným příjmením, štítky jako šedé obdélníčky */
+.nisw-pacient { flex: 0 0 74px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 0 14px 6px 16px; color: #ffffff; white-space: nowrap; }
+.nisw-pac-1 { display: flex; align-items: center; gap: 16px; height: 40px; font-size: 15px; }
+.nisw-pac-2 { display: flex; align-items: center; gap: 22px; height: 26px; font-size: 14.5px; }
+.nisw-jmeno { font-size: 30px; line-height: 1; letter-spacing: -0.005em; margin-right: 2px; }
+.nisw-par { display: inline-flex; align-items: center; gap: 6px; }
+.nisw-pac-2 .nwi { width: 21px; height: 21px; }
+.nisw-stitek { display: inline-flex; align-items: center; height: 21px; padding: 0 5px; border-radius: 3px; background: var(--nw-linka); color: var(--nw-text-2); font-size: 12px; font-weight: 700; line-height: 1; }
+
+/* tělo: sbalené levé menu a bílý panel se zaobleným horním rohem */
+.nisw-telo { flex: 1; min-height: 0; display: flex; }
+.nisw-menu { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 6px 0 12px; color: #eceff1; }
+.nisw-menu .nwi { width: 25px; height: 25px; }
+.nisw-menu .nisw-menu-aktivni { width: 36px; height: 36px; margin: -5px 0; padding: 5px; border-radius: 6px; background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+.nisw-menu .nisw-menu-dole { margin-top: auto; }
+.nisw-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; margin-right: 6px; border-radius: 8px 8px 0 0; overflow: hidden; background: var(--nw-plocha); }
+
+.nisw-zalozky { flex: 0 0 38px; display: flex; align-items: stretch; background: var(--nw-zalozky); white-space: nowrap; }
+.nisw-zalozky > span { display: flex; align-items: center; padding: 0 9px; font-size: 13.5px; color: #546e7a; border-right: 1px solid var(--nw-zalozky-linka); }
+.nisw-zalozky > .nisw-aktivni { position: relative; gap: 12px; padding: 0 11px 2px; border-right: 0; border-radius: 8px 8px 0 0; background: var(--nw-plocha);
+  font-size: 16.5px; font-weight: 700; color: var(--nw-text-2); box-shadow: 3px 0 5px rgba(69, 90, 100, 0.12); }
+.nisw-zalozky > .nisw-aktivni::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 3px; height: 4px; border-radius: 2px; background: var(--nw-zelena-zalozka); }
+.nisw-zalozky > .nisw-aktivni .nwi { width: 14px; height: 14px; color: #546e7a; }
+.nisw-zalozky > .nisw-zal-vpravo { margin-left: auto; gap: 16px; padding: 0 12px; border-right: 0; }
+.nisw-zal-vpravo .nwi { width: 22px; height: 22px; }
+
+.nisw-nastroje { flex: 0 0 36px; display: flex; align-items: center; gap: 18px; padding: 0 12px 0 9px; color: #37474f; font-size: 13.5px; white-space: nowrap; }
+.nisw-nastroje > span, .nisw .nisw-nastroj { display: inline-flex; align-items: center; gap: 6px; }
+.nisw-nastroje .nwi { color: var(--nw-text-2); }
+.nisw .nisw-nastroj:hover { color: var(--nw-zelena); }
+.nisw-nastroje .nisw-nacteno { margin-left: auto; font-size: 11px; color: var(--nw-text-3); }
+
+.nisw-datum-radek { flex: 0 0 34px; display: flex; align-items: center; gap: 15px; padding: 0 12px 0 8px; font-size: 11.5px; white-space: nowrap; }
+.nisw-datum { display: inline-flex; align-items: center; justify-content: space-between; width: 128px; height: 26px; padding: 0 5px 0 7px; border: 1px solid var(--nw-linka); border-radius: 3px;
+  font-size: 13.5px; color: var(--nw-text-2); }
+.nisw-datum .nwi { width: 19px; height: 19px; color: #607d8b; }
+.nisw-sipky { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; }
+.nisw .nisw-sipka-tl { display: grid; place-items: center; width: 28px; height: 26px; border-radius: 3px; color: var(--nw-text-2); }
+.nisw .nisw-sipka-tl .nwi { width: 18px; height: 18px; stroke-width: 1.8; }
+.nisw .nisw-sipka-tl:hover:not(:disabled) { background: var(--nw-zalozky); }
+.nisw .nisw-sipka-tl:disabled { opacity: 0.35; cursor: default; }
+.nisw-prepinac { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--nw-linka); border-radius: 3px; }
+.nisw-prepinac i { padding: 0 5px; border-radius: 2px; font-style: normal; font-size: 13.5px; line-height: 20px; color: #546e7a; }
+.nisw-prepinac .nisw-zap { background: var(--nw-zelena); color: #ffffff; }
+.nisw-zmena { margin-left: auto; font-size: 11px; color: var(--nw-text-3); }
+
+/* obsah modulu: sbalitelné sekce s tabulkami (hlavička 22 px, řádek 24 px, linky #cfd8dc) */
+.nisw-obsah { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 4px 10px 14px 6px; }
+.nisw-sekce { border: 1px solid var(--nw-linka); border-radius: 4px; overflow: hidden; background: var(--nw-plocha); }
+.nisw-sekce-hlava { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 8px 0 10px; background: var(--nw-sekce);
+  border-bottom: 1px solid var(--nw-linka); font-size: 14px; color: #37474f; }
+.nisw-sekce-hlava .nwi { width: 22px; height: 22px; color: var(--nw-text-2); stroke-width: 2; }
+.nisw-tab { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; color: var(--nw-text); }
+.nisw-tab th { height: 22px; padding: 0 5px; background: var(--nw-thead); border-right: 1px solid var(--nw-linka); text-align: left; font-size: 11.5px; font-weight: 400; color: var(--nw-text-2); white-space: nowrap; overflow: hidden; }
+.nisw-tab td { height: 24px; padding: 0 5px; border-top: 1px solid var(--nw-linka); border-right: 1px solid var(--nw-linka); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nisw-tab th:last-child, .nisw-tab td:last-child { border-right: 0; }
+.nisw-tab .ro { background: var(--nw-zalozky); }
+.nisw-prijem td.ro:first-child { color: var(--nw-text-3); }
+.nisw-tab .c { text-align: right; }
+.nisw-radek { cursor: pointer; }
+.nisw-radek:hover td { background-color: #f1f8f2; }
+.nisw-radek:focus-visible { outline: 2px solid var(--nw-zelena); outline-offset: -2px; }
+.nisw-tab .nisw-radek.vybrany td { background: var(--nw-zelena-svetla); }
+.nisw-tab .nisw-radek.vybrany td:first-child { box-shadow: inset 2px 0 0 var(--nw-zelena); }
+.nisw-radek.cerstvy td { animation: nisw-cerstvy 3.2s ease-out both; }
+@keyframes nisw-cerstvy { 0%, 40% { background-color: #c8e6c9; } 100% { background-color: transparent; } }
+.nisw-snedl { position: relative; }
+.nisw-snedl::after { content: ""; position: absolute; right: 0; top: 0; border-style: solid; border-width: 0 7px 7px 0; border-color: transparent var(--nw-zelena) transparent transparent; }
+.nisw-novy, .nisw-kontrola { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; font-size: 10.5px; font-weight: 700; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 1px; }
+.nisw-novy { background: var(--nw-zelena); color: #ffffff; }
+.nisw-kontrola { background: var(--nw-oranzova-svetla); color: #8a4504; box-shadow: inset 0 0 0 1px var(--nw-oranzova); }
+.nisw-akce { text-align: center; }
+.nisw .nisw-ik-tl { display: inline-grid; place-items: center; width: 26px; height: 20px; border-radius: 3px; color: var(--nw-text-2); vertical-align: middle; }
+.nisw .nisw-ik-tl .nwi { width: 17px; height: 17px; }
+.nisw .nisw-ik-tl:hover { background: var(--nw-thead); color: var(--nw-zelena); }
+.nisw-tab .nisw-detail td { height: auto; padding: 4px 6px; background: var(--nw-sekce); border-top-color: #e3e8eb; font-size: 11.5px; color: var(--nw-text-2); white-space: normal; }
+.nisw-detail td > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 24px; }
+.nisw-detail b { color: var(--nw-text); }
+.nisw-detail .nisw-malo { color: var(--nw-cervena-text); }
+.nisw-detail-tl { display: inline-flex; gap: 6px; margin-left: auto; }
+.nisw .nisw-tl { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 6px; border: 1px solid var(--nw-linka); border-radius: 3px; background: var(--nw-plocha);
+  color: #546e7a; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+.nisw .nisw-tl .nwi { width: 16px; height: 16px; stroke-width: 1.8; }
+.nisw .nisw-tl:hover { border-color: var(--nw-zelena); color: var(--nw-zelena); }
+.nisw-tab .nisw-prazdny td { height: 48px; padding: 0 10px; white-space: normal; color: var(--nw-text-2); }
+.nisw-souhrn td { font-size: 13px; }
+.nisw-souhrn td.ro { color: var(--nw-text); }
+.nisw-tab .nisw-pod-planem { background: var(--nw-cervena-bunka); color: var(--nw-cervena-text); font-weight: 700; }
+
+/* načítání a chyba uvnitř panelu */
+.nisw-hlaska { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 10px; padding: 12px 14px; border: 1px solid var(--nw-linka); border-radius: 4px; background: var(--nw-sekce); font-size: 13.5px; color: var(--nw-text-2); }
+.nisw-chyba { border-color: var(--nw-oranzova); background: var(--nw-oranzova-svetla); color: var(--nw-text); }
+.nisw-tocitko { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--nw-linka); border-top-color: var(--nw-zelena); animation: toceni 0.9s linear infinite; }
+@media (min-width: 1600px) { .nisw { zoom: 1.12; } }
+@media (prefers-reduced-motion: reduce) { .nisw-radek.cerstvy td, .nisw-tocitko { animation: none; } }

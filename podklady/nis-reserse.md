@@ -54,34 +54,39 @@ Veřejná dokumentace výrobce (STAPRO infocentrum, Confluence, bez přihlášen
 10. Učební text SZŠ Považská Bystrica „Elektronické vedenie ošetrovateľskej dokumentácie“ (2022, SK): popisuje cestu „Pacient – dokumentácia → Nová klinická udalosť → Ošetr. dok.“ v desktopovém klientu. https://cloud-c.edupage.org/cloud/ose.anamnezy-ucebny_text.pdf (adresa s podpisem, mohla vypršet).
 11. AKORD, jen pro úplnost (nepoužito): bakalářská práce VŠB-TUO 2019 „Klinický informační systém FONS Akord: laboratorní úlohy“ se screenshoty, http://hdl.handle.net/10084/136167.
 
-## Co z toho slajd bere (styl, žádné převzaté grafické prvky)
+## Co z toho slajd bere (přestavba 29. 11. ráno, podle skutečných snímků)
 
-Barvy jsme změřili ze screenshotů. Je to paleta Material Design: Blue Grey a Green.
+Ondra chtěl, aby obrazovka vypadala přesně jako karta pacienta, kterou si otevře lékař. Proto jsme stáhli obrázky přímo z výše uvedených stránek (Confluence REST API `/wiki/rest/api/content/<id>/child/attachment`, jen do dočasné složky, do repa ne) a podle nich změřili barvy, rozměry a rozložení. Použité snímky:
 
-| Prvek | Ve skutečném rozhraní | Na slajdu (`.ns`) |
-|---|---|---|
-| Okno | celé modrošedé #546e7a, panely na něm | `--ns-chrom: #546e7a` |
-| Horní lišta | logo, domů, Vyhledat, bílý štítek otevřené karty (zelené oko, ×), vpravo pracoviště ▾, uživatel ▾, ?, zvonek | totéž; **místo loga** je žlutý štítek „Simulace · ukázková data“ |
-| Záhlaví pacienta | jméno velké bílé, příjmení tučně, tmavší podklad #455a64; ♂ v modrém kolečku, věk, šedé štítky kódů (#cfd8dc), výška a váha, lůžko, dieta s příborem; druhý řádek diagnóza a hospitalizace | „**N.** Jaroslav“, ♂ 78 let, 111, 176 cm/74 kg, lůžko 12/3, dieta 3; J18.9, INT-B, NRS 3 (červený štítek jako rizikový příznak), lísteček 4127 |
-| Levé menu | schovatelné, na modrošedé | schované: jen ⋮ a ikona „ukázat menu“ |
-| Panel | bílý, zaoblený horní roh, pruh záložek #eceff1 | `--ns-panel: #eceff1` |
-| Aktivní záložka | bílá, tučná, ×, zelené podtržení #4caf50 | „Výživa · Dosyta ×“ se zeleným podtržením (`--ns-akcent: #43a047`) |
-| Lišta nástrojů | ikony s popiskem, ⋮, datum, « ‹ 📅 › », kJ / kcal | totéž |
-| Sekce formuláře | šedá hlavička #e4eaec, zkratka v rámečku, název, stav, ▴ | „OZ Ošetřovatelský záznam · oběd · stav: Nový záznam“ |
-| Přepínač | rámeček #b0bec5, zapnutý díl zelený | ¼ · ½ · ¾ · celá; dnešní odhad ½ šedě (tužka decku) a přeškrtnuté |
-| Vybraná položka | světle zelené pozadí #e8f5e9, zelený rámeček | řádek pole „Snědeno“ a řádek oběda v tabulce |
-| Povinné pole | zelená ✱ | „Snědeno ✱“ |
-| Tabulka | šedá hlavička, husté řádky, sloupec „Snědl“ | „Příjem nutričních složek“ (Datum, Jídlo, Položka, Snědl, Po složkách) |
-| Poslední změna | drobně šedě „Poslední změna, kdo, kdy“ | „Poslední změna: Dosyta 29.11.2026 12:58“ |
-| Tlačítka | obrysová, tučný text s prostrkáním, ikona | „Žádanka o nutriční intervenci“ |
-| Písmo | humanistický bezpatkový font, odhadem Open Sans | `"Open Sans", "Segoe UI", "Noto Sans", Inter`; na Macu bez Open Sans se použije Inter z balíku prezentace |
+- **Sledování nutrice WFE** (30147218): `image-20250521-075335.png` (záložky, lišta, řádek s datem, tabulka), `image-20250521-073914.png` (celá tabulka „Příjem nutričních složek“ se sloupcem Snědl). Text stránky: tři sbalitelné sekce Energetický výdej, Příjem nutričních složek, Nutriční souhrn (denní plán, deficit/přebytek); u diet „0/25/50/100 %“.
+- **Ordinace WFE** (25198778): `image-20250625-161634.png` (celá karta pacienta lékaře: lišta, záhlaví, sbalené levé menu s ikonami, záložky, **oranžový pruh upozornění**), `image-20240826-132232.png` a `-133819.png` (sekce, „Poslední změna: … dnes 13:18“ vpravo v řádku s datem, přeškrtnuté hodnoty v buňkách, barevné růžky buněk).
+- **Ambulance WFE** (76054595): `image-20241122-152340.png` (dvouřádkové záhlaví: diagnóza jako kód „S934“ bez tečky, „hosp: … - datum“).
+- **Pacientská dieta WFE** (749961235): `image-20260429-065421.png` (záhlaví 2026: červený štítek, lůžko, dieta s příborem).
+- **Druhá vrstva WFE RDG** (608010266): `image-20250904-074652.png` (celá obrazovka 1 : 1, podle ní velikosti písma a lišt).
+- **Hospitalizace / Karta pacienta WFE** (27492481): `image-20240828-052834.png` (levé menu s ikonami, štítek pracoviště, zvonek s modrým číslem).
 
-Co je naše (Dosyta), má barvy decku, ať je vidět rozdíl:
-- změřená hodnota „69 % · 482 kcal · 25 g bílkovin“ v rámečku `--bylinka`,
-- štítek „změřeno · Dosyta (FHIR)“,
-- upozornění „5. den pod 75 % cíle“ v `--rajce`.
+Změřené hodnoty (`--ns-*` v `css/s08-nis.css`): okno #546e7a, tmavý štítek #455a64 s textem #cfd8dc, pruh záložek #eceff1, aktivní záložka bílá, text #455a64 tučně, podtržení #4caf50 4 px, hlavička sekce #f5f7f9, hlavička tabulky #e4eaec, linky #cfd8dc, buňky jen ke čtení (Typ, Položka) #eceff1, vybraný řádek #e8f5e9, zapnutý kcal #43a047, upozornění #ffe4ca s okrajem #e8750a, zvýrazněná buňka #f2cccc (jako „ANG“), ♂ #6b93e0. Řádek tabulky 24 px, hlavička 22 px, horní lišta 52 px, záhlaví pacienta 74 px, písmo 13–15 px, jméno 30 px. Písmo Open Sans (OFL) je vložené v CSS slajdu.
 
-Velikosti jsou oproti skutečnosti asi 1,5× větší (písmo 16–18 px místo 12–14 px), aby se dalo číst ze sálu. Pole „Snědeno“ má 30 px.
+Co je na obrazovce:
+
+| Prvek | Podle skutečného klienta |
+|---|---|
+| Horní lišta | **místo loga** žlutý štítek „Simulace · ukázková data“, domů, Vyhledat, bílý štítek otevřené karty (zelené oko, **N.** Jaroslav, ×); vpravo „INT-B II. interní klinika ▾“, „lékař · INT-B ▾“ (uživatel bez jména), ?, maják, zvonek s modrým „3“ |
+| Záhlaví pacienta | ř. 1: **N.** Jaroslav, ♂ 78 let, červený štítek „NRS 3“ nutriční riziko, „111 ?“; ř. 2: 176 cm/74 kg, lůžko 12/3, příbor „3 - racionální“, „J189“ Pneumonie, „INT-B“ hosp: INT-B - 23.11.2026, 7. den |
+| Levé menu | sbalené, jen čárové ikony (zprávy, požadavky, LAB, ordinace, sledování nutrice zvýrazněné, teplotka, Rx, ⋮), dole „ukázat menu“ |
+| Záložky panelu | **Sledování nutrice ×** (aktivní), Vše, Dekurzy, Lék. dokumentace, Konzilia, LAB, Ošetřovatelská dokumentace, Ordinace; vpravo zmenšit/zvětšit |
+| Lišta nástrojů | Po podáních, Včetně léků bez nutrice, Obnovit, ⋮ (skutečné položky modulu) |
+| Upozornění | oranžový pruh: „5. den pod 75 % cíle → nutriční terapeut (protokol EFFORT). Nechává maso 5 dní po sobě.“ + tlačítko „Žádanka o nutriční intervenci“ (P.596) |
+| Řádek s datem | 29.11.2026 📅, „09:00 - 30.11.2026 8:59“, neděle, « ‹ 📅 › →|, akt. epizoda, kJ / **kcal**; vpravo „Poslední změna: Dosyta 29.11.2026 12:58“ |
+| Příjem nutričních složek | Typ, Položka, **Snědl**, Datum a čas, Energie v kcal, Bílkoviny (proteiny) [g], Akce (ukazatele jsou v modulu nastavitelné, sacharidy, tuky a objem jsme vynechali); diety „č.3 (racionální) - Oběd - …“ |
+| Co zapsala Dosyta | v buňce Snědl u oběda přeškrtnutý odhad „50%“ a změřené „**69%**“, zelený růžek u buněk z Dosyty, pod řádkem podrobnost „zdroj: Dosyta · FHIR NutritionIntake · lísteček 4127“ a složky (vepřová pečeně 52 % červeně), kurzor myši nad buňkou |
+| Nutriční souhrn | Příjem celkem / Denní plán / Plnění plánu / Deficit/přebytek: energie 1477 z 2000 (74 % v červené buňce, −523), bílkoviny 66 z 74 (90 %, −8) |
+
+Čísla jsou z ukázkových dat aplikace (`aplikace/data.js`, stav po ukázce na slajdu 7): snídaně 82 % (520,00 kcal, 22,60 g), oběd 69 % (482,00 kcal, 24,80 g), svačina 70 % (84,00 kcal, 4,20 g), večeře 71 % (390,50 kcal, 14,75 g), součet 1 476,5 → 1477 kcal a 66,35 → 66 g. Řádek svačiny je nový, ale ze stejných dat (bez něj by součet nesedil). Včerejší řádky (28. 11.) zmizely, modul ukazuje vždy jeden medikační den.
+
+Velikosti: celá obrazovka je ve skutečných px klienta (okno 1188 × 554) a na slajdu zvětšená jako zoom prohlížeče 134 % (`--ns-zoom`), nic se nezvětšuje nepoměrně.
+
+Co jsme nepřevzali přesně: písmo může být jiný řez než u výrobce (odhad Open Sans), ikony jsou vlastní a jen podobné, sekce „Energetický výdej“ se na výšku nevešla (je nad tabulkou, jakoby odscrollovaná), sloupec „Plnění plánu“ v souhrnu je náš doplněk (dokumentace uvádí jen plán a deficit/přebytek), podrobnost se složkami pod řádkem není doložená funkce modulu.
 
 ## Co jsme vědomě nepřevzali
 

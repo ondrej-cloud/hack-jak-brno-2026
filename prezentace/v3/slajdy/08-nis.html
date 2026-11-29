@@ -1,17 +1,22 @@
 <!-- 08n · Kde to uvidí (Ondra). Hned po slajdu 8 (datová cesta). Vše na stisk (data-kroky="1"), nic podle času:
-     8n.0 obří „Rovnou v NISu.“ a obrazovka nemocničního informačního systému v rámečku monitoru, vzhledem jako webový klient
-          nového NIS FNUSA: modrošedé záhlaví aplikace a pacienta, panel se záložkami (aktivní bílá se zeleným podtržením), lišta nástrojů,
-          formulář ošetřovatelského záznamu. Záložka „Výživa · Dosyta“: upozornění (5. den pod 75 % cíle), pole „Snědeno“ z ošetřovatelského
-          záznamu (přepínač ¼ · ½ · ¾ · celá s vybranou ½ je přeškrtnutý jako dnešní odhad od oka a vedle je změřená hodnota oběda z Dosyty
-          se štítkem „změřeno · Dosyta (FHIR)“), pod tím tabulka příjmu stravy po jídlech (sloupec Snědl jako v modulu sledování nutrice)
-          a bilance energie a bílkovin proti cíli ·
+     8n.0 obří „Rovnou v NISu.“ a v rámečku monitoru karta pacienta, jak ji v novém NIS FNUSA (webový klient) otevře lékař:
+          modrošedé okno, horní lišta s otevřenou kartou pacienta, dvouřádkové záhlaví pacienta se štítky, sbalené levé menu,
+          panel se záložkami (aktivní „Sledování nutrice ×“ bílá se zeleným podtržením), lišta nástrojů modulu (Po podáních,
+          Včetně léků bez nutrice, Obnovit), oranžové upozornění (5. den pod 75 % cíle → nutriční terapeut, protokol EFFORT,
+          tlačítko Žádanka o nutriční intervenci), řádek s datem a přepínačem kJ | kcal, sekce „Příjem nutričních složek“
+          (tabulka Typ, Položka, Snědl, Datum a čas, Energie v kcal, Bílkoviny (proteiny) [g], Akce) a „Nutriční souhrn“.
+          Ve sloupci Snědl u oběda je odhad 50 % přeškrtnutý a vedle změřená hodnota z Dosyty 69 %, pod řádkem podrobnost
+          „zdroj: Dosyta · FHIR NutritionIntake · lísteček 4127“ se složkami, vpravo nahoře „Poslední změna: Dosyta 29.11.2026 12:58“ ·
      8n.1 monitor ustoupí doleva, zprava najede telefon s aplikací pro pacienta, nadpis se doplní „… a pacient to vidí taky.“
-     Vzhled je simulace podle veřejné dokumentace a prospektů výrobce (zdroje a popis v podklady/nis-reserse.md): žádné logo, název produktu
-     ani ochranná známka, v levém horním rohu štítek „Simulace · ukázková data“. Pacient je smyšlený.
-     Pole „Snědeno“ (¼, ½, ¾, celá porce; NIS z něj přes stravovací systém spočítá energii a složky): nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.
+     Vzhled je simulace podle veřejné dokumentace výrobce (snímky obrazovky „Sledování nutrice WFE“, „Karta pacienta WFE“,
+     „Ordinace WFE“, „Ambulance WFE“, „Pacientská dieta WFE“, „Druhá vrstva WFE RDG“; zdroje a popis v podklady/nis-reserse.md):
+     žádné logo, název produktu ani ochranná známka, v levém horním rohu štítek „Simulace · ukázková data“. Pacient je smyšlený.
+     Názvy záložek, sekcí a sloupců jsou skutečné z modulu Sledování nutrice („U záznamů diet lze editovat procenta konzumované diety
+     ve sloupci Snědl“, 0/25/50/100 %). Pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.
      Čísla jsou z ukázkových dat aplikace (aplikace/data.js, Jaroslav N., lísteček 4127, cíl 2 000 kcal a 74 g bílkovin) ve stavu po ukázce
-     na slajdu 7 (dnešní oběd = 3D talíř, váha 108 g): dnes 1 477 kcal (74 %) a 66 g bílkovin (90 %), 5. den pod 75 %, maso 52 %, brambory 79 %.
-     Obrazovka NIS je samostatná komponenta (třídy ns-*, proměnné --ns-* v css/s08-nis.css), jde převzít do aplikace. -->
+     na slajdu 7 (dnešní oběd = 3D talíř, váha 108 g): snídaně 82 % (520 kcal, 22,6 g), oběd 69 % (482,0 kcal, 24,8 g; pečeně 52 %,
+     brambory 79 %), svačina 70 % (84 kcal, 4,2 g), večeře 71 % (390,5 kcal, 14,75 g); dnes 1 476,5 → 1 477 kcal (74 %) a 66,35 → 66 g bílkovin (90 %),
+     5. den pod 75 %. Obrazovka NIS je samostatná komponenta (třídy ns-*, proměnné --ns-* v css/s08-nis.css). -->
 <section class="slajd" id="s-nis" data-nazev="Kde to uvidí" data-kroky="1">
   <p class="sz-nad">Kde to uvidí</p>
   <h1 class="sz-nadpis nis-nadpis">Rovnou v&nbsp;NISu.</h1>
@@ -21,143 +26,150 @@
   <!-- monitor s NISem; vnější obal dostává vstup slajdu, vnitřní ustupuje v kroku 1 -->
   <div class="nis-obal">
     <div class="nis-monitor">
-      <!-- ===== komponenta NIS (ns-*): obrazovka karty pacienta ===== -->
-      <div class="ns" role="img" aria-label="Simulace nemocničního informačního systému s ukázkovými daty: karta pacienta Jaroslav N., záložka Výživa · Dosyta. Pole Snědeno v ošetřovatelském záznamu, kde dnes sestra odhadem vybírá čtvrtinu, půlku, tři čtvrtiny nebo celou porci, vyplní Dosyta změřenou hodnotou 69 %, 482 kcal a 25 g bílkovin. Pod tím jídla za dnešek a včerejšek po složkách, energie 74 % a bílkoviny 90 % cíle, 5. den pod 75 % cíle.">
+      <!-- ===== komponenta NIS (ns-*): karta pacienta, jak ji otevře lékař, modul Sledování nutrice ===== -->
+      <div class="ns" role="img" aria-label="Simulace webového klienta nemocničního informačního systému s ukázkovými daty: karta pacienta Jaroslav N., kterou má otevřenou lékař, záložka Sledování nutrice. V tabulce Příjem nutričních složek je ve sloupci Snědl u oběda místo odhadu 50 % změřená hodnota z Dosyty: 69 %, 482 kcal a 25 g bílkovin, vepřová pečeně jen z 52 %. Upozornění: 5. den pod 75 % cíle, nutriční terapeut, tlačítko Žádanka o nutriční intervenci. Nutriční souhrn: energie 1 477 z 2 000 kcal, 74 % plánu, bílkoviny 66 z 74 g, 90 % plánu.">
         <svg class="ns-sprite" aria-hidden="true" width="0" height="0">
-          <symbol id="ns-i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-          <symbol id="ns-i-domu" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></symbol>
-          <symbol id="ns-i-hledat" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></symbol>
-          <symbol id="ns-i-oko" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+          <symbol id="ns-i-domu" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h4.4v-5.6h3.2V20H18V9.6"/></symbol>
+          <symbol id="ns-i-hledat" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 5.3 5.3"/></symbol>
+          <symbol id="ns-i-oko" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
           <symbol id="ns-i-zavrit" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
           <symbol id="ns-i-dolu" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
           <symbol id="ns-i-nahoru" viewBox="0 0 24 24"><path d="m6.5 14.5 5.5-5.5 5.5 5.5"/></symbol>
-          <symbol id="ns-i-uzivatel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.3-2 3.2-3 5.5-3s4.2 1 5.5 3"/></symbol>
-          <symbol id="ns-i-napoveda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8v.5M12 17.2v.1"/></symbol>
+          <symbol id="ns-i-uzivatel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="10.2" r="3"/><path d="M6.6 18.2c1.3-2 3.1-3 5.4-3s4.1 1 5.4 3"/></symbol>
+          <symbol id="ns-i-napoveda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.8v.4M12 16.9v.1"/></symbol>
+          <symbol id="ns-i-alarm" viewBox="0 0 24 24"><path d="M7 17v-4.5a5 5 0 0 1 10 0V17M4.5 17h15v3h-15ZM12 3.5V5M5.2 6.2l1 1M18.8 6.2l-1 1"/></symbol>
           <symbol id="ns-i-zvonek" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4"/></symbol>
           <symbol id="ns-i-muz" viewBox="0 0 24 24"><circle cx="10" cy="14" r="4.5"/><path d="M13.3 10.7 18 6M14 6h4v4"/></symbol>
+          <symbol id="ns-i-otaznik" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.1c-.7.4-1.1.8-1.1 1.6v.3M12 16.6v.1" stroke="#cfd8dc" stroke-width="2.2"/></symbol>
           <symbol id="ns-i-luzko" viewBox="0 0 24 24"><path d="M3 6v13M3 15.5h18V19M21 15.5V13a3 3 0 0 0-3-3h-7v5.5"/><circle cx="7" cy="12" r="1.8"/></symbol>
           <symbol id="ns-i-pribor" viewBox="0 0 24 24"><path d="M7 3.5v17M4.5 3.5V8a2.5 2.5 0 0 0 5 0V3.5M16.5 20.5V3.5c-2.2 1.2-3.5 4-3.5 8h3.5"/></symbol>
-          <symbol id="ns-i-filtr" viewBox="0 0 24 24"><path d="M4 5h16l-6.2 7.2V18l-3.6 2v-7.8Z"/></symbol>
-          <symbol id="ns-i-obnovit" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.8h-4.8"/></symbol>
-          <symbol id="ns-i-tisk" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6H7Z"/></symbol>
-          <symbol id="ns-i-tecky" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="12" cy="18.5" r=".9"/></symbol>
+          <!-- levé menu -->
+          <symbol id="ns-i-zpravy" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6ZM14 3.5v4h4M12 10.5v6M9 13.5h6"/></symbol>
+          <symbol id="ns-i-pozadavky" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6ZM14 3.5v4h4M9 14h6M12.6 11.4 15.2 14l-2.6 2.6"/></symbol>
+          <symbol id="ns-i-lab" viewBox="0 0 24 24"><path d="M7.5 4v12a2 2 0 0 0 4 0V4M13.5 4v12a2 2 0 0 0 4 0V4M6.2 4h6.6M12.2 4h6.6M7.5 11h4M13.5 13h4"/></symbol>
+          <symbol id="ns-i-ordinace" viewBox="0 0 24 24"><path d="M3.5 6.5h7M3.5 12h5M3.5 17.5h5M13 16.5l5-5a2.6 2.6 0 0 1 3.7 3.7l-5 5a2.6 2.6 0 0 1-3.7-3.7ZM15.5 14l3.7 3.7"/></symbol>
+          <symbol id="ns-i-nutrice" viewBox="0 0 24 24"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0ZM9 3.8c-.9 1 .9 2.2 0 3.6M12.5 3.8c-.9 1 .9 2.2 0 3.6M16 3.8c-.9 1 .9 2.2 0 3.6"/></symbol>
+          <symbol id="ns-i-teplotka" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l3.5-4 3 2.5L19 7"/></symbol>
+          <symbol id="ns-i-rx" viewBox="0 0 24 24"><path d="M6.5 20V4h5a3.5 3.5 0 0 1 0 7h-5M10.5 11l8 9.5M18.5 13.5 12.8 20"/></symbol>
+          <symbol id="ns-i-tecky" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor" stroke="none"/></symbol>
+          <symbol id="ns-i-menu-ukazat" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9 4v16M12.8 9.4 15.4 12l-2.6 2.6"/></symbol>
+          <!-- panel a nástroje -->
+          <symbol id="ns-i-zmensit" viewBox="0 0 24 24"><path d="M14 10l6-6M14 10V5.6M14 10h4.4M10 14l-6 6M10 14v4.4M10 14H5.6"/></symbol>
+          <symbol id="ns-i-zvetsit" viewBox="0 0 24 24"><path d="M14 10l6-6M20 4h-4.4M20 4v4.4M10 14l-6 6M4 20h4.4M4 20v-4.4"/></symbol>
+          <symbol id="ns-i-podani" viewBox="0 0 24 24"><path d="M3.5 15h3l3.5 2h5a1.5 1.5 0 0 0 0-3h-3M6.5 15v5h-3M15.5 15.5l3.6-2.1a1.5 1.5 0 0 1 1.5 2.6l-5.1 3.4-1 .4M12 3.5v7.5M9 6.5l3-3 3 3"/></symbol>
+          <symbol id="ns-i-bez-nutrice" viewBox="0 0 24 24"><path d="M3.8 12.6l4.8-4.8a3 3 0 0 1 4.2 4.2L8 16.8a3 3 0 0 1-4.2-4.2ZM6.2 10.2l4.2 4.2"/><circle cx="17" cy="16.5" r="3.8"/><path d="m14.3 19.2 5.4-5.4"/></symbol>
+          <symbol id="ns-i-obnovit" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13.1 5M4.5 12a7.5 7.5 0 0 1 13.1-5M17.8 3.4V7h-3.6M6.2 20.6V17h3.6"/></symbol>
           <symbol id="ns-i-kalendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+          <symbol id="ns-i-kalendar-den" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><rect x="10" y="13" width="4" height="3.5" fill="currentColor" stroke="none"/></symbol>
+          <symbol id="ns-i-2vlevo" viewBox="0 0 24 24"><path d="m12 6-6 6 6 6M18 6l-6 6 6 6"/></symbol>
           <symbol id="ns-i-vlevo" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
           <symbol id="ns-i-vpravo" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
-          <symbol id="ns-i-2vlevo" viewBox="0 0 24 24"><path d="m12 6-6 6 6 6M18 6l-6 6 6 6"/></symbol>
-          <symbol id="ns-i-2vpravo" viewBox="0 0 24 24"><path d="m6 6 6 6-6 6M12 6l6 6-6 6"/></symbol>
-          <symbol id="ns-i-panel" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9 4v16M13 9.5 15.5 12 13 14.5"/></symbol>
-          <symbol id="ns-i-plus" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="1.5"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
-          <symbol id="ns-i-fajfka" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></symbol>
+          <symbol id="ns-i-na-konec" viewBox="0 0 24 24"><path d="M4 12h11.5M11.5 8l4 4-4 4M19.5 6v12"/></symbol>
+          <symbol id="ns-i-varovani" viewBox="0 0 24 24"><path d="M12 4.2 21 19.5H3ZM12 10v4.5M12 17.1v.1"/></symbol>
+          <symbol id="ns-i-kos" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13M10.5 10.5v6M13.5 10.5v6"/></symbol>
         </svg>
 
-        <!-- záhlaví aplikace: štítek simulace (místo loga), domů, hledat, otevřená karta pacienta; vpravo pracoviště, uživatel -->
+        <!-- horní lišta: štítek simulace (místo loga), domů, Vyhledat, otevřená karta pacienta; vpravo pracoviště, uživatel (lékař), nápověda, upozornění -->
         <div class="ns-lista">
           <span class="ns-sim">Simulace · ukázková data</span>
-          <svg class="ns-i ns-i-velka"><use href="#ns-i-domu"/></svg>
-          <span class="ns-hledat"><svg class="ns-i ns-i-velka"><use href="#ns-i-hledat"/></svg>Vyhledat</span>
-          <span class="ns-karta-tab"><svg class="ns-i ns-zelena"><use href="#ns-i-oko"/></svg><b>N.</b>&nbsp;Jaroslav<svg class="ns-i ns-mala"><use href="#ns-i-zavrit"/></svg></span>
+          <svg class="ns-i"><use href="#ns-i-domu"/></svg>
+          <span class="ns-hledat"><svg class="ns-i"><use href="#ns-i-hledat"/></svg>Vyhledat</span>
+          <span class="ns-karta-tab"><svg class="ns-i ns-oko"><use href="#ns-i-oko"/></svg><span><b>N.</b> Jaroslav</span><svg class="ns-i ns-x"><use href="#ns-i-zavrit"/></svg></span>
           <span class="ns-lista-vpravo">
-            <span class="ns-kod ns-kod-tmavy">INT-B</span><span>II. interní klinika</span><svg class="ns-i ns-mala"><use href="#ns-i-dolu"/></svg>
-            <svg class="ns-i ns-i-velka ns-odsad"><use href="#ns-i-uzivatel"/></svg><span>sestra · odd. B</span><svg class="ns-i ns-mala"><use href="#ns-i-dolu"/></svg>
-            <svg class="ns-i ns-i-velka ns-odsad"><use href="#ns-i-napoveda"/></svg>
-            <span class="ns-zvonek"><svg class="ns-i ns-i-velka"><use href="#ns-i-zvonek"/></svg><i>3</i></span>
+            <span class="ns-kod-tmavy">INT-B</span><span>II. interní klinika</span><svg class="ns-i ns-sipka"><use href="#ns-i-dolu"/></svg>
+            <span class="ns-uziv"><svg class="ns-i"><use href="#ns-i-uzivatel"/></svg>lékař · INT-B</span><svg class="ns-i ns-sipka"><use href="#ns-i-dolu"/></svg>
+            <svg class="ns-i ns-i-lista-mala"><use href="#ns-i-napoveda"/></svg>
+            <svg class="ns-i ns-i-lista-mala"><use href="#ns-i-alarm"/></svg>
+            <span class="ns-zvonek"><svg class="ns-i ns-i-lista-mala"><use href="#ns-i-zvonek"/></svg><i>3</i></span>
           </span>
         </div>
 
-        <!-- záhlaví pacienta: jméno, věk, pojišťovna, výška a váha, lůžko, dieta; druhý řádek diagnóza, hospitalizace, lísteček -->
+        <!-- záhlaví pacienta (dva řádky jako v nových návodech): jméno, pohlaví a věk, rizikový štítek, pojišťovna; míry, lůžko, dieta, diagnóza, hospitalizace -->
         <div class="ns-pacient">
-          <p class="ns-pac-radek">
+          <p class="ns-pac-1">
             <span class="ns-jmeno"><b>N.</b> Jaroslav</span>
-            <span class="ns-pohlavi"><svg class="ns-i"><use href="#ns-i-muz"/></svg></span><span>78 let</span>
-            <span class="ns-kod">111</span>
-            <span>176&nbsp;cm/74&nbsp;kg</span>
-            <span class="ns-s-ikonou"><svg class="ns-i ns-i-velka"><use href="#ns-i-luzko"/></svg>12/3</span>
-            <span class="ns-s-ikonou ns-dieta"><svg class="ns-i ns-i-velka"><use href="#ns-i-pribor"/></svg>3 - racionální</span>
+            <span class="ns-vek"><span class="ns-pohlavi"><svg class="ns-i"><use href="#ns-i-muz"/></svg></span>78 let</span>
+            <span class="ns-par"><span class="ns-stitek ns-stitek-cerveny">NRS 3</span>nutriční riziko</span>
+            <span class="ns-stitek">111<svg class="ns-i ns-otaznik"><use href="#ns-i-otaznik"/></svg></span>
           </p>
-          <p class="ns-pac-radek ns-pac-radek2">
-            <span class="ns-kod">J18.9</span><span>Pneumonie</span>
-            <span class="ns-kod">INT-B</span><span>hosp: 23.11.2026, 7. den</span>
-            <span class="ns-kod ns-kod-rajce">NRS 3</span><span>nutriční riziko</span>
-            <span class="ns-kod">lísteček</span><span>4127</span>
+          <p class="ns-pac-2">
+            <span>176 cm/74 kg</span>
+            <span class="ns-par"><svg class="ns-i"><use href="#ns-i-luzko"/></svg>12/3</span>
+            <span class="ns-par"><svg class="ns-i"><use href="#ns-i-pribor"/></svg>3 - racionální</span>
+            <span class="ns-par"><span class="ns-stitek">J189</span>Pneumonie</span>
+            <span class="ns-par"><span class="ns-stitek">INT-B</span>hosp: INT-B - 23.11.2026, 7. den</span>
           </p>
         </div>
 
         <div class="ns-telo">
-          <!-- schované levé menu -->
-          <div class="ns-bok"><svg class="ns-i ns-i-velka"><use href="#ns-i-tecky"/></svg><svg class="ns-i ns-i-velka ns-bok-dole"><use href="#ns-i-panel"/></svg></div>
+          <!-- levé menu (sbalené, jen ikony): zprávy, požadavky, LAB, ordinace, sledování nutrice, teplotka, recepty, další; dole ukázat menu -->
+          <div class="ns-menu" aria-hidden="true">
+            <svg class="ns-i"><use href="#ns-i-zpravy"/></svg>
+            <svg class="ns-i"><use href="#ns-i-pozadavky"/></svg>
+            <svg class="ns-i"><use href="#ns-i-lab"/></svg>
+            <svg class="ns-i"><use href="#ns-i-ordinace"/></svg>
+            <svg class="ns-i ns-menu-aktivni"><use href="#ns-i-nutrice"/></svg>
+            <svg class="ns-i"><use href="#ns-i-teplotka"/></svg>
+            <svg class="ns-i"><use href="#ns-i-rx"/></svg>
+            <svg class="ns-i"><use href="#ns-i-tecky"/></svg>
+            <svg class="ns-i ns-menu-dole"><use href="#ns-i-menu-ukazat"/></svg>
+          </div>
 
           <div class="ns-panel">
             <div class="ns-zalozky">
-              <span class="ns-aktivni">Výživa · Dosyta<svg class="ns-i ns-mala"><use href="#ns-i-zavrit"/></svg></span>
-              <span>Vše</span><span>Dekurzy</span><span>Ošetřovatelská dokumentace</span><span>Ordinace</span><span>LAB</span><span>Teplotka</span>
+              <span class="ns-aktivni">Sledování nutrice<svg class="ns-i ns-x"><use href="#ns-i-zavrit"/></svg></span>
+              <span>Vše</span><span>Dekurzy</span><span>Lék. dokumentace</span><span>Konzilia</span><span>LAB</span><span>Ošetřovatelská dokumentace</span><span>Ordinace</span>
+              <span class="ns-zal-vpravo"><svg class="ns-i"><use href="#ns-i-zmensit"/></svg><svg class="ns-i"><use href="#ns-i-zvetsit"/></svg></span>
             </div>
+
             <div class="ns-nastroje">
-              <span class="ns-tl-ikona"><svg class="ns-i ns-i-velka"><use href="#ns-i-filtr"/></svg></span>
-              <span><svg class="ns-i ns-i-velka"><use href="#ns-i-obnovit"/></svg>Obnovit</span>
-              <span><svg class="ns-i ns-i-velka"><use href="#ns-i-tisk"/></svg>Tisk<svg class="ns-i ns-mala"><use href="#ns-i-dolu"/></svg></span>
-              <svg class="ns-i ns-i-velka"><use href="#ns-i-tecky"/></svg>
+              <span><svg class="ns-i"><use href="#ns-i-podani"/></svg>Po podáních</span>
+              <span><svg class="ns-i"><use href="#ns-i-bez-nutrice"/></svg>Včetně léků bez nutrice</span>
+              <span><svg class="ns-i"><use href="#ns-i-obnovit"/></svg>Obnovit</span>
+              <svg class="ns-i"><use href="#ns-i-tecky"/></svg>
+            </div>
+
+            <!-- upozornění jako skutečný oranžový pruh pod lištou nástrojů; pravidlo protokolu EFFORT počítá Dosyta -->
+            <p class="ns-varovani"><svg class="ns-i"><use href="#ns-i-varovani"/></svg><span><b>5. den pod 75&nbsp;% cíle → nutriční terapeut</b> (protokol EFFORT). Nechává maso 5 dní po sobě.</span><span class="ns-tlacitko"><svg class="ns-i"><use href="#ns-i-zpravy"/></svg>Žádanka o nutriční intervenci</span></p>
+
+            <div class="ns-datum-radek">
               <span class="ns-datum">29.11.2026<svg class="ns-i"><use href="#ns-i-kalendar"/></svg></span>
-              <span class="ns-sipky"><svg class="ns-i"><use href="#ns-i-2vlevo"/></svg><svg class="ns-i"><use href="#ns-i-vlevo"/></svg><svg class="ns-i"><use href="#ns-i-kalendar"/></svg><svg class="ns-i"><use href="#ns-i-vpravo"/></svg><svg class="ns-i"><use href="#ns-i-2vpravo"/></svg></span>
-              <b class="ns-den">neděle</b><span class="ns-tlumene">akt. epizoda</span>
-              <span class="ns-prepinac ns-prepinac-maly"><i>kJ</i><i class="ns-zvoleno">kcal</i></span>
-              <span class="ns-puvod">zdroj: Dosyta · FHIR NutritionIntake · 12:58</span>
+              <b>09:00 - 30.11.2026 8:59</b>
+              <b>neděle</b>
+              <span class="ns-sipky"><svg class="ns-i"><use href="#ns-i-2vlevo"/></svg><svg class="ns-i"><use href="#ns-i-vlevo"/></svg><svg class="ns-i"><use href="#ns-i-kalendar-den"/></svg><svg class="ns-i"><use href="#ns-i-vpravo"/></svg><svg class="ns-i"><use href="#ns-i-na-konec"/></svg></span>
+              <b>akt. epizoda</b>
+              <span class="ns-prepinac"><i>kJ</i><i class="ns-zap">kcal</i></span>
+              <span class="ns-zmena">Poslední změna: Dosyta&nbsp;&nbsp;29.11.2026 12:58</span>
             </div>
 
             <div class="ns-obsah">
-              <p class="ns-upozorneni"><i aria-hidden="true">!</i><b>5. den pod 75&nbsp;% cíle → nutriční terapeut</b><span>nechává maso 5 dní po sobě · protokol EFFORT</span><span class="ns-tlacitko"><svg class="ns-i"><use href="#ns-i-plus"/></svg>Žádanka o nutriční intervenci</span></p>
-
-              <!-- ošetřovatelský záznam: pole Snědeno (P.1146). Dnes sestra kliká čtvrtiny od oka, Dosyta ho vyplní změřeným číslem (oběd: 69 % energie, 482 kcal, 25 g bílkovin) -->
+              <!-- Příjem nutričních složek: diety z jídelníčku, sloupec Snědl (0/25/50/100 %) vyplní Dosyta změřenou hodnotou -->
               <div class="ns-sekce">
-                <p class="ns-sekce-hlava"><span class="ns-pismeno">OZ</span><b>Ošetřovatelský záznam</b><span class="ns-tlumene">oběd · 29.11.2026 12:00 · stav: Nový záznam</span><svg class="ns-i ns-i-velka ns-vpravo"><use href="#ns-i-nahoru"/></svg></p>
-                <div class="ns-pole">
-                  <p class="ns-pole-nazev"><b>Snědeno<i>✱</i></b><span>¼ – celá porce</span></p>
-                  <div class="ns-pole-dnes">
-                    <p class="ns-pole-nad">dnes od oka</p>
-                    <p class="ns-prepinac ns-prepinac-velky ns-preskrtnuto"><i>¼</i><i class="ns-zvoleno">½</i><i>¾</i><i>celá</i></p>
-                  </div>
-                  <p class="ns-pole-sipka" aria-hidden="true">→</p>
-                  <div class="ns-pole-dosyta">
-                    <p class="ns-pole-nad"><span class="ns-zmereno">změřeno · Dosyta (FHIR)</span></p>
-                    <p class="ns-hodnota"><svg class="ns-i"><use href="#ns-i-fajfka"/></svg><b>69&nbsp;%</b> · 482&nbsp;kcal · 25&nbsp;g bílkovin</p>
-                  </div>
-                  <p class="ns-zmena">Poslední změna<br><b>Dosyta</b> 29.11.2026 12:58</p>
-                </div>
+                <p class="ns-sekce-hlava"><b>Příjem nutričních složek</b><svg class="ns-i"><use href="#ns-i-nahoru"/></svg></p>
+                <table class="ns-tab ns-prijem">
+                  <colgroup><col style="width:56px"><col><col style="width:96px"><col style="width:128px"><col style="width:112px"><col style="width:172px"><col style="width:46px"></colgroup>
+                  <thead><tr><th>Typ</th><th>Položka</th><th>Snědl</th><th>Datum a čas</th><th>Energie v kcal</th><th>Bílkoviny (proteiny) [g]</th><th>Akce</th></tr></thead>
+                  <tbody>
+                    <tr><td class="ns-ro">Dieta</td><td class="ns-ro">č.3 (racionální) - Snídaně - rohlíky, tvarohová pomazánka, kakao</td><td class="ns-snedl">82%</td><td></td><td class="ns-c">520,00</td><td class="ns-c">22,60</td><td class="ns-akce"><svg class="ns-i"><use href="#ns-i-kos"/></svg></td></tr>
+                    <tr class="ns-vybrany"><td class="ns-ro">Dieta</td><td class="ns-ro">č.3 (racionální) - Oběd - polévka, vepřová pečeně, brambory, kapusta</td><td class="ns-snedl"><s>50%</s> <b>69%</b><svg class="ns-kurzor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.5l4.6-4.3 3.1 7 3-1.3-3-6.9H15Z"/></svg></td><td>29.11.2026&nbsp;&nbsp;12:58</td><td class="ns-c">482,00</td><td class="ns-c">24,80</td><td class="ns-akce"><svg class="ns-i"><use href="#ns-i-kos"/></svg></td></tr>
+                    <tr class="ns-detail"><td></td><td colspan="6"><span>zdroj: <b>Dosyta</b> · FHIR NutritionIntake · lísteček 4127</span><span>polévka 100 % · <b class="ns-malo">vepřová pečeně 52 %</b> · brambory 79 % · kapusta 100 %</span></td></tr>
+                    <tr><td class="ns-ro">Dieta</td><td class="ns-ro">č.3 (racionální) - Svačina - jogurt</td><td class="ns-snedl">70%</td><td></td><td class="ns-c">84,00</td><td class="ns-c">4,20</td><td class="ns-akce"><svg class="ns-i"><use href="#ns-i-kos"/></svg></td></tr>
+                    <tr><td class="ns-ro">Dieta</td><td class="ns-ro">č.3 (racionální) - Večeře - švédská pomazánka, chléb, banán</td><td class="ns-snedl">71%</td><td></td><td class="ns-c">390,50</td><td class="ns-c">14,75</td><td class="ns-akce"><svg class="ns-i"><use href="#ns-i-kos"/></svg></td></tr>
+                  </tbody>
+                </table>
               </div>
 
-              <div class="ns-dole">
-                <!-- příjem stravy po jídlech: sloupec Snědl = podíl energie jídla, po složkách změřeno Dosytou -->
-                <div class="ns-karta">
-                  <p class="ns-karta-hlava"><b>Příjem nutričních složek</b><span class="ns-tlumene">dieta 3 · 2 dny</span></p>
-                  <table class="ns-tab">
-                    <thead><tr><th>Datum</th><th>Jídlo</th><th>Položka</th><th class="ns-cislo">Snědl</th><th>Po složkách (%) · změřeno</th></tr></thead>
-                    <tbody>
-                      <tr><td>29.11.</td><td>Snídaně</td><td>Rohlíky, tvarohová pomazánka, kakao</td><td class="ns-cislo">82&nbsp;%</td><td>rohlíky 80 · pomazánka 90 · kakao 80</td></tr>
-                      <tr class="ns-vybrany"><td>29.11.</td><td>Oběd</td><td>Vepřová pečeně, brambory, kapusta, polévka</td><td class="ns-cislo">69&nbsp;%</td><td>polévka 100 · <b class="ns-malo">pečeně 52</b> · brambory 79 · kapusta 100</td></tr>
-                      <tr><td>29.11.</td><td>Večeře</td><td>Švédská pomazánka, chléb, banán</td><td class="ns-cislo">71&nbsp;%</td><td>pomazánka 70 · chléb 70 · banán 75</td></tr>
-                      <tr><td>28.11.</td><td>Snídaně</td><td>Chléb, eidam, bílá káva</td><td class="ns-cislo">72&nbsp;%</td><td>chléb 70 · eidam 80 · káva 70</td></tr>
-                      <tr><td>28.11.</td><td>Oběd</td><td>Kuřecí plátek, rýže s kukuřicí, čalamáda</td><td class="ns-cislo">60&nbsp;%</td><td>polévka 75 · <b class="ns-malo">kuřecí 20</b> · rýže 85 · čalamáda 60</td></tr>
-                      <tr><td>28.11.</td><td>Večeře</td><td>Bramborový guláš s uzeninou, rohlík</td><td class="ns-cislo">55&nbsp;%</td><td>brambory 90 · <b class="ns-malo">uzenina 15</b> · omáčka 55 · rohlík 70</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <!-- bilance dneška proti cíli (pruh s ryskou 75 %) -->
-                <div class="ns-karta ns-bilance">
-                  <p class="ns-karta-hlava"><b>Bilance · dnes</b><svg class="ns-i ns-zelena"><use href="#ns-i-oko"/></svg><span class="ns-kod">29.11.</span></p>
-                  <div class="ns-kpi">
-                    <p class="ns-kpi-nad">Energie</p>
-                    <p class="ns-kpi-velke ns-pod-cilem">74&nbsp;%</p>
-                    <p class="ns-kpi-cislo"><b>1&nbsp;477</b> z&nbsp;2&nbsp;000 kcal</p>
-                    <div class="ns-pruh ns-pruh-pod" style="--p:74"><i></i></div>
-                  </div>
-                  <div class="ns-kpi">
-                    <p class="ns-kpi-nad">Bílkoviny</p>
-                    <p class="ns-kpi-velke">90&nbsp;%</p>
-                    <p class="ns-kpi-cislo"><b>66</b> z&nbsp;74 g</p>
-                    <div class="ns-pruh" style="--p:90"><i></i></div>
-                  </div>
-                </div>
+              <!-- Nutriční souhrn: příjem za den proti dennímu plánu (cíl 2 000 kcal, 74 g bílkovin) -->
+              <div class="ns-sekce">
+                <p class="ns-sekce-hlava"><b>Nutriční souhrn</b><svg class="ns-i"><use href="#ns-i-nahoru"/></svg></p>
+                <table class="ns-tab ns-souhrn">
+                  <colgroup><col style="width:236px"><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:160px"><col></colgroup>
+                  <thead><tr><th>Nutriční složka</th><th>Příjem celkem</th><th>Denní plán</th><th>Plnění plánu</th><th>Deficit/přebytek</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td class="ns-ro">Energie v kcal</td><td class="ns-c"><b>1477</b></td><td class="ns-c">2000</td><td class="ns-c ns-pod-planem">74 %</td><td class="ns-c">-523</td><td></td></tr>
+                    <tr><td class="ns-ro">Bílkoviny (proteiny) [g]</td><td class="ns-c"><b>66</b></td><td class="ns-c">74</td><td class="ns-c">90 %</td><td class="ns-c">-8</td><td></td></tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -196,6 +208,6 @@
     </div>
   </div>
 
-  <p class="sz-zdroj">NIS: simulace se smyšleným pacientem a ukázkovými daty aplikace Dosyta (Jaroslav N., lísteček 4127); vzhled podle veřejné dokumentace nového NIS, bez loga a názvu výrobce · pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.</p>
-  <script type="application/json" class="poznamky-data">["2:34–2:45 · Ondra", "Výsledek jde rovnou do NISu. V novém NISu FNUSA je pole, kam sestra dnes kliká čtvrtinu nebo půlku, a my ho vyplníme změřeným číslem,", "[mezerník] a pacient v aplikaci vidí, co nesnědl a co mu chybí."]</script>
+  <p class="sz-zdroj">NIS: simulace se smyšleným pacientem a ukázkovými daty aplikace Dosyta (Jaroslav N., lísteček 4127); vzhled podle veřejné dokumentace webového klienta nového NIS (karta pacienta, modul Sledování nutrice), bez loga a názvu výrobce · pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.</p>
+  <script type="application/json" class="poznamky-data">["2:34–2:45 · Ondra", "Výsledek jde rovnou do NISu. Lékař otevře kartu pacienta a ve sledování nutrice, kam sestra dnes kliká čtvrtinu nebo půlku, je změřené číslo z Dosyty,", "[mezerník] a pacient v aplikaci vidí, co nesnědl a co mu chybí."]</script>
 </section>
