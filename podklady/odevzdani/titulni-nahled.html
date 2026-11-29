@@ -1,0 +1,78 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Dosyta · titulní obrázek</title>
+<!-- Titulní obrázek do odevzdání (16:9, 1920 × 1080) ve stylu náhledů ostatních týmů: vlevo název, věta a tři body, vpravo produkt
+     (3D podnos z prezentace, displej váhy 108 g, výsledek po složkách, cesta do NIS). Čísla jsou ukázkový oběd z dema (pacient 4127).
+     Vyrobit: node ~/Documents/Soutěže/hackathon-upol-2026/tools/prohlizec.mjs "file://<cesta>/titulni-nahled.html" cekej:1500 foto:titulni-nahled.png -->
+<style>
+  :root { --porcelan: #f6f2ea; --inkoust: #1e1a16; --inkoust-2: #6a6258; --rajce: #d4512b; --rajce-sv: #f8ddd2; --bylinka: #2f7a4c; --bylinka-sv: #dcefe2;
+    --podnos: #5f7a97; --lcd-pozadi: #1f2b31; --lcd: #a8e6f4; --lcd-tl: #4f6a74; --linka: #e4dcce;
+    --pismo: "SF Pro Rounded", ui-rounded, "Nunito", system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--porcelan); color: var(--inkoust); font-family: var(--pismo); }
+  .zare { position: absolute; inset: 0; background: radial-gradient(1100px 760px at 1380px 520px, #fbf8f2 0%, rgba(251,248,242,0) 70%), linear-gradient(90deg, #f6f2ea 0%, #f1ebe0 100%); }
+
+  .levy { position: absolute; left: 120px; top: 150px; width: 760px; }
+  .nad { margin: 0 0 34px; font-size: 24px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bylinka); white-space: nowrap; }
+  .logo { margin: 0; font-weight: 700; font-size: 200px; line-height: 0.95; letter-spacing: -0.04em; white-space: nowrap; }
+  .o { display: inline-block; width: 0.545em; height: 0.545em; border-radius: 50%; background: var(--bylinka); margin: 0 0.004em 0 0.014em; vertical-align: -0.011em; }
+  .veta { margin: 46px 0 0; font-weight: 700; font-size: 62px; line-height: 1.06; letter-spacing: -0.03em; }
+  .veta span { color: var(--bylinka); }
+  .body { margin: 52px 0 0; padding: 0; list-style: none; }
+  .body li { position: relative; padding-left: 40px; font-size: 31px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: var(--inkoust); }
+  .body li + li { margin-top: 16px; }
+  .body li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 18px; height: 18px; border-radius: 50%; background: var(--bylinka); }
+  .body b { color: var(--bylinka); }
+  .tym { position: absolute; left: 120px; bottom: 70px; margin: 0; font-size: 24px; font-weight: 600; color: var(--inkoust-2); }
+
+  /* produkt vpravo */
+  .podnos { position: absolute; z-index: 1; left: 930px; top: 64px; width: 960px; filter: drop-shadow(0 30px 40px rgba(30,26,22,.16)); }
+  .lcd { position: absolute; z-index: 3; left: 902px; top: 712px; display: inline-flex; align-items: baseline; gap: 12px; padding: 16px 28px 18px; border-radius: 18px;
+    background: var(--lcd-pozadi); box-shadow: inset 0 0 0 3px #2c3a41, 0 18px 40px rgba(30,26,22,.22); color: var(--lcd); font-family: var(--mono); }
+  .lcd .c { font-size: 104px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; }
+  .lcd .j { font-size: 40px; font-weight: 600; }
+  .lcd .s { align-self: flex-start; font-family: var(--pismo); font-size: 15px; font-weight: 700; letter-spacing: .12em; color: var(--lcd); }
+  .lcd-pop { position: absolute; z-index: 3; left: 910px; top: 872px; margin: 0; font-size: 24px; font-weight: 600; color: var(--inkoust-2); }
+
+  .karta { position: absolute; z-index: 3; left: 1296px; top: 596px; width: 520px; padding: 30px 34px 26px; border-radius: 26px; background: #fff;
+    box-shadow: 0 1px 2px rgba(30,26,22,.06), 0 30px 60px rgba(30,26,22,.16); }
+  .karta .k-nad { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--inkoust-2); }
+  .pruh { display: flex; gap: 6px; margin: 16px 0 8px; height: 44px; }
+  .pruh i { display: flex; align-items: center; justify-content: center; border-radius: 10px; font-style: normal; font-size: 22px; font-weight: 700; color: #fff; background: var(--rajce); }
+  .pruh .m { flex: 2; } .pruh .b { flex: 1; }
+  .popisky { display: flex; gap: 6px; font-size: 18px; font-weight: 600; color: var(--inkoust-2); }
+  .popisky span:first-child { flex: 2; text-align: center; } .popisky span:last-child { flex: 1; text-align: center; }
+  .snedl { display: flex; align-items: baseline; gap: 16px; margin: 20px 0 0; padding-top: 18px; border-top: 2px solid var(--linka); }
+  .snedl small { font-size: 26px; font-weight: 600; color: var(--inkoust-2); }
+  .snedl b { font-size: 96px; line-height: .9; letter-spacing: -0.04em; color: var(--bylinka); }
+  .snedl b em { font-style: normal; font-size: .5em; }
+  .zivy { margin: 8px 0 0; font-size: 24px; font-weight: 600; color: var(--inkoust); }
+  .nis { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; padding: 12px 16px; border-radius: 14px; background: #eef2f4; font-size: 19px; font-weight: 600; color: #37474f; white-space: nowrap; }
+  .nis .ok { width: 26px; height: 26px; border-radius: 50%; background: #43a047; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .znak { position: absolute; font-size: 84px; font-weight: 700; color: var(--inkoust-2); }
+</style></head><body>
+<div class="zare"></div>
+
+<div class="levy">
+  <p class="nad">Hack jak Brno 2026 · FNUSA · Kolik toho pacient snědl</p>
+  <p class="logo" aria-label="Dosyta">D<span class="o"></span>syta</p>
+  <p class="veta">Kolik pacient opravdu snědl.<br><span>Změřeno, ne od oka.</span></p>
+  <ul class="body">
+    <li>Fotka řekne <b>co</b> zbylo, váha <b>kolik</b></li>
+    <li>Po složkách: energie a bílkoviny proti cíli</li>
+    <li>Rovnou do karty pacienta v NIS<br>přes FHIR a InterSystems IRIS</li>
+  </ul>
+</div>
+<p class="tym">Tým Dosyta · Gymnázium Olomouc-Hejčín</p>
+
+<img class="podnos" src="../../prezentace/v3/media/hero-podnos.png" alt="">
+
+<div class="lcd"><span class="c">108</span><span class="j">g</span><span class="s">STABILNÍ</span></div>
+<p class="lcd-pop">váha: kolik zbylo</p>
+
+<div class="karta">
+  <p class="k-nad">Zbytky po složkách</p>
+  <div class="pruh"><i class="m">72 g</i><i class="b">36 g</i></div>
+  <div class="popisky"><span>maso</span><span>brambory</span></div>
+  <p class="snedl"><small>snědl</small><b>69<em> %</em></b></p>
+  <p class="zivy">482 kcal · 25 g bílkovin</p>
+  <p class="nis"><span class="ok"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>NIS · karta pacienta · Sledování nutrice</p>
+</div>
+</body></html>

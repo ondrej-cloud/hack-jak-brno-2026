@@ -63,6 +63,7 @@ Texty jsou návrh. Čísla jsou jen ta, co máme ve slajdech se zdrojem v `KOSTR
 ## Odkazy a obrázek
 
 - **Titulní obrázek (povinný, JPG/PNG/WebP, do 8 MB, 16:9):** návrhy jsou v `podklady/odevzdani/`. Oba jsou z našich renderů, bez fotek z FNUSA:
+  - **`titulni-nahled.jpg` (doporučený):** ve stylu náhledů ostatních týmů: název, věta, tři body a produkt (podnos, váha 108 g, výsledek po složkách, NIS),
   - `titulni-stanice.jpg`: stanice v jídelně s váhou, ukazuje, co jsme postavili,
   - `titulni-pokoj.jpg`: pokoj pacienta v odpoledním slunci, jídlo na stolku.
 - **Repozitář:** viz upozornění nahoře.
