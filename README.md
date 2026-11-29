@@ -142,7 +142,7 @@ flowchart LR
 - Přepočet z uložených výsledků: [docs/HODNOCENI.md](docs/HODNOCENI.md), oddíl „Jak si to ověřit“.
 
 **Co je měřené a co je ukázka**
-- Měřené: 12 nádob proti váze, jídelníček oběda 23. 11., fotky prostředí FNUSA ([podklady/fotky-fnusa/](podklady/fotky-fnusa/)).
+- Měřené: 12 nádob proti váze, jídelníček oběda 23. 11., fotky jídla a vážení z FNUSA ([podklady/fotky-fnusa/](podklady/fotky-fnusa/)). Fotky prostředí nemocnice v repu nejsou.
 - Ukázka: pacienti, jejich týdenní průběhy, rozpis surovin smíšených jídel, 3D talíř s 108 g, karta NIS na slajdech. V aplikaci mají štítek „Ukázková data“, smyšlení pacienti ve FHIR `meta.tag` `ukazkova-data`.
 
 **Omezení**
@@ -204,8 +204,8 @@ Ondřej Novotný, Jan Chrastecký, Daniel Piech.
 | [DUSEVNI-VLASTNICTVI.md](DUSEVNI-VLASTNICTVI.md) | co je předem existující a co vzniklo na hackathonu |
 | [podklady/test-api/](podklady/test-api/) | test přesnosti přes Claude API (12 nádob) |
 | [podklady/PRIPRAVA-PROSECKY.md](podklady/PRIPRAVA-PROSECKY.md) | ověřená fakta o kuchyni FNUSA, novém NIS a platformě InterSystems |
-| [podklady/fotky-fnusa/](podklady/fotky-fnusa/), [podklady/fotky-oddeleni/](podklady/fotky-oddeleni/) | fotky z FNUSA: pokoje, podnosy, vozíky, kuchyně, vážení |
-| [podklady/](podklady/) | zadání výzvy (`.pptx`), 3D zdroje (`3d/`), nástroje k měření (`sobota/`) |
+| [podklady/fotky-fnusa/](podklady/fotky-fnusa/), [podklady/fotky-oddeleni/](podklady/fotky-oddeleni/) | fotky z FNUSA: podnosy, talíře, vážení (fotky pokojů a kuchyně má jen tým, v repu nejsou) |
+| [podklady/](podklady/) | 3D zdroje (`3d/`), nástroje k měření (`sobota/`); zadání výzvy (`.pptx`) v repu není |
 | [prezentace/v3/](prezentace/v3/) | **pitch deck do finále**, návod v [prezentace/v3/README.md](prezentace/v3/README.md) |
 | [VIZUALY.md](VIZUALY.md) | interní zadání vizuálů pro tým |
 | [prezentace/index.html](prezentace/index.html), `prezentace/Dojezeno - Hack jak Brno (MVP).pdf` | archiv: první verze prezentace (v1), neupravuje se |

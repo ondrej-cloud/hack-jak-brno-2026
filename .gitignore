@@ -8,3 +8,10 @@ prezentace/v3/nahled-*.html
 aplikace/.venv/
 aplikace/__pycache__/
 integrace/__pycache__/
+
+# fotky prostředí FNUSA (pokoje, kuchyně, vozíky) a zadání výzvy: jen pro tým, do repa ne (29. 11.)
+podklady/fotky-fnusa/jip-pokoj-*.jpg
+podklady/fotky-fnusa/kuchyne-*.jpg
+podklady/fotky-fnusa/vozik-*.jpg
+podklady/fotky-oddeleni/vozik-*.jpg
+podklady/*.pptx
