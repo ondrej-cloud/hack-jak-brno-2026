@@ -1,0 +1,43 @@
+/* 89 · záložní slajd: jak používáme FHIR a InterSystems IRIS. Jen na otázky, bez animací. Barvy z css/00-tema.css:
+   modrošedá podnosu = nemocnice a IRIS, bylinková = Dosyta a ověřené, tužka = šipky toku, máslová = jediné zvýraznění (návrh). */
+
+/* schéma: server Dosyta → IRIS → NIS */
+#s-z-fhir-iris .fi-schema { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 246px; display: grid;
+  grid-template-columns: 290px 130px 1fr 130px 290px; align-items: center; }
+#s-z-fhir-iris .fi-uzel { padding: 32px 30px 32px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+#s-z-fhir-iris .fi-uzel h3 { margin: 0; font: 700 34px/1.15 var(--pismo-nadpis); letter-spacing: -0.01em; }
+#s-z-fhir-iris .fi-uzel p { margin: 12px 0 0; font-size: 26px; line-height: 1.3; color: var(--inkoust-2); }
+#s-z-fhir-iris .fi-uzel p b { color: var(--bylinka); }
+#s-z-fhir-iris .fi-dosyta h3 { color: var(--bylinka); }
+#s-z-fhir-iris .fi-nis h3 { color: var(--podnos); }
+
+/* šipky s metodou HTTP */
+#s-z-fhir-iris .fi-sipka { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 14px; text-align: center; }
+#s-z-fhir-iris .fi-sipka span { font-size: 19px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--inkoust-2); }
+#s-z-fhir-iris .fi-sipka b { font: 700 24px/1 var(--pismo-lcd); color: var(--podnos); }
+#s-z-fhir-iris .fi-sipka i { position: relative; display: block; width: 100%; height: 3px; margin: 4px 0; border-radius: 2px; background: var(--tuzka); }
+#s-z-fhir-iris .fi-sipka i::after { content: ''; position: absolute; right: -2px; top: -7px; border: 8px solid transparent; border-left: 12px solid var(--tuzka); border-right: 0; }
+
+/* IRIS uprostřed */
+#s-z-fhir-iris .fi-iris { padding: 32px 34px 30px; border-radius: 26px; background: var(--podnos-svetle); box-shadow: var(--stin-j); }
+#s-z-fhir-iris .fi-iris h3 { margin: 0; font: 700 38px/1.12 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); }
+#s-z-fhir-iris .fi-iris-pod { margin: 6px 0 0; font-size: 23px; color: var(--inkoust-2); }
+#s-z-fhir-iris .fi-endpointy { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+#s-z-fhir-iris .fi-ep { padding: 20px 22px 22px; border-radius: 16px; background: var(--bila); }
+#s-z-fhir-iris .fi-ep-hlava { margin: 0 0 4px; }
+#s-z-fhir-iris .fi-odznak { display: inline-block; padding: 4px 12px 5px; border-radius: 8px; background: var(--podnos);
+  font: 700 22px/1.2 var(--pismo-lcd); color: var(--bila); }
+#s-z-fhir-iris .fi-ep ul { margin: 0; padding: 0; list-style: none; }
+#s-z-fhir-iris .fi-ep li { margin-top: 12px; font-size: 24px; line-height: 1.3; color: var(--inkoust-2); }
+#s-z-fhir-iris .fi-ep li b { color: var(--inkoust); font-weight: 700; }
+#s-z-fhir-iris .fi-pravidla { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+#s-z-fhir-iris .fi-pravidla li { padding: 8px 18px 9px; border-radius: 999px; background: var(--bila); font-size: 22px; color: var(--inkoust); }
+
+/* čtyři karty dole */
+#s-z-fhir-iris .fi-karty { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 724px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+#s-z-fhir-iris .fi-karta { padding: 26px 28px 28px; border-radius: 22px; background: var(--bila); box-shadow: var(--stin-j); }
+#s-z-fhir-iris .fi-karta h4 { margin: 0 0 10px; font: 700 29px/1.2 var(--pismo-nadpis); color: var(--inkoust); }
+#s-z-fhir-iris .fi-karta p { margin: 0; font-size: 24px; line-height: 1.35; color: var(--inkoust-2); }
+#s-z-fhir-iris .fi-overeno h4 { color: var(--bylinka); }
+#s-z-fhir-iris .fi-dal h4 span { display: inline-block; padding: 3px 12px 4px; border-radius: 8px; background: var(--maslo);
+  font-size: 21px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust); }

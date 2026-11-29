@@ -1,0 +1,70 @@
+<!-- 89 · záložní slajd hned za koncem prezentace: jak používáme FHIR a InterSystems IRIS for Health. Jen na otázky (klávesa Z).
+     Fakta podle integrace/README.md (ověřeno 29. 11. 2026 na IRIS for Health Community 2026.1: R4 4.0.1 a R5 5.0.0, test_fhir.py 7 testů,
+     zápis 0,2–0,6 s, NIS do 5 s), docs/ARCHITEKTURA.md (zdroje, identifikátory, proxy jen pro čtení) a podklady/PRIPRAVA-PROSECKY.md
+     (platforma FNUSA Tsm/2025/650/Lt, sběrnice FHIR STU3 a R4, P.1146). Vektorové vyhledávání je návrh (slajd 93). -->
+<section class="slajd zal" id="s-z-fhir-iris" data-nazev="Záloha: jak používáme FHIR a IRIS" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · InterSystems IRIS for Health · FHIR</p>
+  <h1 class="sz-nadpis">Zapisujeme do IRIS standardem FHIR.</h1>
+
+  <div class="fi-schema" aria-label="Server Dosyta zapisuje do IRIS for Health, NIS z IRIS čte">
+    <div class="fi-uzel fi-dosyta">
+      <h3>Server Dosyta</h3>
+      <p>fúze fotky a váhy</p>
+    </div>
+
+    <div class="fi-sipka" aria-hidden="true"><span>zápis</span><b>PUT</b><i></i></div>
+
+    <div class="fi-iris">
+      <h3>InterSystems IRIS for Health</h3>
+      <p class="fi-iris-pod">FHIR server</p>
+      <div class="fi-endpointy">
+        <div class="fi-ep">
+          <p class="fi-ep-hlava"><span class="fi-odznak">/fhir/r4</span></p>
+          <ul>
+            <li><b>Patient</b>, <b>Encounter</b></li>
+            <li><b>Observation</b> jídlo pro NIS</li>
+          </ul>
+        </div>
+        <div class="fi-ep">
+          <p class="fi-ep-hlava"><span class="fi-odznak">/fhir/r5</span></p>
+          <ul>
+            <li><b>NutritionIntake</b> příjem stravy</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="fi-pravidla">
+        <li>oprava = nová verze</li>
+        <li>fotka do FHIR nejde</li>
+      </ul>
+    </div>
+
+    <div class="fi-sipka" aria-hidden="true"><span>čtení</span><b>GET</b><i></i></div>
+
+    <div class="fi-uzel fi-nis">
+      <h3>NIS</h3>
+      <p>pole P.1146: <b>¾ porce</b></p>
+    </div>
+  </div>
+
+  <div class="fi-karty">
+    <div class="fi-karta">
+      <h4>Proč IRIS</h4>
+      <p>FNUSA na něm má integrační platformu, přes ni jde i nový NIS.</p>
+    </div>
+    <div class="fi-karta">
+      <h4>Proč R4 i R5</h4>
+      <p>Sběrnice umí R4. Příjem stravy je až v&nbsp;R5.</p>
+    </div>
+    <div class="fi-karta fi-overeno">
+      <h4>Ověřeno 29. 11.</h4>
+      <p>7 testů FHIR, zápis za 0,2–0,6&nbsp;s.</p>
+    </div>
+    <div class="fi-karta fi-dal">
+      <h4><span>Návrh</span></h4>
+      <p>Paměť zvážených podnosů ve vektorovém vyhledávání IRIS.</p>
+    </div>
+  </div>
+
+  <p class="sz-zdroj">IRIS for Health Community 2026.1, ověřeno 29. 11. 2026 · integrace/dosyta_fhir.py · platforma FNUSA Tsm/2025/650/Lt</p>
+  <script type="application/json" class="poznamky-data">["záloha · otázky", "InterSystems IRIS for Health používáme jako FHIR server. Každé jídlo, které stanice uloží, server Dosyty zapíše do IRIS: najde pacienta podle kódu z lístečku a jeho probíhající hospitalizaci a zapíše záznam jídla.", "Totéž jídlo jde dvakrát: jako R4 Observation, kterou dnes přijme sběrnice FNUSA a čte NIS, a jako R5 NutritionIntake, což je cílový zdroj FHIR pro příjem stravy. Oba spojuje jeden identifikátor pacient, den a chod.", "Oprava není duplikát. Když se jídlo uloží znovu, IRIS vytvoří novou verzi téhož záznamu a historie zůstane.", "NIS čte obyčejným FHIR vyhledáváním. V Observation je čtvrtina pro pole P.1146 nového NIS a vedle ní přesná procenta, kalorie, bílkoviny a gramy po složkách.", "Proč IRIS: FNUSA na InterSystems už má integrační platformu a nový NIS se napojuje přes ni. Napojení tedy nepíšeme na míru, mění se jen adresa endpointu.", "Ověřené: 7 testů proti běžícímu IRIS 2026.1, zápis za 0,2 až 0,6 sekundy. Návrh: paměť zvážených podnosů ve vektorovém vyhledávání IRIS, a v nemocnici zápis přes sběrnici s jejím zabezpečením."]</script>
+</section>
