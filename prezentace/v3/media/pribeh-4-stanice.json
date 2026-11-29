@@ -1,11 +1,43 @@
 {
-  "klip": "pribeh-4-stanice.mp4",
-  "poznamka": "Pixely klipu 1920 x 1080, casy v sekundach klipu. kamera = stred hlavy kamery jako klice [t, x, y] (mezi nimi linearne; staci i jeden bod [x, y]). stitek = levy stred stitku fotka. snimky = okamziky, kdy kamera foti podnos: t, podnos = ctyri rohy podnosu po obvodu v case t (nepovinne, bez nich jen puls u kamery), posun = o kolik px za sekundu se podnos v obraze posouva (pohyb kamery klipu, nepovinne).",
-  "kamera": [[0, 1022.5, 246.5], [1.0, 1023.5, 246.2], [1.8, 1026.6, 245.3], [2.5, 1031.8, 243.2], [3.0, 1036.0, 241.6], [3.6, 1042.9, 239.6], [4.0, 1047.5, 238.4], [4.5, 1054.4, 236.7], [5.0, 1058.3, 235.4], [5.5, 1062.9, 234.1], [6.0, 1066.8, 233.2], [6.6, 1072.1, 231.6]],
-  "stitek": [1112, 258],
-  "snimky": [
-    {"t": 0.67, "podnos": [[980, 508], [1117, 495], [1224, 536], [1095, 562]]},
-    {"t": 3.6, "podnos": [[1006, 490], [1101, 464], [1244, 518], [1148, 544]], "posun": [13.5, -9.5]},
-    {"t": 6.4, "podnos": [[1042, 472], [1122, 444], [1274, 485], [1186, 511]], "posun": [1.5, -2]}
+ "klip": "pribeh-4-stanice.mp4",
+ "poznamka": "Pixely klipu 1920 x 1080, casy v sekundach klipu. kamera = stred hlavy kamery jako klice [t, x, y] (mezi nimi linearne; staci i jeden bod [x, y]). stitek = levy stred stitku fotka. snimky = okamziky, kdy kamera foti podnos: t, podnos = ctyri rohy podnosu po obvodu v case t (nepovinne, bez nich jen puls u kamery), posun = o kolik px za sekundu se podnos v obraze posouva (pohyb kamery klipu, nepovinne).",
+ "kamera": [
+  [
+   0,
+   1150,
+   275
+  ],
+  [
+   8.0,
+   1153,
+   271
   ]
+ ],
+ "stitek": [
+  1296,
+  332
+ ],
+ "snimky": [
+  {
+   "t": 2.42,
+   "podnos": [
+    [
+     978,
+     556
+    ],
+    [
+     1318,
+     587
+    ],
+    [
+     1239,
+     649
+    ],
+    [
+     857,
+     608
+    ]
+   ]
+  }
+ ]
 }
