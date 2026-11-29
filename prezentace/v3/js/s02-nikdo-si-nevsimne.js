@@ -37,16 +37,23 @@
   const k1 = klip(v1), k2 = klip(v2);
   const stav = k => { s.classList.toggle('ni-papir', k >= 1); s.classList.toggle('ni-ztlum', k >= 2); };
   let krok = 0;
+  /* 1 → 2: oddálení z talíře (css .ni-z-uvodu / .ni-jede); úklid tříd, jakmile je hotovo, nebo při dalším kroku či odchodu */
+  let casy = [];
+  const uklid = () => { casy.forEach(clearTimeout); casy = []; s.classList.remove('ni-z-uvodu', 'ni-jede'); };
   s.addEventListener('vstup', e => {
-    krok = +(s.dataset.k || 0); stav(krok);
-    if (e.detail && e.detail.dopredu && !REDUKCE && krok === 0) { k2.naKonec(); k1.hraj(); } else { k1.naKonec(); k2.naKonec(); }
+    krok = +(s.dataset.k || 0); stav(krok); uklid();
+    if (e.detail && e.detail.dopredu && !REDUKCE && krok === 0) {
+      s.classList.add('ni-z-uvodu'); k2.naKonec(); k1.hraj();
+      casy.push(setTimeout(() => { s.getBoundingClientRect(); s.classList.add('ni-jede'); }, 480));
+      casy.push(setTimeout(uklid, 480 + 2300));
+    } else { k1.naKonec(); k2.naKonec(); }
   });
   s.addEventListener('krok', e => {
-    const k = e.detail.k; stav(k);
+    const k = e.detail.k; stav(k); uklid();
     if (e.detail.hned || REDUKCE) { k1.naKonec(); k2.naKonec(); }
     else if (k === 1 && krok === 0) { k1.stop(); k2.hraj(); }
     else if (k < krok) { k1.naKonec(); k2.naKonec(); }
     krok = k;
   });
-  s.addEventListener('odchod', () => { k1.stop(); k2.stop(); });
+  s.addEventListener('odchod', () => { uklid(); k1.stop(); k2.stop(); });
 })();

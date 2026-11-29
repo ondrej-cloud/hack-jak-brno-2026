@@ -19,9 +19,9 @@
     v.addEventListener('loadeddata', () => v.classList.add('nacteno'));
     v.addEventListener('error', () => v.classList.remove('nacteno'));
     return {
-      odZacatku() {
+      odZacatku(t0 = 0) {
         chci = 'start';
-        try { v.currentTime = 0; } catch (e) { /* video chybí */ }
+        try { v.currentTime = t0; } catch (e) { /* video chybí */ }
         const p = v.play();
         if (p && p.catch) p.catch(() => {});                              // chybějící soubor nebo zakázané přehrání: zůstane porcelán
       },
@@ -30,6 +30,8 @@
     };
   }
   const v1 = svet(s.querySelector('.uv-v1')), v2 = svet(s.querySelector('.uv-v2'));
+  /* 1.0 → 1.1: pohled z lůžka naváže na Danův záběr až od 3,7 s, kdy talíř leží na stejném místě obrazu (přechod je v css) */
+  const V2_OD = 3.7;
   const pov = on => s.classList.toggle('uv-pov', on);
 
   /* cesta zpět o krok: deck už přepnul třídy .je, přechody se vypnou ještě před vykreslením, takže je hned konečný stav */
@@ -40,7 +42,7 @@
     const k = e.detail.k;
     if (e.detail.hned) { v1.naKonec(); v2.naKonec(); pov(k >= 1); }
     else {
-      if (k >= 1 && krok < 1) { pov(true); v1.stop(); if (REDUKCE) v2.naKonec(); else v2.odZacatku(); }
+      if (k >= 1 && krok < 1) { pov(true); v1.stop(); if (REDUKCE) v2.naKonec(); else v2.odZacatku(V2_OD); }
       else if (k < 1 && krok >= 1) { pov(false); v2.stop(); v1.naKonec(); }
       if (k < krok) bezPrechodu();
     }
