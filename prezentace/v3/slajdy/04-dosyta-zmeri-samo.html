@@ -1,12 +1,12 @@
 <!-- 04 · Dosyta to změří samo (staví Ondra, mluví Dan). Pod textem 3D klip media/pribeh-4-stanice.mp4 (render kolo 8, 29. 11. ráno: podnos přijede pod kameru, v 2,4 s zelená LED a záblesk, ruka v rukavici vyklopí zbytky do koše, displej 108 g; bez postav).
-     Vše na stisk (data-kroky="2"): 4.0 nadpis a klip stanice · 4.1 obří „0 psaní“ pro sestru ·
+     Vše na stisk (data-kroky="1"; krok 4.2 s rovnicí je od 29. 11. vyřazený, navazuje slajd 04a Jak to děláme s IRIS): 4.0 nadpis a klip stanice · 4.1 obří „0 psaní“ pro sestru ·
      4.2 klip stojí na posledním snímku pod porcelánovým závojem, „0 psaní“ zmizí a vpravo vyjede 2D rovnice:
          fotka talíře (výřez z media/hero-podnos.png, obrysy zbytků maso ⅔ a brambory ⅓) + displej váhy 108 g = výsledek po složkách
          (pruh 108 g se rozdělí na maso 72 g a brambory 36 g, snědl 69 %, 482 kcal · 25 g bílkovin; stejná čísla jako slajdy 8 a 9 a aplikace),
          vlevo dole věta pro lékaře a terapeuta a čip InterSystems IRIS · FHIR, ke kterému z karty vede linka.
      Ve 4.0 a 4.1 je přes klip vidět, že podnos fotí i kamera: cvaknutí u každého podnosu a štítek „fotka“ u kamery (data media/pribeh-4-stanice.json).
      Klip, kameru a displej váhy řídí js/s04-dosyta-zmeri-samo.js, zbytek pohybu css/s04-dosyta-zmeri-samo.css. Když klip chybí, zůstane porcelán. -->
-<section class="slajd" id="s-samo" data-nazev="Dosyta to změří samo" data-kroky="2">
+<section class="slajd" id="s-samo" data-nazev="Dosyta to změří samo" data-kroky="1">
   <video class="svet-video sa-v1 bez-vstupu" muted playsinline preload="none" src="media/pribeh-4-stanice.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
@@ -87,5 +87,5 @@
     <p class="sa-cip">InterSystems IRIS · FHIR</p>
   </div>
 
-  <script type="application/json" class="poznamky-data">["0:46–1:09 · Honza", "(podnos přijede pod kameru, blikne záblesk) A právě proto vzniká Dosyta.", "[mezerník] Sestra podnos jen odnese, stejně jako dnes. Na naší stanici už všechno probíhá automaticky.", "[mezerník] Kamera vyfotí zbytky, váha je při běžném vyklízení zváží. Systém vyhodnotí jednotlivé složky jídla a odešle výsledek. Žádné odhadování. Žádné zapisování. Žádné přepisování. Zdravotníkům tak odpadá velká část rutinní práce."]</script>
+  <script type="application/json" class="poznamky-data">["0:46–0:58 · Honza", "(podnos přijede pod kameru, blikne záblesk) A právě proto vzniká Dosyta.", "[mezerník] Sestra podnos jen odnese, stejně jako dnes. Žádné odhadování, žádné zapisování, žádné přepisování. Zdravotníkům tak odpadá velká část rutinní práce."]</script>
 </section>

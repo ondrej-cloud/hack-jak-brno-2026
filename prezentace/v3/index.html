@@ -16,10 +16,10 @@
 <link rel="stylesheet" href="css/s02-nikdo-si-nevsimne.css">
 <link rel="stylesheet" href="css/s03-proc-na-tom-zalezi.css">
 <link rel="stylesheet" href="css/s04-dosyta-zmeri-samo.css">
+<link rel="stylesheet" href="css/s04a-jak.css">
 <link rel="stylesheet" href="css/s05-potreba.css">
 <link rel="stylesheet" href="css/s06-chut.css">
 <link rel="stylesheet" href="css/s07-funguje.css">
-<link rel="stylesheet" href="css/s08-jak.css">
 <link rel="stylesheet" href="css/s08-k-pamet.css">
 <link rel="stylesheet" href="css/s08-nis.css">
 <link rel="stylesheet" href="css/s09-skala.css">
@@ -185,14 +185,14 @@
 </section>
 
 <!-- 04 · Dosyta to změří samo (staví Ondra, mluví Dan). Pod textem 3D klip media/pribeh-4-stanice.mp4 (render kolo 8, 29. 11. ráno: podnos přijede pod kameru, v 2,4 s zelená LED a záblesk, ruka v rukavici vyklopí zbytky do koše, displej 108 g; bez postav).
-     Vše na stisk (data-kroky="2"): 4.0 nadpis a klip stanice · 4.1 obří „0 psaní“ pro sestru ·
+     Vše na stisk (data-kroky="1"; krok 4.2 s rovnicí je od 29. 11. vyřazený, navazuje slajd 04a Jak to děláme s IRIS): 4.0 nadpis a klip stanice · 4.1 obří „0 psaní“ pro sestru ·
      4.2 klip stojí na posledním snímku pod porcelánovým závojem, „0 psaní“ zmizí a vpravo vyjede 2D rovnice:
          fotka talíře (výřez z media/hero-podnos.png, obrysy zbytků maso ⅔ a brambory ⅓) + displej váhy 108 g = výsledek po složkách
          (pruh 108 g se rozdělí na maso 72 g a brambory 36 g, snědl 69 %, 482 kcal · 25 g bílkovin; stejná čísla jako slajdy 8 a 9 a aplikace),
          vlevo dole věta pro lékaře a terapeuta a čip InterSystems IRIS · FHIR, ke kterému z karty vede linka.
      Ve 4.0 a 4.1 je přes klip vidět, že podnos fotí i kamera: cvaknutí u každého podnosu a štítek „fotka“ u kamery (data media/pribeh-4-stanice.json).
      Klip, kameru a displej váhy řídí js/s04-dosyta-zmeri-samo.js, zbytek pohybu css/s04-dosyta-zmeri-samo.css. Když klip chybí, zůstane porcelán. -->
-<section class="slajd" id="s-samo" data-nazev="Dosyta to změří samo" data-kroky="2">
+<section class="slajd" id="s-samo" data-nazev="Dosyta to změří samo" data-kroky="1">
   <video class="svet-video sa-v1 bez-vstupu" muted playsinline preload="none" src="media/pribeh-4-stanice.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
 
@@ -273,7 +273,80 @@
     <p class="sa-cip">InterSystems IRIS · FHIR</p>
   </div>
 
-  <script type="application/json" class="poznamky-data">["0:46–1:09 · Honza", "(podnos přijede pod kameru, blikne záblesk) A právě proto vzniká Dosyta.", "[mezerník] Sestra podnos jen odnese, stejně jako dnes. Na naší stanici už všechno probíhá automaticky.", "[mezerník] Kamera vyfotí zbytky, váha je při běžném vyklízení zváží. Systém vyhodnotí jednotlivé složky jídla a odešle výsledek. Žádné odhadování. Žádné zapisování. Žádné přepisování. Zdravotníkům tak odpadá velká část rutinní práce."]</script>
+  <script type="application/json" class="poznamky-data">["0:46–0:58 · Honza", "(podnos přijede pod kameru, blikne záblesk) A právě proto vzniká Dosyta.", "[mezerník] Sestra podnos jen odnese, stejně jako dnes. Žádné odhadování, žádné zapisování, žádné přepisování. Zdravotníkům tak odpadá velká část rutinní práce."]</script>
+</section>
+
+<!-- 04a · Jak to děláme (Honza, hned za slajdem 5 místo jeho kroku 4.2; dřív slajd 08). Jedna scéna, každý stisk ji přestaví (CSS podle data-k v css/s08-jak.css, data-kroky="4"):
+     8.0 obří podnos shora jako hero vpravo, vlevo nadpis · 8.1 obrysy masa a brambor a velké štítky zbytků ·
+     8.2 zleva dole najede Honzova váha (media/s07-vaha.png), displej dováží 108 g; mezi podnosem a váhou obří řádky spojení ·
+     8.3 obojí se stáhne doleva, řádky se složí do záznamu na stoh dřívějších podnosů (InterSystems IRIS), přes FHIR najede tablet
+         se skutečnou obrazovkou aplikace (media/app-pacient.png) · 8.4 vše se ztlumí a stáhne za hranici NEMOCNICE, ven vyjede jen
+         kruhový výřez talíře, obří věta. Hero podnosu a tablet jsou rendery ze společného 3D světa (media/hero-podnos.png, media/hero-tablet.png, polohy v .json). -->
+<section class="slajd" id="s-jak" data-nazev="Jak to děláme" data-kroky="4">
+  <p class="sz-nad">Jak to děláme</p>
+  <h1 class="sz-nadpis jak-nadpis">Kamera,<br>váha,<br>paměť</h1>
+  <div class="jak-veta bez-vstupu">
+    <p class="jak-v1">Ven jde jen talíř</p>
+    <p class="jak-v2">Pacienta zná jen nemocnice</p>
+  </div>
+
+  <div class="jak-svet bez-vstupu">
+    <!-- hero: talíř (podnos) shora, obrysy a štítky zbytků -->
+    <div class="jak-hero">
+      <img class="jak-hero-img" src="media/hero-podnos.png" alt="Podnos FNUSA shora se zbytky: maso, brambory, lísteček" width="1300" height="867" decoding="async">
+      <svg class="jak-obrysy" viewBox="0 0 2400 1600" width="1300" height="867" aria-hidden="true">
+        <defs>
+          <mask id="jak-m-maso" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="1600"><path class="jak-odhal" pathLength="1" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/></mask>
+          <mask id="jak-m-bramb" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="1600"><path class="jak-odhal jak-odhal-2" pathLength="1" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/></mask>
+        </defs>
+        <path class="jak-obrys" mask="url(#jak-m-maso)" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/>
+        <path class="jak-obrys" mask="url(#jak-m-bramb)" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/>
+      </svg>
+      <p class="jak-stitek jak-st-maso">maso · ⅔ zbytků</p>
+      <p class="jak-stitek jak-st-bramb">brambory · ⅓ zbytků</p>
+      <p class="jak-rika jak-rika-foto">fotka řekne co</p>
+    </div>
+
+    <!-- váha ESW s kbelíkem (render od Honzy), čísla v jejím displeji -->
+    <div class="jak-vaha">
+      <img src="media/s07-vaha.png" alt="Kuchyňská váha s kbelíkem na zbytky" width="1000" height="750" decoding="async">
+      <div class="jak-displej" aria-label="Displej váhy 108 g"><span class="jak-stav">STABILNÍ</span><span class="jak-lcd-cislo">108</span><span class="jak-lcd-g">g</span></div>
+      <p class="jak-rika jak-rika-vaha">váha řekne kolik</p>
+    </div>
+
+    <!-- InterSystems IRIS: stoh dřívějších zvážených podnosů -->
+    <div class="jak-stoh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="jak-iris-nazev"><b>InterSystems IRIS</b><span>záznam každého zváženého podnosu</span></p>
+
+    <!-- obří řádky spojení; v kroku 3 se složí do záznamu na stoh -->
+    <div class="jak-radky">
+      <p class="jak-radky-hlava">PODNOS 23</p>
+      <div class="jak-radek"><span class="jr-co">maso</span><span class="jr-foto">⅔</span><span class="jr-krat">×&nbsp;108&nbsp;g</span><span class="jr-rovno">=</span><span class="jr-vysl">72&nbsp;g</span></div>
+      <div class="jak-radek"><span class="jr-co">brambory</span><span class="jr-foto">⅓</span><span class="jr-krat">×&nbsp;108&nbsp;g</span><span class="jr-rovno">=</span><span class="jr-vysl">36&nbsp;g</span></div>
+      <p class="jak-vysvetleni">podíl ze zbytků podle fotky × kolik ukázala váha</p>
+    </div>
+
+    <!-- FHIR a tablet se skutečnou obrazovkou aplikace -->
+    <div class="jak-fhir" aria-hidden="true"><i></i><span>FHIR</span></div>
+    <div class="jak-tablet">
+      <img class="jak-tablet-img" src="media/hero-tablet.png" alt="" width="1000" height="750" decoding="async">
+      <img class="jak-tablet-displej" src="media/app-pacient.png" alt="Aplikace Dosyta: pacient, co mu chybí a co mu dát" width="1180" height="820" decoding="async">
+      <p class="jak-rika jak-rika-tablet">lékař a terapeut vidí, co pacientovi chybí</p>
+    </div>
+  </div>
+
+  <!-- 8.4 hranice a výřez talíře venku -->
+  <div class="jak-hranice bez-vstupu" aria-hidden="true">
+    <i></i>
+    <p class="jak-zona jak-zona-nem">Nemocnice</p>
+    <p class="jak-zona jak-zona-ven">Ven</p>
+  </div>
+  <div class="jak-vyrez bez-vstupu">
+    <div class="jak-vyrez-kruh" role="img" aria-label="Kruhový výřez talíře"></div>
+    <p class="jak-rika">jen fotka talíře, bez lístečku a jména</p>
+  </div>
+
+  <script type="application/json" class="poznamky-data">["0:58–1:12 · Honza", "[nadpis, hned mezerník]", "[mezerník] Kamera rozpozná, co zbylo,", "[mezerník] váha určí kolik", "[mezerník] a InterSystems IRIS si uchovává data každého zváženého podnosu, výsledek po složkách jde rovnou do systému lékaře.", "[mezerník] Mimo nemocnici odchází jen fotografie talíře bez jména. Identitu pacienta zná pouze nemocnice."]</script>
 </section>
 
 <!-- 05 · Víme, co potřebujete (Honza). Vše na stisk (data-kroky="3"), nic podle času:
@@ -383,7 +456,7 @@
   <p class="sz-zdroj p5-zdroj">Cíl podle ESPEN (Gomes et al., Clin Nutr 2018) · 75&nbsp;% za 5&nbsp;dní: protokol EFFORT (Schuetz et al., Lancet 2019)</p>
   <p class="sz-zdroj p5-stitek">UKÁZKOVÁ DATA</p>
 
-  <script type="application/json" class="poznamky-data">["1:09–1:21 · Honza", "Víme, kolik energie a bílkovin pacient potřebuje", "[mezerník] a kolik jich skutečně přijímá.", "[mezerník] Pokud je pět dní po sobě pod 75 % své potřeby,", "[mezerník] systém automaticky upozorní nutričního terapeuta.", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019). Talíře a sloupce jsou ukázková data."]</script>
+  <script type="application/json" class="poznamky-data">["1:12–1:24 · Honza", "Víme, kolik energie a bílkovin pacient potřebuje", "[mezerník] a kolik jich skutečně přijímá.", "[mezerník] Pokud je pět dní po sobě pod 75 % své potřeby,", "[mezerník] systém automaticky upozorní nutričního terapeuta.", "Zdroje: cíl 1 900 kcal a 70 g = příklad pro 70 kg podle ESPEN (Gomes 2018: 27 kcal/kg, aspoň 1 g bílkovin/kg); 75 % za 5 dní = protokol EFFORT (Schuetz 2019). Talíře a sloupce jsou ukázková data."]</script>
 </section>
 
 <!-- 06 · Víme, co vám chutná (Honza). Vše na stisk (data-kroky="2", kroky 6.3 kuchyně a 6.4 třetina jídla jsou vyřazené 29. 11.; prvky zůstávají skryté), nic podle času:
@@ -459,7 +532,7 @@
 
   <p class="sz-zdroj">⅓: zadání výzvy (studie z&nbsp;Itálie a&nbsp;Libanonu), Favaretto et al., Nutrients 2026 (31&nbsp;%) · návrh: jídelníček FNUSA 23.–29.&nbsp;11. · talíř a kuchyně: 3D model</p>
 
-  <script type="application/json" class="poznamky-data">["1:21–1:39 · Ondra", "Víme také, co pacient sní a co nechává.", "[mezerník] Aplikace mu z jídelníčku navrhne jídlo, které pravděpodobně sní a zároveň mu dodá potřebné bílkoviny.", "[mezerník] Konečné rozhodnutí je na terapeutovi.", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
+  <script type="application/json" class="poznamky-data">["1:24–1:37 · Ondra", "Víme také, co pacient sní a co nechává.", "[mezerník] Aplikace mu z jídelníčku navrhne jídlo, které pravděpodobně sní a zároveň mu dodá potřebné bílkoviny.", "[mezerník] Konečné rozhodnutí je na terapeutovi.", "Zdroje: ⅓ = zadání výzvy (slajd 9, studie z Itálie a Libanonu), Padova 30,7 % (Favaretto 2026). Návrh: skutečná jídla z jídelníčku FNUSA 23.–29. 11., dieta 3 (vepřová pečeně selská vs. palačinky s ovocným tvarohem, bílkoviny podobné). Profil pacienta je ukázka."]</script>
 </section>
 
 <!-- 07 · Funguje to (Honza). Vše na stisk (data-kroky="3"), nic podle času:
@@ -511,80 +584,7 @@
 
   <p class="sz-zdroj p7-zdroj">Do ±10&nbsp;%: od oka 28&nbsp;% Favaretto et&nbsp;al., Nutrients 2026 (Padova, 362&nbsp;podnosů) · jen fotka 33&nbsp;% = 4 z&nbsp;12 nádob, náš test přes Claude API 28.&nbsp;11. (u malých zbytků aspoň ±10&nbsp;g) · s&nbsp;3D kamerou 90&nbsp;% odhad týmu · bez 3D kamery (fotka + váha) 80&nbsp;% měření týmu po složkách</p>
 
-  <script type="application/json" class="poznamky-data">["1:39–2:01 · Ondra", "Jak často se odhad vejde do deseti procent od skutečné hmotnosti?", "[mezerník] (28 %) Sestra od oka v Padově: 28 % z 362 podnosů. A to jen celý podnos dohromady, ne po složkách.", "[mezerník] (33 %) Samotná fotografie v našem testu: 33 %, tedy čtyři nádoby z dvanácti. Taky jen celkem.", "[mezerník] (80 → 90 %) My měříme každou složku zvlášť: s váhou jsme po složkách dosáhli 80 %. S 3D kamerou očekáváme až 90 %. To ověří pilot.", "Zdroje: do ±10 %. Od oka 28 %: Favaretto et al., Nutrients 2026 (Padova, 362 podnosů). Jen fotka 33 % = 4 z 12 nádob, náš test přes Claude API 28. 11. (u skoro prázdných misek aspoň ±10 g; přísně jen ±10 % je to 1 z 12). 90 % s 3D kamerou je odhad týmu (říkat „čekáme“). 80 % fotka + váha bez 3D kamery = měření týmu po složkách, do ±10 %. Podrobně záložní slajd Měření."]</script>
-</section>
-
-<!-- 08 · Jak to děláme (Ondra). Jedna scéna, každý stisk ji přestaví (CSS podle data-k v css/s08-jak.css, data-kroky="4"):
-     8.0 obří podnos shora jako hero vpravo, vlevo nadpis · 8.1 obrysy masa a brambor a velké štítky zbytků ·
-     8.2 zleva dole najede Honzova váha (media/s07-vaha.png), displej dováží 108 g; mezi podnosem a váhou obří řádky spojení ·
-     8.3 obojí se stáhne doleva, řádky se složí do záznamu na stoh dřívějších podnosů (InterSystems IRIS), přes FHIR najede tablet
-         se skutečnou obrazovkou aplikace (media/app-pacient.png) · 8.4 vše se ztlumí a stáhne za hranici NEMOCNICE, ven vyjede jen
-         kruhový výřez talíře, obří věta. Hero podnosu a tablet jsou rendery ze společného 3D světa (media/hero-podnos.png, media/hero-tablet.png, polohy v .json). -->
-<section class="slajd" id="s-jak" data-nazev="Jak to děláme" data-kroky="4">
-  <p class="sz-nad">Jak to děláme</p>
-  <h1 class="sz-nadpis jak-nadpis">Kamera,<br>váha,<br>paměť</h1>
-  <div class="jak-veta bez-vstupu">
-    <p class="jak-v1">Ven jde jen talíř</p>
-    <p class="jak-v2">Pacienta zná jen nemocnice</p>
-  </div>
-
-  <div class="jak-svet bez-vstupu">
-    <!-- hero: talíř (podnos) shora, obrysy a štítky zbytků -->
-    <div class="jak-hero">
-      <img class="jak-hero-img" src="media/hero-podnos.png" alt="Podnos FNUSA shora se zbytky: maso, brambory, lísteček" width="1300" height="867" decoding="async">
-      <svg class="jak-obrysy" viewBox="0 0 2400 1600" width="1300" height="867" aria-hidden="true">
-        <defs>
-          <mask id="jak-m-maso" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="1600"><path class="jak-odhal" pathLength="1" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/></mask>
-          <mask id="jak-m-bramb" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="1600"><path class="jak-odhal jak-odhal-2" pathLength="1" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/></mask>
-        </defs>
-        <path class="jak-obrys" mask="url(#jak-m-maso)" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/>
-        <path class="jak-obrys" mask="url(#jak-m-bramb)" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/>
-      </svg>
-      <p class="jak-stitek jak-st-maso">maso · ⅔ zbytků</p>
-      <p class="jak-stitek jak-st-bramb">brambory · ⅓ zbytků</p>
-      <p class="jak-rika jak-rika-foto">fotka řekne co</p>
-    </div>
-
-    <!-- váha ESW s kbelíkem (render od Honzy), čísla v jejím displeji -->
-    <div class="jak-vaha">
-      <img src="media/s07-vaha.png" alt="Kuchyňská váha s kbelíkem na zbytky" width="1000" height="750" decoding="async">
-      <div class="jak-displej" aria-label="Displej váhy 108 g"><span class="jak-stav">STABILNÍ</span><span class="jak-lcd-cislo">108</span><span class="jak-lcd-g">g</span></div>
-      <p class="jak-rika jak-rika-vaha">váha řekne kolik</p>
-    </div>
-
-    <!-- InterSystems IRIS: stoh dřívějších zvážených podnosů -->
-    <div class="jak-stoh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <p class="jak-iris-nazev"><b>InterSystems IRIS</b><span>záznam každého zváženého podnosu</span></p>
-
-    <!-- obří řádky spojení; v kroku 3 se složí do záznamu na stoh -->
-    <div class="jak-radky">
-      <p class="jak-radky-hlava">PODNOS 23</p>
-      <div class="jak-radek"><span class="jr-co">maso</span><span class="jr-foto">⅔</span><span class="jr-krat">×&nbsp;108&nbsp;g</span><span class="jr-rovno">=</span><span class="jr-vysl">72&nbsp;g</span></div>
-      <div class="jak-radek"><span class="jr-co">brambory</span><span class="jr-foto">⅓</span><span class="jr-krat">×&nbsp;108&nbsp;g</span><span class="jr-rovno">=</span><span class="jr-vysl">36&nbsp;g</span></div>
-      <p class="jak-vysvetleni">podíl ze zbytků podle fotky × kolik ukázala váha</p>
-    </div>
-
-    <!-- FHIR a tablet se skutečnou obrazovkou aplikace -->
-    <div class="jak-fhir" aria-hidden="true"><i></i><span>FHIR</span></div>
-    <div class="jak-tablet">
-      <img class="jak-tablet-img" src="media/hero-tablet.png" alt="" width="1000" height="750" decoding="async">
-      <img class="jak-tablet-displej" src="media/app-pacient.png" alt="Aplikace Dosyta: pacient, co mu chybí a co mu dát" width="1180" height="820" decoding="async">
-      <p class="jak-rika jak-rika-tablet">lékař a terapeut vidí, co pacientovi chybí</p>
-    </div>
-  </div>
-
-  <!-- 8.4 hranice a výřez talíře venku -->
-  <div class="jak-hranice bez-vstupu" aria-hidden="true">
-    <i></i>
-    <p class="jak-zona jak-zona-nem">Nemocnice</p>
-    <p class="jak-zona jak-zona-ven">Ven</p>
-  </div>
-  <div class="jak-vyrez bez-vstupu">
-    <div class="jak-vyrez-kruh" role="img" aria-label="Kruhový výřez talíře"></div>
-    <p class="jak-rika">jen fotka talíře, bez lístečku a jména</p>
-  </div>
-
-  <script type="application/json" class="poznamky-data">["2:01–2:14 · Ondra", "[nadpis, hned mezerník]", "[mezerník] Kamera rozpozná, co zbylo,", "[mezerník] váha určí kolik", "[mezerník] a InterSystems IRIS si uchovává data každého zváženého podnosu.", "[mezerník] Mimo nemocnici odchází jen fotografie talíře bez jména. Identitu pacienta zná pouze nemocnice."]</script>
+  <script type="application/json" class="poznamky-data">["1:37–1:59 · Ondra", "Jak často se odhad vejde do deseti procent od skutečné hmotnosti?", "[mezerník] (28 %) Sestra od oka v Padově: 28 % z 362 podnosů. A to jen celý podnos dohromady, ne po složkách.", "[mezerník] (33 %) Samotná fotografie v našem testu: 33 %, tedy čtyři nádoby z dvanácti. Taky jen celkem.", "[mezerník] (80 → 90 %) My měříme každou složku zvlášť: s váhou jsme po složkách dosáhli 80 %. S 3D kamerou očekáváme až 90 %. To ověří pilot.", "Zdroje: do ±10 %. Od oka 28 %: Favaretto et al., Nutrients 2026 (Padova, 362 podnosů). Jen fotka 33 % = 4 z 12 nádob, náš test přes Claude API 28. 11. (u skoro prázdných misek aspoň ±10 g; přísně jen ±10 % je to 1 z 12). 90 % s 3D kamerou je odhad týmu (říkat „čekáme“). 80 % fotka + váha bez 3D kamery = měření týmu po složkách, do ±10 %. Podrobně záložní slajd Měření."]</script>
 </section>
 
 <!-- 08-k · Paměť zvážených podnosů (Ondra), hned za „Jak to děláme“ (tam: IRIS si podnos zapamatuje). Vše na stisk (data-kroky="3"): 9a.0 nadpis a paměť v IRIS (tmavý panel IRIS Vector Search, 30 skutečných 3D talířů
@@ -673,7 +673,7 @@
 
   <p class="pa-pozor">Platí, až bude zvážených podnosů dost. Paměť plní váha z&nbsp;pilotu, ne odhad.</p>
   <p class="sz-zdroj">Paměť v IRIS: integrace/pamet_iris.py (VECTOR_COSINE, index HNSW), dnes 48 ukázkových podnosů · výhody 1–3 jsou cíl, ne výsledek</p>
-  <script type="application/json" class="poznamky-data">["2:14–2:46 · Ondra", "IRIS ale není jen databáze. Je to inteligentní paměť podnosů. K novému talíři vyhledá nejpodobnější zvážené podnosy. S každým dalším měřením tak může přesnost systému růst.", "[mezerník] Kuchyně vidí, co se vrací napříč nemocnicí. A z tisíců zvážených zbytků se IRIS naučí skutečnou porci každého jídla, takže už nepotřebujeme tabulku z jídelníčku. Ta nesedí, sami jsme v kuchyni FNUSA zvážili 338 gramů místo 500. Konkrétní porci jednoho podnosu doladí 3D kamera na výdeji.", "[mezerník] Další nemocnice nemusí začínat od nuly", "[mezerník] a časem nemusí fotografie ani opustit nemocnici."]</script>
+  <script type="application/json" class="poznamky-data">["1:59–2:31 · Ondra", "IRIS ale není jen databáze. Je to inteligentní paměť podnosů. K novému talíři vyhledá nejpodobnější zvážené podnosy. S každým dalším měřením tak může přesnost systému růst.", "[mezerník] Kuchyně vidí, co se vrací napříč nemocnicí. A z tisíců zvážených zbytků se IRIS naučí skutečnou porci každého jídla, takže už nepotřebujeme tabulku z jídelníčku. Ta nesedí, sami jsme v kuchyni FNUSA zvážili 338 gramů místo 500. Konkrétní porci jednoho podnosu doladí 3D kamera na výdeji.", "[mezerník] Další nemocnice nemusí začínat od nuly", "[mezerník] a časem nemusí fotografie ani opustit nemocnici."]</script>
 </section>
 
 <!-- 08n · Kde to uvidí (Ondra). Hned po slajdu 8 (datová cesta). Vše na stisk (data-kroky="1"), nic podle času:
@@ -887,7 +887,7 @@
   </div>
 
   <p class="sz-zdroj">NIS: simulace se smyšleným pacientem a ukázkovými daty aplikace Dosyta (Jaroslav N., lísteček 4127); vzhled podle veřejné dokumentace webového klienta nového NIS (karta pacienta, modul Sledování nutrice), bez loga a názvu výrobce · pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146.</p>
-  <script type="application/json" class="poznamky-data">["2:46–2:57 · Ondra", "Výsledek jde automaticky přímo do karty pacienta v NISu, tam, kde sestra dnes zadává polovinu porce.", "[mezerník] A pacient ho vidí i ve své aplikaci."]</script>
+  <script type="application/json" class="poznamky-data">["2:31–2:42 · Ondra", "Výsledek jde automaticky přímo do karty pacienta v NISu, tam, kde sestra dnes zadává polovinu porce.", "[mezerník] A pacient ho vidí i ve své aplikaci."]</script>
 </section>
 
 <!-- 09 · Škálovatelnost (Ondra). Jeden plynulý oddálený záběr („powers of ten“): každý stisk oddálí o úroveň a předchozí obraz se zmenší
@@ -970,7 +970,7 @@
   </div>
 
   <p class="sz-zdroj">~600 porcí pro pacienty denně: rozhovor s vedoucí stravovacího provozu, fnusa.cz, 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA · rozmístění bodů na mapě je ilustrační · záznam FHIR a systémy NIS A–C: ukázka</p>
-  <script type="application/json" class="poznamky-data">["2:57–3:11 · Ondra", "[mapa, hned mezerník]", "[mezerník] Jedna stanice v centrální jídelně může obsloužit celou FNUSA – přibližně šest set porcí denně.", "[mezerník] Stejně tak další nemocnice nebo domovy pro seniory.", "[mezerník] Díky standardu FHIR navíc nejsme vázáni na jediný nemocniční systém."]</script>
+  <script type="application/json" class="poznamky-data">["2:42–2:56 · Ondra", "[mapa, hned mezerník]", "[mezerník] Jedna stanice v centrální jídelně může obsloužit celou FNUSA – přibližně šest set porcí denně.", "[mezerník] Stejně tak další nemocnice nebo domovy pro seniory.", "[mezerník] Díky standardu FHIR navíc nejsme vázáni na jediný nemocniční systém."]</script>
 </section>
 
 <!-- 10 · Konec: kruh talíře se stane logem (Ondra). Pod slajdem časosběr z Blenderu media/konec-teply.mp4 (styl Teplé odpoledne, pohled pacienta z lůžka:
@@ -1005,7 +1005,7 @@
   <p class="ko-dekujeme" data-krok="3">Děkujeme</p>
 
   <p class="sz-zdroj">až 1,5× delší pobyt: přehled literatury v úvodu Favaretto et al., Nutrients 2026.</p>
-  <script type="application/json" class="poznamky-data">["3:11–3:34 · Honza", "(běží časosběr, pacient jí palačinky) Podvyživení pacienti přitom mohou v nemocnici strávit až o polovinu déle.", "[mezerník] Když ale víme, co skutečně snědí, můžeme jim včas nabídnout jídlo, které jim chutná a zároveň pomáhá.", "[mezerník] (talíř se promění v logo Dosyta) Chceme Dosyta vyzkoušet na jednom oddělení II. interní kliniky. Čtyři týdny, každý den ověření proti váze.", "[mezerník] Méně administrativy. Přesnější informace. Více času na pacienty. Děkujeme."]</script>
+  <script type="application/json" class="poznamky-data">["2:56–3:19 · Honza", "(běží časosběr, pacient jí palačinky) Podvyživení pacienti přitom mohou v nemocnici strávit až o polovinu déle.", "[mezerník] Když ale víme, co skutečně snědí, můžeme jim včas nabídnout jídlo, které jim chutná a zároveň pomáhá.", "[mezerník] (talíř se promění v logo Dosyta) Chceme Dosyta vyzkoušet na jednom oddělení II. interní kliniky. Čtyři týdny, každý den ověření proti váze.", "[mezerník] Méně administrativy. Přesnější informace. Více času na pacienty. Děkujeme."]</script>
 </section>
 
 <!-- 88 · záložní slajd Architektura (podle docs/architektura.html). Hned za koncem prezentace, pro porotu InterSystems:
@@ -1756,10 +1756,10 @@
 <script src="js/s02-nikdo-si-nevsimne.js"></script>
 <script src="js/s03-proc-na-tom-zalezi.js"></script>
 <script src="js/s04-dosyta-zmeri-samo.js"></script>
+<script src="js/s04a-jak.js"></script>
 <script src="js/s05-potreba.js"></script>
 <script src="js/s06-chut.js"></script>
 <script src="js/s07-funguje.js"></script>
-<script src="js/s08-jak.js"></script>
 <script src="js/s08-nis.js"></script>
 <script src="js/s09-skala.js"></script>
 <script src="js/s10-konec.js"></script>
