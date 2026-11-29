@@ -3,7 +3,7 @@
 U každého kritéria: co Dosyta dělá, důkaz v repu, jak si to ověřit a co zatím chybí. Co v repu není, je označené jako návrh nebo pilot.
 
 Kritéria:
-- **Hlavní soutěž Hack jak Brno 2026:** Klinický přínos, Originalita, Důvěryhodnost, Použitelnost, Funkční demo (šablona hodnocení výzev, oddíl HODNOCENÍ).
+- **Hlavní soutěž Hack jak Brno 2026:** 1. Technologie a provedení, 2. Využitelnost v praxi, 3. Inovativnost; v neděli porota přidává škálovatelnost a demo a prezentaci (úvodní prezentace pořadatele).
 - **InterSystems Challenge:** Innovation, Real-world impact, Use of InterSystems technology, Technical coherence (developer.intersystems.com, stránka InterSystems Challenge at Hack jak Brno 2026). Pořadatel hledá: jasně definovaný zdravotnický problém, chytré použití AI nebo HL7 FHIR, dobře navržený datový model a architekturu, realistickou cestu k MVP a jasně vysvětlený dopad.
 
 Zadavatel výzvy, MUDr. Robert Prosecký (II. interní klinika FNUSA), má heslo „Prevence z dat, ne z dojmu.“ Dosyta měří vážením to, co se dnes odhaduje od oka.
@@ -63,71 +63,101 @@ for (const p of D.PACIENTI) { const v = A.vyhodnot(A.sestavPacienta(p, O, []));
 
 ## Hlavní soutěž
 
-### 1. Klinický přínos
-**Co Dosyta dělá**
-- U každého jídla dá snědené gramy po složkách, energii a bílkoviny. Proti dennímu cíli pacienta.
-- Cíl: dokud ho nenastaví terapeut, 27 kcal a 1 g bílkovin na kilo (ESPEN, Gomes 2018).
+Kritéria pořadatele (úvodní prezentace Hack jak Brno 2026):
+1. **Technologie a provedení:** jak dobře řešení skutečně funguje a co tým za víkend reálně postavil, včetně práce s technologiemi a daty.
+2. **Využitelnost v praxi:** odpovídá výzvě a potřebám uživatele? Dá se reálně nasadit s ohledem na bezpečnost, data, regulaci a integrace?
+3. **Inovativnost:** přistupuje tým k problému novým nebo neočividným způsobem a přináší to skutečnou výhodu?
+
+V neděli porota přidává **škálovatelnost** a **demo a prezentaci** (oddíly 4 a 5).
+
+### 1. Technologie a provedení
+**Co jsme za víkend postavili a běží**
+- **Aplikace Dosyta** (online i lokálně): Stanice (fotka + váha → výsledek po složkách), Oddělení (pacienti podle rizika), Pacient (týden, vzorce, doporučení s důvodem), NIS (karta pacienta, jak ji otevře lékař).
+- **Server v Pythonu:** fúze fotky a váhy (`spocitej`), kontroly „zkontroluj koš“ a strop naložené porce, odhad z fotky přes Claude API s výstupem jako JSON schéma (`zeptej_se_clauda`), ukázkový režim bez klíče.
+- **InterSystems IRIS for Health** v Dockeru: FHIR R4 `Observation` a R5 `NutritionIntake`, zápis, čtení zpět, oprava jako nová verze. Obrazovka NIS čte kartu pacienta živě z IRIS.
+- **Testy:** 13 testů výpočtu bez Dockeru (`aplikace/test_vypocet.py`), 7 testů FHIR (3 bez serveru, 4 proti IRIS včetně celého toku přes server).
+- **3D návrh stanice** v jídelně a prezentace.
+
+**Práce s daty**
+- **Měření v kuchyni FNUSA 28. 11.:** 12 nádob s jídlem proti kuchyňské váze, odhad přes Claude API ([podklady/test-api/](../podklady/test-api/), metodika níže).
+- **Jídelníček FNUSA:** oběd dieta 3 z 23. 11. (695 kcal, 39 g bílkovin, maso 28 g). Z receptur se dopočítá energie a bílkoviny snědeného.
+- **Ukázková data jsou oddělená:** smyšlení pacienti mají v aplikaci štítek „Ukázková data“, ve FHIR `meta.tag` `ukazkova-data`. Karta NIS na slajdech je simulace bez loga a názvu dodavatele.
+- **Každé číslo má zdroj:** [KOSTRA-PREZENTACE.md](../KOSTRA-PREZENTACE.md), oddíly „Zdroje čísel“ a „Zdroje k datům“. Žádné vlastní přepočty na peníze, kila ani zachráněné životy.
+
+**Jak dobře to funguje**
+- Samotná fotka: průměrná chyba 61 g na nádobu (26 %), do ±10 % jen 1 z 12. Proto gramy dává váha.
+- S váhou jsou celkové gramy dané váhou. Rozdělení na složky proti váze ověří pilot.
+- Nic se tiše nehádá: když fotka a váha nesedí, záznam jde ke kontrole (`status: preliminary`). Nejasné jídlo se u pacienta ukáže jako neznámé, ne jako nula ([APLIKACE.md](../APLIKACE.md), „Když něco nesedí“).
+
+**Ověření:** tabulka „Jak si to ověřit“ nahoře (body 1–9).
+
+**Co chybí:** hardware stanice (čtečka, 3D kamera, podlahová váha) je návrh. Čas na podnos v provozu jsme nezměřili.
+
+### 2. Využitelnost v praxi
+**Odpovídá výzvě** „Kolik toho pacient snědl“ (FNUSA, II. interní klinika)
+- U každého jídla dá snědené gramy po složkách, energii a bílkoviny, proti dennímu cíli pacienta. Cíl, dokud ho nenastaví terapeut: 27 kcal a 1 g bílkovin na kilo (ESPEN, Gomes 2018).
 - Upozornění: „podruhé pod polovinou porce“ (zadání FNUSA), „5. den pod 75 % cíle → nutriční terapeut“ (protokol EFFORT), náhlý propad proti vlastnímu průměru.
-- Vzorce z talířů: „nechává maso“, „nechává většinu jídla“, „pokaždé nechá stejné jídlo“, „sipping nedopíjí“.
-- Doporučení s důvodem podle tabulky v [APLIKACE.md](../APLIKACE.md): obohatit jídlo, menší porce a sipping, zvážit sondu, vyměnit jídlo, porce na míru. Rozhoduje terapeut.
-- Kuchyně vidí, co se vrací, bez jmen (návrh obrazovky v [APLIKACE.md](../APLIKACE.md), oddíl „Kuchyně“).
+- Vzorce z talířů („nechává maso“, „pokaždé nechá stejné jídlo“, „sipping nedopíjí“) a doporučení s důvodem podle tabulky v [APLIKACE.md](../APLIKACE.md). Rozhoduje terapeut.
+- Příklad z dema: oběd 695 kcal a 39 g bílkovin, zbytky 108 g. Snědeno 482 kcal (69 %, v poli P.1146 „¾“), ale bílkovin jen 24,8 g (64 %), protože zbylo maso. Odhad po čtvrtinách tohle neukáže.
 
-**Proč na tom záleží:** včasná nutriční podpora snížila úmrtnost do 30 dnů z 10 na 7 % (Schuetz, Lancet 2019). Včas to jde jen se změřeným příjmem. ESPEN chce u pacientů v riziku hodnotit příjem každý den.
+**Potřeby uživatelů**
+- **Sestra:** odnese podnos jako dnes, nic nepíše.
+- **Obsluha v jídelně:** podnos projede stanicí (sken a fotka), zbytky seškrábne do koše na váze. Chyby obsluhy hlídá stanice: váha bez skenu → „naskenuj podnos“, velký rozdíl → „zkontroluj koš“, chybí lísteček → „nepřiřazeno“.
+- **Nejistá složka** (kaše, polévka): oprava po čtvrtinách jedním klepnutím, bez nového volání modelu (`/api/prepocet`).
+- **Nutriční terapeut:** oddělení seřazené podle rizika, u pacienta jedno číslo a důvod.
+- **Lékař:** v kartě pacienta v NIS, záložka Sledování nutrice, kterou už zná.
+- **Kuchyně:** co se vrací podle jídel a složek, bez jmen (návrh obrazovky v [APLIKACE.md](../APLIKACE.md)).
 
-**Příklad z dema:** oběd 695 kcal a 39 g bílkovin, zbytky 108 g. Snědeno 482 kcal (69 %, v poli P.1146 „¾“), ale bílkovin jen 24,8 g (64 %), protože zbylo maso. Odhad po čtvrtinách tohle neukáže.
+**Bezpečnost**
+- Do Claude API jde jen fotka jídla a seznam složek z jídelníčku. Nejde kód z lístečku, jméno ani údaje pacienta (`zeptej_se_clauda`). Model se dá vyměnit za lokální, kdyby nemocnice chtěla všechno u sebe.
+- Klíč API mimo git (proměnná nebo `.local/`, práva 600), online verze žádný klíč nemá. IRIS poslouchá jen na 127.0.0.1.
+- Server kontroluje velikost a typ fotky a tvar každého záznamu před zápisem do FHIR (`over_zaznam`).
 
-**Důkaz:** [aplikace/app.js](../aplikace/app.js) `vyhodnot`, `chybi`, `navrhJidelnicku`; zdroje v [KOSTRA-PREZENTACE.md](../KOSTRA-PREZENTACE.md).
+**Data (GDPR)**
+- Kód na lístečku nese jen identifikátor objednávky. S pacientem ho spojí až server nemocnice, ven nejde.
+- Data o příjmu zůstávají v nemocnici: v IRIS a v NIS. Prohlížeč fotku před odesláním překóduje, tím odpadnou metadata jako poloha.
+- Před pilotem: posouzení vlivu (DPIA) a smlouva o zpracování s poskytovatelem modelu, nebo lokální model.
 
-**Ověření:** příkaz D; v demu Pacient → Jaroslav N. (lísteček 4127).
+**Regulace**
+- Dosyta je podpora rozhodování: ukáže čísla a důvod, rozhoduje nutriční terapeut nebo lékař. U každého výsledku je vidět, odkud je (fotka, váha, jistota modelu, ruční oprava).
+- Upozornění a doporučení v rutinním provozu musí nemocnice předem posoudit podle MDR. Třídu netvrdíme.
+- Pilot proti váze (měření přesnosti, bez vlivu na léčbu) se dá udělat před tímto posouzením.
+
+**Integrace**
+- Výstup je standardní FHIR: R4 `Observation` pro dnešní integrační sběrnici FNUSA (InterSystems) a R5 `NutritionIntake`.
+- Záznam nese čtvrtinu pro pole P.1146 nového NIS FNUSA („snědeno ¼–celá“), vedle ní přesná procenta a gramy po složkách.
+- Štítek s čárovým kódem umí tisknout nový NIS (požadavky P.162–165). Fakta: [podklady/PRIPRAVA-PROSECKY.md](../podklady/PRIPRAVA-PROSECKY.md).
 
 **Co chybí:** export pro screening NRS 2002 a kritérium GLIM (plán). Přínos pro pacienty musí ukázat pilot.
 
-### 2. Originalita
-**Co Dosyta dělá jinak**
-- **Váha zbytků a fotka dohromady.** Váha dá gramy, fotka jen poměr složek. U Nutrai, Skeal, Trayvisor/TrayHealth a Nuvilab jsme fyzické vážení zbytků nenašli, gramy odhadují z fotky nebo 3D objemu (údaje z webů firem, nezávisle neověřené).
-- **Stanice tam, kde se dnes škrábe.** Všechny podnosy FNUSA se vracejí do jedné centrální jídelny. Jedna stanice obslouží celou nemocnici, sestra nedělá nic navíc.
+### 3. Inovativnost
+**Neočividný přístup**
+- **Neodhadujeme gramy, vážíme je.** Váha zbytků dá gramy, fotka jen poměr složek. U Nutrai, Skeal, Trayvisor/TrayHealth a Nuvilab jsme fyzické vážení zbytků nenašli, gramy odhadují z fotky nebo 3D objemu (údaje z webů firem, nezávisle neověřené).
+- **Stanice tam, kde se dnes škrábe.** Všechny podnosy FNUSA se vracejí do jedné centrální jídelny. Jedna stanice obslouží celou nemocnici a na oddělení nepřibude žádná práce.
 - **Nehádáme, co je na talíři.** Složení a naložené gramy známe z jídelníčku. Model odhaduje jen díl, který zbyl.
-- **Výsledek do pole, které NIS už má** (P.1146 nového NIS FNUSA), a vedle přesná čísla po složkách.
-- **Návrh, ne jen číslo:** z nabídky vybere jídla bez toho, co pacient nechává, s nejvyšším čekaným příjmem bílkovin a energie. Když to cíl nepokryje, přidá svačinu nebo sipping (`navrhJidelnicku`, nabídka v ukázce je ukázková).
+- **Výsledek do pole, které NIS už má** (P.1146), a vedle přesná čísla po složkách.
 
-**Důkaz:** [aplikace/server.py](../aplikace/server.py) `spocitej` a `POKYN`; konkurence v [KOSTRA-PREZENTACE.md](../KOSTRA-PREZENTACE.md) („Zdroje k datům“, otázky 10 a 31); fakta o jídelně a NIS v [podklady/PRIPRAVA-PROSECKY.md](../podklady/PRIPRAVA-PROSECKY.md).
+**Skutečná výhoda**
+- Po složkách je vidět, co dnešní zápis skryje: „½“ může znamenat jen 28 % bílkovin, když zůstane maso.
+- Sestra nepíše nic, lékař to vidí tam, kde pracuje.
+- Návrh jídla, které pacient opravdu sní: z nabídky vybere jídla bez toho, co nechává, s nejvyšším čekaným příjmem bílkovin (`navrhJidelnicku`, nabídka v ukázce je ukázková).
 
 **Co netvrdíme:** že jsme první, přesnější nebo levnější než konkurence. Jejich ceny ani nezávislé ověření přesnosti neznáme.
 
-### 3. Důvěryhodnost
-**Čísla:** každé číslo v prezentaci a v README má zdroj. Seznam: [KOSTRA-PREZENTACE.md](../KOSTRA-PREZENTACE.md), oddíly „Zdroje čísel“ a „Zdroje k datům“. Pravidlo týmu: žádné vlastní přepočty na peníze, kila ani zachráněné životy.
+### 4. Škálovatelnost (nedělní porota)
+- **Jedna nemocnice:** jedna stanice v centrální jídelně pro celou FNUSA, asi 600 porcí pro pacienty denně (fnusa.cz 2025). Při špičce dvě vedle sebe.
+- **Další nemocnice:** výstup je standardní FHIR, napojí se přes integrační platformu bez programování na míru. Mění se jen jídelníček a receptury.
+- **Bez stanice:** tam, kde centrální jídelna není, stačí telefon (fotka a volitelně váha) s menší přesností.
+- **Zpřesňuje se provozem:** každý zvážený podnos je kontrola i trénovací příklad. Návrh: vektorové vyhledávání v IRIS jako paměť zvážených podnosů ([slajd 93](../prezentace/v3/slajdy/93-z-iris.html)), zatím nepostavené.
+- **Další provozy:** domovy pro seniory, kde se příjem taky odhaduje od oka.
 
-**Vlastní test:** viz oddíl „Metodika měření a validace“ níže.
+### 5. Demo a prezentace
+- **Demo online:** https://dosyta-hack-jak-brno.netlify.app/aplikace/ (statický web, ukázkový režim v prohlížeči, bez klíče).
+- **Lokálně s IRIS:** `integrace/spust-iris.sh`, pak `python3 aplikace/server.py` a http://localhost:8787/#/nis/4127. Uložení podnosu na Stanici se do pár sekund objeví v kartě pacienta v NIS.
+- **S Claude API:** skutečný odhad z vlastní fotky (`claude-opus-5-5`).
+- **Prezentace:** https://dosyta-hack-jak-brno.netlify.app/prezentace/v3/ (zdroj v [prezentace/v3/](../prezentace/v3/)), 3D linka v jídelně a karta NIS.
 
-**Oddělení ukázky od měření**
-- Smyšlení pacienti mají v aplikaci štítek „Ukázková data“, ve FHIR `meta.tag` `ukazkova-data`.
-- Skutečné jsou: jídelníček oběda 23. 11., fotky a vážení z 28. 11., fotky prostředí FNUSA.
-- Karta NIS na slajdech je simulace bez loga a názvu dodavatele.
-
-**Nic se tiše nehádá:** když fotka a váha nesedí, záznam jde ke kontrole (`status: preliminary`). Nejasné jídlo se u pacienta ukáže jako neznámé, ne jako nula ([APLIKACE.md](../APLIKACE.md), „Když něco nesedí“).
-
-**Omezení:** v [README.md](../README.md), oddíl 7.
-
-### 4. Použitelnost
-- **Sestra:** odnese podnos jako dnes. Nic nepíše.
-- **Obsluha v jídelně:** podnos projede stanicí (sken a fotka), zbytky seškrábne do koše na váze. Zelená kontrolka, další podnos.
-- **Chyby obsluhy:** váha bez skenu → „naskenuj podnos“, velký rozdíl → „zkontroluj koš“, chybí lísteček → „nepřiřazeno“ ([APLIKACE.md](../APLIKACE.md)).
-- **Nejistá složka** (kaše, polévka): aplikace sama otevře opravu po čtvrtinách, jedno klepnutí přepočítá výsledek bez nového volání modelu (`/api/prepocet`).
-- **Terapeut a lékař:** oddělení seřazené podle rizika, u pacienta jedno číslo a důvod. V NIS u karty pacienta.
-- **Bez stanice:** stačí telefon, fotka talíře a volitelně váha.
-
-**Důkaz:** [aplikace/index.html](../aplikace/index.html), [aplikace/app.js](../aplikace/app.js) (oddíly „snímání“, „oddělení“, „NIS“), [aplikace/server.py](../aplikace/server.py) `_prepocet`.
-
-**Co chybí:** čas na podnos v provozu jsme nezměřili. Hardware stanice není postavený.
-
-### 5. Funkční demo
-- Online: https://dosyta-hack-jak-brno.netlify.app/aplikace/ (statický web, ukázkový režim celý v prohlížeči).
-- Lokálně jedním příkazem: `python3 aplikace/server.py`.
-- S Claude API: skutečný odhad z vlastní fotky (`claude-opus-5-5`, výstup jako JSON schéma).
-- S IRIS: zápis do FHIR serveru a čtení zpět na obrazovce NIS.
-- 3D linka v jídelně s přehráním celého toku (asi 11 s).
-
-**Důkaz:** [aplikace/README.md](../aplikace/README.md), [integrace/test_fhir.py](../integrace/test_fhir.py), body 1–9 v tabulce „Jak si to ověřit“.
+**Důkaz:** [aplikace/README.md](../aplikace/README.md), [integrace/README.md](../integrace/README.md) („Jak předvést tok“), body 1–9 v tabulce „Jak si to ověřit“.
 
 ## InterSystems Challenge
 

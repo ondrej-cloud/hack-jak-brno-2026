@@ -25,6 +25,9 @@ integrace/spust-iris.sh && python3 integrace/test_fhir.py   # s IRIS v Dockeru: 
 Online bez instalace: https://dosyta-hack-jak-brno.netlify.app/aplikace/ (statický web, ukázkový režim v prohlížeči).
 Další ověřovací příkazy (fúze, přepočet testu API, pravidla v Node): [docs/HODNOCENI.md](docs/HODNOCENI.md), oddíl „Jak si to ověřit“.
 
+## Kritéria hodnocení
+Kritéria pořadatele: **1. Technologie a provedení**, **2. Využitelnost v praxi** (výzva, uživatelé, bezpečnost, data, regulace, integrace), **3. Inovativnost**; v neděli navíc **škálovatelnost** a **demo a prezentace**. Ke každému je v [docs/HODNOCENI.md](docs/HODNOCENI.md) oddíl s důkazy v kódu a postupem ověření. Kritéria InterSystems Challenge jsou tamtéž.
+
 ## Hlavní hodnota
 - Měření po složkách nahrazuje odhad od oka po čtvrtinách (ten sedí s váhou v 61 %, Favaretto 2026). Terapeut vidí energii a bílkoviny proti cíli.
 - Gramy dává váha, model jen poměr složek. Výpočty a doporučení jsou deterministická pravidla s důvodem, rozhoduje terapeut.
