@@ -18,20 +18,22 @@
     v.addEventListener('loadedmetadata', () => { if (chci === 'konec') konec(); });
     v.addEventListener('loadeddata', () => v.classList.add('nacteno'));
     v.addEventListener('error', () => v.classList.remove('nacteno'));
+    let odklad = 0;                                                      // rozjezd po prolnutí (jen reakce na stisk, zruší ho další krok)
+    const hraj = () => { odklad = 0; const p = v.play(); if (p && p.catch) p.catch(() => {}); };   // chybějící soubor nebo zakázané přehrání: zůstane porcelán
     return {
-      odZacatku(t0 = 0) {
-        chci = 'start';
-        try { v.currentTime = t0; } catch (e) { /* video chybí */ }
-        const p = v.play();
-        if (p && p.catch) p.catch(() => {});                              // chybějící soubor nebo zakázané přehrání: zůstane porcelán
+      odZacatku(t0 = 0, pauza = 0) {
+        chci = 'start'; clearTimeout(odklad);
+        try { v.pause(); v.currentTime = t0; } catch (e) { /* video chybí */ }
+        if (pauza > 0) odklad = setTimeout(hraj, pauza); else hraj();
       },
-      naKonec() { chci = 'konec'; konec(); },
-      stop() { try { v.pause(); } catch (e) { /* nic */ } }
+      naKonec() { chci = 'konec'; clearTimeout(odklad); konec(); },
+      stop() { clearTimeout(odklad); try { v.pause(); } catch (e) { /* nic */ } }
     };
   }
   const v1 = svet(s.querySelector('.uv-v1')), v2 = svet(s.querySelector('.uv-v2'));
-  /* 1.0 → 1.1: pohled z lůžka naváže na Danův záběr až od 3,7 s, kdy talíř leží na stejném místě obrazu (přechod je v css) */
-  const V2_OD = 3.7;
+  /* 1.0 → 1.1: nový klip 1.0 (render kolo 8) končí přesně v póze kamery svet-uvod v 3,7 s, jen s plným talířem.
+     Pohled z lůžka se proto prolne na místě, zatímco stojí (V2_PAUZA, prolnutí je v css), a teprve pak se kamera rozjede k talíři. */
+  const V2_OD = 3.7, V2_PAUZA = 1000;
   const pov = on => s.classList.toggle('uv-pov', on);
 
   /* cesta zpět o krok: deck už přepnul třídy .je, přechody se vypnou ještě před vykreslením, takže je hned konečný stav */
@@ -42,7 +44,7 @@
     const k = e.detail.k;
     if (e.detail.hned) { v1.naKonec(); v2.naKonec(); pov(k >= 1); }
     else {
-      if (k >= 1 && krok < 1) { pov(true); v1.stop(); if (REDUKCE) v2.naKonec(); else v2.odZacatku(V2_OD); }
+      if (k >= 1 && krok < 1) { pov(true); v1.stop(); if (REDUKCE) v2.naKonec(); else v2.odZacatku(V2_OD, V2_PAUZA); }
       else if (k < 1 && krok >= 1) { pov(false); v2.stop(); v1.naKonec(); }
       if (k < krok) bezPrechodu();
     }
