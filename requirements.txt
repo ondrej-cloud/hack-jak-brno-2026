@@ -1,0 +1,13 @@
+# Dosyta · závislosti pro Python (3.9+)
+#
+# Povinné: nic. Aplikace (aplikace/server.py), napojení na IRIS FHIR (integrace/dosyta_fhir.py, nahraj-pacienty.py,
+# test_fhir.py) i unit test (aplikace/test_vypocet.py) běží jen na standardní knihovně. Bez knihovny anthropic
+# server běží v ukázkovém režimu s předpočítanými odhady.
+#
+# Volitelné: anthropic, jen pro odhad z fotky přes Claude API s vlastním klíčem (aplikace/server.py)
+# a pro zopakování testu API (podklady/test-api/test_api.py). Ověřeno s verzí 0.125.0.
+#   python3 -m venv aplikace/.venv && aplikace/.venv/bin/pip install -r requirements.txt
+# (server.py si aplikace/.venv najde sám.)
+#
+# Mimo pip: Docker pro InterSystems IRIS for Health (integrace/spust-iris.sh), Node 18+ jen pro ruční kontrolu pravidel.
+anthropic>=0.125.0

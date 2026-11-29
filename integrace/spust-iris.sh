@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dosyta · spustí InterSystems IRIS for Health s FHIR serverem v Dockeru a nahraje smyšlené pacienty.
+# Dosyta · spustí InterSystems IRIS for Health s FHIR serverem v Dockeru a nahraje smyšlené pacienty a ukázkový oběd.
 #
 #   integrace/spust-iris.sh            sestaví image (poprvé pár minut), spustí kontejner, počká na FHIR, nahraje pacienty
 #   integrace/spust-iris.sh zastav     zastaví kontejner (data v něm zůstanou)

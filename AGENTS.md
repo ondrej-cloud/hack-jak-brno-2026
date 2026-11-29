@@ -15,9 +15,10 @@ Dosyta měří, kolik pacient v nemocnici snědl, po složkách jídla: fotka ta
    - [podklady/test-api/](podklady/test-api/): test přesnosti přes Claude API na 12 nádobách.
 
 ## Jak spustit demo a testy
-Z kořene repa. Python 3.9+, bez instalace knihoven. Klíč API není potřeba.
+Z kořene repa. Python 3.9+, bez instalace knihoven (volitelné SDK pro Claude API je v [requirements.txt](requirements.txt)). Klíč API není potřeba.
 ```
 python3 aplikace/server.py --ukazka                  # http://localhost:8787, ukázkový režim
+python3 -m unittest aplikace/test_vypocet.py -v     # fúze fotky a váhy, kontroly, strop porce (13 testů, bez Dockeru)
 python3 integrace/test_fhir.py Mapovani              # FHIR mapování bez serveru (3 testy)
 integrace/spust-iris.sh && python3 integrace/test_fhir.py   # s IRIS v Dockeru: zápis, čtení, verze, tok přes server
 ```

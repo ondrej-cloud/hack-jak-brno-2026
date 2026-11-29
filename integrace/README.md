@@ -72,7 +72,7 @@ Kódy jsou zatím lokální (`urn:dosyta:…`). Pro ostrý provoz se s nemocnic�
 
 ## Jak spustit
 ```
-integrace/spust-iris.sh          # Docker → sestaví a spustí IRIS, počká na FHIR, nahraje 7 smyšlených pacientů
+integrace/spust-iris.sh          # Docker → sestaví a spustí IRIS, počká na FHIR, nahraje 7 smyšlených pacientů a ukázkový oběd 4127
 python3 aplikace/server.py       # http://localhost:8787 · záložka NIS: http://localhost:8787/#/nis/4127
 ```
 Poprvé se stahuje image `intersystemsdc/irishealth-community` (1,6 GB staženo, asi 4 GB na disku) a při sestavení se instaluje FHIR server: namespace asi 1,5 min, R4 2 min, R5 2,5 min, export image 2 min. Když image už je sestavený, spuštění i s nahráním pacientů trvá asi minutu. Když Docker Desktop neběží, skript ho spustí.
@@ -95,14 +95,15 @@ curl -u _SYSTEM:SYS 'http://localhost:32783/fhir/r4/Observation?code=urn:dosyta:
 
 Ostatní:
 ```
-python3 integrace/nahraj-pacienty.py            # pacienty znovu (opakovatelné, existující se jen aktualizují)
-python3 integrace/nahraj-pacienty.py --smazat   # smazat všechno, co Dosyta do IRIS zapsala
-integrace/spust-iris.sh zastav                  # zastavit kontejner (data zůstanou)
-integrace/spust-iris.sh smaz                    # smazat kontejner (příště načisto, pacienti se nahrají znovu)
+python3 integrace/nahraj-pacienty.py              # pacienty a ukázkový oběd znovu (opakovatelné, existující se jen aktualizují)
+python3 integrace/nahraj-pacienty.py --bez-obeda  # jen pacienti, karta NIS začne prázdná
+python3 integrace/nahraj-pacienty.py --smazat     # smazat všechno, co Dosyta do IRIS zapsala
+integrace/spust-iris.sh zastav                    # zastavit kontejner (data zůstanou)
+integrace/spust-iris.sh smaz                      # smazat kontejner (příště načisto, pacienti se nahrají znovu)
 ```
 
 ## Jak předvést tok
-1. Otevři dvě okna: **Stanice** (http://localhost:8787/#/stanice, klidně na tabletu přes `--sit`) a **NIS** (http://localhost:8787/#/nis/4127).
+1. Otevři dvě okna: **Stanice** (http://localhost:8787/#/stanice, klidně na tabletu přes `--sit`) a **NIS** (http://localhost:8787/#/nis/4127). Karta už ukazuje ukázkový oběd ze seed skriptu. Uložení oběda 4127 na Stanici 29. 11. ho přepíše novou verzí a NIS ji zvýrazní. Prázdnou kartu dá `nahraj-pacienty.py --smazat` a pak `--bez-obeda`.
 2. Na Stanici: **Fotka + váha** → Další → **Uložit k pacientovi**. Hláška: „Uloženo k pacientovi 4127 · v IRIS FHIR jako Observation/…“.
 3. Okno NIS se samo obnoví (každých 5 s): nahoře „Připojeno k IRIS FHIR · R4 4.0.1 · N záznamů“, v ošetřovatelském záznamu je vybraná čtvrtina, změřené %, kcal a bílkoviny a zdroj „IRIS FHIR · Observation/…“.
 4. **FHIR JSON** ukáže surový resource přímo z IRIS, **R5 NutritionIntake** totéž jídlo v R5.
@@ -118,7 +119,7 @@ Jen standardní knihovna (`unittest`), potřebuje běžící IRIS. Test:
 3. vytvoří testovacího pacienta (kód `TEST-…`), zapíše jídlo (oběd 23. 11., váha 108 g), přečte ho zpět stejným dotazem jako NIS a porovná procenta, kcal, bílkoviny, zbytky, čtvrtinu i gramy po složkách (72 g masa ze 108 g zbytků), v R5 energii v NutritionIntake,
 4. zapíše stejné jídlo znovu s jinou váhou: musí vzniknout nová verze téhož Observation, ne druhý záznam,
 5. projde celý tok přes server aplikace: `POST /api/fhir/zapis` → `GET /api/fhir/pacient/<kód>` → surový JSON přes proxy,
-6. po sobě smaže všechno, co vytvořil. Ukázkoví pacienti zůstanou.
+6. po sobě smaže všechno, co vytvořil. Ukázkoví pacienti a ukázkový oběd zůstanou.
 
 ## Bez IRIS
 - **Statický web (Netlify):** záložka NIS ukáže „IRIS není připojen · ukázka z prohlížeče“ a data uložená v prohlížeči (a ukázková data). Nic se neposílá. Tlačítko FHIR JSON ukáže, jak by záznam vypadal.
@@ -140,7 +141,7 @@ Proti jinému FHIR serveru (třeba testovací sběrnice) stačí změnit tyto pr
 - `iris/docker-compose.yml`: kontejner `dosyta-iris`, porty 32782 (superserver) a 32783 (web, FHIR).
 - `spust-iris.sh`: jedním příkazem Docker, sestavení, čekání na FHIR, pacienti.
 - `dosyta_fhir.py`: konfigurace, FHIR klient (urllib), mapování tam a zpět. Používá ho server, seed i test.
-- `nahraj-pacienty.py`: pacienti z `aplikace/data.js` do IRIS (R4 Patient, Encounter, hmotnost; R5 Patient).
+- `nahraj-pacienty.py`: pacienti z `aplikace/data.js` do IRIS (R4 Patient, Encounter, hmotnost; R5 Patient) a ukázkový oběd, aby karta NIS nebyla po spuštění prázdná: Jaroslav N. (4127) 29. 11. 2026, stejný příklad jako Stanice → Přehrát (váha 108 g → maso 72 g, brambory 36 g, snědl 69 %, 482 kcal, 24,8 g bílkovin, P.1146 ¾). Čísla počítá `spocitej()` ze serveru, zápis jde přes `zapis_jidla()` jako ze Stanice (R4 Observation + R5 NutritionIntake), se štítkem `meta.tag` `ukazkova-data` a se stejným identifikátorem `4127-2026-11-29-obed`: opakované spuštění i uložení na Stanici vytvoří novou verzi, ne duplikát.
 - `test_fhir.py`: test proti běžícímu IRIS.
 
 ## Omezení
@@ -150,6 +151,6 @@ Proti jinému FHIR serveru (třeba testovací sběrnice) stačí změnit tyto pr
 - **Fronta:** když IRIS neběží, čekající záznamy drží prohlížeč (localStorage), ne server. Pro stanici v provozu patří fronta na server, nebo do produkce IRIS Interoperability.
 - **Data v kontejneru** nejsou na svazku. `spust-iris.sh smaz` je smaže, seed je opakovatelný.
 - **Obrazovka NIS** je náhled, jak by data vypadala v kartě pacienta. Nenapodobuje žádný konkrétní nemocniční systém.
-- **Image `latest`:** ověřeno s `intersystemsdc/irishealth-community@sha256:833e0f08c78576ea258429e499955f14c477153da64758161cb9e2ddcd6a3677` (IRIS for Health 2026.1.0.235.2com). Pro opakovatelné sestavení ho připni v `iris/Dockerfile` (`ARG IMAGE=…`).
+- **Připnutý image:** `iris/Dockerfile` staví z `intersystemsdc/irishealth-community@sha256:833e0f08c78576ea258429e499955f14c477153da64758161cb9e2ddcd6a3677` (IRIS for Health 2026.1.0.235.2com), se kterým je to ověřené. Novější verzi jde zkusit přes `docker compose build --build-arg IMAGE=intersystemsdc/irishealth-community:latest`.
 - **Přihlášení u IRIS:** na špatné heslo IRIS vrací 404 „Not Found“, ne 401. Aplikace pak hlásí „FHIR endpoint nenalezen, nebo nesedí přihlášení“. `metadata` je veřejná, data jen s heslem (bez hesla 401).
 - **Hesla v image:** šablona odemyká výchozí hesla příkazem po startu kontejneru (`-a …UnExpireUserPasswords`). V IRIS 2026.1 ten příkaz při prvním startu skončil chybou a kontejner se restartoval, proto to dělá `instalace.script` už při sestavení.

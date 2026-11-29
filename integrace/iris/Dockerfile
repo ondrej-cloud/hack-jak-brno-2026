@@ -5,7 +5,9 @@
 #   /fhir/r4  FHIR R4 4.0.1 (Patient, Encounter, Observation): tohle čte „NIS“
 #   /fhir/r5  FHIR R5 5.0.0 (Patient, NutritionIntake): cílový zdroj pro příjem stravy
 # Spouští se přes ../spust-iris.sh (docker compose up --build).
-ARG IMAGE=intersystemsdc/irishealth-community:latest
+# Image připnutý na digest, se kterým je to ověřené (IRIS for Health Community 2026.1.0.235.2com, 29. 11. 2026),
+# aby sestavení bylo opakovatelné. Novější verze: docker compose build --build-arg IMAGE=intersystemsdc/irishealth-community:latest
+ARG IMAGE=intersystemsdc/irishealth-community@sha256:833e0f08c78576ea258429e499955f14c477153da64758161cb9e2ddcd6a3677
 FROM $IMAGE
 
 WORKDIR /home/irisowner/dosyta

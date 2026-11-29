@@ -54,11 +54,13 @@ Statický web. Ukázkový režim běží celý v prohlížeči. Živá data z IR
 ```
 python3 aplikace/server.py          # http://localhost:8787, bez klíče ukázkový režim
 python3 aplikace/server.py --ukazka # ukázkový režim i s uloženým klíčem
+python3 -m unittest aplikace/test_vypocet.py -v   # výpočet fúze a kontrol (13 testů, bez Dockeru)
 ```
+Povinné knihovny nejsou. Pro odhad z fotky přes Claude API volitelně [requirements.txt](requirements.txt).
 
 **S InterSystems IRIS for Health** (Docker; poprvé stahuje image asi 2–3 GB):
 ```
-integrace/spust-iris.sh             # IRIS + FHIR server R4 a R5, nahraje smyšlené pacienty
+integrace/spust-iris.sh             # IRIS + FHIR server R4 a R5 (image připnutý na digest), nahraje smyšlené pacienty a ukázkový oběd 4127
 python3 aplikace/server.py          # pak http://localhost:8787/#/nis/4127
 python3 integrace/test_fhir.py      # zápis, čtení zpět, oprava jako nová verze, celý tok přes server
 ```

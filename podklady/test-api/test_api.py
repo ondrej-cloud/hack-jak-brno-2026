@@ -1,4 +1,10 @@
-"""Dojezeno · test: odhad jídla jen z fotky (A) vs. fotka s váhou (B), Claude API."""
+"""Dosyta · test: odhad jídla jen z fotky (A) vs. fotka s váhou (B), Claude API.
+
+  KLIC_TEST=… python3 test_api.py <složka se sada.json a fotkami A/ a B/>
+
+Prompt modelu je ponechaný v původním znění testu z 28. 11. (i se starým názvem projektu Dojezeno),
+protože podle něj vznikly uložené výsledky ve vysledky.json.
+"""
 import base64, json, os, pathlib, sys
 from concurrent.futures import ThreadPoolExecutor
 import anthropic
@@ -24,6 +30,7 @@ SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['displej
     'celkem_g': {'type': 'number', 'description': 'hmotnost jídla v nádobě v gramech, bez nádoby'}}}
 def dotaz(k, varianta):
     v = sada[k]
+    # původní znění promptu z testu 28. 11. (viz docstring), podle něj vznikly výsledky ve vysledky.json
     text = (f'Jsi systém Dojezeno pro nemocniční kuchyni. Na fotce je nádoba s jídlem. Z jídelníčku víme, co se podávalo: {menu(v["popis"])}. '
             'Odhadni, kolik gramů jídla je teď v nádobě (bez nádoby), a rozděl to po složkách.')
     if varianta == 'B':

@@ -562,6 +562,7 @@ def zaznam_z_observation(obs):
         'metoda': (obs.get('method') or {}).get('text'),
         'poznamka': ((obs.get('note') or [{}])[0]).get('text'),
         'slozky': slozky,
+        'ukazkova_data': any(t.get('code') == 'ukazkova-data' for t in meta.get('tag', [])),
     }
 
 
@@ -605,16 +606,19 @@ def aktivni_pobyt(klient, pacient_ref):
     return pobyty[0] if pobyty else None
 
 
-def zapis_jidla(r4, r5, zaznam):
+def zapis_jidla(r4, r5, zaznam, ukazkova_data=False):
     """Zapíše záznam jídla do IRIS: R4 Observation (vždy) a R5 NutritionIntake (když je R5 endpoint).
-    Opakované uložení stejného jídla (pacient, den, chod) vytvoří novou verzi téhož resource, ne duplikát."""
+    Opakované uložení stejného jídla (pacient, den, chod) vytvoří novou verzi téhož resource, ne duplikát.
+    ukazkova_data=True přidá štítek ukazkova-data (ukázkový oběd ze seed skriptu), jinak jen štítek dosyta."""
     z = over_zaznam(zaznam)
+    stitky = [STITEK_DOSYTA, STITEK_UKAZKA] if ukazkova_data else [STITEK_DOSYTA]
     start = time.time()
     pat = najdi_nebo_vytvor_pacienta(r4, z['pacient'])
     pac_ref = reference(pat)
     pobyt = aktivni_pobyt(r4, pac_ref)
     jmeno = pacient_z_patient(pat)['jmeno']
     obs = observation_jidla(z, pac_ref, reference(pobyt) if pobyt else None, jmeno)
+    obs['meta'] = {'tag': stitky}
     obs, akce = r4.uloz_podle_identifikatoru(obs, SYSTEM_ZAZNAM, identifikator_zaznamu(z))
     vysledek = {
         'observation': {'ref': reference(obs), 'verze': (obs.get('meta') or {}).get('versionId'),
@@ -625,8 +629,8 @@ def zapis_jidla(r4, r5, zaznam):
     if r5:
         try:
             pat5 = najdi_nebo_vytvor_pacienta(r5, z['pacient'], vzor=pat)
-            ni, akce5 = r5.uloz_podle_identifikatoru(nutrition_intake(z, reference(pat5)), SYSTEM_ZAZNAM,
-                                                    identifikator_zaznamu(z))
+            ni = dict(nutrition_intake(z, reference(pat5)), meta={'tag': stitky})
+            ni, akce5 = r5.uloz_podle_identifikatoru(ni, SYSTEM_ZAZNAM, identifikator_zaznamu(z))
             vysledek['nutrition_intake'] = {'ref': reference(ni), 'verze': (ni.get('meta') or {}).get('versionId'),
                                             'url': r5.url(reference(ni)), 'akce': akce5}
         except ChybaFhir as e:  # R5 je navíc: když selže, R4 zápis platí

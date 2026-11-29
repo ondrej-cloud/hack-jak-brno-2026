@@ -15,7 +15,7 @@ Všechny příkazy se pouštějí z kořene repa. Python 3.9+ bez instalace knih
 |---|---|---|---|
 | 1 | demo běží bez klíče | otevřít https://dosyta-hack-jak-brno.netlify.app/aplikace/ | průvodce Stanice → Pacient → Oddělení, štítek „Ukázková data“ |
 | 2 | server lokálně | `python3 aplikace/server.py --ukazka`, pak http://localhost:8787 | stejná aplikace, `GET /api/stav` vrátí `"rezim": "ukazka"` |
-| 3 | fúze fotky a váhy | příkaz A níže | maso zbylo 72 g, brambory 36 g, poměr 1,2 |
+| 3 | fúze fotky a váhy | příkaz A níže, nebo `python3 -m unittest aplikace/test_vypocet.py -v` | maso zbylo 72 g, brambory 36 g, poměr 1,2; 13 testů OK (hranice kontroly, váha 0 g, strop porce) |
 | 4 | celý výpočet přes API serveru | příkaz B níže (běží server z bodu 2) | snědeno 482 kcal a 24,8 g bílkovin z 695 kcal a 39 g |
 | 5 | test přes Claude API | příkaz C níže | jen fotka: průměr 61 g, do ±10 g 4 z 12 |
 | 6 | pravidla na ukázkových pacientech | příkaz D níže | např. Jaroslav N.: „Nechává maso 4 dny po sobě“, doporučení „Málo bílkovin“ |
