@@ -1,0 +1,54 @@
+<!-- 88 · záložní slajd Architektura (podle docs/architektura.html). Hned za koncem prezentace, pro porotu InterSystems:
+     stanice → server Dosyta (+ Claude jen s fotkou jídla) → InterSystems IRIS (FHIR R4 + R5, Vector Search) → NIS. Dole hranice nemocnice. -->
+<section class="slajd zal" id="s-z-arch" data-nazev="Záloha: architektura" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Architektura</p>
+  <h1 class="sz-nadpis">Od podnosu do karty pacienta.</h1>
+  <div class="ar-diag">
+    <section class="ar-box ar-stanice">
+      <h2><span class="ar-c">1</span>Stanice v jídelně</h2>
+      <p class="ar-kdo">centrální jídelna FNUSA · hardware je návrh</p>
+      <ul>
+        <li><b>Čtečka</b> přečte kód z lístečku: jen ID objednávky, ne jméno.</li>
+        <li><b>Kamera</b> vyfotí talíř (v pilotu 3D s LiDARem).</li>
+        <li><b>Váha</b> pod košem: zbytky, třeba <b>108 g</b>.</li>
+      </ul>
+    </section>
+    <div class="ar-sip ar-s1">kód · fotka · gramy<svg viewBox="0 0 44 22"><path d="M2 11h36M30 3l9 8-9 8"/></svg></div>
+    <section class="ar-box ar-claude">
+      <h2><span class="ar-c">2</span>Claude (Anthropic)</h2>
+      <p>Dostane <b>jen fotku jídla</b> a složky z jídelníčku. Vrátí <b>díl každé složky, který zbyl</b>. Gramy neurčuje.</p>
+    </section>
+    <div class="ar-sip ar-sv">↑ fotka jídla · ↓ díly složek</div>
+    <section class="ar-box ar-server">
+      <h2><span class="ar-c">3</span>Server Dosyta</h2>
+      <p class="ar-kdo">Python, v nemocnici</p>
+      <ul>
+        <li><b>Fúze:</b> 108 g → maso 72 g, brambory 36 g.</li>
+        <li><b>Paměť IRIS:</b> maso 72 → 76 g.</li>
+        <li><b>Kontrola:</b> nesoulad fotky a váhy → ke kontrole.</li>
+        <li><b>Receptury, EFFORT:</b> 482 kcal, 25 g bílkovin, upozornění.</li>
+      </ul>
+    </section>
+    <div class="ar-sip ar-s2">FHIR zápis<br>SQL dotaz<svg viewBox="0 0 44 22"><path d="M2 7h36M30 1l8 6-8 6M42 16H6M14 10l-8 6 8 6"/></svg></div>
+    <section class="ar-box ar-iris">
+      <h2><span class="ar-c">4</span>InterSystems IRIS for Health</h2>
+      <p class="ar-kdo">FNUSA na něm má integrační platformu</p>
+      <div class="ar-sub"><h3>FHIR server R4 + R5</h3>
+        <p><b>R4 <code>Observation</code></b>: snědeno %, P.1146, složky. <b>R5 <code>NutritionIntake</code></b>: položky, energie, bílkoviny. Oprava = nová verze.</p></div>
+      <div class="ar-sub"><h3>Vector Search: paměť podnosů</h3>
+        <p>Tabulka <code>Dosyta.Podnos</code>: profil jako <b>vektor</b> (HNSW) a skutečné gramy. <code>VECTOR_COSINE TOP 5</code> zpřesní rozdělení váhy.</p></div>
+    </section>
+    <div class="ar-sip ar-s3">FHIR search<svg viewBox="0 0 44 22"><path d="M2 11h36M30 3l9 8-9 8"/></svg></div>
+    <section class="ar-box ar-nis">
+      <h2><span class="ar-c">5</span>NIS · karta pacienta</h2>
+      <p class="ar-kdo">lékař a terapeut · v pilotu přes platformu FNUSA</p>
+      <ul>
+        <li>NIS najde záznam přes <code>Observation?subject=…</code></li>
+        <li><b>Sledování nutrice:</b> ve sloupci „Snědl“ 69 % místo ½ (pole P.1146).</li>
+        <li><b>Aplikace:</b> oddělení podle rizika, doporučení s důvodem.</li>
+      </ul>
+    </section>
+  </div>
+  <p class="ar-hranice"><b>Hranice nemocnice:</b> ven jde jen fotka jídla a seznam složek. Kód z lístečku, jméno, gramy ani klinická data nemocnici neopustí.</p>
+  <script type="application/json" class="poznamky-data">["Záloha · architektura", "Stanice v jídelně přečte kód, vyfotí talíř a zváží zbytky. Claude dostane jen fotku jídla a řekne poměr složek. Server spojí fotku s váhou, zpřesní rozdělení z paměti v IRIS a zapíše výsledek jako FHIR R4 Observation a R5 NutritionIntake do InterSystems IRIS. NIS si ho najde FHIR vyhledáváním a ukáže v kartě pacienta. Ven z nemocnice jde jen fotka jídla."]</script>
+</section>

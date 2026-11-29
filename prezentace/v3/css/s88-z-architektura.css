@@ -1,0 +1,39 @@
+/* 88 · záložní slajdy Architektura a Proč IRIS (podle docs/architektura.html). Barvy z css/00-tema.css, IRIS tmavě modrá. */
+#s-z-arch, #s-z-proc-iris { --iris: #333695; --iris-sv: #e6e7f5; }
+#s-z-arch .ar-diag { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 210px; display: grid;
+  grid-template-columns: 1fr 70px 1.2fr 70px 1.35fr 70px 1fr; grid-template-rows: auto 1fr; }
+#s-z-arch .ar-box { background: var(--bila); border-radius: 22px; padding: 20px 22px 22px; box-shadow: var(--stin-j); border-top: 0; }
+#s-z-arch .ar-box h2 { margin: 0 0 4px; display: flex; align-items: center; gap: 10px; font-family: var(--pismo-nadpis); font-size: 26px; line-height: 1.1; letter-spacing: -0.01em; }
+#s-z-arch .ar-c { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--barva); color: #fff; font-size: 17px; font-weight: 700; }
+#s-z-arch .ar-kdo { margin: 0 0 10px; font-size: 18px; color: var(--inkoust-2); }
+#s-z-arch ul { margin: 0; padding: 0; list-style: none; }
+#s-z-arch li, #s-z-arch .ar-claude > p { font-size: 20px; line-height: 1.32; }
+#s-z-arch li { padding: 8px 0; border-top: 1px solid var(--linka-j); }
+#s-z-arch li:first-child { border-top: 0; padding-top: 2px; }
+#s-z-arch code, #s-z-proc-iris code { font-family: var(--pismo-lcd); font-size: .82em; background: #f1f1f8; color: #2b2d6e; padding: 1px 6px; border-radius: 6px; }
+#s-z-arch .ar-stanice { --barva: var(--podnos); grid-column: 1; grid-row: 1 / 3; }
+#s-z-arch .ar-claude { --barva: #a83a18; grid-column: 3; grid-row: 1; margin-bottom: 24px; background: #fffaf7; }
+#s-z-arch .ar-claude > p { margin: 8px 0 0; }
+#s-z-arch .ar-server { --barva: var(--bylinka); grid-column: 3; grid-row: 2; }
+#s-z-arch .ar-iris { --barva: var(--iris); grid-column: 5; grid-row: 1 / 3; }
+#s-z-arch .ar-nis { --barva: #546e7a; grid-column: 7; grid-row: 1 / 3; }
+#s-z-arch .ar-sub { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--iris-sv); }
+#s-z-arch .ar-sub h3 { margin: 0 0 4px; font-size: 20px; color: var(--iris); }
+#s-z-arch .ar-sub p { margin: 0; font-size: 18.5px; line-height: 1.34; }
+#s-z-arch .ar-sip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 15px; font-weight: 700; color: var(--inkoust-2); }
+#s-z-arch .ar-sip svg { width: 44px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#s-z-arch .ar-s1 { grid-column: 2; grid-row: 1 / 3; } #s-z-arch .ar-s2 { grid-column: 4; grid-row: 1 / 3; } #s-z-arch .ar-s3 { grid-column: 6; grid-row: 1 / 3; }
+#s-z-arch .ar-sv { grid-column: 3; grid-row: 1; align-self: end; justify-self: center; margin-bottom: -2px; z-index: 2; font-size: 15px; }
+#s-z-arch .ar-hranice { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 830px; margin: 0; padding: 14px 20px; border: 2px dashed var(--rajce); border-radius: 16px;
+  background: rgba(248,221,210,.4); font-size: 21px; }
+#s-z-arch .ar-hranice b { color: #a83a18; }
+
+#s-z-proc-iris .pi-kroky { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 220px; margin: 0; padding: 0; list-style: none; counter-reset: k;
+  display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(4, auto); gap: 14px 28px; }
+#s-z-proc-iris .pi-kroky li { counter-increment: k; position: relative; padding: 14px 18px 14px 62px; background: var(--bila); border-radius: 16px; font-size: 21px; line-height: 1.35; box-shadow: var(--stin-j); }
+#s-z-proc-iris .pi-kroky li::before { content: counter(k); position: absolute; left: 16px; top: 14px; width: 32px; height: 32px; border-radius: 50%; background: var(--inkoust); color: #fff;
+  font-weight: 700; font-size: 17px; display: grid; place-items: center; }
+#s-z-proc-iris .pi-proc { position: absolute; left: var(--sz-x); right: var(--sz-x); top: 700px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+#s-z-proc-iris .pi-proc div { background: var(--iris-sv); border-radius: 20px; padding: 20px 24px; }
+#s-z-proc-iris .pi-proc h2 { margin: 0 0 8px; font-family: var(--pismo-nadpis); font-size: 27px; color: var(--iris); }
+#s-z-proc-iris .pi-proc p { margin: 0; font-size: 21px; line-height: 1.35; }

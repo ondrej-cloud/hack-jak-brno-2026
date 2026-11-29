@@ -49,12 +49,37 @@
   </figure>
 
   <ul class="pa-vyhody">
-    <li data-krok="1"><span class="pa-ikona"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42V14l16-8 16 8v28M8 42h32M18 42V30h12v12M24 13v8M20 17h8"/></svg></span>
-      <div><h2>Celá nemocnice, ne&nbsp;jen pacient</h2><p>Kuchyně vidí, co se vrací, a porce dává podle skutečnosti.</p></div></li>
-    <li data-krok="2"><span class="pa-ikona"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 42V20l10-5 10 5v22M4 42h40M24 42V24l10-5 10 5v18M14 26v6M34 30v6"/></svg></span>
-      <div><h2>Další nemocnice od&nbsp;prvního dne</h2><p>Zvážené podnosy stejných jídel jsou hotová paměť.</p></div></li>
-    <li data-krok="3"><span class="pa-ikona"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z"/><path d="M17 24l5 5 9-10"/></svg></span>
-      <div><h2>Fotka nemusí ven</h2><p>Odhad zvládne vyhledávání v&nbsp;IRIS přímo v&nbsp;nemocnici.</p></div></li>
+    <li data-krok="1">
+      <div class="pa-text"><p class="pa-n">1</p><h2>Celá nemocnice, ne&nbsp;jen pacient</h2><p>Kuchyně vidí, co se vrací, a porce dává podle skutečnosti.</p></div>
+      <svg class="pa-viz" viewBox="0 0 230 130" aria-hidden="true">
+        <text x="0" y="16" class="pv-t">co se vrací</text>
+        <g class="pv-radky">
+          <text x="0" y="44">maso</text><rect x="80" y="32" width="150" height="16" rx="8" class="pv-pozadi"/><rect x="80" y="32" width="112" height="16" rx="8" class="pv-zbytek"/>
+          <text x="0" y="74">příloha</text><rect x="80" y="62" width="150" height="16" rx="8" class="pv-pozadi"/><rect x="80" y="62" width="58" height="16" rx="8" class="pv-zbytek"/>
+          <text x="0" y="104">zelenina</text><rect x="80" y="92" width="150" height="16" rx="8" class="pv-pozadi"/><rect x="80" y="92" width="84" height="16" rx="8" class="pv-zbytek"/>
+        </g>
+      </svg>
+    </li>
+    <li data-krok="2">
+      <div class="pa-text"><p class="pa-n">2</p><h2>Další nemocnice od&nbsp;prvního dne</h2><p>Zvážené podnosy stejných jídel jsou hotová paměť.</p></div>
+      <svg class="pa-viz" viewBox="0 0 230 130" aria-hidden="true">
+        <path d="M66 65 C 120 65, 130 22, 172 22 M66 65 H172 M66 65 C 120 65, 130 108, 172 108" class="pv-cara"/>
+        <g class="pv-db"><ellipse cx="40" cy="44" rx="30" ry="10"/><path d="M10 44v42c0 6 13 10 30 10s30-4 30-10V44"/><ellipse cx="40" cy="44" rx="30" ry="10" class="pv-db-vrch"/></g>
+        <text x="40" y="73" class="pv-db-t">IRIS</text>
+        <g class="pv-nem"><path d="M180 34V14l14-7 14 7v20zM194 11v8M190 15h8"/><path d="M180 76V56l14-7 14 7v20zM194 53v8M190 57h8"/><path d="M180 118V98l14-7 14 7v20zM194 95v8M190 99h8"/></g>
+      </svg>
+    </li>
+    <li data-krok="3">
+      <div class="pa-text"><p class="pa-n">3</p><h2>Fotka nemusí ven</h2><p>Odhad zvládne vyhledávání v&nbsp;IRIS přímo v&nbsp;nemocnici.</p></div>
+      <svg class="pa-viz" viewBox="0 0 230 130" aria-hidden="true">
+        <rect x="4" y="10" width="160" height="112" rx="16" class="pv-hranice"/>
+        <text x="16" y="32" class="pv-t">nemocnice</text>
+        <g class="pv-foto"><rect x="20" y="54" width="46" height="36" rx="8"/><circle cx="43" cy="72" r="10"/></g>
+        <path d="M72 72 H 104" class="pv-cara"/>
+        <g class="pv-db"><ellipse cx="128" cy="58" rx="22" ry="8"/><path d="M106 58v30c0 4 10 8 22 8s22-4 22-8V58"/><ellipse cx="128" cy="58" rx="22" ry="8" class="pv-db-vrch"/></g>
+        <path d="M170 66 H 214" class="pv-ven"/><path d="M200 54 l18 24 M218 54 l-18 24" class="pv-krizek"/>
+      </svg>
+    </li>
   </ul>
 
   <p class="pa-pozor">Platí, až bude zvážených podnosů dost. Paměť plní váha z&nbsp;pilotu, ne odhad.</p>

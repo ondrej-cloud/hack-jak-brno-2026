@@ -1,0 +1,22 @@
+<!-- 88a · záložní slajd Jak to funguje a proč IRIS (podle docs/architektura.html): 8 kroků jednoho oběda a tři důvody pro InterSystems IRIS. -->
+<section class="slajd zal" id="s-z-proc-iris" data-nazev="Záloha: proč IRIS" data-kroky="0" data-zaloha>
+  <p class="sz-nad">Záloha · Jak to přesně funguje</p>
+  <h1 class="sz-nadpis">Jeden oběd celou cestou.</h1>
+  <ol class="pi-kroky">
+    <li><b>Výdej:</b> z jídelníčku víme složky, naložené gramy, energii a bílkoviny.</li>
+    <li><b>Vracení:</b> sestra podnos odnese jako dnes, nic nepíše.</li>
+    <li><b>Stanice:</b> kód, fotka talíře, zbytky do koše na váze: 108 g.</li>
+    <li><b>Fotka → Claude:</b> zbylo 40 % masa a 18 % brambor, čekáme 60 g a 30 g.</li>
+    <li><b>Fúze s váhou:</b> 108 g místo 90 g, poměr 1,2: maso 72 g, brambory 36 g.</li>
+    <li><b>Paměť v IRIS:</b> 5 nejpodobnějších zvážených podnosů posune maso na 76 g, brambory na 32 g.</li>
+    <li><b>Zápis do IRIS:</b> R4 <code>Observation</code> a R5 <code>NutritionIntake</code>: 69 %, 482 kcal, 25 g bílkovin, P.1146 = ¾.</li>
+    <li><b>NIS a terapeut:</b> karta pacienta přes FHIR search, EFFORT upozorní 5. den pod 75 %.</li>
+  </ol>
+  <div class="pi-proc">
+    <div><h2>FNUSA na něm stojí</h2><p>Integrační platforma nemocnice je InterSystems a nový NIS se napojuje přes ni. Žádná integrace na míru.</p></div>
+    <div><h2>FHIR R4 i R5</h2><p>Sběrnice umí R4, <code>NutritionIntake</code> je až v R5. Oba v jednom serveru, verze záznamů zadarmo.</p></div>
+    <div><h2>Data a paměť AI v jedné databázi</h2><p>Vektory podnosů vedle FHIR záznamů. Žádná další databáze a data zůstávají v nemocnici.</p></div>
+  </div>
+  <p class="sz-zdroj">Pacienti v demu jsou smyšlení, paměť v IRIS běží na 48 ukázkových podnosech · kód: integrace/dosyta_fhir.py, integrace/pamet_iris.py, aplikace/server.py</p>
+  <script type="application/json" class="poznamky-data">["Záloha · proč IRIS", "Proč IRIS: FNUSA na InterSystems staví integrační platformu, takže jdeme cestou, kudy data v nemocnici tečou. Umí FHIR R4 pro sběrnici a R5 pro NutritionIntake v jednom serveru. A paměť zvážených podnosů leží jako vektory hned vedle klinických záznamů, bez další databáze a uvnitř nemocnice."]</script>
+</section>
