@@ -61,7 +61,12 @@
      Tužková šedá = dnešní stav, rajčatová = problém. Pohyb jen přes CSS přechody na třídě .je od decku. -->
 <section class="slajd" id="s-nikdo" data-nazev="Nikdo si toho nevšimne" data-kroky="3">
   <!-- Danovy 3D klipy: 2.0 sestra odnáší nedojedený podnos · 2.1 kreslí do papírové karty · od 2.2 ztlumené pod kartou a řetězem -->
-  <video class="ni-video bez-vstupu" muted playsinline preload="auto" src="media/pribeh-2-odnasi.mp4" aria-hidden="true"></video>
+  <!-- při příchodu ze slajdu 1: nahoře stejný poslední snímek (talíř zblízka, media/svet-uvod.jpg), pod ním klip přiblížený 3,2× tak,
+       aby jeho talíř ležel na stejném místě; snímek se rozplyne a kamera se oddálí do pokoje (třídy .ni-z-uvodu a .ni-jede) -->
+  <div class="ni-kamera bez-vstupu" aria-hidden="true">
+    <video class="ni-video bez-vstupu" muted playsinline preload="auto" src="media/pribeh-2-odnasi.mp4" aria-hidden="true"></video>
+  </div>
+  <img class="ni-most bez-vstupu" src="media/svet-uvod.jpg" alt="" width="1920" height="1080" decoding="async" aria-hidden="true">
   <video class="ni-video ni-video2 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-3-papir.mp4" aria-hidden="true"></video>
   <!-- porcelánový pás pod nadpisem, dokud jdou klipy naplno (2.0, 2.1); teplé klipy jsou tmavší než dřívější bílé -->
   <div class="ni-zavoj bez-vstupu" aria-hidden="true"></div>
@@ -137,28 +142,76 @@
   <script type="application/json" class="poznamky-data">["0:38–0:55 · Dan", "[nadpis přijde s přechodem, hned mezerník]", "[mezerník] A kdo sní jen čtvrtinu porce, má dvakrát vyšší riziko, že do měsíce zemře.", "[mezerník] Včasná nutriční podpora přitom snížila úmrtnost z deseti na sedm procent. Jenže včas to jde, jen když víme, kolik pacient opravdu snědl."]</script>
 </section>
 
-<!-- 04 · Dosyta to změří samo (staví Ondra, mluví Dan). Nad Danovými 3D klipy: 4.0 media/pribeh-4-stanice.mp4 (tři podnosy stanicí, zbytky do koše na váze),
-     4.2 media/pribeh-5-data.mp4 (fotka a váha se spojí v data, ta jdou do IRIS a na tablet).
-     Vše na stisk (data-kroky="2"): 4.0 nadpis a video · 4.1 obří „0 psaní“ pro sestru · 4.2 kam jdou data (lékaři a terapeutovi).
-     Video řídí js/s04-dosyta-zmeri-samo.js; když chybí, zůstane porcelán. -->
+<!-- 04 · Dosyta to změří samo (staví Ondra, mluví Dan). Pod textem Danův 3D klip media/pribeh-4-stanice.mp4 (tři podnosy stanicí, zbytky do koše na váze).
+     Vše na stisk (data-kroky="2"): 4.0 nadpis a klip stanice · 4.1 obří „0 psaní“ pro sestru ·
+     4.2 klip stojí na posledním snímku pod porcelánovým závojem, „0 psaní“ zmizí a vpravo vyjede 2D rovnice:
+         fotka talíře (výřez z media/hero-podnos.png, obrysy zbytků maso ⅔ a brambory ⅓) + displej váhy 108 g = výsledek po složkách
+         (pruh 108 g se rozdělí na maso 72 g a brambory 36 g, snědl 69 %, 482 kcal · 25 g bílkovin; stejná čísla jako slajdy 8 a 9 a aplikace),
+         vlevo dole věta pro lékaře a terapeuta a čip InterSystems IRIS · FHIR, ke kterému z karty vede linka.
+     Klip a displej váhy řídí js/s04-dosyta-zmeri-samo.js, zbytek pohybu css/s04-dosyta-zmeri-samo.css. Když klip chybí, zůstane porcelán. -->
 <section class="slajd" id="s-samo" data-nazev="Dosyta to změří samo" data-kroky="2">
   <video class="svet-video sa-v1 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-4-stanice.mp4" aria-hidden="true"></video>
-  <video class="svet-video sa-v2 bez-vstupu" muted playsinline preload="auto" src="media/pribeh-5-data.mp4" aria-hidden="true"></video>
   <div class="svet-zavoj bez-vstupu" aria-hidden="true"></div>
+  <div class="sa-clona bez-posunu" data-krok="2" aria-hidden="true"></div>
 
   <h1 class="sz-nadpis sa-nadpis"><span class="snedeno">Dosyta</span> to<br>změří samo.</h1>
 
-  <div class="sa-psani" data-krok="1">
+  <div class="sa-psani" data-jen-krok="1">
     <p class="sz-cislo">0<small>psaní</small></p>
     <p class="sa-popis">pro sestru</p>
   </div>
+
+  <!-- 4.2 rovnice: fotka + váha = výsledek po složkách -->
+  <div class="sa-rovnice bez-posunu" data-krok="2" role="img" aria-label="Fotka zbytků na talíři (maso dvě třetiny, brambory třetina) plus váha 108 g se rovná výsledku po složkách: maso 72 g, brambory 36 g, snědl 69 %, 482 kcal a 25 g bílkovin.">
+    <div class="sa-foto">
+      <div class="sa-talir"></div>
+      <!-- obrysy zbytků ze slajdu 8 (souřadnice hero-podnos.png 2400 × 1600), viewBox = výřez talíře: střed 1436, 814, poloměr 476 -->
+      <svg class="sa-obrysy" viewBox="960 338 952 952" width="300" height="300" aria-hidden="true">
+        <defs>
+          <mask id="sa-m-maso" maskUnits="userSpaceOnUse" x="960" y="338" width="952" height="952"><path class="sa-odhal" pathLength="1" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/></mask>
+          <mask id="sa-m-bramb" maskUnits="userSpaceOnUse" x="960" y="338" width="952" height="952"><path class="sa-odhal sa-odhal-2" pathLength="1" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/></mask>
+        </defs>
+        <path class="sa-obrys" mask="url(#sa-m-maso)" d="M1316 880C1310 760 1420 676 1560 676C1700 676 1830 760 1828 890C1826 1010 1720 1094 1570 1094C1430 1094 1322 1000 1316 880Z"/>
+        <path class="sa-obrys" mask="url(#sa-m-bramb)" d="M1120 790C1116 680 1190 590 1296 590C1400 590 1478 680 1478 790C1478 900 1400 994 1296 994C1190 994 1124 900 1120 790Z"/>
+      </svg>
+      <p class="sa-stitek sa-st-bramb">brambory&nbsp;⅓</p>
+      <p class="sa-stitek sa-st-maso">maso&nbsp;⅔</p>
+      <p class="sa-co">fotka: co zbylo</p>
+    </div>
+
+    <p class="sa-op sa-plus">+</p>
+
+    <div class="sa-vaha">
+      <div class="lcd stabilni"><span class="lcd-stav">STABILNÍ</span><span class="lcd-cislo">108</span><span class="lcd-jednotka">g</span></div>
+      <p class="sa-co">váha: kolik zbylo</p>
+    </div>
+
+    <p class="sa-op sa-rovno">=</p>
+
+    <div class="sa-vysledek">
+      <p class="sa-v-hlava">zbytky po složkách</p>
+      <div class="sa-pruh">
+        <i class="sa-p-maso"><b>72&nbsp;g</b></i><i class="sa-p-bramb"><b>36&nbsp;g</b></i>
+        <span class="sa-p-cely">108&nbsp;g</span>
+      </div>
+      <div class="sa-pruh-popisky"><span>maso</span><span>brambory</span></div>
+      <p class="sa-snedl"><small>snědl</small> 69&nbsp;%</p>
+      <p class="sa-energie">482&nbsp;kcal · 25&nbsp;g bílkovin</p>
+    </div>
+  </div>
+
+  <!-- linka z karty výsledku k čipu systému (souřadnice plochy 1920 × 1080) -->
+  <svg class="sa-linka bez-posunu" data-krok="2" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+    <path class="sa-linka-cara" pathLength="1" d="M1580 714V904Q1580 928 1556 928H476"/>
+    <path class="sa-linka-hrot" d="M490 916L476 928L490 940"/>
+  </svg>
 
   <div class="sa-kam" data-krok="2">
     <p class="sa-veta">Po složkách rovnou<br>lékaři a terapeutovi.</p>
     <p class="sa-cip">InterSystems IRIS · FHIR</p>
   </div>
 
-  <script type="application/json" class="poznamky-data">["0:55–1:15 · Dan", "Dosyta to změří samo.", "[mezerník] Sestra podnos jen odnese jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha", "[mezerník] a výsledek po složkách jde rovnou do systému lékaře. Bez psaní a bez přepisování."]</script>
+  <script type="application/json" class="poznamky-data">["0:55–1:15 · Dan", "Dosyta to změří samo.", "[mezerník] Sestra podnos jen odnese jako dnes. V jídelně ho nasnímá 3D kamera, zbytky zváží váha.", "[mezerník] Fotka řekne, co zbylo, váha kolik. Dohromady výsledek po složkách a ten jde rovnou do systému lékaře. Bez psaní a bez přepisování."]</script>
 </section>
 
 <!-- 05 · Víme, co potřebujete (Honza). Vše na stisk (data-kroky="3"), nic podle času:
@@ -288,10 +341,10 @@
        jako slajd 5. 6.0 nesnědené vepřové (vlevo) a dojedená vejce s tvarohem (vpravo), popisky přímo u jídla · 6.1 podnos
        s vepřovým odjede, přijede návrh: palačinky s ovocným tvarohem · 6.2 rozhoduje terapeut · 6.3 kuchyně (klip, talíř se dojí). -->
   <div class="p6-3d bez-vstupu" aria-hidden="true">
-    <img class="p6-3d-stul" alt="" decoding="async">
-    <img class="p6-3d-podnos p6-3d-vejce" alt="" decoding="async">
-    <img class="p6-3d-podnos p6-3d-vepr" alt="" decoding="async">
-    <img class="p6-3d-podnos p6-3d-palac" alt="" decoding="async">
+    <img class="p6-3d-stul" src="media/s06-stul.jpg" alt="" decoding="sync">
+    <img class="p6-3d-podnos p6-3d-vejce" src="media/s06-podnos-vejce.png" alt="" decoding="sync">
+    <img class="p6-3d-podnos p6-3d-vepr" src="media/s06-podnos-vepr.png" alt="" decoding="sync">
+    <img class="p6-3d-podnos p6-3d-palac" src="media/s06-podnos-palacinky.png" alt="" decoding="sync">
     <svg class="p6-3d-ar" viewBox="0 0 1920 1080"></svg>
     <i class="p6-3d-zavoj"></i>
   </div>
@@ -348,15 +401,16 @@
 </section>
 
 <!-- 07 · Funguje to (Honza). Vše na stisk (data-kroky="3"), nic podle času:
-     7.0 nadpis a skutečná fotka z vážení ve FNUSA · 7.1 od oka · 7.2 jen fotka · 7.3 s váhou.
-     U každého řádku naroste pruh (délka = chyba) a displej jako modře podsvícená váha ESW číslo „dováží“ a naskočí STABILNÍ.
-     Čísla se doplňují jen v js/s07-funguje.js (SADY), v poznámkách se X nahradí samo. -->
+     7.0 nadpis a stolek (3D) nebo skutečná fotka z vážení ve FNUSA · 7.1 od oka · 7.2 jen fotka · 7.3 s váhou.
+     Jedna metrika pro všechny tři: kolik odhadů sedí s váhou do ±10 %. Displej jako modře podsvícená váha ESW procenta „dováží“
+     a naskočí STABILNÍ, pod ním odkud číslo je. Čísla jsou jen tady (data-cil, v %): od oka 28 % (Favaretto 2026, Padova,
+     362 podnosů), jen fotka 8 % (1 z 12 nádob, náš test přes Claude API 28. 11., záložní slajd 95), s váhou 100 % (celkové gramy). -->
 <section class="slajd" id="s-funguje" data-nazev="Funguje to" data-kroky="3">
   <!-- 3D varianta (render R11, když je v media/, zapne ji js/s07-funguje.js třídou .p7-hero): stolek shora ve stejném světě
        jako slajdy 5 a 6, vlevo vytištěná skutečná fotka z vážení, uprostřed talíř „jen fotka“ (hledáček a obrysy odhadu z fotky),
        vpravo stejný talíř na váze ESW. Řádky s displeji se posadí pod talíře. -->
   <div class="p7-3d bez-vstupu" aria-hidden="true">
-    <img class="p7-3d-stul" alt="" decoding="async">
+    <img class="p7-3d-stul" src="media/s07-stul.jpg" alt="" decoding="sync">
     <svg class="p7-3d-ar" viewBox="0 0 1920 1080"></svg>
     <i class="p7-3d-zavoj"></i>
   </div>
@@ -372,27 +426,30 @@
     <figcaption class="p7-cip"><span class="p7-cip-text">Foto · vážení porce · FNUSA</span></figcaption>
   </figure>
 
-  <p class="p7-nad">Chyba proti <span class="snedeno">váze</span></p>
-  <!-- tři váhy jsou vidět od začátku vypnuté (tmavý displej, nesvítící segmenty); na stisk se jedna rozsvítí a dováží -->
-  <div class="p7-radek p7-oko bez-posunu" data-krok="1" data-klic="od_oka_g">
-    <p class="p7-co po-kroku">od oka</p>
+  <p class="p7-nad">Sedí s&nbsp;<span class="snedeno">váhou</span> do ±10&nbsp;%</p>
+  <!-- tři váhy jsou vidět od začátku vypnuté (tmavý displej, nesvítící segmenty); na stisk se jedna rozsvítí a dováží procenta -->
+  <div class="p7-radek p7-oko bez-posunu" data-krok="1" data-cil="28">
+    <p class="p7-co">od oka</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">28</span><span class="lcd-jednotka">%</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="p7-odkud po-kroku">Padova · 362 podnosů</p>
   </div>
-  <div class="p7-radek p7-fotka bez-posunu" data-krok="2" data-klic="jen_fotka_g">
-    <p class="p7-co po-kroku">jen fotka</p>
+  <div class="p7-radek p7-fotka bez-posunu" data-krok="2" data-cil="8">
+    <p class="p7-co">jen fotka</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">8</span><span class="lcd-jednotka">%</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="p7-odkud po-kroku">náš test · 12 nádob</p>
   </div>
-  <div class="p7-radek p7-vaha bez-posunu" data-krok="3" data-klic="s_vahou_g">
-    <p class="p7-co po-kroku">s&nbsp;váhou</p>
+  <div class="p7-radek p7-vaha bez-posunu" data-krok="3" data-cil="100">
+    <p class="p7-co">s&nbsp;váhou</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">100</span><span class="lcd-jednotka">%</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="p7-odkud po-kroku">celkem · váha</p>
   </div>
 
-  <p class="sz-zdroj p7-zdroj">Měření proti kuchyňské váze, 28.&nbsp;11.&nbsp;2026</p>
+  <p class="sz-zdroj p7-zdroj">Sedí s&nbsp;váhou do ±10&nbsp;%: od oka 28&nbsp;% Favaretto et&nbsp;al., Nutrients 2026 (Padova, 362&nbsp;podnosů) · jen fotka 8&nbsp;% = 1 z&nbsp;12 nádob, náš test přes Claude API 28.&nbsp;11.&nbsp;2026 · s&nbsp;váhou celkové gramy</p>
 
-  <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Včera jsme to s kuchyní FNUSA změřili proti váze.", "[mezerník] Odhad od oka se spletl o X gramů,", "[mezerník] samotná fotka o X,", "[mezerník] my s váhou o X.", "Zdroje: dnešní měření (čísla doplňuje Honza v js/s07-funguje.js, SADY.mereni). Záloha: test přes Claude API, 12 nádob, jen fotka 61 g na nádobu (podklady/test-api/)."]</script>
+  <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Kolik odhadů sedí s váhou, s tolerancí deset procent?", "[mezerník] Od oka jen 28 procent. Změřili to v Padově na 362 podnosech.", "[mezerník] Samotná fotka v našem testu 8 procent, jedna nádoba z dvanácti.", "[mezerník] S váhou sto procent: celkové gramy máme přesně.", "Zdroje: od oka 28 % odhadů sester do ±10 %: Favaretto et al., Nutrients 2026 (Padova, 362 podnosů). Jen fotka 8 % = 1 z 12 nádob do ±10 %: náš test přes Claude API, 28. 11. 2026 (podklady/test-api/vysledky.json, záložní slajd 95). S váhou 100 % = celkové gramy přesně, rozdělení na složky jsme neověřovali (proto „celkem“)."]</script>
 </section>
 
 <!-- 08 · Jak to děláme (Ondra). Jedna scéna, každý stisk ji přestaví (CSS podle data-k v css/s08-jak.css, data-kroky="4"):
@@ -782,7 +839,7 @@
   <p class="ko-pilot bez-vstupu"><b>Pilot:</b> 1 oddělení II. interní · 4 týdny · každý den proti váze</p>
 
   <!-- 10.3 -->
-  <p class="ko-tym" data-krok="3"><b>Tým Dosyta</b> · Ondřej Novotný, Jan Chrastecký, Daniel Piech</p>
+  <p class="ko-tym" data-krok="3"><b>Tým Dosyta</b> · Ondřej Novotný, Jan Chrastecký, Daniel Piech · <b>Gymnázium Olomouc-Hejčín</b></p>
   <p class="ko-dekujeme" data-krok="3">Děkujeme.</p>
 
   <p class="sz-zdroj">až 1,5× delší pobyt: přehled literatury v úvodu Favaretto et al., Nutrients 2026.</p>
@@ -925,7 +982,7 @@
     <li><b>3</b> 2× riziko úmrtí do 30 dnů při čtvrtině porce: Hiesmayr et al., Clin Nutr 2009 (průřezová data, jen souvislost) · 10 % → 7 % úmrtnost: Schuetz et al., Lancet 2019 (EFFORT, randomizovaná studie)</li>
     <li><b>5</b> cíl 27 kcal a 1 g bílkovin na kilo: Gomes et al., ESPEN, Clin Nutr 2018 · 75 % za 5 dní: protokol EFFORT</li>
     <li><b>6</b> ⅓ jídla se vrací: zadání výzvy (studie z Itálie a Libanonu), Favaretto 2026 (31 %) · návrh jídel: jídelníček FNUSA 23.–29. 11.</li>
-    <li><b>7</b> od oka 6 z 10 zápisů sedí: Favaretto 2026 · jen fotka 61 g a s váhou: test přes Claude API, 12 nádob na kuchyňské váze, FNUSA 28. 11. 2026</li>
+    <li><b>7</b> sedí s váhou do ±10 %: od oka 28 % odhadů sester, Favaretto et al., Nutrients 2026 (Padova, 362 podnosů) · jen fotka 8 % = 1 z 12 nádob, náš test přes Claude API na kuchyňské váze, FNUSA 28. 11. 2026 · s váhou 100 % celkových gramů (rozdělení na složky neověřeno)</li>
     <li><b>9</b> NIS a aplikace: smyšlený pacient · pole snědeno ¼–celá porce: nový NIS FNUSA, smlouva Tsm/2026/060, požadavek P.1146</li>
     <li><b>10</b> ~600 porcí pro pacienty denně: fnusa.cz (rozhovor), 30. 7. 2025 · jedna centrální jídelna pro celou FNUSA: ověřeno ve FNUSA</li>
     <li><b>11</b> až 1,5× delší pobyt podvyživených: přehled literatury v úvodu Favaretto 2026</li>
