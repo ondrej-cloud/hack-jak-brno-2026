@@ -599,3 +599,83 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
   .jidla li.jidlo { grid-template-columns: 72px minmax(0, 1fr) 54px; gap: 10px; }
   .j-nahled { width: 72px; height: 40px; }
 }
+
+/* ================================================================ NIS (napojení): karta pacienta živě z IRIS FHIR */
+.nis-spojeni { margin-top: 18px; font-size: 16px; color: var(--text-2); }
+.nis-spojeni b { font-weight: 600; }
+.nis-tecka { display: inline-block; width: 9px; height: 9px; margin-right: 9px; vertical-align: 1px; border-radius: 50%; background: var(--seda); }
+.nis-spojeni.ok { color: var(--zelena-tmava); }
+.nis-spojeni.ok .nis-tecka { background: var(--zelena); box-shadow: 0 0 0 4px var(--zelena-svetla); }
+.nis-spojeni.ceka .nis-tecka { animation: blikani 1.2s ease-in-out infinite; }
+@keyframes blikani { 50% { opacity: 0.25; } }
+.nis-vyber { display: flex; gap: 8px; overflow-x: auto; margin: -8px 0 28px; padding: 2px 2px 6px; scrollbar-width: thin; }
+.nis-vyber a { display: grid; flex: none; padding: 9px 14px; border-radius: 12px; background: var(--plocha); color: var(--text); text-decoration: none; line-height: 1.2; box-shadow: inset 0 0 0 1px transparent; }
+.nis-vyber a b { font-size: 16px; font-weight: 600; }
+.nis-vyber a span { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.nis-vyber a:hover b { color: var(--zelena); }
+.nis-vyber a.vybrany { box-shadow: inset 0 0 0 2px var(--zelena); }
+.nis-karta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 28px; background: var(--plocha); border-radius: 22px; padding: 24px 28px; }
+.nis-kdo h2 { font-size: 32px; letter-spacing: -0.02em; }
+.nis-kdo p, .nis-kde p { margin-top: 6px; font-size: 17px; color: var(--text-2); }
+.nis-kdo p b { color: var(--text); font-variant-numeric: tabular-nums; }
+.nis-kde { text-align: right; }
+.nis-kde p:first-child { margin-top: 2px; color: var(--text); font-weight: 600; }
+.nis-ref { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text-2); }
+.nis-dnes { grid-column: 1 / -1; border-top: 0.5px solid var(--oddelovac); padding-top: 14px; display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.nis-dnes .cap { margin: 0; }
+.nis-dnes p { font-size: 18px; font-variant-numeric: tabular-nums; }
+#obr-nis .sekce { margin-top: 44px; }
+.nis-zapis { background: var(--plocha); border-radius: 22px; padding: 22px 28px 20px; border-left: 8px solid var(--zelena); }
+.nis-zapis.cerstvy { animation: cerstvy 3.2s var(--ven) both; }
+.nis-prazdny { border-left-color: var(--seda); }
+.nis-prazdny p + p { margin-top: 6px; }
+.nis-zapis-hlava { display: flex; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; }
+.nis-zapis-hlava b { font-size: 20px; }
+.nis-zapis-hlava > span:not(.stav) { color: var(--text-2); font-size: 17px; }
+.nis-pole { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; margin-top: 16px; padding: 14px 0; border-top: 0.5px solid var(--oddelovac); border-bottom: 0.5px solid var(--oddelovac); }
+.nis-pole-nazev { font-size: 17px; font-weight: 600; min-width: 84px; }
+.nis-volby { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.nis-volby li { min-width: 62px; min-height: 42px; padding: 0 10px; display: grid; place-items: center; border-radius: 10px; background: var(--ovladac); color: var(--text-2); font-weight: 600; font-size: 18px; }
+.nis-volby li.vybrana { background: var(--zelena); color: #fff; }
+.nis-vyplneno { font-size: 14px; font-weight: 700; color: var(--zelena-tmava); background: var(--zelena-svetla); padding: 4px 10px; border-radius: 8px; }
+.nis-mereni { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 20px 0 18px; }
+.nis-cislo { font-family: var(--pismo-cisla); font-size: 60px; font-weight: 700; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.nis-cislo small { font-size: 28px; letter-spacing: 0; }
+.nis-mereni .pod-cislem { font-size: 15px; }
+.nis-slozky { padding: 0; margin-bottom: 4px; }
+.nis-slozky li { grid-template-columns: minmax(110px, 1fr) minmax(80px, 1.2fr) 52px 110px; }
+.nis-gramy { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.nis-zdroj { display: flex; align-items: center; gap: 2px 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--oddelovac); font-size: 15px; color: var(--text-2); }
+.nis-zdroj .nis-ref { color: var(--text); }
+.nis-zaznamy li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 46px 64px 150px 190px; align-items: center; gap: 14px; padding: 14px 0; cursor: pointer; }
+.nis-zaznamy li.cerstvy { animation: cerstvy 3.2s var(--ven) both; }
+.nis-zaznamy li:hover .nz-jidlo, .nis-zaznamy li:focus-visible .nz-jidlo { color: var(--zelena); }
+.nis-zaznamy li.vybrany .nz-kdy b { color: var(--zelena); }
+.nz-kdy { display: grid; line-height: 1.25; }
+.nz-kdy b { font-size: 17px; }
+.nz-kdy span, .nz-ziv { font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.nz-jidlo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nz-ctvrt { justify-self: center; min-width: 40px; text-align: center; padding: 3px 6px; border-radius: 8px; background: var(--ovladac); font-weight: 600; }
+.nz-proc { text-align: right; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nz-zdroj { font: 13px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nis-pata code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; word-break: break-all; color: var(--text); }
+@media (max-width: 980px) {
+  .nis-zaznamy li { grid-template-columns: 110px minmax(0, 1fr) 46px 64px; grid-template-areas: "kdy jidlo ctvrt proc" "kdy ziv zdroj zdroj"; row-gap: 4px; }
+  .nz-kdy { grid-area: kdy; } .nz-jidlo { grid-area: jidlo; } .nz-ctvrt { grid-area: ctvrt; } .nz-proc { grid-area: proc; } .nz-ziv { grid-area: ziv; } .nz-zdroj { grid-area: zdroj; text-align: right; }
+}
+@media (max-width: 680px) {
+  .nis-karta { grid-template-columns: 1fr; padding: 20px; }
+  .nis-kde { text-align: left; }
+  .nis-kdo h2 { font-size: 26px; }
+  .nis-zapis { padding: 18px 18px 16px; border-left-width: 6px; }
+  .nis-mereni { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .nis-mereni > div:first-child { grid-column: 1 / -1; }
+  .nis-cislo { font-size: 46px; }
+  .nis-volby li { min-width: 52px; }
+  .nis-slozky li { grid-template-columns: minmax(0, 1fr) 64px 54px; }
+  .nis-slozky .js-cisla { white-space: nowrap; }
+  .nis-slozky .nis-gramy { display: none; }
+  .nis-zaznamy li { grid-template-columns: 84px minmax(0, 1fr) 40px 54px; gap: 4px 10px; }
+  .nz-proc { font-size: 17px; }
+  .nz-zdroj { grid-column: 1 / -1; grid-row: 3; text-align: left; }
+}

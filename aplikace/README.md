@@ -7,9 +7,12 @@ Průvodce ukázkou ve třech krocích, k tomu přehled oddělení:
 
 **Oddělení** je seznam pacientů s tečkou stavu a jedním číslem.
 
+**NIS (napojení)** je karta pacienta, jak ji uvidí nemocniční systém: data se čtou živě z FHIR serveru InterSystems IRIS for Health, kam je server Dosyty zapsal při „Uložit k pacientovi“. Pole „Snědeno ¼ · ½ · ¾ · celá“ (požadavek P.1146 nového NIS FNUSA) vyplní Dosyta a vedle ukáže změřená procenta, energii a bílkoviny. Bez IRIS (Vercel) ukáže „IRIS není připojen · ukázka z prohlížeče“. Spuštění, mapování a test: **[`integrace/README.md`](../integrace/README.md)**.
+
 ## Spuštění
 ```
-python3 aplikace/server.py            # http://localhost:8787, s klíčem volá Clauda
+integrace/spust-iris.sh               # nepovinné: IRIS for Health s FHIR serverem v Dockeru (záložka NIS čte z něj)
+python3 aplikace/server.py            # http://localhost:8787, s klíčem volá Clauda, uložená jídla zapisuje do IRIS
 python3 aplikace/server.py --sit      # i pro tablet nebo telefon ve stejné síti
 python3 aplikace/server.py --ukazka   # vždy ukázkový režim (zkouška bez útraty)
 cd aplikace && python3 -m http.server # jen statické soubory, ukázkový režim celý v prohlížeči (jako na Vercelu)
@@ -26,14 +29,16 @@ Server sám přejde na python z `aplikace/.venv`, kde je knihovna `anthropic`. K
 - **Bez klíče nebo bez serveru (Vercel):** ukázkové fotky z měření 28. 11. mají předpočítaný odhad z fotky (`data.js`, `UKAZKOVE_ODHADY`). Spojení s váhou, oprava po čtvrtinách a všechno ostatní běží živě v prohlížeči. Vlastní fotka dostane jen obecný odhad a rozhraní to napíše. Online se žádný klíč nikdy nepoužívá.
 
 ## Soukromí
-Do Clauda jde jen fotka jídla a složky z jídelníčku. Kód z lístečku a údaje pacienta zůstávají v prohlížeči. Ukládají se do `localStorage`, tlačítko „Obnovit ukázková data“ v Oddělení je smaže. Upozornění, doporučení, co chybí a návrh jídelníčku počítají pravidla v `app.js`, ne jazykový model.
+Do Clauda jde jen fotka jídla a složky z jídelníčku. Kód z lístečku a údaje pacienta do Clauda nikdy nejdou. Ukládají se do `localStorage` (tlačítko „Obnovit ukázková data“ v Oddělení je smaže) a se serverem a běžícím IRIS ještě do FHIR serveru: kód z lístečku a čísla z měření, bez fotky. Pacienti jsou smyšlení. Upozornění, doporučení, co chybí a návrh jídelníčku počítají pravidla v `app.js`, ne jazykový model.
 
 ## Soubory
-- `server.py`: statické soubory, `POST /api/analyza` (fotka → Claude → spojení s váhou), `GET /api/stav`.
+- `server.py`: statické soubory, `POST /api/analyza` (fotka → Claude → spojení s váhou), `GET /api/stav`, napojení na IRIS FHIR `/api/fhir/…` (zápis, stav, karta pacienta pro NIS, surový JSON). Mapování na FHIR je v `integrace/dosyta_fhir.py`.
 - `app.js`:
   - pravidla: 75 % cíle a EFFORT, pod polovinou porce, vzorce, co chybí, návrh jídelníčku,
   - spojení fotky s váhou (stejně jako server),
-  - FHIR R5 NutritionIntake,
+  - FHIR R5 NutritionIntake (export v kartě pacienta),
+  - zápis uloženého jídla do IRIS přes server (bez fotky) a fronta, když IRIS neběží,
+  - obrazovka NIS (napojení), obnovuje se každých 5 s,
   - rozhraní.
 - `data.js`: jídla ve stanici, ukázkové fotky a jejich odhady, jídelník na 7 dní, nabídka jídel FNUSA pro návrh a ukázkoví pacienti. Všechno jsou UKÁZKOVÁ DATA kromě oběda 23. 11. a fotek s vážením.
 - `stanice3d.js`: 3D linka v jídelně z `modely/stanice.glb` (export z `podklady/3d/svet/svet.py`). Podnosy bez víka, práci dělá hliněná postava. Přehrát (asi 11 s): z vozíku → stanice (sken, lísteček do koše) → stůl → seškrábnout do koše na váze → displej 108 g → spojení fotky a váhy na celou obrazovku (fotka → váha → spojení → výsledek, „Uložit k pacientovi“). Na telefonu čísla u věcí a legenda.
