@@ -1,13 +1,14 @@
 <!-- 07 · Funguje to (Honza). Vše na stisk (data-kroky="3"), nic podle času:
-     7.0 nadpis a skutečná fotka z vážení ve FNUSA · 7.1 od oka · 7.2 jen fotka · 7.3 s váhou.
-     U každého řádku naroste pruh (délka = chyba) a displej jako modře podsvícená váha ESW číslo „dováží“ a naskočí STABILNÍ.
-     Čísla se doplňují jen v js/s07-funguje.js (SADY), v poznámkách se X nahradí samo. -->
+     7.0 nadpis a stolek (3D) nebo skutečná fotka z vážení ve FNUSA · 7.1 od oka · 7.2 jen fotka · 7.3 s váhou.
+     Jedna metrika pro všechny tři: kolik odhadů sedí s váhou do ±10 %. Displej jako modře podsvícená váha ESW procenta „dováží“
+     a naskočí STABILNÍ, pod ním odkud číslo je. Čísla jsou jen tady (data-cil, v %): od oka 28 % (Favaretto 2026, Padova,
+     362 podnosů), jen fotka 8 % (1 z 12 nádob, náš test přes Claude API 28. 11., záložní slajd 95), s váhou 100 % (celkové gramy). -->
 <section class="slajd" id="s-funguje" data-nazev="Funguje to" data-kroky="3">
   <!-- 3D varianta (render R11, když je v media/, zapne ji js/s07-funguje.js třídou .p7-hero): stolek shora ve stejném světě
        jako slajdy 5 a 6, vlevo vytištěná skutečná fotka z vážení, uprostřed talíř „jen fotka“ (hledáček a obrysy odhadu z fotky),
        vpravo stejný talíř na váze ESW. Řádky s displeji se posadí pod talíře. -->
   <div class="p7-3d bez-vstupu" aria-hidden="true">
-    <img class="p7-3d-stul" alt="" decoding="async">
+    <img class="p7-3d-stul" src="media/s07-stul.jpg" alt="" decoding="sync">
     <svg class="p7-3d-ar" viewBox="0 0 1920 1080"></svg>
     <i class="p7-3d-zavoj"></i>
   </div>
@@ -23,25 +24,28 @@
     <figcaption class="p7-cip"><span class="p7-cip-text">Foto · vážení porce · FNUSA</span></figcaption>
   </figure>
 
-  <p class="p7-nad">Chyba proti <span class="snedeno">váze</span></p>
-  <!-- tři váhy jsou vidět od začátku vypnuté (tmavý displej, nesvítící segmenty); na stisk se jedna rozsvítí a dováží -->
-  <div class="p7-radek p7-oko bez-posunu" data-krok="1" data-klic="od_oka_g">
-    <p class="p7-co po-kroku">od oka</p>
+  <p class="p7-nad">Sedí s&nbsp;<span class="snedeno">váhou</span> do ±10&nbsp;%</p>
+  <!-- tři váhy jsou vidět od začátku vypnuté (tmavý displej, nesvítící segmenty); na stisk se jedna rozsvítí a dováží procenta -->
+  <div class="p7-radek p7-oko bez-posunu" data-krok="1" data-cil="28">
+    <p class="p7-co">od oka</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">28</span><span class="lcd-jednotka">%</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="p7-odkud po-kroku">Padova · 362 podnosů</p>
   </div>
-  <div class="p7-radek p7-fotka bez-posunu" data-krok="2" data-klic="jen_fotka_g">
-    <p class="p7-co po-kroku">jen fotka</p>
+  <div class="p7-radek p7-fotka bez-posunu" data-krok="2" data-cil="8">
+    <p class="p7-co">jen fotka</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">8</span><span class="lcd-jednotka">%</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="p7-odkud po-kroku">náš test · 12 nádob</p>
   </div>
-  <div class="p7-radek p7-vaha bez-posunu" data-krok="3" data-klic="s_vahou_g">
-    <p class="p7-co po-kroku">s&nbsp;váhou</p>
+  <div class="p7-radek p7-vaha bez-posunu" data-krok="3" data-cil="100">
+    <p class="p7-co">s&nbsp;váhou</p>
     <span class="p7-pruh po-kroku"></span>
-    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">X</span><span class="lcd-jednotka">g</span><span class="lcd-stav">STABILNÍ</span></div>
+    <div class="lcd p7-lcd po-kroku"><span class="lcd-cislo p7-hodnota" data-duch="888">100</span><span class="lcd-jednotka">%</span><span class="lcd-stav">STABILNÍ</span></div>
+    <p class="p7-odkud po-kroku">celkem · váha</p>
   </div>
 
-  <p class="sz-zdroj p7-zdroj">Měření proti kuchyňské váze, 28.&nbsp;11.&nbsp;2026</p>
+  <p class="sz-zdroj p7-zdroj">Sedí s&nbsp;váhou do ±10&nbsp;%: od oka 28&nbsp;% Favaretto et&nbsp;al., Nutrients 2026 (Padova, 362&nbsp;podnosů) · jen fotka 8&nbsp;% = 1 z&nbsp;12 nádob, náš test přes Claude API 28.&nbsp;11.&nbsp;2026 · s&nbsp;váhou celkové gramy</p>
 
-  <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Včera jsme to s kuchyní FNUSA změřili proti váze.", "[mezerník] Odhad od oka se spletl o X gramů,", "[mezerník] samotná fotka o X,", "[mezerník] my s váhou o X.", "Zdroje: dnešní měření (čísla doplňuje Honza v js/s07-funguje.js, SADY.mereni). Záloha: test přes Claude API, 12 nádob, jen fotka 61 g na nádobu (podklady/test-api/)."]</script>
+  <script type="application/json" class="poznamky-data">["1:52–2:12 · Honza", "Kolik odhadů sedí s váhou, s tolerancí deset procent?", "[mezerník] Od oka jen 28 procent. Změřili to v Padově na 362 podnosech.", "[mezerník] Samotná fotka v našem testu 8 procent, jedna nádoba z dvanácti.", "[mezerník] S váhou sto procent: celkové gramy máme přesně.", "Zdroje: od oka 28 % odhadů sester do ±10 %: Favaretto et al., Nutrients 2026 (Padova, 362 podnosů). Jen fotka 8 % = 1 z 12 nádob do ±10 %: náš test přes Claude API, 28. 11. 2026 (podklady/test-api/vysledky.json, záložní slajd 95). S váhou 100 % = celkové gramy přesně, rozdělení na složky jsme neověřovali (proto „celkem“)."]</script>
 </section>

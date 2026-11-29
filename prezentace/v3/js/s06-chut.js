@@ -7,7 +7,7 @@
   const s = document.getElementById('s-chut');
   if (!s) return;
   const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SNIMKU = 12, PRVNI_MS = 160, SNIMEK_MS = 120, SOUSTO_MS = 200;
+  const SNIMKU = 12, PRVNI_MS = 160, PRVNI_HERO_MS = 560, SNIMEK_MS = 120, SOUSTO_MS = 200;
   const KROK_JIDLA = 3;
   const obal = s.querySelector('.p6-talir-obal');
   const snimek = n => 'media/s06-talir-' + String(n).padStart(2, '0') + '.png';
@@ -74,44 +74,52 @@
     }
   }
 
-  /* 3D render: když je poslední snímek v media/, postaví se všech 12 obrázků nad sebe (žádné problikávání při výměně) */
-  let snimky = null, servis = null, ted = 0;
-  const vsechny = () => [...(snimky || []), ...(servis || [])];
-  const ukazObr = el => vsechny().forEach(im => im.classList.toggle('ted', im === el));
+  /* 3D render: všech 12 snímků se předem načte a dekóduje (createImageBitmap) a kreslí se do jednoho plátna (canvas).
+     Výměna snímku = jedno překreslení, talíř nikdy nezmizí. Dřív bylo 12 obrázků nad sebou a prohlížeč dekódoval snímek
+     až ve chvíli, kdy se měl ukázat: mezitím nebylo vidět nic a celý talíř na 6.3 blikal. */
+  const plocha = document.querySelector('.plocha');
+  const platno = document.createElement('canvas'), ctx = platno.getContext('2d');
+  platno.className = 'p6-platno';
+  let snimky = null, servis = null, ted = 0, naPlatne = null, chci = null;
+  function kresli(obr) {
+    if (!obr) return;
+    chci = obr;
+    /* plátno v rozlišení obrazovky (talíř 640 px plochy × měřítko × hustota), nejvýš jako render: ostré a bez mihotání */
+    const meritko = plocha ? plocha.getBoundingClientRect().width / 1920 : 1;
+    const strana = Math.max(64, Math.min(obr.naturalWidth || obr.width, Math.round((obal.offsetWidth || 640) * meritko * (window.devicePixelRatio || 1))));
+    if (platno.width !== strana) { platno.width = platno.height = strana; naPlatne = null; }
+    if (obr === naPlatne) return;
+    ctx.clearRect(0, 0, strana, strana);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(obr, 0, 0, strana, strana);
+    naPlatne = obr;
+  }
+  addEventListener('resize', () => requestAnimationFrame(() => kresli(chci)));
+  const ukazObr = obr => kresli(obr);
   function ukaz(n) {
     if (!snimky) return;
     ted = n;
-    ukazObr(snimky[n]);
+    kresli(snimky[n]);
   }
-
-  /* servírování (přechod ze slajdu 5): když jsou v media/ snímky s06-servirovani-00…07.png, při příjezdu slajdu dopředu
-     přistane jídlo na prázdný talíř (00 prázdný → 07 = plná porce, stejná jako s06-talir-00), pak obraz stojí */
-  const SERVIS = 8, SERVIS_START = 720, SERVIS_MS = 110;     // talíř nejdřív dojede prázdný (asi 0,8 s), pak přistane jídlo
-  const servisSnimek = n => 'media/s06-servirovani-' + String(n).padStart(2, '0') + '.png';
-  const zkServis = new Image();
-  zkServis.onload = () => {
-    servis = [];
-    for (let n = 0; n < SERVIS; n++) {
-      const im = document.createElement('img');
-      im.className = 'p6-render'; im.alt = ''; im.decoding = 'async'; im.src = servisSnimek(n);
-      obal.appendChild(im);
-      servis.push(im);
-    }
-  };
-  zkServis.src = servisSnimek(SERVIS - 1);
-  const zkouska = new Image();
-  zkouska.onload = () => {
-    snimky = [];
-    for (let n = 0; n < SNIMKU; n++) {
-      const im = document.createElement('img');
-      im.className = 'p6-render'; im.alt = ''; im.decoding = 'async'; im.src = snimek(n);
-      obal.appendChild(im);
-      snimky.push(im);
-    }
+  /* načíst, dekódovat a držet dekódované (bitmapa); kde createImageBitmap není, zůstane dekódovaný obrázek */
+  function nactiSnimek(src) {
+    return new Promise((ok, chyba) => { const im = new Image(); im.onload = () => ok(im); im.onerror = chyba; im.src = src; })
+      .then(im => Promise.resolve(im.decode && im.decode()).catch(() => {}).then(() => im))
+      .then(im => window.createImageBitmap ? createImageBitmap(im).catch(() => im) : im);
+  }
+  const nactiVse = (pocet, jmeno) => Promise.all(Array.from({ length: pocet }, (_, n) => nactiSnimek(jmeno(n))));
+  nactiVse(SNIMKU, snimek).then(b => {
+    snimky = b;
+    obal.appendChild(platno);
     obal.classList.add('ma-render');
     ukaz(+s.dataset.k >= KROK_JIDLA ? SNIMKU - 1 : 0);
-  };
-  zkouska.src = snimek(SNIMKU - 1);
+  }).catch(() => { /* rendery ještě nejsou: kreslí se náhradní talíř */ });
+
+  /* servírování (přechod ze slajdu 5, jen bez 3D varianty): když jsou v media/ snímky s06-servirovani-00…07.png, při příjezdu
+     slajdu dopředu přistane jídlo na prázdný talíř (00 prázdný → 07 = plná porce, stejná jako s06-talir-00), pak obraz stojí */
+  const SERVIS = 8, SERVIS_START = 720, SERVIS_MS = 110;     // talíř nejdřív dojede prázdný (asi 0,8 s), pak přistane jídlo
+  const servisSnimek = n => 'media/s06-servirovani-' + String(n).padStart(2, '0') + '.png';
+  const nactiServis = () => nactiVse(SERVIS, servisSnimek).then(b => { servis = b; }).catch(() => {});
 
   let casovace = [];
   const zrus = () => { casovace.forEach(clearTimeout); casovace = []; };
@@ -129,10 +137,12 @@
     obal.classList.add('dojedeno');
     ukaz(SNIMKU - 1);
   }
-  /* reakce na stisk 6.3: jídlo mizí po soustech, pak obraz stojí */
+  /* reakce na stisk 6.3: jídlo mizí po soustech, pak obraz stojí. Ve 3D variantě talíř nejdřív dosedne (CSS: prolnutí
+     s malým zdržením, ať se nepřekrývá s talířem na podnosu), teprve potom se jí. */
   function jez() {
     plny();
-    if (snimky) { for (let n = 1; n < SNIMKU; n++) pozdeji(() => ukaz(n), PRVNI_MS + (n - 1) * SNIMEK_MS); return; }
+    const prvni = s.classList.contains('p6-hero') ? PRVNI_HERO_MS : PRVNI_MS;
+    if (snimky) { for (let n = 1; n < SNIMKU; n++) pozdeji(() => ukaz(n), prvni + (n - 1) * SNIMEK_MS); return; }
     const poradi = [8, 7, 6, 5, 4, 3];
     poradi.forEach((k, i) => pozdeji(() => vysece[k].querySelectorAll('.p6-vysec').forEach(e => e.classList.add('snezeno')), PRVNI_MS + i * SOUSTO_MS));
     pozdeji(() => obal.classList.add('dojedeno'), PRVNI_MS + poradi.length * SOUSTO_MS);
@@ -163,10 +173,6 @@
   const SVGNS = 'http://www.w3.org/2000/svg';
   function postav3d(g) {
     const d3 = s.querySelector('.p6-3d');
-    d3.querySelector('.p6-3d-stul').src = 'media/s06-stul.jpg';
-    d3.querySelector('.p6-3d-vepr').src = 'media/s06-podnos-vepr.png';
-    d3.querySelector('.p6-3d-vejce').src = 'media/s06-podnos-vejce.png';
-    d3.querySelector('.p6-3d-palac').src = 'media/s06-podnos-palacinky.png';
     const ar = d3.querySelector('.p6-3d-ar');
     const elipsa = (e, trida, pad) => {
       const [cx, cy, rx, ry] = e;
@@ -184,16 +190,19 @@
     pod(g.palacinky.podnos, s.querySelector('.p6-st-navrh'), 14);
     const ter = s.querySelector('.p6-3d-terapeut'), [px, py, pw, ph] = g.palacinky.podnos;
     ter.style.left = (px + pw / 2) + 'px'; ter.style.top = Math.max(232, py - 74) + 'px';
+    /* velký talíř z 6.3 nepatří do příjezdu slajdu: bez tohohle ho vstupní animace (p6-pas končí na opacity 1) na vteřinu
+       ukázala přes pravý podnos a štítek „Sní“, než zase zmizel */
+    obal.classList.add('bez-vstupu');
     s.classList.add('p6-hero');
   }
+  /* dokud se neví, jestli je 3D varianta, není vidět karta ani talíř (žádné přeskočení z karty na podnosy při přímém skoku) */
+  s.classList.add('p6-ceka');
   fetch('media/s06-podnosy.json').then(o => o.ok ? o.json() : Promise.reject(o.status)).then(g => {
-    if (!g || !g.vepr || !g.vejce || !g.palacinky) return;
-    let zbyva = 4;
-    const hotovo = () => { if (--zbyva === 0) postav3d(g); };
-    ['media/s06-stul.jpg', 'media/s06-podnos-vepr.png', 'media/s06-podnos-vejce.png', 'media/s06-podnos-palacinky.png'].forEach(src => {
-      const im = new Image(); im.onload = hotovo; im.src = src;
-    });
-  }).catch(() => { /* render ještě není: zůstane karta a talíř */ });
+    if (!g || !g.vepr || !g.vejce || !g.palacinky) return Promise.reject('s06-podnosy.json neúplný');
+    /* vrstvy (stůl a tři podnosy, src v HTML) musí být načtené a dekódované, než se 3D varianta zapne */
+    return Promise.all(Array.from(s.querySelectorAll('.p6-3d > img'), im => im.decode())).then(() => postav3d(g));
+  }).catch(() => { nactiServis(); /* render ještě není: zůstane karta a talíř */ })
+    .then(() => s.classList.remove('p6-ceka'));
 
   let krok = 0;
   s.addEventListener('krok', e => {

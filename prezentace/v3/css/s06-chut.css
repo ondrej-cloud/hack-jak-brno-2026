@@ -60,10 +60,9 @@
 
 /* 6.3 kuchyně: talíř vpravo; 3D render přes celé pole, kresba jako záloha */
 #s-chut .p6-talir-obal { position: absolute; left: 1130px; top: 296px; width: 640px; height: 640px; transition: opacity 480ms var(--ven); }
-#s-chut .p6-talir, #s-chut .p6-render { position: absolute; inset: 0; width: 100%; height: 100%; }
-#s-chut .p6-render { opacity: 0;   /* stín renderu doběhne do okraje obrázku: měkce ho ztratit, ať nemá rovnou hranu */
+#s-chut .p6-talir, #s-chut .p6-platno { position: absolute; inset: 0; width: 100%; height: 100%; }
+#s-chut .p6-platno {   /* render se kreslí do plátna (js); stín renderu doběhne do okraje obrázku: měkce ho ztratit, ať nemá rovnou hranu */
   -webkit-mask-image: radial-gradient(circle closest-side, #000 86%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 86%, transparent 100%); }
-#s-chut .p6-render.ted { opacity: 1; }
 #s-chut .p6-talir-obal.ma-render .p6-talir { display: none; }
 #s-chut .p6-talir { overflow: visible; filter: drop-shadow(0 1px 2px rgba(30, 26, 22, 0.07)) drop-shadow(0 16px 26px rgba(30, 26, 22, 0.09)); }
 #s-chut .p6-okraj { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 1.5; }
@@ -84,8 +83,10 @@
 #s-chut .p6-tretina .sz-cislo { font-size: 400px; line-height: 0.8; letter-spacing: -0.04em; color: var(--rajce); }
 #s-chut .p6-tretina-popis { margin: 34px 0 0; font: 700 50px/1.1 var(--pismo-nadpis); letter-spacing: -0.02em; color: var(--inkoust); white-space: nowrap; }
 
-/* cesta zpět o krok, tisk: bez přechodů */
-#s-chut.p6-ihned *, #s-chut.p6-ihned .p6-karta::before, #s-chut.hned .p6-talir-obal, #s-chut.hned .p6-karta::before { transition: none !important; }
+/* cesta zpět o krok, skok a příchod slajdu (deck dá na okamžik .hned), tisk: bez přechodů, rovnou konečný stav */
+#s-chut.p6-ihned *, #s-chut.p6-ihned .p6-karta::before, #s-chut.hned *, #s-chut.hned .p6-karta::before { transition: none !important; }
+/* než js zjistí, jestli je 3D varianta, karta ani talíř nejsou vidět */
+#s-chut.p6-ceka .p6-karta, #s-chut.p6-ceka .p6-talir-obal { visibility: hidden; }
 @media print { #s-chut *, #s-chut .p6-karta::before { transition: none !important; } #s-chut .p6-talir-obal { filter: saturate(0.2) contrast(0.62) brightness(1.14); } #s-chut .p6-karta::before { height: var(--h2); } }
 @media (prefers-reduced-motion: reduce) { #s-chut * { transition: none !important; } }
 
@@ -111,10 +112,12 @@
 #s-chut.p6-hero:not([data-k="0"]) .p6-3d-palac { opacity: 1; transform: none; }
 #s-chut.p6-ihned .p6-3d-vepr, #s-chut.p6-ihned .p6-3d-palac, #s-chut.hned .p6-3d-vepr, #s-chut.hned .p6-3d-palac { transition: none; }
 
-/* 6.3 a dál: podnosy ustoupí kuchyni, talíř se dojídá jako dřív */
+/* 6.3 a dál: podnosy ustoupí kuchyni, talíř se dojídá jako dřív. Velký talíř se prolne až se zdržením, kdy podnosy skoro
+   zmizely (jinak prosvítají dva talíře různé velikosti přes sebe). Do příjezdu slajdu nepatří: vstupní animace by ho ukázala. */
 #s-chut.p6-hero:is([data-k="3"], [data-k="4"]) .p6-3d { opacity: 0; }
 #s-chut.p6-hero .p6-talir-obal { opacity: 0; }
-#s-chut.p6-hero:is([data-k="3"], [data-k="4"]) .p6-talir-obal { opacity: 1; }
+#s-chut.p6-hero .p6-talir-obal.vstup { animation: none; }
+#s-chut.p6-hero:is([data-k="3"], [data-k="4"]) .p6-talir-obal { opacity: 1; transition: opacity 420ms var(--ven) 220ms, filter 600ms var(--ven); }
 
 /* rozšířená realita na jídle: čárkované elipsy kolem masa (rajče), dojedeného talíře (bylinka) a návrhu (máslo) */
 #s-chut .p6-ar { fill: none; stroke-width: 5; stroke-dasharray: 14 10; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center;

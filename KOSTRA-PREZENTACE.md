@@ -60,8 +60,8 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 
 ### 7 · 1:52–2:12 · Funguje to (Honza)
 **Obraz:** vlevo skutečné video z dnešního měření, vpravo záznam aplikace v telefonu. Štítek ZÁZNAM OBRAZOVKY.
-**Na plátně:** chyba **od oka X g · jen fotka X g · s váhou X g** (dnešní měření, `data/mereni.js`). Záloha: test přes API, jen fotka 61 g na nádobu (`podklady/test-api/`).
-**Řeč:** „Včera jsme to s kuchyní FNUSA změřili proti váze. Odhad od oka se spletl o X gramů, samotná fotka o X, my s váhou o X.“
+**Na plátně:** **Sedí s váhou do ±10 %**: **od oka 28 %** (Padova · 362 podnosů, Favaretto et al., Nutrients 2026) · **jen fotka 8 %** (náš test · 12 nádob: 1 z 12 do ±10 %, test přes Claude API 28. 11., `podklady/test-api/`, záložní slajd 95) · **s váhou 100 %** (celkem · váha: celkové gramy přesně, rozdělení na složky jsme neověřovali).
+**Řeč:** „Kolik odhadů sedí s váhou, s tolerancí deset procent? Od oka jen 28 procent. Změřili to v Padově na 362 podnosech. Samotná fotka v našem testu 8 procent, jedna nádoba z dvanácti. S váhou sto procent: celkové gramy máme přesně.“
 
 ### 8 · 2:12–2:34 · Jak to děláme (Ondra)
 **Obraz:** jen stručně, čtyři ikony nad jídelnou: 3D kamera · váha · InterSystems IRIS · kód z lístečku. Pak kruh talíře přeletí čárkovanou hranici VEN, lísteček s identifikátorem zůstane v nemocnici. Podrobnosti jsou až v záložních slajdech.
