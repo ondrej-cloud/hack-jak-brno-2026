@@ -55,7 +55,7 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 
 ### 6 · 1:30–1:52 · Víme, co vám chutná (Honza)
 **Obraz:** profil pacienta z aplikace podle talířů za týden: vepřové nechává, vejce a tvaroh sní. Návrh z jídelníčku FNUSA se stejnými bílkovinami. Vedle graf kuchyně, co se vrací.
-**Na plátně:** **Nechává: vepřové ✗ · Sní: vejce, tvaroh ✓** · **⅓ jídla se vrací**. Zdroj: zadání výzvy (studie z Itálie a Libanonu), Favaretto 2026 (31 %). Štítek UKÁZKOVÁ DATA.
+**Na plátně:** **Nechává: vepřové ✗ · Sní: vejce, tvaroh ✓** (kroky kuchyně a ⅓ jídla se vrací jsou 29. 11. vyřazené). Štítek UKÁZKOVÁ DATA.
 **Řeč:** „Zadruhé víme, co mu chutná. Každý talíř ukáže, co nechává a co sní, a aplikace z jídelníčku navrhne jídlo, které bude jíst a které mu bílkoviny dodá. Rozhoduje terapeut. A kuchyně vidí, co se vrací. V nemocnicích je to zhruba třetina jídla.“
 
 ### 7 · 1:52–2:12 · Funguje to (Honza)

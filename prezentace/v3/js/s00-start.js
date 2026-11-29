@@ -18,8 +18,7 @@
   /* média, která si slajdy načítají až ve skriptu nebo v CSS (seznam podle js/*.js a css/*.css) */
   ['media/hero-podnos.png', 'media/hero-rez.json', 'media/hero-tablet.json', 'media/konec-teply.jpg', 'media/pribeh-4-stanice.json',
     'media/s05-dnes.jpg', 'media/s05-dnes.json', 'media/s05-prichod.mp4', 'media/s05-talir-prazdny.json', 'media/s05-talir-prazdny.png',
-    'media/s05-tyden.jpg', 'media/s05-tyden.json', 'media/s05-tyden.mp4', 'media/s06-kuchyne.jpg', 'media/s06-kuchyne.mp4',
-    'media/s06-podnosy.json', 'media/s07-stul.json', 'media/s07-vaha-displej.json', 'media/s09-stanice.jpg']
+    'media/s05-tyden.jpg', 'media/s05-tyden.json', 'media/s05-tyden.mp4', 'media/s06-podnosy.json', 'media/s07-stul.json', 'media/s07-vaha-displej.json', 'media/s09-stanice.jpg']
     .forEach(u => hlavni.add(u));
   for (let n = 0; n <= 11; n++) hlavni.add('media/s06-talir-' + String(n).padStart(2, '0') + '.png');
   for (let n = 0; n <= 7; n++) hlavni.add('media/s06-servirovani-' + String(n).padStart(2, '0') + '.png');
