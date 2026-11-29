@@ -78,12 +78,12 @@
 #s-nikdo .ni-dnes { stroke-width: 3; }
 #s-nikdo .ni-srafy path { stroke-width: 2.6; }
 
-/* 1 → 2 plynule: nahoře poslední snímek slajdu 1 (svet-uvod.jpg), pod ním klip odnášení přiblížený 3,2× kolem bodu 992, 596,
-   takže jeho talíř (1075, 565) leží na talíři snímku (1258, 497). Snímek se rozplyne a kamera se oddálí do pokoje, kde sestra jde pro podnos.
-   Jen při příchodu stiskem ze slajdu 1 (js), jinak kamera stojí. Nadpis schovává filter, protože opacity drží animace .vstup z decku. */
+/* 1 → 2 plynule: nahoře poslední snímek slajdu 1 (svet-uvod.jpg), pod ním klip odnášení (render kolo 8), který začíná přesně tímtéž
+   snímkem (stejná kamera, rozdíl jen zrno). Snímek se rozplyne bez skoku a ruce v rukavicích podnos odnesou; přiblížení už není potřeba.
+   Jen při příchodu stiskem ze slajdu 1 (js). Nadpis schovává filter, protože opacity drží animace .vstup z decku. */
 #s-nikdo .ni-kamera { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 992px 596px; }
 #s-nikdo .ni-most { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; pointer-events: none; }
-#s-nikdo.ni-z-uvodu .ni-kamera { transform: scale(3.2); will-change: transform; }
+#s-nikdo.ni-z-uvodu .ni-kamera { transform: none; }
 #s-nikdo.ni-z-uvodu .ni-most { opacity: 1; }
 #s-nikdo.ni-z-uvodu.ni-jede .ni-kamera { transform: none; transition: transform 2100ms cubic-bezier(0.42, 0, 0.12, 1); }
 #s-nikdo.ni-z-uvodu.ni-jede .ni-most { opacity: 0; transition: opacity 700ms cubic-bezier(0.4, 0, 0.6, 1); }
