@@ -29,6 +29,9 @@ MISTO = {
     'jidelna': dict(slunce=(-32.0, 30.0), sila=14.0, okna=0.06, ostatni=0.06, steny='krem', podlaha='terrazzo', vytahnout=1.95, expozice=0.3),
 }
 MISTO_KLIPU = {'1': 'jip', '2': 'jip', '3': 'chodba', '4': 'jidelna', '5': 'jidelna'}
+# teplá výplň za kamerou (W) a expozice podle klipu: cíl průměrný jas šedi 0,42–0,46, 90. percentil 0,62–0,75
+# (změřeno na snímcích začátku, středu a konce každého klipu)
+SVETLOST = {'1': (55.0, 0.75), '2': (60.0, 0.55), '3': (15.0, 0.3), '4': (30.0, 0.45), '5': (30.0, 0.45)}
 # zbytek argumentů jde Danovu skriptu (bez --klip N); klip 5 ukládá do --media
 dalsi = [x for i, x in enumerate(argv) if x != '--klip' and (i == 0 or argv[i - 1] != '--klip')]
 if klip == '5':
@@ -59,7 +62,9 @@ def teply():
     TV.zaluzie_vytahnout(p['vytahnout'])
     TV.aplikuj(MISTO_KLIPU[klip], slunce=p['slunce'], sila=p['sila'], uhel=2.5, obloha=0.5, okna=p['okna'],
                ostatni=p['ostatni'], steny=p['steny'], podlaha=p['podlaha'], zaluzie=0.65, engine='EEVEE',
-               vzorky=int(os.environ.get('TEPLY_VZORKY', '64')), expozice=p['expozice'],
+               vzorky=int(os.environ.get('TEPLY_VZORKY', '64')),
+               expozice=float(os.environ.get('TEPLY_EXPOZICE', SVETLOST[klip][1])),
+               vypln=float(os.environ.get('TEPLY_VYPLN', SVETLOST[klip][0])),
                procenta=bpy.context.scene.render.resolution_percentage)
 
 

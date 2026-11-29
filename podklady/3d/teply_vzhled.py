@@ -87,6 +87,41 @@ def svetla(smer, sila=4.5, uhel=3.0, obloha=0.35, okna=0.5, ostatni=0.12):
     return ob
 
 
+def vypln_kamera(energie=300.0, velikost=3.0, za=0.6, nad=0.4, sklon=12.0):
+    """Velká měkká teplá výplň ~4000 K zezadu a shora za kamerou (jako odraz od stropu), připnutá ke kameře,
+    takže jde s ní i v animovaných klipech. Slunce z okna zůstává hlavním světlem."""
+    if energie <= 0:
+        return None
+    sc = bpy.context.scene
+    cam = sc.camera or bpy.data.objects.get('Kamera_zaber')
+    if cam is None:   # kamera ještě není (klip 4 ji staví až potom): stejné jméno jako svet.kamera_obj(), ten ji převezme
+        cd = bpy.data.cameras.get('Kamera_zaber') or bpy.data.cameras.new('Kamera_zaber')
+        cam = bpy.data.objects.new('Kamera_zaber', cd)
+        sc.collection.objects.link(cam)
+        sc.camera = cam
+    L = bpy.data.lights.new('Vypln_teply', 'AREA')
+    L.shape = 'SQUARE'
+    L.size = velikost
+    L.energy = energie
+    L.color = (1.0, 0.76, 0.54)          # ~4000 K
+    # bez stínů: kamera v klipech stojí u stěn a stropu, výplň za ní by jinak zastínila zeď (odraz od stropu se nestíní)
+    for atr, hod in (('use_shadow', False), ('use_shadow_jitter', False)):
+        try:
+            setattr(L, atr, hod)
+        except Exception:
+            pass
+    ob = bpy.data.objects.new('Vypln_teply', L)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = cam
+    ob.location = (0.0, nad, za)        # v souřadnicích kamery: +y nahoru, +z dozadu
+    ob.rotation_euler = (math.radians(-sklon), 0.0, 0.0)   # svítí ve směru kamery, mírně dolů
+    try:
+        ob.visible_camera = False
+    except Exception:
+        pass
+    return ob
+
+
 def zaluzie_vytahnout(z_nad=1.95):
     """Žaluzie vytažené do půlky: lamely nad z_nad (m) se odeberou, slunce projde horní částí okna."""
     n = 0
@@ -527,7 +562,7 @@ def render(engine='CYCLES', vzorky=192, expozice=0.0, look='Punchy', procenta=10
 
 def aplikuj(misto='jip', slunce=(0.0, 30.0), sila=4.5, uhel=3.0, obloha=0.35, okna=0.5, ostatni=0.12,
             steny='salvej', podlaha='linoleum', zaluzie=0.6, engine='CYCLES', vzorky=192, expozice=0.0, look='Punchy',
-            procenta=100):
+            procenta=100, vypln=0.0):
     smer = smer_slunce(*slunce)
     if engine == 'EEVEE' and misto != 'stul':
         obloha *= 0.4          # EEVEE obloze uvnitř místnosti nezaclání tolik jako Cycles: méně plošného jasu
@@ -535,6 +570,8 @@ def aplikuj(misto='jip', slunce=(0.0, 30.0), sila=4.5, uhel=3.0, obloha=0.35, ok
     svetla(smer, sila, uhel, obloha, okna, ostatni)
     if zaluzie:
         zaluzie_propustne(zaluzie)
+    if vypln:
+        vypln_kamera(vypln)
     render(engine, vzorky, expozice, look, procenta)
     print('[teply] %s: slunce azimut %.0f°, elevace %.0f°' % (misto, slunce[0], slunce[1]))
     return smer

@@ -28,9 +28,11 @@ A = ap.parse_args(argv)
 
 MISTO = {'uvod': 'jip', 'konec': 'jip', 'stanice': 'jidelna'}
 VZHLED = {
-    'jip': dict(slunce=(8.0, 20.0), sila=18.0, okna=0.06, ostatni=0.04, steny='salvej', podlaha='linoleum', vytahnout=1.95, expozice=0.25),
-    'jidelna': dict(slunce=(-32.0, 30.0), sila=14.0, okna=0.06, ostatni=0.06, steny='krem', podlaha='terrazzo', vytahnout=1.95, expozice=0.3),
+    'jip': dict(slunce=(8.0, 20.0), sila=18.0, okna=0.06, ostatni=0.04, steny='salvej', podlaha='linoleum', vytahnout=1.95),
+    'jidelna': dict(slunce=(-32.0, 30.0), sila=14.0, okna=0.06, ostatni=0.06, steny='krem', podlaha='terrazzo', vytahnout=1.95),
 }
+# teplá výplň za kamerou (W) a expozice podle klipu: cíl průměrný jas šedi 0,42–0,46, 90. percentil 0,62–0,75
+SVETLOST = {'uvod': (55.0, 0.75), 'konec': (55.0, 0.75), 'stanice': (30.0, 0.45)}
 an = A.animace
 args = SimpleNamespace(engine='EEVEE', rozliseni='1920x1080', procenta=A.procenta, vzorky=A.vzorky, vzorky_video=A.vzorky,
                        vystup=A.vystup, snimky='', jen_snimky=A.jen_snimky)
@@ -38,12 +40,15 @@ os.makedirs(A.vystup, exist_ok=True)
 koreny = S.postav_svet()
 S.nastav_pozadi()
 S.nastav_render(args, args.vzorky_video)
-p = VZHLED[MISTO[an]]
+p = dict(VZHLED[MISTO[an]])
+p['vypln'] = float(os.environ.get('TEPLY_VYPLN', SVETLOST[an][0]))
+p['expozice'] = float(os.environ.get('TEPLY_EXPOZICE', SVETLOST[an][1]))
 bpy.context.view_layer.update()
+S.kamera_obj()                     # kamera záběru dřív, ať se k ní připne teplá výplň
 TV.zaluzie_vytahnout(p['vytahnout'])
 TV.aplikuj(MISTO[an], slunce=p['slunce'], sila=p['sila'], uhel=2.5, obloha=0.5, okna=p['okna'], ostatni=p['ostatni'],
            steny=p['steny'], podlaha=p['podlaha'], zaluzie=0.65, engine='EEVEE', vzorky=A.vzorky,
-           expozice=p['expozice'], procenta=A.procenta)
+           expozice=p['expozice'], procenta=A.procenta, vypln=p['vypln'])
 a = S.ANIMACE[an]
 if an == 'konec':
     # Ondrovo teple_svetlo by vyměnilo svět a světla; z něj zůstane jen bílá vnější strana stěny s okny
