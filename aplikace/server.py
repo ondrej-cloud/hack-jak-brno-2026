@@ -21,6 +21,8 @@ Napojení na IRIS FHIR (integrace/README.md):
   GET  /api/fhir/pacienti         pacienti v IRIS (pro obrazovku NIS)
   GET  /api/fhir/pacient/<kód>    hlavička pacienta a záznamy jídla, jak je čte NIS
   GET  /api/fhir/r4|r5/<Typ>/<id> surový FHIR JSON z IRIS (proxy, prohlížeč nemá s IRIS CORS ani heslo)
+  GET  /api/pamet/stav            paměť zvážených podnosů v IRIS (integrace/pamet_iris.py)
+  POST /api/pamet/uloz            uložený podnos do paměti (historie); návrh zpřesnění vrací /api/analyza v poli pamet
 Adresa a přihlášení: DOSYTA_FHIR_URL, DOSYTA_FHIR_R5_URL, DOSYTA_FHIR_USER, DOSYTA_FHIR_PASS (výchozí lokální IRIS).
 """
 import os
@@ -61,6 +63,11 @@ try:
     import dosyta_fhir as fhir
 except ImportError:  # bez složky integrace běží aplikace dál, jen bez IRIS
     fhir = None
+# Paměť zvážených podnosů v IRIS (vektorové vyhledávání), modul je v integrace/pamet_iris.py. Bez IRIS se jen neukáže.
+try:
+    import pamet_iris as pamet
+except ImportError:
+    pamet = None
 MODEL = 'claude-opus-5-5'
 MAX_TELO = 16 * 1024 * 1024          # největší přijatý požadavek (fotka v base64)
 MAX_OBRAZEK = 10 * 1024 * 1024       # největší fotka po dekódování
@@ -610,6 +617,8 @@ class Obsluha(SimpleHTTPRequestHandler):
             klic = nacti_klic()
             return self._json(200, {'rezim': 'claude' if klic else 'ukazka', 'model': MODEL,
                                     'sdk': anthropic is not None, 'fhir': fhir is not None})
+        if cesta == '/api/pamet/stav':
+            return self._json(200, pamet.stav() if pamet else {'pripojeno': False, 'duvod': 'Chybí modul paměti.'})
         if cesta.startswith('/api/fhir/'):
             try:
                 if cesta == '/api/fhir/stav':
@@ -663,6 +672,8 @@ class Obsluha(SimpleHTTPRequestHandler):
                 return self._json(200, self._prepocet(self._nacti_json()))
             if cesta == '/api/fhir/zapis':
                 return self._json(200, fhir_zapis(self._nacti_json()))
+            if cesta == '/api/pamet/uloz':
+                return self._json(200, self._pamet_uloz(self._nacti_json()))
             return self._json(404, {'chyba': 'Neznámá adresa.'})
         except ChybaAnalyzy as e:
             if e.detail:
@@ -699,7 +710,23 @@ class Obsluha(SimpleHTTPRequestHandler):
             'jidlo': jidlo,
             'trvani_ms': int((time.time() - start) * 1000),
         })
+        if pamet and vaha is not None:   # návrh zpřesnění z paměti IRIS; čísla výsledku se mění až tlačítkem v aplikaci
+            vysledek['pamet'] = pamet.zpresni(vysledek['slozky'], vaha)
         return vysledek
+
+    def _pamet_uloz(self, data):
+        """Uložený podnos ze stanice do paměti IRIS (bez vážení po složkách: jen historie, do zpřesňování se nepočítá)."""
+        if not pamet:
+            return {'ulozeno': False, 'duvod': 'Chybí modul paměti.'}
+        slozky = data.get('slozky')
+        if not isinstance(slozky, list) or not 1 <= len(slozky) <= 8:
+            raise ChybaAnalyzy('Podnos musí mít 1 až 8 složek.', 400)
+        ciste = [{'id': str(x.get('id', ''))[:40], 'nazev': str(x.get('nazev', ''))[:80],
+                  'cekano_g': _cislo(x.get('cekano_g', 0), 'čekané g', 0, 3000)} for x in slozky if isinstance(x, dict)]
+        kod = str(data.get('kod') or '')[:32]
+        jidlo = str(data.get('jidlo') or '')[:120]
+        vaha = over_vahu(data.get('vaha_g'))
+        return pamet.uloz(kod, jidlo, ciste, vaha or 0)
 
     def _prepocet(self, data):
         """Ruční oprava po čtvrtinách: přepočet bez volání Clauda."""

@@ -558,6 +558,9 @@
     pacient: null,         /* naposledy uložený nebo otevřený pacient */
     denNavrhu: 0,
     zadaneAkce: new Set(),
+    pametDotaz: false,     /* panel Paměť IRIS: ukázat SQL dotaz */
+    pametPouzito: false,   /* zpřesnění z paměti přijaté tlačítkem */
+    pametZaznam: undefined, /* statická ukázka: záznam skutečné odpovědi IRIS (pamet-zaznam.json), null = není */
   };
   let OKNO = okno();
 
@@ -760,6 +763,7 @@
     if (!stav.foto || stav.nacita) return;
     const jidlo = jidloPodleId(stav.jidloId);
     stav.nacita = true; stav.chyba = null; stav.vysledek = null; stav.otevreneCtvrtiny.clear();
+    stav.pametDotaz = false; stav.pametPouzito = false;
     const start = performance.now();
     vykresliSnimani();
     try {
@@ -770,6 +774,8 @@
       }
       if (!data) {
         data = ukazkovaAnalyza(jidlo, stav.foto.ukazka, stav.bezVahy ? null : stav.vaha);
+        const z = await zaznamPameti();   /* bez serveru: přehraje skutečnou odpověď IRIS nahranou předem, se štítkem */
+        if (z && z.pamet && stav.foto.ukazka === z.ukazka && !stav.bezVahy && Number(stav.vaha) === Number(z.vaha_g)) data.pamet = { ...z.pamet, zaznam: true };
         await new Promise(r => setTimeout(r, Math.max(0, 650 - (performance.now() - start))));
       }
       data.trvani_klient_ms = Math.round(performance.now() - start);
@@ -782,6 +788,50 @@
       vykresliSnimani();
       window.scrollTo({ top: 0, behavior: snizenyPohyb() ? 'auto' : 'smooth' });
     }
+  }
+
+  /* Paměť zvážených podnosů v IRIS: server vrací v poli pamet návrh zpřesnění (vektorové vyhledávání podobných
+     talířů zvážených po složkách, integrace/pamet_iris.py). Čísla výsledku se mění až tlačítkem „Použít zpřesnění“. */
+  async function zaznamPameti() {
+    if (stav.pametZaznam !== undefined) return stav.pametZaznam;
+    try {
+      const odp = await fetch('pamet-zaznam.json', { cache: 'no-store' });
+      stav.pametZaznam = odp.ok && (odp.headers.get('content-type') || '').includes('json') ? await odp.json() : null;
+    } catch (e) { stav.pametZaznam = null; }
+    return stav.pametZaznam;
+  }
+  const NAZVY_KAT = { maso: 'maso', priloha: 'příloha', zelenina: 'zelenina', omacka: 'omáčka', polevka: 'polévka', pecivo: 'pečivo', mlecne: 'mléčné', ostatni: 'ostatní' };
+  function pametPanel(v) {
+    const m = v.pamet;
+    if (!m || !m.pripojeno || !Array.isArray(m.rozdeleni) || !(m.sousede || []).length) return '';
+    const profil = Object.entries(m.profil || {}).filter(([, x]) => x > 0).map(([k, x]) => `${NAZVY_KAT[k] || k} ${proc(x)} %`).join(' · ');
+    const sousede = m.sousede.map(x => `<li><span class="pm-pod">${cislo(x.podobnost, 3)}</span><span class="pm-jidlo">${h(x.jidlo)}</span>
+      <span class="pm-vaha">${kc(x.gramy_vaha)} g</span></li>`).join('');
+    const zmeny = m.rozdeleni.filter(r => r.puvodne_g || r.zpresneno_g).map(r => `<li><span class="pm-nazev">${h(r.nazev)}</span>
+      <span class="pm-g"><s>${kc(r.puvodne_g)} g</s> → <b>${kc(r.zpresneno_g)} g</b></span>
+      <span class="pm-rozdil${r.rozdil_g > 0.4 ? ' plus' : r.rozdil_g < -0.4 ? ' minus' : ''}">${r.rozdil_g > 0 ? '+' : ''}${cislo(r.rozdil_g, 1)} g</span></li>`).join('');
+    const sql = h(m.sql || '').replace(/\b(SELECT|TOP|FROM|WHERE|ORDER BY|DESC|AS|IS NOT NULL)\b/g, '<i>$1</i>')
+      .replace(/\b(VECTOR_COSINE|TO_VECTOR)\b/g, '<b>$1</b>');
+    return `<section class="pamet" aria-label="Paměť zvážených podnosů v InterSystems IRIS">
+      <div class="pm-hlava"><span class="pm-znak">IRIS</span><div><h3>Paměť zvážených podnosů</h3>
+        <p>${m.zaznam ? 'Záznam skutečného dotazu z IRIS · ' : ''}${kc(m.pocet_podnosu || 0)} podnosů · vektorové vyhledávání · ${cislo(m.ms || 0, 0)} ms</p></div></div>
+      <p class="pm-veta">Profil talíře (co zbylo): ${h(profil)}. Nejpodobnější talíře zvážené po složkách:</p>
+      <ol class="pm-sousede">${sousede}</ol>
+      <p class="pm-veta">Fotka vidí plochu, ne hmotnost. Podle skutečných gramů podobných talířů se váha rozdělí přesněji:</p>
+      <ul class="pm-zmeny">${zmeny}</ul>
+      <div class="pm-akce">
+        <button type="button" class="tlacitko ${stav.pametPouzito ? 'text' : 'hlavni'}" data-pamet="pouzit"${stav.pametPouzito ? ' disabled' : ''}>${stav.pametPouzito ? '✓ Zpřesnění použito' : 'Použít zpřesnění'}</button>
+        <button type="button" class="tlacitko text" data-pamet="dotaz" aria-expanded="${stav.pametDotaz}">${stav.pametDotaz ? 'Skrýt dotaz' : 'Ukázat dotaz'}</button>
+      </div>
+      <pre class="pm-sql"${stav.pametDotaz ? '' : ' hidden'}><code>${sql}</code></pre>
+      <p class="pm-stitek">${m.ukazkova_data ? 'Ukázková data: paměť je naplněná vymyšlenými podnosy, v pilotu ji naplní vážení po složkách. ' : ''}${h(m.iris || '')}</p>
+    </section>`;
+  }
+  function ulozDoPameti(zaznam, j) {
+    if (stav.rezim === 'staticky') return;
+    fetch('api/pamet/uloz', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kod: zaznam.pacient, jidlo: j.nazev, vaha_g: zaznam.vaha_g,
+        slozky: zaznam.slozky.map(x => ({ id: x.id, nazev: x.nazev, cekano_g: x.cekano_g || 0 })) }) }).catch(() => {});
   }
 
   /* jiná váha nebo ruční oprava po čtvrtinách: přepočet v prohlížeči, bez Clauda */
@@ -882,6 +932,7 @@
       <h2 class="nadpis-sekce">Po složkách</h2>
       <ul class="skupina slozky">${slozky}</ul>
       <p class="poznamka-pod">${metoda} ${h(puvod)}${v.poznamka ? ` ${h(v.poznamka)}` : ''}</p>
+      ${pametPanel(v)}
       <form class="ulozit" id="ulozit-form" autocomplete="off">
         <label class="ulozit-kod"><span>Lísteček</span>
           <input id="kod-pacienta" inputmode="numeric" list="seznam-kodu" value="${h(kod)}" required aria-describedby="kod-shoda"></label>
@@ -928,6 +979,7 @@
     stav.cerstvy = p.id;
     stav.cerstvyPodnos = zaznam.cas;
     ukazHlasku(`Uloženo k pacientovi ${p.id}`);
+    ulozDoPameti(zaznam, j);
     zapisDoIris(zaznam).then(vysl => {
       if (vysl) {
         ukazHlasku(`Uloženo k pacientovi ${p.id} · v IRIS FHIR jako ${vysl.observation.ref}`);
@@ -1647,6 +1699,16 @@
         const id = upravit.dataset.upravit;
         if (stav.otevreneCtvrtiny.has(id)) stav.otevreneCtvrtiny.delete(id); else stav.otevreneCtvrtiny.add(id);
         return vykresliSnimani();
+      }
+      const pa = e.target.closest('[data-pamet]');
+      if (pa && stav.vysledek && stav.vysledek.pamet) {
+        if (pa.dataset.pamet === 'dotaz') { stav.pametDotaz = !stav.pametDotaz; return vykresliSnimani(); }
+        if (pa.dataset.pamet === 'pouzit' && !stav.pametPouzito) {
+          const { p, j } = podilyVysledku();
+          for (const r of stav.vysledek.pamet.rozdeleni) if (r.id in p) p[r.id] = r.podil_zbylo;
+          stav.pametPouzito = true;
+          return prepocitej(p, j);
+        }
       }
       const ctvrtina = e.target.closest('[data-ctvrtina]');
       if (ctvrtina) {

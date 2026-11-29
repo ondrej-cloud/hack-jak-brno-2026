@@ -154,3 +154,20 @@ Proti jinému FHIR serveru (třeba testovací sběrnice) stačí změnit tyto pr
 - **Připnutý image:** `iris/Dockerfile` staví z `intersystemsdc/irishealth-community@sha256:833e0f08c78576ea258429e499955f14c477153da64758161cb9e2ddcd6a3677` (IRIS for Health 2026.1.0.235.2com), se kterým je to ověřené. Novější verzi jde zkusit přes `docker compose build --build-arg IMAGE=intersystemsdc/irishealth-community:latest`.
 - **Přihlášení u IRIS:** na špatné heslo IRIS vrací 404 „Not Found“, ne 401. Aplikace pak hlásí „FHIR endpoint nenalezen, nebo nesedí přihlášení“. `metadata` je veřejná, data jen s heslem (bez hesla 401).
 - **Hesla v image:** šablona odemyká výchozí hesla příkazem po startu kontejneru (`-a …UnExpireUserPasswords`). V IRIS 2026.1 ten příkaz při prvním startu skončil chybou a kontejner se restartoval, proto to dělá `instalace.script` už při sestavení.
+
+## Paměť zvážených podnosů (vektorové vyhledávání v IRIS)
+
+`integrace/pamet_iris.py`: každý podnos zvážený po složkách je v IRIS řádek tabulky `Dosyta.Podnos` s vektorem „co zbylo“
+po 8 kategoriích (maso, příloha, zelenina, omáčka, polévka, pečivo, mléčné, ostatní). U nového podnosu IRIS najde
+nejpodobnější zvážené podnosy (`VECTOR_COSINE`, index HNSW) a podle jejich skutečných gramů zpřesní, jak se gramy
+z váhy rozdělí na složky (fotka vidí plochu, ne hmotnost). Aplikace to ukáže jako návrh v panelu „Paměť zvážených podnosů“
+a čísla změní až tlačítko „Použít zpřesnění“. SQL jde přes REST API IRIS (`/api/atelier/v1/USER/action/query`)
+se stejnou adresou a přihlášením jako FHIR.
+
+```
+python3 integrace/pamet_priprav.py   # tabulka + HNSW, 48 ukázkových podnosů, ověření dotazu, záznam aplikace/pamet-zaznam.json
+```
+
+Data v paměti jsou zatím ukázková (`Zdroj = 'ukazka'`) a aplikace je tak označí. V pilotu se paměť plní vážením po složkách.
+Statická ukázka (Netlify, bez serveru a IRIS) přehraje skutečnou odpověď IRIS z `aplikace/pamet-zaznam.json` se štítkem
+„Záznam skutečného dotazu z IRIS“. Vypnutí: `DOSYTA_PAMET=ne`.
