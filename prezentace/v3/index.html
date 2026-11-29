@@ -112,44 +112,53 @@
   <script type="application/json" class="poznamky-data">["0:16–0:38 · Dan", "(běží klip: sestra odnáší nedojedený podnos) Sestra podnos odnese", "[mezerník] (klip: sestra kreslí kolečko) a v kolečku na archu vybarví půlku. Ten obrázek pak někdo čte", "[mezerník] a přepisuje do systému.", "[mezerník] S váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Na kartě jíte půlku, ve skutečnosti den po dni míň."]</script>
 </section>
 
-<!-- 03 · Proč na tom záleží (staví Ondra, mluví Dan). Porcelánové pozadí, dva sloupce se stejnou stavbou (nadpis sloupce, obraz,
-     obří číslo, popisek), vše na stisk (data-kroky="2"):
-     3.0 nadpis · 3.1 vlevo riziko úmrtí do 30 dnů: talíř snědený celý a talíř snědený na ¼ (stejné 3D talíře jako slajd 6),
-     pruh rizika se u ¼ natáhne na dvojnásobek, obří 2× · 3.2 vpravo 100 teček = 100 pacientů, 10 vyplněných (zemře do 30 dnů),
-     pak 3 zhasnou a 10 % → 7 % (EFFORT). Rajčatová = problém, tužka = dnes, bylinková = včasná podpora.
-     Jen souvislost (Hiesmayr) a výsledek studie (EFFORT), žádné „zachraňuje životy“. -->
+<!-- 03 · Proč na tom záleží (staví Ondra, mluví Dan; 29. 11. ráno předěláno do teplého 3D světa jako slajdy 5–7).
+     Pod textem dřevěný stůl z renderu (media/s06-stul.jpg) v odpoledním světle, vlevo porcelánový závoj s obřími čísly,
+     vpravo skutečné 3D talíře (stejné rendery jako slajd 6). Vše na stisk (data-kroky="2"):
+     3.0 nadpis nad prázdným stolem ·
+     3.1 zprava přijedou dva talíře (snědl celou porci / snědl jen ¼, render s ¾ jídla), pod každým lísteček s pruhem rizika 1× a 2×, vlevo obří 2× ·
+     3.2 talíře ustoupí, na stůl dopadne bílá karta: 100 teček = 100 pacientů, 10 vyplněných (do 30 dnů zemře), 3 z nich přejdou do bylinkové,
+         vlevo 10 % → 7 % (EFFORT). Rajčatová = problém a zbytky, tužka = dnes, bylinková = včasná podpora.
+     Jen souvislost (Hiesmayr) a výsledek studie (EFFORT), žádné „zachraňuje životy“. Pohyb v css/s03-proc-na-tom-zalezi.css, okamžitý stav v js. -->
 <section class="slajd" id="s-proc" data-nazev="Proč na tom záleží" data-kroky="2">
+  <img class="pr-stul" src="media/s06-stul.jpg" alt="" width="1920" height="1080" decoding="async">
+  <div class="pr-svetlo" aria-hidden="true"></div>
+  <div class="pr-zavoj" aria-hidden="true"></div>
+
   <h1 class="sz-nadpis pr-nadpis">Proč na tom záleží.</h1>
 
-  <!-- 3.1 riziko podle toho, kolik sní -->
-  <div class="pr-sloupec pr-a bez-posunu" data-krok="1">
-    <p class="pr-hlava">Riziko úmrtí do 30&nbsp;dnů</p>
-    <div class="pr-obraz">
-      <div class="pr-t pr-t1">
-        <img class="pr-img" src="media/s06-servirovani-00.png" alt="" width="1200" height="1200" decoding="async">
-        <div class="pr-t-telo"><p class="pr-t-co">snědl celou porci</p><span class="pr-pruh"><i></i></span></div>
-      </div>
-      <div class="pr-t pr-t2">
-        <img class="pr-img" src="media/s06-talir-03.png" alt="" width="1200" height="1200" decoding="async">
-        <div class="pr-t-telo"><p class="pr-t-co">snědl jen <b>¼</b></p><span class="pr-pruh"><i></i></span></div>
-      </div>
+  <!-- 3.1 talíře na stole -->
+  <div class="pr-talire bez-posunu" data-krok="1" role="img" aria-label="Talíř snědený celý: riziko 1×. Talíř snědený jen na čtvrtinu: riziko úmrtí do 30 dnů 2×.">
+    <div class="pr-t pr-t1">
+      <img class="pr-img" src="media/s06-servirovani-00.png" alt="" width="1200" height="1200" decoding="async">
+      <div class="pr-listek"><p class="pr-co">snědl celou porci</p><p class="pr-riziko"><span class="pr-pruh"><i></i></span><b>1×</b></p></div>
     </div>
-    <p class="sz-cislo pr-cislo pr-2x">2×</p>
-    <p class="pr-popis">vyšší riziko, když sní<br>jen čtvrtinu porce</p>
+    <div class="pr-t pr-t2">
+      <img class="pr-img" src="media/s06-talir-04.png" alt="" width="1200" height="1200" decoding="async">
+      <div class="pr-listek"><p class="pr-co">snědl jen <b>¼</b></p><p class="pr-riziko"><span class="pr-pruh"><i></i></span><b>2×</b></p></div>
+    </div>
   </div>
 
-  <i class="pr-delitko bez-posunu" data-krok="2" aria-hidden="true"></i>
+  <div class="pr-slunce" aria-hidden="true"></div>
 
-  <!-- 3.2 ze 100 pacientů: 10 → 7 -->
-  <div class="pr-sloupec pr-b bez-posunu" data-krok="2">
+  <div class="pr-blok pr-a" data-krok="1">
+    <p class="sz-cislo pr-cislo pr-2x">2×</p>
+    <p class="pr-popis">vyšší riziko úmrtí do 30&nbsp;dnů,<br>když sní jen čtvrtinu porce</p>
+  </div>
+
+  <!-- 3.2 karta: ze 100 pacientů 10 → 7 -->
+  <div class="pr-karta bez-posunu" data-krok="2">
     <p class="pr-hlava">Úmrtnost do 30&nbsp;dnů</p>
-    <div class="pr-obraz pr-obraz-b">
-      <svg class="pr-mrizka" viewBox="0 0 323 323" width="323" height="323" aria-label="Ze 100 pacientů do 30 dnů zemře 10, s včasnou nutriční podporou 7"><circle cx="13" cy="13" r="11.5" class="pr-d pr-umrti" style="--i:0"/><circle cx="46" cy="13" r="11.5" class="pr-d pr-umrti" style="--i:1"/><circle cx="79" cy="13" r="11.5" class="pr-d pr-umrti" style="--i:2"/><circle cx="112" cy="13" r="11.5" class="pr-d pr-umrti" style="--i:3"/><circle cx="145" cy="13" r="11.5" class="pr-d pr-umrti" style="--i:4"/><circle cx="178" cy="13" r="11.5" class="pr-d pr-umrti" style="--i:5"/><circle cx="211" cy="13" r="11.5" class="pr-d pr-umrti" style="--i:6"/><circle cx="244" cy="13" r="11.5" class="pr-d pr-umrti pr-ubude" style="--i:7"/><circle cx="277" cy="13" r="11.5" class="pr-d pr-umrti pr-ubude" style="--i:8"/><circle cx="310" cy="13" r="11.5" class="pr-d pr-umrti pr-ubude" style="--i:9"/><circle cx="13" cy="46" r="11.5" class="pr-d"/><circle cx="46" cy="46" r="11.5" class="pr-d"/><circle cx="79" cy="46" r="11.5" class="pr-d"/><circle cx="112" cy="46" r="11.5" class="pr-d"/><circle cx="145" cy="46" r="11.5" class="pr-d"/><circle cx="178" cy="46" r="11.5" class="pr-d"/><circle cx="211" cy="46" r="11.5" class="pr-d"/><circle cx="244" cy="46" r="11.5" class="pr-d"/><circle cx="277" cy="46" r="11.5" class="pr-d"/><circle cx="310" cy="46" r="11.5" class="pr-d"/><circle cx="13" cy="79" r="11.5" class="pr-d"/><circle cx="46" cy="79" r="11.5" class="pr-d"/><circle cx="79" cy="79" r="11.5" class="pr-d"/><circle cx="112" cy="79" r="11.5" class="pr-d"/><circle cx="145" cy="79" r="11.5" class="pr-d"/><circle cx="178" cy="79" r="11.5" class="pr-d"/><circle cx="211" cy="79" r="11.5" class="pr-d"/><circle cx="244" cy="79" r="11.5" class="pr-d"/><circle cx="277" cy="79" r="11.5" class="pr-d"/><circle cx="310" cy="79" r="11.5" class="pr-d"/><circle cx="13" cy="112" r="11.5" class="pr-d"/><circle cx="46" cy="112" r="11.5" class="pr-d"/><circle cx="79" cy="112" r="11.5" class="pr-d"/><circle cx="112" cy="112" r="11.5" class="pr-d"/><circle cx="145" cy="112" r="11.5" class="pr-d"/><circle cx="178" cy="112" r="11.5" class="pr-d"/><circle cx="211" cy="112" r="11.5" class="pr-d"/><circle cx="244" cy="112" r="11.5" class="pr-d"/><circle cx="277" cy="112" r="11.5" class="pr-d"/><circle cx="310" cy="112" r="11.5" class="pr-d"/><circle cx="13" cy="145" r="11.5" class="pr-d"/><circle cx="46" cy="145" r="11.5" class="pr-d"/><circle cx="79" cy="145" r="11.5" class="pr-d"/><circle cx="112" cy="145" r="11.5" class="pr-d"/><circle cx="145" cy="145" r="11.5" class="pr-d"/><circle cx="178" cy="145" r="11.5" class="pr-d"/><circle cx="211" cy="145" r="11.5" class="pr-d"/><circle cx="244" cy="145" r="11.5" class="pr-d"/><circle cx="277" cy="145" r="11.5" class="pr-d"/><circle cx="310" cy="145" r="11.5" class="pr-d"/><circle cx="13" cy="178" r="11.5" class="pr-d"/><circle cx="46" cy="178" r="11.5" class="pr-d"/><circle cx="79" cy="178" r="11.5" class="pr-d"/><circle cx="112" cy="178" r="11.5" class="pr-d"/><circle cx="145" cy="178" r="11.5" class="pr-d"/><circle cx="178" cy="178" r="11.5" class="pr-d"/><circle cx="211" cy="178" r="11.5" class="pr-d"/><circle cx="244" cy="178" r="11.5" class="pr-d"/><circle cx="277" cy="178" r="11.5" class="pr-d"/><circle cx="310" cy="178" r="11.5" class="pr-d"/><circle cx="13" cy="211" r="11.5" class="pr-d"/><circle cx="46" cy="211" r="11.5" class="pr-d"/><circle cx="79" cy="211" r="11.5" class="pr-d"/><circle cx="112" cy="211" r="11.5" class="pr-d"/><circle cx="145" cy="211" r="11.5" class="pr-d"/><circle cx="178" cy="211" r="11.5" class="pr-d"/><circle cx="211" cy="211" r="11.5" class="pr-d"/><circle cx="244" cy="211" r="11.5" class="pr-d"/><circle cx="277" cy="211" r="11.5" class="pr-d"/><circle cx="310" cy="211" r="11.5" class="pr-d"/><circle cx="13" cy="244" r="11.5" class="pr-d"/><circle cx="46" cy="244" r="11.5" class="pr-d"/><circle cx="79" cy="244" r="11.5" class="pr-d"/><circle cx="112" cy="244" r="11.5" class="pr-d"/><circle cx="145" cy="244" r="11.5" class="pr-d"/><circle cx="178" cy="244" r="11.5" class="pr-d"/><circle cx="211" cy="244" r="11.5" class="pr-d"/><circle cx="244" cy="244" r="11.5" class="pr-d"/><circle cx="277" cy="244" r="11.5" class="pr-d"/><circle cx="310" cy="244" r="11.5" class="pr-d"/><circle cx="13" cy="277" r="11.5" class="pr-d"/><circle cx="46" cy="277" r="11.5" class="pr-d"/><circle cx="79" cy="277" r="11.5" class="pr-d"/><circle cx="112" cy="277" r="11.5" class="pr-d"/><circle cx="145" cy="277" r="11.5" class="pr-d"/><circle cx="178" cy="277" r="11.5" class="pr-d"/><circle cx="211" cy="277" r="11.5" class="pr-d"/><circle cx="244" cy="277" r="11.5" class="pr-d"/><circle cx="277" cy="277" r="11.5" class="pr-d"/><circle cx="310" cy="277" r="11.5" class="pr-d"/><circle cx="13" cy="310" r="11.5" class="pr-d"/><circle cx="46" cy="310" r="11.5" class="pr-d"/><circle cx="79" cy="310" r="11.5" class="pr-d"/><circle cx="112" cy="310" r="11.5" class="pr-d"/><circle cx="145" cy="310" r="11.5" class="pr-d"/><circle cx="178" cy="310" r="11.5" class="pr-d"/><circle cx="211" cy="310" r="11.5" class="pr-d"/><circle cx="244" cy="310" r="11.5" class="pr-d"/><circle cx="277" cy="310" r="11.5" class="pr-d"/><circle cx="310" cy="310" r="11.5" class="pr-d"/></svg>
+    <div class="pr-karta-telo">
+      <svg class="pr-mrizka" viewBox="0 0 370 370" width="370" height="370" aria-label="Ze 100 pacientů do 30 dnů zemře 10, s včasnou nutriční podporou 7"><circle cx="14" cy="14" r="12.5" class="pr-d pr-umrti" style="--i:0"/><circle cx="52" cy="14" r="12.5" class="pr-d pr-umrti" style="--i:1"/><circle cx="90" cy="14" r="12.5" class="pr-d pr-umrti" style="--i:2"/><circle cx="128" cy="14" r="12.5" class="pr-d pr-umrti" style="--i:3"/><circle cx="166" cy="14" r="12.5" class="pr-d pr-umrti" style="--i:4"/><circle cx="204" cy="14" r="12.5" class="pr-d pr-umrti" style="--i:5"/><circle cx="242" cy="14" r="12.5" class="pr-d pr-umrti" style="--i:6"/><circle cx="280" cy="14" r="12.5" class="pr-d pr-umrti pr-ubude" style="--i:7"/><circle cx="318" cy="14" r="12.5" class="pr-d pr-umrti pr-ubude" style="--i:8"/><circle cx="356" cy="14" r="12.5" class="pr-d pr-umrti pr-ubude" style="--i:9"/><circle cx="14" cy="52" r="12.5" class="pr-d"/><circle cx="52" cy="52" r="12.5" class="pr-d"/><circle cx="90" cy="52" r="12.5" class="pr-d"/><circle cx="128" cy="52" r="12.5" class="pr-d"/><circle cx="166" cy="52" r="12.5" class="pr-d"/><circle cx="204" cy="52" r="12.5" class="pr-d"/><circle cx="242" cy="52" r="12.5" class="pr-d"/><circle cx="280" cy="52" r="12.5" class="pr-d"/><circle cx="318" cy="52" r="12.5" class="pr-d"/><circle cx="356" cy="52" r="12.5" class="pr-d"/><circle cx="14" cy="90" r="12.5" class="pr-d"/><circle cx="52" cy="90" r="12.5" class="pr-d"/><circle cx="90" cy="90" r="12.5" class="pr-d"/><circle cx="128" cy="90" r="12.5" class="pr-d"/><circle cx="166" cy="90" r="12.5" class="pr-d"/><circle cx="204" cy="90" r="12.5" class="pr-d"/><circle cx="242" cy="90" r="12.5" class="pr-d"/><circle cx="280" cy="90" r="12.5" class="pr-d"/><circle cx="318" cy="90" r="12.5" class="pr-d"/><circle cx="356" cy="90" r="12.5" class="pr-d"/><circle cx="14" cy="128" r="12.5" class="pr-d"/><circle cx="52" cy="128" r="12.5" class="pr-d"/><circle cx="90" cy="128" r="12.5" class="pr-d"/><circle cx="128" cy="128" r="12.5" class="pr-d"/><circle cx="166" cy="128" r="12.5" class="pr-d"/><circle cx="204" cy="128" r="12.5" class="pr-d"/><circle cx="242" cy="128" r="12.5" class="pr-d"/><circle cx="280" cy="128" r="12.5" class="pr-d"/><circle cx="318" cy="128" r="12.5" class="pr-d"/><circle cx="356" cy="128" r="12.5" class="pr-d"/><circle cx="14" cy="166" r="12.5" class="pr-d"/><circle cx="52" cy="166" r="12.5" class="pr-d"/><circle cx="90" cy="166" r="12.5" class="pr-d"/><circle cx="128" cy="166" r="12.5" class="pr-d"/><circle cx="166" cy="166" r="12.5" class="pr-d"/><circle cx="204" cy="166" r="12.5" class="pr-d"/><circle cx="242" cy="166" r="12.5" class="pr-d"/><circle cx="280" cy="166" r="12.5" class="pr-d"/><circle cx="318" cy="166" r="12.5" class="pr-d"/><circle cx="356" cy="166" r="12.5" class="pr-d"/><circle cx="14" cy="204" r="12.5" class="pr-d"/><circle cx="52" cy="204" r="12.5" class="pr-d"/><circle cx="90" cy="204" r="12.5" class="pr-d"/><circle cx="128" cy="204" r="12.5" class="pr-d"/><circle cx="166" cy="204" r="12.5" class="pr-d"/><circle cx="204" cy="204" r="12.5" class="pr-d"/><circle cx="242" cy="204" r="12.5" class="pr-d"/><circle cx="280" cy="204" r="12.5" class="pr-d"/><circle cx="318" cy="204" r="12.5" class="pr-d"/><circle cx="356" cy="204" r="12.5" class="pr-d"/><circle cx="14" cy="242" r="12.5" class="pr-d"/><circle cx="52" cy="242" r="12.5" class="pr-d"/><circle cx="90" cy="242" r="12.5" class="pr-d"/><circle cx="128" cy="242" r="12.5" class="pr-d"/><circle cx="166" cy="242" r="12.5" class="pr-d"/><circle cx="204" cy="242" r="12.5" class="pr-d"/><circle cx="242" cy="242" r="12.5" class="pr-d"/><circle cx="280" cy="242" r="12.5" class="pr-d"/><circle cx="318" cy="242" r="12.5" class="pr-d"/><circle cx="356" cy="242" r="12.5" class="pr-d"/><circle cx="14" cy="280" r="12.5" class="pr-d"/><circle cx="52" cy="280" r="12.5" class="pr-d"/><circle cx="90" cy="280" r="12.5" class="pr-d"/><circle cx="128" cy="280" r="12.5" class="pr-d"/><circle cx="166" cy="280" r="12.5" class="pr-d"/><circle cx="204" cy="280" r="12.5" class="pr-d"/><circle cx="242" cy="280" r="12.5" class="pr-d"/><circle cx="280" cy="280" r="12.5" class="pr-d"/><circle cx="318" cy="280" r="12.5" class="pr-d"/><circle cx="356" cy="280" r="12.5" class="pr-d"/><circle cx="14" cy="318" r="12.5" class="pr-d"/><circle cx="52" cy="318" r="12.5" class="pr-d"/><circle cx="90" cy="318" r="12.5" class="pr-d"/><circle cx="128" cy="318" r="12.5" class="pr-d"/><circle cx="166" cy="318" r="12.5" class="pr-d"/><circle cx="204" cy="318" r="12.5" class="pr-d"/><circle cx="242" cy="318" r="12.5" class="pr-d"/><circle cx="280" cy="318" r="12.5" class="pr-d"/><circle cx="318" cy="318" r="12.5" class="pr-d"/><circle cx="356" cy="318" r="12.5" class="pr-d"/><circle cx="14" cy="356" r="12.5" class="pr-d"/><circle cx="52" cy="356" r="12.5" class="pr-d"/><circle cx="90" cy="356" r="12.5" class="pr-d"/><circle cx="128" cy="356" r="12.5" class="pr-d"/><circle cx="166" cy="356" r="12.5" class="pr-d"/><circle cx="204" cy="356" r="12.5" class="pr-d"/><circle cx="242" cy="356" r="12.5" class="pr-d"/><circle cx="280" cy="356" r="12.5" class="pr-d"/><circle cx="318" cy="356" r="12.5" class="pr-d"/><circle cx="356" cy="356" r="12.5" class="pr-d"/></svg>
       <div class="pr-legenda">
-        <p><b>100</b> teček = 100&nbsp;pacientů</p>
-        <p><i class="pr-vzor" aria-hidden="true"></i> do 30&nbsp;dnů zemře</p>
+        <p><b>100</b> teček<br>= 100&nbsp;pacientů</p>
+        <p><i class="pr-vzor" aria-hidden="true"></i>do 30&nbsp;dnů<br>zemře</p>
       </div>
     </div>
+  </div>
+
+  <div class="pr-blok pr-b" data-krok="2">
     <p class="sz-cislo pr-cislo pr-pomer"><span class="pr-pred">10<small>&nbsp;%</small></span><span class="pr-sipka" aria-hidden="true">→</span><span class="pr-po">7<small>&nbsp;%</small></span></p>
     <p class="pr-popis">když nutriční podpora<br>přijde včas</p>
   </div>
