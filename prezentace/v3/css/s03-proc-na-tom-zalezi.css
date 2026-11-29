@@ -1,30 +1,67 @@
-/* 03 · Proč na tom záleží. Porcelánové pozadí, obří nadpis a dvě obří čísla pod sebou, u 2× malý talíř snědený na ¼.
+/* 03 · Proč na tom záleží. Porcelánové pozadí, obří nadpis a dva sloupce se stejnou stavbou:
+   nadpis sloupce (y 284) · obraz (y 343–679) · obří číslo (y 709) · popisek (y 908).
+   Vlevo 3.1 talíře (3D z slajdu 6) s pruhem rizika 1 : 2, vpravo 3.2 mřížka 100 pacientů, 10 → 7.
    Barvy z css/00-tema.css: rajčatová = problém a zbytky, tužka = dnes (10 %), bylinková = včasná podpora (7 %). */
 #s-proc { padding: 0; }
 #s-proc .pr-nadpis { font-size: 104px; line-height: 1.02; letter-spacing: -0.04em; }
 
-#s-proc .pr-radek { position: absolute; left: var(--sz-x); display: flex; align-items: center; gap: 44px; }
-#s-proc .pr-r1 { top: 268px; }
-#s-proc .pr-r2 { top: 640px; }
-#s-proc .sz-cislo { font-size: 280px; line-height: 0.86; letter-spacing: -0.05em; }
-#s-proc .sz-cislo small { font-size: 0.42em; }
+#s-proc .pr-sloupec { position: absolute; top: 284px; width: 760px; }
+#s-proc .pr-a { left: var(--sz-x); }
+#s-proc .pr-b { left: 1060px; width: 710px; }
+#s-proc .pr-delitko { position: absolute; left: 980px; top: 290px; width: 2px; height: 700px; border-radius: 1px; background: var(--linka-j); }
+
+#s-proc .pr-hlava { margin: 0; font: 700 26px/1.2 var(--pismo-nadpis); letter-spacing: 0.06em; text-transform: uppercase; color: var(--inkoust-2); }
+#s-proc .pr-obraz { height: 336px; margin-top: 28px; }
+#s-proc .pr-cislo { margin: 30px 0 0; font-size: 210px; line-height: 0.86; letter-spacing: -0.05em; }
+#s-proc .pr-cislo small { font-size: 0.4em; }
+#s-proc .pr-popis { margin: 18px 0 0; font: 600 40px/1.16 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); white-space: nowrap; }
+
+/* 3.1 talíře a pruhy rizika (pruh u ¼ je přesně dvojnásobek) */
+#s-proc .pr-t { display: flex; align-items: center; gap: 34px; height: 160px; }
+#s-proc .pr-t + .pr-t { margin-top: 16px; }
+#s-proc .pr-img { width: 160px; height: 160px; flex: none; filter: drop-shadow(0 6px 10px rgba(30, 26, 22, 0.1)); }
+#s-proc .pr-t-telo { flex: 1; }
+#s-proc .pr-t-co { margin: 0 0 14px; font: 600 32px/1.1 var(--pismo-nadpis); color: var(--inkoust); }
+#s-proc .pr-t2 .pr-t-co b { color: var(--rajce); font-weight: 700; }
+#s-proc .pr-pruh { display: block; width: 500px; height: 30px; }
+#s-proc .pr-pruh i { display: block; height: 100%; border-radius: 15px; transform-origin: 0 50%; transform: scaleX(0);
+  transition: transform 900ms var(--ven); }
+#s-proc .pr-t1 .pr-pruh i { width: 50%; background: var(--tuzka); transition-delay: 350ms; }
+#s-proc .pr-t2 .pr-pruh i { width: 100%; background: var(--rajce); transition-delay: 750ms; }
+#s-proc .pr-a.je .pr-pruh i { transform: none; }
+#s-proc .pr-2x, #s-proc .pr-a .pr-popis { opacity: 0; transform: translateY(14px); transition: opacity 600ms var(--ven) 1150ms, transform 600ms var(--ven) 1150ms; }
+#s-proc .pr-a.je .pr-2x, #s-proc .pr-a.je .pr-popis { opacity: 1; transform: none; }
 #s-proc .pr-2x { color: var(--rajce); }
-#s-proc .pr-popis { margin: 0; font: 600 48px/1.14 var(--pismo-nadpis); letter-spacing: -0.015em; color: var(--inkoust); white-space: nowrap; }
 
-/* talíř snědený na čtvrtinu */
-#s-proc .pr-talir { flex: none; overflow: visible; margin-top: 40px; }
-#s-proc .pr-okraj { fill: #fbfaf7; stroke: var(--linka-j2); stroke-width: 1.5; }
-#s-proc .pr-stred { fill: var(--bila); stroke: var(--linka-j); stroke-width: 2.5; }
-#s-proc .pr-zbytek { fill: var(--rajce-svetle); stroke: var(--rajce); stroke-width: 3; stroke-linejoin: round; }
-#s-proc .pr-drobek { fill: var(--rajce); opacity: 0.6; }
-#s-proc .pr-ctvrt { font: 600 30px var(--pismo-nadpis); fill: var(--tuzka); text-anchor: middle; }
-
-/* 10 % → 7 % */
-#s-proc .pr-pomer { font-size: 220px; display: flex; align-items: baseline; gap: 0.12em; }
+/* 3.2 mřížka 100 pacientů: 10 vyplněných, pak 3 zhasnou a číslo přejde z 10 % na 7 % */
+#s-proc .pr-obraz-b { display: flex; align-items: center; gap: 44px; }
+#s-proc .pr-mrizka { flex: none; overflow: visible; }
+#s-proc .pr-d { fill: var(--bila); stroke: var(--linka-j2); stroke-width: 2; }
+#s-proc .pr-umrti { transition: fill 380ms var(--ven), stroke 380ms var(--ven); transition-delay: calc(300ms + var(--i) * 55ms); }
+#s-proc .pr-b.je .pr-umrti { fill: var(--inkoust-2); stroke: var(--inkoust-2); }
+/* tři z deseti se nejdřív vyplní jako ostatní a v 1,9 s (s „7 %“) přejdou do bylinkové */
+#s-proc .pr-b.je .pr-umrti.pr-ubude { fill: var(--bylinka-svetle); stroke: var(--bylinka); animation: pr-ubude 2500ms linear calc(300ms + var(--i) * 55ms) both; }
+@keyframes pr-ubude {
+  0% { fill: var(--bila); stroke: var(--linka-j2); }
+  15%, 46% { fill: var(--inkoust-2); stroke: var(--inkoust-2); }
+  70%, 100% { fill: var(--bylinka-svetle); stroke: var(--bylinka); }
+}
+#s-proc .pr-legenda p { margin: 0; font: 500 28px/1.3 var(--pismo-nadpis); color: var(--inkoust-2); white-space: nowrap; }
+#s-proc .pr-legenda p + p { margin-top: 16px; }
+#s-proc .pr-legenda b { color: var(--inkoust); }
+#s-proc .pr-vzor { display: inline-block; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--inkoust-2); vertical-align: -2px; }
+#s-proc .pr-pomer { display: flex; align-items: baseline; gap: 0.1em; }
 #s-proc .pr-pred { color: var(--tuzka); }
-#s-proc .pr-sipka { font-size: 0.5em; font-weight: 500; color: var(--tuzka); }
+#s-proc .pr-sipka { font-size: 0.46em; font-weight: 500; color: var(--tuzka); }
+#s-proc .pr-sipka, #s-proc .pr-po { opacity: 0; transform: translateX(-18px); transition: opacity 600ms var(--ven) 1900ms, transform 600ms var(--ven) 1900ms; }
+#s-proc .pr-b.je .pr-sipka, #s-proc .pr-b.je .pr-po { opacity: 1; transform: none; }
 #s-proc .pr-po { color: var(--bylinka); }
 
 /* okamžitý stav (skok, cesta zpět, tisk, omezený pohyb) */
-#s-proc.hned *, #s-proc.pr-ihned * { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { #s-proc * { transition: none !important; } }
+#s-proc.hned *, #s-proc.pr-ihned * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-proc * { transition: none !important; animation: none !important; } }
+@media print {
+  #s-proc .pr-pruh i, #s-proc .pr-2x, #s-proc .pr-a .pr-popis, #s-proc .pr-sipka, #s-proc .pr-po { transform: none !important; opacity: 1 !important; }
+  #s-proc .pr-umrti { fill: var(--inkoust-2); stroke: var(--inkoust-2); }
+  #s-proc .pr-umrti.pr-ubude { animation: none !important; fill: var(--bylinka-svetle); stroke: var(--bylinka); }
+}

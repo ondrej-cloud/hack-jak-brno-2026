@@ -39,7 +39,7 @@ Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prez
 **Řeč:** „Sestra podnos odnese ▸ a v kolečku na archu vybarví půlku. Ten obrázek pak někdo čte ▸ a přepisuje do systému. ▸ S váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Na kartě jíte půlku, ve skutečnosti den po dni míň.“
 
 ### 3 · 0:38–0:55 · Proč na tom záleží (Dan)
-**Obraz:** ztmavený pokoj, přes něj dvě velká čísla.
+**Obraz:** dva sloupce. Vlevo talíř snědený celý a talíř snědený na ¼ (3D talíře ze slajdu 6), pruh rizika u ¼ je dvojnásobný. Vpravo 100 teček = 100 pacientů: 10 se vyplní, 3 z nich přejdou do zelené.
 **Na plátně:** **2×** vyšší riziko úmrtí do 30 dnů při čtvrtině porce · **10 % → 7 %** úmrtnost, když nutriční podpora přijde včas. Zdroje: Hiesmayr 2009 (průřezová data), Schuetz 2019 (EFFORT).
 **Řeč:** „A kdo sní jen čtvrtinu porce, má dvakrát vyšší riziko, že do měsíce zemře. Včasná nutriční podpora přitom snížila úmrtnost z deseti na sedm procent. Jenže včas to jde, jen když víme, kolik pacient opravdu snědl.“
 
