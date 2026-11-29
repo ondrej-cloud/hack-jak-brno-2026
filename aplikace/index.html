@@ -35,13 +35,17 @@
 
   <main id="obsah" tabindex="-1">
     <!-- 1 · Stanice v jídelně (3D model, stanice3d.js) -->
-    <section id="obr-stanice" class="obrazovka" aria-labelledby="nadpis-stanice" hidden>
+    <section id="obr-stanice" class="obrazovka" aria-labelledby="nadpis-stanice" data-cast="linka" hidden>
       <header class="titul">
         <p class="krok">Stanice v jídelně · dnes</p>
         <div class="souhrn-dne" id="souhrn-dne"></div>
+        <div class="cast-prepinac" role="tablist" aria-label="Části stanice">
+          <button type="button" role="tab" id="tab-linka" data-cast="linka" aria-controls="cast-linka" aria-selected="true">Jak to funguje</button>
+          <button type="button" role="tab" id="tab-podnosy" data-cast="podnosy" aria-controls="cast-podnosy" aria-selected="false">Poslední podnosy</button>
+        </div>
       </header>
       <div class="stanice-mrizka">
-        <section class="stanice-seznam" aria-labelledby="h-podnosy">
+        <section class="stanice-seznam" id="cast-podnosy" aria-labelledby="h-podnosy">
           <div class="sekce-hlava">
             <h2 id="h-podnosy">Poslední podnosy</h2>
             <button type="button" class="tlacitko hlavni velke" id="naskenovat">Naskenovat další podnos</button>
@@ -49,7 +53,7 @@
           <ul class="skupina podnosy" id="podnosy"></ul>
           <p class="poznamka-pod">Kde stanice není: <a href="#/snimani">ručně vyfotit talíř telefonem</a>. <span class="ukazkova">Ukázková data</span></p>
         </section>
-        <aside class="stanice-3d" aria-labelledby="h-linka">
+        <aside class="stanice-3d" id="cast-linka" aria-labelledby="h-linka">
           <h2 id="h-linka">Jak to funguje</h2>
           <div class="scena" id="scena">
             <div class="scena-platno" id="scena-platno"></div>
@@ -63,7 +67,7 @@
               <button type="button" class="tlacitko druhotne" id="ukaz-spojeni">Fotka + váha</button>
             </div>
           </div>
-          <ol class="scena-legenda" id="scena-legenda" aria-label="Co je na lince"></ol>
+          <ol class="scena-legenda" id="scena-legenda" aria-label="Cesta podnosu stanicí"></ol>
           <p class="poznamka-pod">Podnos projede pod kamerou, zbytky se seškrábnou do koše na váze. Sestra nepíše nic.</p>
         </aside>
       </div>
@@ -174,6 +178,7 @@
   <script src="data.js"></script>
   <script src="app.js?v=2911-1130"></script>
   <script src="typografie.js?v=2911-1130"></script>
+  <script src="casti.js?v=2911-1130"></script>
   <script type="module" src="stanice3d.js"></script>
   <script type="module" src="stanice-video.js?v=2911-1130"></script>
 </body>

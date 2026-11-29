@@ -13,13 +13,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const SOUBOR = 'modely/stanice.glb';
 const CILOVA_VAHA = 108;   /* příklad z APLIKACE.md: váha ukáže 108 g */
 const KONEC = 11.2;        /* délka přehrávání v sekundách */
+/* pořadí = cesta podnosu stanicí (stejná čísla ve 3D i v seznamu pod ním) */
 const STITKY = [
-  { uzel: 'vozik', nazev: 'Vozík s podnosy' },
-  { uzel: 'kamera', nazev: '3D kamera' },
-  { uzel: 'ctecka', nazev: 'Čtečka lístečku', dole: true },
-  { uzel: 'kos_papir', nazev: 'Koš na papír', text: 'lísteček' },
-  { uzel: 'kos', nazev: 'Koš na zbytky', text: 'na váze' },
-  { uzel: 'vaha_displej', nazev: 'Displej váhy', vaha: true },
+  { uzel: 'vozik', nazev: 'Vozík s podnosy', popis: 'podnosy se vracejí z oddělení' },
+  { uzel: 'ctecka', nazev: 'Čtečka lístečku', popis: 'přečte kód z lístečku', dole: true },
+  { uzel: 'kamera', nazev: '3D kamera', popis: 'vyfotí talíř shora' },
+  { uzel: 'kos_papir', nazev: 'Koš na papír', text: 'lísteček', popis: 'lísteček se vyhodí' },
+  { uzel: 'kos', nazev: 'Koš na zbytky', text: 'na váze', popis: 'zbytky se seškrábnou' },
+  { uzel: 'vaha_displej', nazev: 'Displej váhy', vaha: true, popis: 'ukáže, kolik zbylo' },
 ];
 const SEGMENTY = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcfgd' };
 const LISTEK_NA_PODNOSU = new THREE.Vector3(0.185, 0.022, 0.15);   /* roh podnosu vedle talíře (v souřadnicích podnosu) */
@@ -258,7 +259,7 @@ async function postav() {
     return { ...s, el, kotva, lcd: el.querySelector('.lcd-stitek .d') };
   });
   const legenda = document.getElementById('scena-legenda');
-  if (legenda) legenda.innerHTML = stitky.map((s, i) => `<li><b>${i + 1}</b>${s.nazev}${s.text ? ` (${s.text})` : ''}${s.vaha ? ' <span class="lcd-mini"><span class="d" data-vaha>0</span> g</span>' : ''}</li>`).join('');
+  if (legenda) legenda.innerHTML = stitky.map((s, i) => `<li><b class="sl-cislo">${i + 1}</b><span class="sl-text"><b>${s.nazev}${s.text ? ` <span>(${s.text})</span>` : ''}</b><span>${s.popis || ''}</span></span>${s.vaha ? '<span class="lcd-mini"><span class="d" data-vaha>0</span> g</span>' : ''}</li>`).join('');
   zobrazVahu(0, false);
 
   new ResizeObserver(prizpusob).observe(scena);

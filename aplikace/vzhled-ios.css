@@ -133,3 +133,47 @@ p, li, .pod-cislem, .duvod { text-wrap: pretty; }
   .oddeleni li a > .o-cislo:nth-of-type(3) { grid-area: b; }
   .oddeleni .o-krivka { align-self: center; }
 }
+
+/* ---------------------------------------------------------------- stanice: části, cesta podnosu 1–6, čísla dne */
+/* čísla ve 3D jako zelená kolečka, stejná jako v seznamu pod modelem (na úzké scéně jen kolečko) */
+.stitek3d .st-cislo { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 7px; border-radius: 50%;
+  background: var(--zelena); color: var(--plocha); font: 700 12px/1 var(--pismo-cisla); vertical-align: 1px; }
+.scena-stitky.uzke .stitek3d { padding: 3px; border-radius: 50%; }
+.scena-stitky.uzke .stitek3d .st-cislo { display: inline-grid; width: 24px; height: 24px; margin: 0; font-size: 13px; }
+
+/* cesta podnosu: kroky pod sebou spojené linkou, název a co se v kroku stane */
+.stanice-3d .scena-legenda { display: grid; grid-template-columns: 1fr; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; font-size: 16px; }
+.stanice-3d .scena-legenda li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 8px 0; }
+.stanice-3d .scena-legenda li::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--zelena-svetla); }
+.stanice-3d .scena-legenda li:first-child::before { top: 50%; }
+.stanice-3d .scena-legenda li:last-child::before { bottom: 50%; }
+.stanice-3d .scena-legenda b.sl-cislo { position: relative; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; min-width: 0;
+  border-radius: 50%; background: var(--zelena); color: var(--plocha); font: 700 15px/1 var(--pismo-cisla); }
+.stanice-3d .scena-legenda .sl-text { display: grid; gap: 1px; min-width: 0; }
+.stanice-3d .scena-legenda .sl-text b { font-weight: 600; color: var(--text); min-width: 0; }
+.stanice-3d .scena-legenda .sl-text b span { font-weight: 500; color: var(--text-2); }
+.stanice-3d .scena-legenda .sl-text > span { font-size: 14px; color: var(--text-2); }
+.stanice-3d .scena-legenda .lcd-mini { font-size: 13px; padding: 4px 7px; white-space: nowrap; }
+
+/* přepínač částí: jen tam, kde jsou části pod sebou (do 980 px); na počítači vedle sebe */
+.cast-prepinac { display: none; }
+@media (max-width: 980px) {
+  .cast-prepinac { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 22px; padding: 3px; border-radius: 11px; background: var(--ovladac); }
+  .cast-prepinac button { appearance: none; border: 0; margin: 0; padding: 9px 10px; border-radius: 9px; background: none; cursor: pointer;
+    font: 600 15px/1.2 var(--pismo); color: var(--text); -webkit-tap-highlight-color: transparent; }
+  .cast-prepinac button[aria-selected="true"] { background: var(--plocha); box-shadow: 0 1px 2px rgba(30, 26, 22, 0.08), 0 0 0 0.5px rgba(30, 26, 22, 0.06); }
+  #obr-stanice[data-cast="linka"] .stanice-seznam { display: none; }
+  #obr-stanice[data-cast="podnosy"] .stanice-3d { display: none; }
+  /* název části nese přepínač, nadpis zůstane jen pro čtečky obrazovky */
+  #obr-stanice .stanice-3d > h2, #obr-stanice .stanice-seznam .sekce-hlava h2 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* čísla dne na telefonu jako widget: jedna karta, tři čísla oddělená linkou */
+@media (max-width: 680px) {
+  .souhrn-dne { gap: 0; padding: 14px 4px; border-radius: 18px; background: var(--plocha); }
+  .souhrn-dne > div { display: grid; align-content: start; gap: 6px; border-top: 0; padding: 0 14px; }
+  .souhrn-dne > div + div { border-left: 0.5px solid var(--oddelovac); }
+  .souhrn-dne .obri { font-size: 44px; line-height: 1; }
+  .souhrn-dne .jednotka { font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--text-2); }
+}
