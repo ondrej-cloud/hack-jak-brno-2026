@@ -28,15 +28,15 @@ Produkt se jmenuje **Dosyta**. Dojezeno je náš předchozí projekt (školní j
 ## Slajdy a co říkáme
 Platí od 28. 11. odpoledne. Staví se od nuly ve `prezentace/v3/` (návod `prezentace/v3/README.md`). Řeč patří do `<script type="application/json" class="poznamky-data">` na konci sekce slajdu. ▸ = stisk klikátka.
 
-### 1 · 0:00–0:20 · Představte si (Dan)
-**Obraz:** 3D pokoj na JIP z pohledu pacienta. Přijde oběd, maso zůstane, sestra podnos odnese a v kolečku na archu vybarví půlku talíře.
+### 1 · 0:00–0:16 · Představte si (Dan)
+**Obraz:** 3D pokoj na JIP z pohledu pacienta. Přijde oběd, maso zůstane.
 **Na plátně:** **½** a vedle **28 % bílkovin**. Zdroj: oběd dieta 3, FNUSA 23. 11.: maso nese 28 z 39 g bílkovin (72 %).
-**Řeč:** „Představte si, že ležíte na interně. Přinesou vám oběd, sníte brambory, maso necháte. Sestra podnos odnese a v kolečku na archu vybarví půlku. ▸ Jenže bílkovin jste snědli jen 28 procent.“
+**Řeč:** „Představte si, že ležíte na interně. Přinesou vám oběd, ▸ sníte brambory, maso necháte. ▸ Jenže bílkovin jste snědli jen 28 procent.“
 
-### 2 · 0:20–0:38 · Nikdo si toho nevšimne (Dan)
-**Obraz:** dny se střídají, karta pořád ukazuje ½, na talíři zůstává víc. Někdo obrázek čte a přepisuje do počítače.
+### 2 · 0:16–0:38 · Nikdo si toho nevšimne (Dan)
+**Obraz:** sestra podnos odnese a v kolečku na archu vybarví půlku talíře. Dny se střídají, karta pořád ukazuje ½, na talíři zůstává víc. Někdo obrázek čte a přepisuje do počítače.
 **Na plátně:** **61 %** zápisů sedí s váhou, řetěz „obrázek → přepis → systém“. Zdroj: Favaretto et al., Nutrients 2026.
-**Řeč:** „Ten obrázek pak někdo čte a přepisuje do systému. S váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Na kartě jíte půlku, ve skutečnosti den po dni míň.“
+**Řeč:** „Sestra podnos odnese ▸ a v kolečku na archu vybarví půlku. Ten obrázek pak někdo čte ▸ a přepisuje do systému. ▸ S váhou sedí jen v šedesáti procentech a příjem spíš nadhodnocuje. Na kartě jíte půlku, ve skutečnosti den po dni míň.“
 
 ### 3 · 0:38–0:55 · Proč na tom záleží (Dan)
 **Obraz:** ztmavený pokoj, přes něj dvě velká čísla.
